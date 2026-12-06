@@ -84,6 +84,21 @@ its own marks. Project Emotion's probes have to work around that today.
 On a console, whatever Tabula hasn't got can fall back to Sony's ROM, so it can grow there a
 module at a time with games running throughout. In an emulator it has to stand alone.
 
+One build gives both: `tabula.bin`, the 4 MB image, and `TABULA.ELF`, the program for the
+card with the image inside it.
+
+**An emulator needs nothing of Sony's, and has no fallback.** That includes memory cards. A
+card is authenticated in a conversation between two chips, the card's and the drive
+controller's, and a BIOS only carries their messages. On a console both chips are real and
+the card insists, which is why Sony's modules stay in use there. In an emulator both are
+emulated: Project Emotion's controller answers every authentication command with success,
+with no cryptography, and its card acknowledges. Tabula's own card module can read and write
+such a card directly.
+
+So the two forms aren't equally whole at each milestone. A card works on a console from the
+start, through Sony's modules, and in an emulator once Tabula has a card module. The probes
+don't use one.
+
 ## In C (agreed)
 
 C with a little assembly, built with the PS2 toolchain and none of PS2SDK's libraries in the
