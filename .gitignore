@@ -1,0 +1,8 @@
+# Built files, and anything of Sony's or a game's: never tracked.
+build/
+*.bin
+*.elf
+*.irx
+*.iso
+*.ps2
+roms/

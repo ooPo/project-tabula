@@ -1,0 +1,155 @@
+# Design
+
+Started 2026-12-06, from a conversation between Naomi and Claude. Nothing here is built. Each
+part says whether it's **agreed**, **proposed** (Claude's recommendation, not yet confirmed) or
+**open**.
+
+## What it is
+
+A replacement for the PlayStation 2's BIOS: the EE's kernel and program loader, the IOP's
+kernel and modules, and a monitor for debugging, in one ROM image. It keeps the interfaces
+games use, starts every program from a known state, and adds what twenty-five years have
+taught, where a game can't tell or a new program asks.
+
+## Agreed
+
+- **Its own repository,** beside Project Emotion and ps2mcp, under the same licence.
+- **Aligned with ps2mcp.** The monitor speaks ps2mcp's protocol where it can, so the tools
+  that work on a console today work on Tabula. Where a change to ps2mcp makes more sense
+  than bending Tabula, ps2mcp changes.
+- **A small core, with two interfaces over it.** The core is written for today: its own
+  threads, memory and devices. Sony's interfaces, the EE's system calls by number and the
+  IOP's exports by library and ordinal, are a compatibility layer above it. A clean
+  interface for new programs sits beside that layer, not inside it.
+- **Measurement first.** The known start state and the monitor come before games.
+- **Left out for good:** MagicGate's cryptography, the DVD player, PlayStation 1 games.
+- **Never written:** a console's own settings, and a memory card unless a program asks.
+- **Memory cards on a console are authenticated by Sony's own modules,** which are in the
+  console's ROM and stay there. A module of Tabula's own that relays the card's challenge to
+  the drive's controller, with no keys, is a recorded option and nothing more.
+
+## The rule for compatibility
+
+**A game must not be able to tell, unless it asks.** It sorts every improvement:
+
+- **Invisible, so free:** the start state, a crash screen where Sony's kernel hangs, the
+  monitor, a program's exit returning somewhere sensible, loading from any device, a quick
+  boot.
+- **Behind the old interfaces:** a disc served from a file, memory cards as files, other
+  controllers shown as a DualShock 2. A game sees `cdrom0:`, `mc0:` and the pad as ever.
+  What answers faster than the real thing is visible, so the default keeps the real pace.
+- **Only when asked:** time-slicing, guard pages, bigger tables, a network interface. Games
+  rely on threads of one priority not pre-empting each other, and some read through null
+  pointers.
+
+What a game can see, and so what must be kept:
+
+- **The EE's system calls,** about 130, with `SetSyscall`: SDKs patch the kernel when a
+  program starts, some at fixed addresses, and that has to be absorbed.
+- **How a program starts:** its address, arguments and registers, and what the loader does
+  to the IOP first.
+- **The IOP's core exports.** Games replace the drivers and link their own modules against
+  the ROM's core.
+- **The RPC services** for files, modules, the disc, the card and the pad, by their numbers.
+- **Files by name in `rom0:`.**
+- **Settings and the disc's boot file.**
+- **Time, roughly.** How long a call takes and which thread runs next, closely enough that
+  no race in a game goes the other way.
+
+## The start state (agreed in aim, its table to be written)
+
+Before each program, every unit is reset to values in a table kept here: the GIF, both
+VIFs, the DMA controller and its channels, the timers, the interrupt masks, COP0's Cause,
+the GS's privileged registers and the SPU2. A test program prints them. The table is the
+same on a console and in an emulator.
+
+Sony's kernel resets some of these and not others: VIF0's ROW and COL, the GIF's tag
+registers and Cause's upper bits are left from the program before, and each loader leaves
+its own marks. Project Emotion's probes have to work around that today.
+
+## Proposed
+
+### One image, two wrappers
+
+- **The image** is a ROM in the format Sony's uses: reset code first, a directory of names
+  and sizes, then the files. Games ask for ROM files by name, so the format is part of the
+  interface.
+- **For an emulator,** the image is the BIOS file, run from the reset vector. Nothing else
+  is there, so this form has to be whole.
+- **For a console,** a program on the memory card carries the image. Started as homebrew
+  is, it replaces the EE's kernel, which is a copy in RAM, restarts the IOP with Tabula's
+  modules, and hands over to Tabula's loader. It lasts until the reset button. Nothing is
+  flashed.
+
+On a console, whatever Tabula hasn't got can fall back to Sony's ROM, so it can grow there a
+module at a time with games running throughout. In an emulator it has to stand alone.
+
+### In C
+
+C with a little assembly, built with the PS2 toolchain and none of PS2SDK's libraries in the
+kernel. Rust was weighed: the IOP's processor has a target and the EE's 128-bit registers and
+calling convention are poorly served.
+
+### The specification is a set of probes
+
+Small programs that ask Sony's kernel what a call does in each case, recorded from a console
+and kept, as Project Emotion keeps its hardware suites. Tabula is held to the record. The
+record only observes, so nothing of Sony's comes with it, and it would serve anyone writing a
+kernel for an emulator.
+
+### Lockstep
+
+With the same start state and the same monitor on a console and in an emulator, a program
+can be run to the same point on each and its memory and registers compared. A console
+becomes the judge of whole programs, and "where does the emulator first differ" a tool.
+Interrupts arrive when they like, so it holds for the stretches between them.
+
+### A console that tests itself
+
+The image could carry the hardware suites and run them with no computer attached, so that
+someone with another model could send back what theirs does. Everything measured so far is
+one SCPH-30001's.
+
+## Milestones (proposed)
+
+| | What | What it proves |
+|---|---|---|
+| 0 | A census, in the emulator, of the system calls, IOP imports and ROM files that games and probes use; three measurements on a console | The specification's extent, and that loading from the card can work |
+| 1 | The EE's kernel, the loader and the least of an IOP, in the emulator | Project Emotion's hardware suites give the same results with no ROM of Sony's |
+| 2 | The same on a console, with Sony's IOP kept; the start state and the monitor | Suites recorded under Tabula match the record |
+| 3 | The IOP's core, with games' modules linked against it | A first game boots in the emulator with nothing of Sony's |
+| 4 | Games, held to runs under Sony's BIOS by what they do; games on a console | Compatibility |
+| 5 | The improvements behind the old interfaces | |
+
+Milestones 1 and 2 are a BIOS for measurement, useful if nothing follows. Milestone 3 is the
+uncertain one: the IOP's threads and modules must be right before anything boots.
+
+## Open
+
+- **Does a game's restart of the IOP go through software?** Nearly every game restarts the
+  IOP as it starts. If the IOP's own modules do it, Tabula's bring Tabula's back. If it goes
+  through the hardware's reset vector, Sony's kernel returns and the console form needs
+  another answer. To be measured.
+- **Can the EE's kernel be replaced in RAM from a program,** as proposed? To be tried.
+- **How fast each processor reads the ROM,** which decides whether the IOP's core could run
+  in place and save some of its 2 MB. To be measured.
+- **Where the monitor lives.** On the IOP it would outlast an EE program that crashes or
+  takes the exception vectors, if the IOP can stop the EE, which isn't known. Asking a
+  console could hang it.
+- **`rom0:` on a console:** served from Tabula's image in RAM, or left to Sony's ROM.
+- **The clean interface's shape.** Put off until the core exists; room is kept for it.
+- **Other models.** Later consoles run the IOP's code on another processor. Yours first,
+  with nothing assumed that rules them out.
+
+## Measured so far
+
+- **The kernel is a small part of what games run.** Counted in Project Emotion's emulator on
+  2026-12-06, over eight scenes of seven games: under 6% of the EE's instructions in seven
+  scenes, most of it `FlushCache` (632 instructions, 1,700 times a second in two games) and
+  one game's 10,200 interrupts a second at about 270 each. The eighth, at 37%, is a thread
+  that spins on a semaphore. So faster system calls are worth little, and the effort belongs
+  in the IOP's memory, file access and what games can't see.
+- **On BIOS 1.10, `LoadExecPS2` can't load from a memory card:** the loader restarts the IOP
+  first, to a list with no card modules (ps2mcp, 2026-12-04).
+- **A program that returns from `main` under ps2link loses the console** until its button is
+  pressed (Project Emotion, 2026-12-04).
