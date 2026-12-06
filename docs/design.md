@@ -1,8 +1,8 @@
 # Design
 
 Started 2026-12-06, from a conversation between Naomi and Claude. Nothing here is built. Each
-part says whether it's **agreed**, **proposed** (Claude's recommendation, not yet confirmed) or
-**open**.
+part says whether it's **agreed**, a **goal**, **later** or **open**. Naomi agreed the first
+sections on 2026-12-06.
 
 ## What it is
 
@@ -22,6 +22,8 @@ taught, where a game can't tell or a new program asks.
   IOP's exports by library and ordinal, are a compatibility layer above it. A clean
   interface for new programs sits beside that layer, not inside it.
 - **Measurement first.** The known start state and the monitor come before games.
+- **Documentation is a product,** as it is in Project Emotion ("What gets written down",
+  below).
 - **Left out for good:** MagicGate's cryptography, the DVD player, PlayStation 1 games.
 - **Never written:** a console's own settings, and a memory card unless a program asks.
 - **Memory cards on a console are authenticated by Sony's own modules,** which are in the
@@ -67,9 +69,7 @@ Sony's kernel resets some of these and not others: VIF0's ROW and COL, the GIF's
 registers and Cause's upper bits are left from the program before, and each loader leaves
 its own marks. Project Emotion's probes have to work around that today.
 
-## Proposed
-
-### One image, two wrappers
+## The image, and its two wrappers (agreed)
 
 - **The image** is a ROM in the format Sony's uses: reset code first, a directory of names
   and sizes, then the files. Games ask for ROM files by name, so the format is part of the
@@ -84,18 +84,37 @@ its own marks. Project Emotion's probes have to work around that today.
 On a console, whatever Tabula hasn't got can fall back to Sony's ROM, so it can grow there a
 module at a time with games running throughout. In an emulator it has to stand alone.
 
-### In C
+## In C (agreed)
 
 C with a little assembly, built with the PS2 toolchain and none of PS2SDK's libraries in the
 kernel. Rust was weighed: the IOP's processor has a target and the EE's 128-bit registers and
 calling convention are poorly served.
 
-### The specification is a set of probes
+## The specification is a set of probes (agreed)
 
 Small programs that ask Sony's kernel what a call does in each case, recorded from a console
 and kept, as Project Emotion keeps its hardware suites. Tabula is held to the record. The
 record only observes, so nothing of Sony's comes with it, and it would serve anyone writing a
 kernel for an emulator.
+
+## What gets written down (agreed)
+
+Project Emotion's first product is its documentation of the hardware, and its emulator is
+what does what the documentation says. Tabula is the same, a layer up:
+
+- **Sony's BIOS, as measured.** How the ROM is laid out, what each system call and each
+  export does and in which cases, what a program finds when it starts, what's left from the
+  program before. A page for each family, each with what was asked of a console and a list
+  of what's still open, as Project Emotion's hardware pages have.
+- **Tabula's own behaviour.** Where it does what Sony's does, the same page says so. Where
+  it differs on purpose, the page says what, why, and why a game can't tell.
+- **Findings as they happen,** in `docs/discoveries.md`: what was expected, what a console
+  said, and what it took to see.
+
+What a console's kernel does when asked is a fact, and so is how its ROM is arranged. Its
+code is not ours to describe line by line, and no page will.
+
+## Goals
 
 ### Lockstep
 
@@ -104,13 +123,21 @@ can be run to the same point on each and its memory and registers compared. A co
 becomes the judge of whole programs, and "where does the emulator first differ" a tool.
 Interrupts arrive when they like, so it holds for the stretches between them.
 
+Nothing is scheduled for it. The monitor and the start state are what it needs, and their
+design mustn't rule it out.
+
+## Later
+
 ### A console that tests itself
 
 The image could carry the hardware suites and run them with no computer attached, so that
 someone with another model could send back what theirs does. Everything measured so far is
 one SCPH-30001's.
 
-## Milestones (proposed)
+Not needed until someone with another console wants to help, and where its results would be
+written is a question of its own.
+
+## Milestones
 
 | | What | What it proves |
 |---|---|---|
@@ -121,8 +148,14 @@ one SCPH-30001's.
 | 4 | Games, held to runs under Sony's BIOS by what they do; games on a console | Compatibility |
 | 5 | The improvements behind the old interfaces | |
 
-Milestones 1 and 2 are a BIOS for measurement, useful if nothing follows. Milestone 3 is the
-uncertain one: the IOP's threads and modules must be right before anything boots.
+**Milestones 0 to 2 are agreed.** They are a BIOS for measurement, useful if nothing follows,
+and the emulator comes before the console because a try there takes seconds and can't hang
+anything. For them the core stays as small as the probes need: the modern part isn't
+designed before something runs.
+
+**Milestones 3 to 5 are a sketch,** to be looked at again after 2, with the census in hand.
+The IOP's threads and modules must be right before anything boots, and how much that is
+isn't known yet.
 
 ## Open
 

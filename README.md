@@ -13,8 +13,11 @@ same documented state. It's meant to do three things, in this order:
 3. **Run games,** by keeping the interfaces they use, with improvements they can't see and
    others that new programs can ask for.
 
+Like Project Emotion, it's documentation first: what Sony's BIOS does, asked of a real
+console and written down, and then a BIOS that does what the pages say.
+
 **Nothing is built yet.** This repository holds the design, which is
-[docs/design.md](docs/design.md): what's agreed, what's proposed and what's open.
+[docs/design.md](docs/design.md): what's agreed and what's open.
 
 ## Relatives
 
