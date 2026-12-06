@@ -163,7 +163,7 @@ isn't known yet.
   IOP as it starts. If the IOP's own modules do it, Tabula's bring Tabula's back. If it goes
   through the hardware's reset vector, Sony's kernel returns and the console form needs
   another answer. To be measured.
-- **Can the EE's kernel be replaced in RAM from a program,** as proposed? To be tried.
+- **Can the EE's kernel be replaced in RAM from a program,** as the console wrapper needs? To be tried.
 - **How fast each processor reads the ROM,** which decides whether the IOP's core could run
   in place and save some of its 2 MB. To be measured.
 - **Where the monitor lives.** On the IOP it would outlast an EE program that crashes or
