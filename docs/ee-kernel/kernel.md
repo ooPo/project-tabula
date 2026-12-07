@@ -66,6 +66,8 @@ Asked since, and now as a console answered (`probes/thread3.c`): Status in a thr
 a thread's stack pointer starts and its function returns to, how thread numbers are given
 again, and the calls on threads in odd states. Five of the first choices were wrong.
 - **The DMA controller is switched on** at the start and nothing else of it is touched.
+  On the console under ps2mcp's loader D_CTRL read 1, the same, with D_PCR, D_SQWC, D_RBSR
+  and D_RBOR all 0 (read 2026-12-07); that's a loader's leavings, not the kernel's start.
 
 ## Not there yet
 
