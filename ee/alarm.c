@@ -1,0 +1,113 @@
+// The kernel's alarms: a program's function called once, a number of the display's lines from
+// now. docs/ee-kernel/alarms.md is what a console showed of them, and this does that.
+//
+// Timer 3 counts lines, round and round its 16 bits, and belongs to the kernel for this. An
+// alarm is due at a count; the timer's compare is kept at the count the nearest is due at, and
+// its interrupt, the interrupt controller's line 12, is enabled while any alarm is set.
+
+#include "kernel.h"
+
+#define T3_COUNT (*(volatile u32*)0xB0001800)
+#define T3_MODE (*(volatile u32*)0xB0001810)
+#define T3_COMP (*(volatile u32*)0xB0001820)
+#define I_MASK (*(volatile u32*)0xB000F010)
+
+enum {
+    ALARMS = 32, LINE = 12,
+    COUNT_LINES = 0x003, COUNTING = 0x080, COMPARE_INTERRUPT = 0x100, REACHED = 0x400,
+};
+
+struct Alarm {
+    s32 set;
+    u32 time, due, function, argument;
+};
+static struct Alarm alarms[ALARMS];
+
+static u32 lines_until(const struct Alarm* alarm) {
+    return (alarm->due - T3_COUNT) & 0xFFFF;
+}
+
+// Points the timer at the alarm due soonest, and has its interrupt on only while there's one.
+static void aim(void) {
+    const struct Alarm* next = 0;
+    for (s32 id = 0; id < ALARMS; ++id) {
+        if (alarms[id].set && (!next || lines_until(&alarms[id]) < lines_until(next))) {
+            next = &alarms[id];
+        }
+    }
+    const u32 enabled = I_MASK & (1u << LINE);
+    if (next) {
+        T3_COMP = next->due;
+    }
+    if ((next != 0) != (enabled != 0)) {
+        I_MASK = 1u << LINE; // Writing a mask's bit turns it over
+    }
+}
+
+// Returns the alarm's number: the lowest free. There are 32.
+static s64 set_alarm(u64 time, u64 function, u64 argument) {
+    for (s32 id = 0; id < ALARMS; ++id) {
+        struct Alarm* alarm = &alarms[id];
+        if (!alarm->set) {
+            alarm->set = 1;
+            alarm->time = (u32)time & 0xFFFF;
+            alarm->due = (T3_COUNT + alarm->time) & 0xFFFF;
+            alarm->function = (u32)function;
+            alarm->argument = (u32)argument;
+            aim();
+            return id;
+        }
+    }
+    return -1;
+}
+
+// Returns the timer's count less the time the alarm was set for, which is what a console
+// returned in the one case asked; -1 for an alarm that isn't set.
+static s64 release_alarm(u64 id) {
+    if ((u32)id >= ALARMS || !alarms[(u32)id].set) {
+        return -1;
+    }
+    struct Alarm* alarm = &alarms[(u32)id];
+    alarm->set = 0;
+    aim();
+    return (s64)(T3_COUNT - alarm->time);
+}
+
+// The timer reached its compare: every alarm that's due is called, soonest due first, with
+// its number, the count it was due at and its argument, and is set no longer.
+void ring_alarms(void) {
+    T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED; // Writing the flag clears it
+    for (;;) {
+        struct Alarm* due = 0;
+        const u32 now = T3_COUNT;
+        for (s32 id = 0; id < ALARMS; ++id) {
+            struct Alarm* alarm = &alarms[id];
+            const u32 late = (now - alarm->due) & 0xFFFF;
+            if (alarm->set && late < 0x8000
+                && (!due || late > ((now - due->due) & 0xFFFF))) {
+                due = alarm;
+            }
+        }
+        if (!due) {
+            break;
+        }
+        due->set = 0;
+        call_handler(due->function, (u32)(due - alarms), due->due, due->argument);
+    }
+    aim();
+}
+
+void reset_alarms(void) {
+    for (s32 id = 0; id < ALARMS; ++id) {
+        alarms[id].set = 0;
+    }
+    // The compare interrupt's bit is also how a program's library sees that the kernel has
+    // alarms, and leaves its own replacement for them out (docs/ee-kernel/kernel.md).
+    T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED;
+}
+
+void set_alarm_calls(void) {
+    reset_alarms();
+    system_calls[0xFC] = system_calls[0xFD] = CALL(set_alarm);
+    system_calls[0xFE] = system_calls[0xFF] = CALL(release_alarm);
+}

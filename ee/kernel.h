@@ -104,7 +104,7 @@ void set_system_calls(void);
 void interrupts(u32 cause);
 void set_interrupt_calls(void);
 // Calls a program's handler in user mode, and returns what it returned (exception.S).
-s32 call_handler(u32 function, u32 a0, u32 a1);
+s32 call_handler(u32 function, u32 a0, u32 a1, u32 a2);
 void finish_handler(s32 result) __attribute__((noreturn));
 extern u32 handler_stack; // Not 0 while a handler runs
 
@@ -133,6 +133,11 @@ void set_threads(u32 entry);
 void schedule(void);
 void make_ready(struct Thread* thread);
 void set_thread_calls(void);
+
+// --- alarm.c
+void ring_alarms(void);
+void reset_alarms(void);
+void set_alarm_calls(void);
 
 // --- What ExecPS2 puts back as it was at the start
 void reset_semas(void);

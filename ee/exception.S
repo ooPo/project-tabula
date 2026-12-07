@@ -120,7 +120,7 @@ start_first_thread:
     b       leave_exception
     move    $2, $4
 
-# Calls a program's handler: call_handler(function, a0, a1). It runs in user mode with
+# Calls a program's handler: call_handler(function, a0, a1, a2). It runs in user mode with
 # interrupts off, on the stack kept for handlers where user mode reaches, and returns to the
 # code at SHARED_HANDLER_DONE, whose system call brings the kernel to finish_handler, which
 # returns here as call_handler's return.
@@ -151,6 +151,7 @@ call_handler:
     sync.p
     move    $4, $5
     move    $5, $6
+    move    $6, $7
     lui     $31, %hi(SHARED_HANDLER_DONE)
     ori     $31, $31, %lo(SHARED_HANDLER_DONE)
     lui     $29, %hi(SHARED_STACK_TOP - 64)

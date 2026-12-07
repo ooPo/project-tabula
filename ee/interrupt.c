@@ -135,7 +135,7 @@ static void run(const struct Chain* chain, u32 line) {
     struct Chain now = *chain; // A handler may add or remove
     for (s32 i = 0; i < now.count; ++i) {
         const struct Handler* handler = &handlers[now.ids[i]];
-        if (handler->used && call_handler(handler->function, line, handler->argument) == -1) {
+        if (handler->used && call_handler(handler->function, line, handler->argument, 0) == -1) {
             break;
         }
     }
@@ -147,6 +147,9 @@ void interrupts(u32 cause) {
         for (u32 line = 0; line < LINES; ++line) {
             if (pending & (1u << line)) {
                 I_STAT = 1u << line;
+                if (line == 12) {
+                    ring_alarms(); // Timer 3 is the kernel's own
+                }
                 run(&chains[INTC][line], line);
             }
         }
@@ -176,10 +179,7 @@ void reset_handlers(void) {
     const u32 state = D_STAT;
     D_STAT = state;
     *(volatile u32*)0xB000E000 = 1;
-    // Timer 3 is the kernel's, for alarms, and its compare interrupt is marked on: a program's
-    // library looks there to see whether the kernel has alarms or needs the library's own,
-    // which are written for Sony's kernel's insides. Tabula's alarms aren't written yet.
-    *(volatile u32*)0xB0001810 = 0x100;
+    reset_alarms();
 }
 
 void set_interrupt_calls(void) {
