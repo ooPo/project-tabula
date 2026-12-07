@@ -74,8 +74,7 @@ without a console's answer.
   made ready.
 - Two waiters of the same priority, and a waiter of lower priority than the one that
   signals: when it next runs.
-- A semaphore deleted with several waiters: the order they're woken in.
-- What WaitSema on a deleted semaphore does to the count it finds there, and whether a
-  number made again afterwards starts clean.
+- What WaitSema on a deleted semaphore does to the count it finds there. A number made
+  again afterwards starts clean ([threads.md](threads.md)).
 - What `attr` and `option` do, if anything. They're kept and given back.
 - How far a count goes past its maximum.

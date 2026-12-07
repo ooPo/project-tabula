@@ -11,9 +11,18 @@ struct Thread threads[THREADS];
 struct Context* current_context;
 s32 current;
 u32 turns;
+int reschedule;
 
-static s32 last_made; // Numbers are given round from the last one given
+// The numbers free for a new thread, in a line: a thread's number joins the end when the
+// thread goes, and a new thread takes the one at the front.
+static u8 free_ids[THREADS];
+static u32 free_first, free_count;
 static u32 heap_end;
+static u32 root; // Where a thread's function returns to: what the program gave InitMainThread
+
+static void free_id(s32 id) {
+    free_ids[(free_first + free_count++) % THREADS] = (u8)id;
+}
 
 static struct Thread* thread_of(u64 id, int zero_is_self) {
     const s32 number = (s32)id;
@@ -31,6 +40,7 @@ static s32 id_of(const struct Thread* thread) {
 }
 
 void make_ready(struct Thread* thread) {
+    reschedule = 1;
     thread->status = READY;
     thread->turn = ++turns;
 }
@@ -65,9 +75,8 @@ static void set_context(struct Thread* thread, u32 argument) {
     context->status = STATUS_THREAD;
     context->gpr[4].lo = argument;
     context->gpr[28].lo = thread->gp;
-    // The top of its stack, less room for a caller's frame. A console wasn't asked where.
-    context->gpr[29].lo = (thread->stack + thread->stack_size - 16) & ~15u;
-    context->gpr[31].lo = (u32)thread_return & 0x1FFFFFFF;
+    context->gpr[29].lo = thread->stack + thread->stack_size - 32;
+    context->gpr[31].lo = root;
 }
 
 // --- The calls
@@ -92,12 +101,11 @@ struct ThreadStatus {
 
 static s64 create_thread(u64 from) {
     const struct ThreadParameters* given = (const struct ThreadParameters*)(u32)from;
-    for (s32 tried = 1; tried <= THREADS; ++tried) {
-        const s32 id = (last_made + tried) % THREADS;
+    if (free_count > 0) {
+        const s32 id = free_ids[free_first];
+        free_first = (free_first + 1) % THREADS;
+        --free_count;
         struct Thread* thread = &threads[id];
-        if (thread->status != 0) {
-            continue;
-        }
         thread->status = DORMANT;
         thread->function = given->function;
         thread->stack = given->stack;
@@ -107,7 +115,6 @@ static s64 create_thread(u64 from) {
         thread->wait_type = WAIT_NONE;
         thread->wait_id = 0;
         thread->wakeups = 0;
-        last_made = id;
         return id;
     }
     return -1;
@@ -119,6 +126,7 @@ static s64 delete_thread(u64 id) {
         return -1;
     }
     thread->status = 0;
+    free_id(id_of(thread));
     return id_of(thread);
 }
 
@@ -138,11 +146,14 @@ static s64 exit_thread(void) {
     thread->status = DORMANT;
     thread->priority = thread->initial_priority;
     thread->wakeups = 0;
+    reschedule = 1;
     return 0;
 }
 
 static s64 exit_delete_thread(void) {
     threads[current].status = 0;
+    free_id(current);
+    reschedule = 1;
     return 0;
 }
 
@@ -163,12 +174,14 @@ static s64 terminate_thread(u64 id) {
 }
 
 // Returns the priority there was. The thread goes behind the others of its new priority, even
-// when the new one is the old one: that's how a thread gives up its turn.
+// when the new one is the old one: that's how a thread gives up its turn. A thread that
+// hasn't been started is refused.
 static s64 change_priority(u64 id, u64 priority) {
     struct Thread* thread = thread_of(id, 1);
-    if (!thread || thread->status == 0) {
+    if (!thread || thread->status == 0 || thread->status == DORMANT) {
         return -1;
     }
+    reschedule = 1;
     const s32 before = thread->priority;
     thread->priority = (s32)priority;
     thread->turn = ++turns;
@@ -215,13 +228,15 @@ static s64 sleep_thread(void) {
         thread->status = WAITING;
         thread->wait_type = WAIT_SLEEP;
         thread->wait_id = 0;
+        reschedule = 1;
     }
     return current;
 }
 
 static s64 wakeup_thread(u64 id) {
     struct Thread* thread = thread_of(id, 0);
-    if (!thread || thread->status == 0 || thread->status == DORMANT) {
+    if (!thread || thread->status == 0 || thread->status == DORMANT
+        || (thread == &threads[current] && nesting == 1)) { // A thread can't wake itself
         return -1;
     }
     if ((thread->status & WAITING) && thread->wait_type == WAIT_SLEEP) {
@@ -249,9 +264,11 @@ static s64 cancel_wakeup(u64 id) {
 
 static s64 suspend_thread(u64 id) {
     struct Thread* thread = thread_of(id, 0);
-    // A thread suspending itself wasn't asked of a console, and is refused here.
-    if (!thread || thread == &threads[current]) {
+    if (!thread) {
         return -1;
+    }
+    if (thread->status == RUNNING) {
+        return id_of(thread); // A thread that suspends itself is told it worked, and goes on
     }
     if (thread->status == READY) {
         thread->status = SUSPENDED;
@@ -280,13 +297,13 @@ static s64 resume_thread(u64 id) {
 
 // Gives the first thread its stack and returns where its stack pointer starts. A stack
 // address of -1 asks for one that ends 4 KB under the top of memory.
-static s64 init_main_thread(u64 gp, u64 stack, u64 stack_size, u64 arguments, u64 root) {
+static s64 init_main_thread(u64 gp, u64 stack, u64 stack_size, u64 arguments, u64 given_root) {
     struct Thread* thread = &threads[current];
     (void)arguments;
     thread->gp = (u32)gp;
     thread->stack_size = (u32)stack_size;
     thread->stack = (u32)stack == 0xFFFFFFFF ? MEMORY_SIZE - 0x1000 - (u32)stack_size : (u32)stack;
-    thread->function = (u32)root;
+    root = (u32)given_root;
     // Where in the stack a console's kernel starts it wasn't asked.
     return (s64)((thread->stack + thread->stack_size - 16) & ~15u);
 }
@@ -339,7 +356,10 @@ void set_threads(u32 entry) {
     first->status = RUNNING;
     first->initial_priority = 0;
     first->priority = 1;
-    last_made = 1;
+    root = (u32)thread_return & 0x1FFFFFFF; // Until the program gives its own
+    for (s32 id = 2; id < THREADS; ++id) {
+        free_id(id);
+    }
     current = 1;
     current_context = &first->context;
 }

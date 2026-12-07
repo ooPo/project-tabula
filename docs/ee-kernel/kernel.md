@@ -4,7 +4,7 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-07:** the seven probes with a record (semaphores, threads twice, interrupt
+**State, 2026-12-07:** the eight probes with a record (semaphores, threads three times, interrupt
 handlers, DMA handlers, SetSyscall, what a started program finds) get from Tabula's kernel
 every answer the SCPH-30001's kernel gave, but the numbers that depend on what ran before
 the probe. `make test` runs them. It's the emulator's form of the image only, and it runs
@@ -55,19 +55,16 @@ Each of these is something a console wasn't asked, where the kernel had to do so
 - **What user mode can reach.** All 32 MB at its own address, the registers at 0x10000000,
   0x11000000 and 0x12000000 uncached, the scratchpad at 0x70000000. Sony's kernel keeps the
   bottom of memory from programs; this doesn't yet.
-- **Status in a thread:** 0x70030C11 once running: the three coprocessors, EDI and EIE, the
-  interrupt controller's and the DMA controller's lines, user mode, interrupts on. The
-  probes saw its low bits and EIE; the rest is what the calls need.
-- **Where a thread's stack pointer starts:** 16 bytes under its stack's top, and the same
-  for what InitMainThread returns.
-- **Where a thread's function returns to:** a system call that ends the thread as ExitThread
-  does.
-- **Thread and handler numbers** are given round from the last one given. A console's
-  answers fit that and a line of free numbers both.
-- **Calls a console wasn't asked about** that the probes needed a refusal or an answer
-  from: DeleteThread on a thread that isn't dormant is refused, a thread suspending itself
-  is refused, WakeupThread on a dormant thread is refused, a handler added with another
-  handler's number goes before that one.
+- **What InitMainThread returns:** 16 bytes under the first thread's stack's top.
+- **Handler numbers** are given round from the last one given.
+- **A handler added with another handler's number** goes before that one.
+- **Which calls let another thread take over:** those that make a thread ready, end one,
+  make one wait or change a priority. A console showed that not every call does
+  ([threads.md](threads.md)), and not which.
+
+Asked since, and now as a console answered (`probes/thread3.c`): Status in a thread, where
+a thread's stack pointer starts and its function returns to, how thread numbers are given
+again, and the calls on threads in odd states. Five of the first choices were wrong.
 - **The DMA controller is switched on** at the start and nothing else of it is touched.
 
 ## Not there yet

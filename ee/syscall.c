@@ -45,6 +45,7 @@ struct Context* exception(struct Context* frame) {
             return frame;
         }
         schedule();
+        reschedule = 0;
         return &threads[current].context;
     }
     if (code != 8) {
@@ -67,9 +68,13 @@ struct Context* exception(struct Context* frame) {
     if (nesting > 1) {
         return frame;
     }
-    if (switches) {
+    // Another thread takes over only after a call that could have made one the thread to run,
+    // and not after the forms made with interrupts off: what those made ready waits for the
+    // next call that does.
+    if (switches && reschedule) {
         schedule();
     }
+    reschedule = 0;
     return &threads[current].context;
 }
 

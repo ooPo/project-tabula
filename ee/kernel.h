@@ -122,6 +122,7 @@ struct Thread {
 extern struct Thread threads[THREADS];
 extern s32 current;
 extern u32 turns;
+extern int reschedule; // Set by a call after which another thread may be the one to run
 
 void set_threads(u32 entry);
 void schedule(void);

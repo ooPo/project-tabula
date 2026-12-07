@@ -21,11 +21,12 @@ probe makes each with `syscall` itself. A smaller priority runs first.
 
 - There are 256. With this thread and the loader's in place, 252 more were made and the
   253rd was refused with -1.
-- **A thread's number isn't the lowest free,** as a semaphore's is. Of the 252 made in a
-  row, the last had the number one under the first's: the numbers went up to the top and
-  came round. Two made in a row are one apart, and after all 252 were deleted the next made
-  had the first's number again. Going round from the last number given would do this, and
-  so would a line of free numbers; which it is wasn't asked.
+- **A thread's number isn't the lowest free,** as a semaphore's is: **free numbers wait in
+  a line.** A deleted thread's number joins the end and a new thread takes the front. With
+  every number used, the fifth thread made and then the third were deleted, and the next
+  two made got the fifth's number and then the third's; deleted the other way round, they
+  came back the other way round (`probes/thread3.c`). So of 252 made in a row, the last had
+  the number one under the first's.
 - A program's first thread was number 17 under ps2mcp and is 1 as the emulator starts one.
 
 **What the calls return.**
@@ -89,19 +90,49 @@ already is gives its turn to the next of that priority,** before the call return
 
 **A thread that ends** with ExitDeleteThread is gone: its number answers as a deleted one's.
 
+## What the third probe added
+
+`probes/thread3.c`, 36 answers in `tests/results/thread3.txt`, asked what Tabula's kernel
+had first had to choose for itself. The emulator under BIOS 1.60 gives all 36.
+
+**What a thread starts with.**
+
+- Status is 0x70030C11, in a started thread and in the program's first.
+- `$a0` is StartThread's argument and `$gp` what the thread was made with.
+- **`$sp` is 32 bytes under the top of its stack.**
+- **`$ra` is what the program's start-up code gave InitMainThread as its last argument,**
+  which under PS2SDK is its ExitThread: that's where a thread's function returns to.
+
+**Calls on threads in other states.**
+
+- WakeupThread and SuspendThread on a thread not yet started return -1.
+- ChangeThreadPriority on one returns -1 and changes nothing.
+- DeleteThread on a ready thread returns -1, and the thread runs when its turn comes.
+- **A thread that wakes itself gets -1,** and no wakeup is kept.
+- **A thread that suspends itself is told it worked and goes on running.**
+
+**The forms made with interrupts off, from a thread.** iSignalSema and iWakeupThread return
+the number, and **the thread above that they made ready doesn't run:** not when the call
+returns, and not after the next call that changes nothing (GetThreadId). It ran at the
+next call that could change which thread runs (ChangeThreadPriority).
+
+**A semaphore deleted with two waiters** wakes both, and they run in order of priority
+before the thread that deleted it goes on. A semaphore made afterwards under the same
+number starts with a count of 0 and none waiting.
+
 ## What Tabula does
 
-All of the above, in `ee/thread.c`: `scripts/probe thread` and `scripts/probe thread2 --tabula` asks Tabula's kernel the
+All of the above, in `ee/thread.c`: `scripts/probe thread`, `thread2` and `thread3`, each with `--tabula`, asks Tabula's kernel the
 same questions, and it gives the console's answers but for the numbers that depend on what
 ran before. [kernel.md](kernel.md) has how the kernel is built and what in it was chosen
 without a console's answer.
 
 ## Open
 
-- How thread numbers are given out: round from the last, or a line of free ones.
 - RotateThreadReadyQueue, ExitThread and the forms made with interrupts off, none of which
   the probes or these games' counts of them have needed yet.
 - How many wakeups are kept at most.
-- What a thread's registers hold when it first runs, past its argument, stack and `gp`, and
-  what happens when its function returns.
+- Which calls are the ones after which another thread may take over. Tabula's kernel has
+  it as those that make a thread ready, end one, make one wait or change a priority.
+- What InitMainThread returns as the first thread's stack pointer.
 - Priorities out of range, and a stack too small or misaligned.

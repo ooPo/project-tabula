@@ -137,3 +137,20 @@ and not yet seen reach memory, and an emulator with no data cache loses nothing.
 
 What it means for the work: a call made by number with an argument a program wouldn't
 normally give is a probe that can hang the console, and is asked for as one.
+
+## Five of the kernel's first guesses were wrong
+
+*Measured, 2026-12-07,* by `probes/thread3.c`, written to ask a console what Tabula's kernel
+had chosen for itself ([ee-kernel/threads.md](ee-kernel/threads.md)). The kernel had passed
+seven probes with these in it:
+
+- Free thread numbers wait in a line; they aren't given round from the last.
+- A thread that suspends itself is told it worked and isn't suspended.
+- A thread can't wake itself, and a thread not yet started can't have its priority changed.
+- A thread's function returns to what the program gave InitMainThread, not to the kernel.
+- After iSignalSema or iWakeupThread made from a thread, the thread made ready doesn't run
+  until a later call that changes which thread should. The kernel had chosen again after
+  every call.
+
+The last is the one a game could lean on. The lesson is the design's own: a choice that
+passes every probe is still a guess until a probe asks it.
