@@ -1,0 +1,25 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+intc: add-returns-an-id 1
+intc: enable-returns-as-started 0
+intc: enable-again-returns 0
+intc: woken-by-the-third-call-after-calls 3
+intc: handler-a0 2
+intc: handler-status-mode-bits 65552
+intc: handler-on-this-thread's-stack 0
+intc: handler-stack-in-kernel-memory 1
+intc: add-second-minus-first 1
+intc: added-with-0-order 21
+intc: remove-returns-as-started 2
+intc: remove-again-returns -1
+intc: removed-handler-calls 0
+intc: add-after-remove-minus-first 2
+intc: added-with-minus-1-order 12
+intc: calls-the-later-handler-missed-when-one-returned-minus-1 1
+intc: disable-returns 1
+intc: disable-again-returns 0
+intc: calls-while-disabled 0
+intc: enable-after-disable-returns 1
+intc: calls-after-enabling-again 1
+intc: remove-with-one-more-left-returns-more-by 1
+intc: remove-never-added-returns -1
+intc: finished, 23 answers

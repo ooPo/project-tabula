@@ -1,0 +1,37 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+thread2: same-priority-below-steps 1112
+thread2: same-priority-as-self-steps 1
+thread2: own-priority-set-again-steps 1102
+thread2: suspend-ready-returns 0
+thread2: suspended-ready-status 8
+thread2: suspend-again-returns -1
+thread2: suspended-ready-steps 1
+thread2: resume-returns 0
+thread2: resumed-status 2
+thread2: resume-again-returns -1
+thread2: resumed-steps 11
+thread2: suspend-waiting-returns 0
+thread2: suspended-waiting-status 12
+thread2: signalled-while-suspended-status 8
+thread2: signalled-while-suspended-sema-count 0
+thread2: resume-signalled-returns 0
+thread2: suspended-waiting-steps 11102
+thread2: terminate-ready-returns 0
+thread2: terminated-status 16
+thread2: terminate-again-returns -1
+thread2: terminated-steps 0
+thread2: start-terminated-returns 0
+thread2: started-again-steps 13
+thread2: terminate-waiting-returns 0
+thread2: terminated-waiting-status 16
+thread2: terminated-waiting-sema-waiting 0
+thread2: delete-terminated-returns 0
+thread2: terminate-self-returns -1
+thread2: terminate-1000-returns -1
+thread2: suspend-1000-returns -1
+thread2: resume-1000-returns -1
+thread2: resume-self-returns -1
+thread2: three-wakeups-kept 3
+thread2: after-one-sleep-kept 2
+thread2: cancel-returns 2
+thread2: finished, 35 answers

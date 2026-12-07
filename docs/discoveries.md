@@ -131,7 +131,9 @@ printed before each call printed "before flush 1" last. With 0 the call returns.
 time ps2mcp's stop got the console back; the second time the console stopped answering the
 network and had to be reset by hand. Project Emotion's emulator under BIOS 1.60 returns 2
 for 0, 1 and 2 alike, so either the two BIOSes differ here or the emulator's caches hide
-what goes wrong.
+what goes wrong. With 2 the call returns on the console too. A guess, not tested: 1 throws
+the data cache away without writing it back, which loses whatever a program had written
+and not yet seen reach memory, and an emulator with no data cache loses nothing.
 
 What it means for the work: a call made by number with an argument a program wouldn't
 normally give is a probe that can hang the console, and is asked for as one.

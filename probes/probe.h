@@ -7,6 +7,8 @@
 // the program and for printing, and for the layout of what's passed.
 //
 // Answers are kept as they come and printed at the end, since printing makes calls of its own.
+// A build with PROBE_TRACE (build/probes/trace) also prints each as it comes: it's what a probe
+// that might stop a console is first run as there, to show how far it got.
 
 #pragma once
 
@@ -45,6 +47,9 @@ static void note(const char* what, s32 value) {
         answers[answered].value = value;
         ++answered;
     }
+#ifdef PROBE_TRACE
+    printf("trace: %s %d\n", what, (int)value);
+#endif
 }
 
 // Prints every answer, and the line that says the probe is done.

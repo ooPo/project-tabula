@@ -4,7 +4,7 @@
 //
 // The start-up code's own calls, InitMainThread and InitHeap, and SetSyscall, which change
 // what the kernel holds, aren't made here: they're for a probe that's run with a hand near the
-// console. No console has answered this probe yet, so it has no record.
+// console.
 
 #include "probe.h"
 
@@ -40,6 +40,7 @@ int main(void) {
 
     // FlushCache with 1 isn't asked: it stopped the console (docs/discoveries.md).
     note("flush-cache-0-returns", SYS1(K_FlushCache, 0));
+    note("flush-cache-2-returns", SYS1(K_FlushCache, 2));
 
     note("get-osd-config-returns-as-started", SYS1(K_GetOsdConfigParam, &config));
     note("get-osd-config-wrote", config != 0xFFFFFFFF);

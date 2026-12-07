@@ -175,7 +175,9 @@ is the emulator's form alone so far: its reset takes memory and the caches as fi
 which an emulator's are.
 
 The specification has its first pages (2026-12-07):
-[semaphores](ee-kernel/semaphores.md) and [threads](ee-kernel/threads.md), 129 answers from a console, kept in `tests/results` and
+[semaphores](ee-kernel/semaphores.md), [threads](ee-kernel/threads.md),
+[interrupt handlers](ee-kernel/interrupts.md), [SetSyscall](ee-kernel/setsyscall.md) and
+[what a started program finds](ee-kernel/start.md), 226 answers from a console, kept in `tests/results` and
 run again by `scripts/probe`. The 34 system calls the probes make come first
 ([census.md](census.md)), a family at a time.
 

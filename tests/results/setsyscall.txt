@@ -1,0 +1,24 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+setsyscall: set-returns-as-started 1210080
+setsyscall: call-returns 4660
+setsyscall: called-times 1
+setsyscall: called-a0 17
+setsyscall: called-a1 34
+setsyscall: called-a2 51
+setsyscall: called-a3 68
+setsyscall: called-status-mode-bits 65536
+setsyscall: called-on-the-caller's-stack 0
+setsyscall: called-stack-in-kernel-memory 1
+setsyscall: called-to-return-into-the-kernel 1
+setsyscall: negative-call-returns 4660
+setsyscall: negative-call-called-times 2
+setsyscall: negative-call-a0 85
+setsyscall: negative-call-status-mode-bits 65555
+setsyscall: set-second-number-returns-as-started 1201712
+setsyscall: second-number-returns 22136
+setsyscall: second-number-a0 102
+setsyscall: first-number-still-returns 4660
+setsyscall: set-again-returns 4660
+setsyscall: set-again-call-returns 22136
+setsyscall: set-again-called-first-times 3
+setsyscall: finished, 22 answers

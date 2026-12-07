@@ -3,14 +3,16 @@
 What Sony's kernel does with threads, asked of a console, as far as the calls the probes
 themselves make and a few more to see them by. Nothing is built for these yet.
 
-*Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/thread.c`, whose
-59 answers are the record in `tests/results/thread.txt`. Project Emotion's emulator running
-BIOS 1.60 gives the same 56, and the other three are numbers the loader leaves free.
-`scripts/probe thread` runs it again.
+*Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/thread.c` and
+`probes/thread2.c`, whose 59 and 35 answers are the records in `tests/results`. Project
+Emotion's emulator running BIOS 1.60 gives the same answers but three of the first probe's,
+which are numbers the loader leaves free. `scripts/probe thread` and `scripts/probe thread2`
+run them again.
 
 The calls, by number: CreateThread 0x20, DeleteThread 0x21, StartThread 0x22,
 ExitDeleteThread 0x24, ChangeThreadPriority 0x29, GetThreadId 0x2F, ReferThreadStatus 0x30,
-SleepThread 0x32, WakeupThread 0x33, CancelWakeupThread 0x35. The names are PS2SDK's, and the
+SleepThread 0x32, WakeupThread 0x33, CancelWakeupThread 0x35, and in the second probe
+TerminateThread 0x25, SuspendThread 0x37, ResumeThread 0x39. The names are PS2SDK's, and the
 probe makes each with `syscall` itself. A smaller priority runs first.
 
 ## What was found
@@ -58,6 +60,32 @@ read back as 0,** whatever was given: a semaphore keeps its own, a thread doesn'
 - **A wakeup for a thread that's awake is kept.** Its wakeup count goes to 1, and its next
   SleepThread returns at once and takes the count back to 0.
 - CancelWakeupThread takes kept wakeups back to 0 and returns how many there were.
+- More than one is kept: three wakeups counted 3, a sleep took one, and the cancel returned 2.
+
+**Threads of the same priority** run in the order they were made ready. A thread started at
+the running thread's own priority waits. **A thread that sets its own priority to what it
+already is gives its turn to the next of that priority,** before the call returns.
+
+**Suspending.**
+
+- SuspendThread on a ready thread returns its number and its status becomes 8; it doesn't
+  run however low the others go. ResumeThread returns the number, the status is 2 again,
+  and it runs when its turn comes.
+- Suspending a suspended thread returns -1, and so does resuming one that isn't suspended,
+  or a thread resuming itself.
+- A waiting thread that's suspended has status 12. **Signalled then, it takes the signal
+  and stays suspended:** its status becomes 8 and the semaphore's count stays 0. Resumed,
+  it runs at once if it's above the thread that resumes it.
+
+**Terminating.**
+
+- TerminateThread on a ready thread returns its number and leaves it as it was before it
+  was started, status 16. It doesn't run. Started again, it runs from its function's start
+  with the new argument.
+- A waiting thread that's terminated leaves its semaphore's line: the semaphore shows none
+  waiting.
+- Terminating a thread already dormant returns -1, and so does a thread terminating itself.
+- A terminated thread can be deleted.
 
 **A thread that ends** with ExitDeleteThread is gone: its number answers as a deleted one's.
 
@@ -68,10 +96,9 @@ Nothing yet.
 ## Open
 
 - How thread numbers are given out: round from the last, or a line of free ones.
-- Threads of the same priority: the order they run in, and RotateThreadReadyQueue.
-- ExitThread, which leaves a thread to be started again; TerminateThread; SuspendThread and
-  ResumeThread; the forms made with interrupts off.
-- How many wakeups are kept.
+- RotateThreadReadyQueue, ExitThread and the forms made with interrupts off, none of which
+  the probes or these games' counts of them have needed yet.
+- How many wakeups are kept at most.
 - What a thread's registers hold when it first runs, past its argument, stack and `gp`, and
   what happens when its function returns.
 - Priorities out of range, and a stack too small or misaligned.
