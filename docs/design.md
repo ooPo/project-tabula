@@ -164,8 +164,10 @@ written is a question of its own.
 | 5 | The improvements behind the old interfaces | |
 
 **Milestone 0's census is made** (2026-12-07): [census.md](census.md), written by
-`scripts/census` from counts Project Emotion's emulator makes. Its three measurements on a
-console are not: they're the first three of "Open", below.
+`scripts/census` from counts Project Emotion's emulator makes. Of its three measurements, the
+ROM's speed is made on a console and the IOP's restart seen in the emulator, both in
+[discoveries.md](discoveries.md). Replacing the EE's kernel in memory from a program hasn't
+been tried: it's the one that could hang a console.
 
 **Milestones 0 to 2 are agreed.** They are a BIOS for measurement, useful if nothing follows,
 and the emulator comes before the console because a try there takes seconds and can't hang
@@ -178,13 +180,12 @@ isn't known yet.
 
 ## Open
 
-- **Does a game's restart of the IOP go through software?** Nearly every game restarts the
-  IOP as it starts. If the IOP's own modules do it, Tabula's bring Tabula's back. If it goes
-  through the hardware's reset vector, Sony's kernel returns and the console form needs
-  another answer. To be measured.
+- **A game's restart of the IOP, watched on a console.** In the emulator it's software: a
+  module of the ROM's jumps to the ROM's `IOPBOOT`, at a fixed address, and never to the
+  reset's ([discoveries.md](discoveries.md)). So Tabula's own modules can take the request
+  and bring Tabula's back. The console's ROM has the same file in the same place, but its
+  restart hasn't been watched.
 - **Can the EE's kernel be replaced in RAM from a program,** as the console wrapper needs? To be tried.
-- **How fast each processor reads the ROM,** which decides whether the IOP's core could run
-  in place and save some of its 2 MB. To be measured.
 - **Where the monitor lives.** On the IOP it would outlast an EE program that crashes or
   takes the exception vectors, if the IOP can stop the EE, which isn't known. Asking a
   console could hang it.
@@ -219,6 +220,9 @@ isn't known yet.
   `rom0:SECRMAN`, in nine, and the probes' are `rom0:SIO2MAN`, `MCMAN` and `MCSERV`. The
   census counts from the reset and can't yet tell the browser's opens from a game's, which
   is worth separating before milestone 3.
+- **The ROM is read at about 4.4 MB a second by either processor** (a console, 2026-12-07):
+  copying the image is cheap, running from it uncached isn't possible, and only code that
+  runs rarely could stay there. That matters to the emulator's form alone.
 - **On BIOS 1.10, `LoadExecPS2` can't load from a memory card:** the loader restarts the IOP
   first, to a list with no card modules (ps2mcp, 2026-12-04).
 - **A program that returns from `main` under ps2link loses the console** until its button is

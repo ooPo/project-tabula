@@ -1,0 +1,31 @@
+An SCPH-30001 (BIOS 0110AC20000727) under ps2mcp 1.2.0, 2026-12-07. Each figure is the clock
+between the first load and after the last of 64, five runs; interrupts off.
+
+The EE, in its own cycles (294.912 MHz):
+ram kseg1 same       [15426, 15440, 15468, 15492, 15448]
+rom kseg1 same       [36776, 36964, 36876, 36890, 36846]
+ram kseg0 same       [13634, 13604, 13610, 13646, 13610]
+rom kseg0 same       [17924, 17872, 17946, 17876, 17930]
+rom kseg1 same w1    [23327, 22963, 22675, 22677, 22701]
+ram kseg1 same w1    [14395, 14435, 14447, 14389, 14401]
+rom kseg1 same w8    [54374, 55226, 54870, 54356, 54242]
+ram kseg1 same w8    [16840, 16852, 16816, 16852, 16770]
+ram kseg0 walk       [12642, 12666, 12654, 12652, 12690]     64 bytes apart
+rom kseg0 walk       [276588, 276072, 276224, 276176, 276944]
+ram kseg1 walk       [12502, 12474, 12534, 12572, 12600]
+rom kseg1 walk       [34126, 33376, 33940, 34132, 33320]
+
+The IOP, in its own (36.864 MHz):
+ram kseg1 same       [16355, 16345, 16347, 16353, 16342]
+rom kseg1 same       [18080, 18079, 18086, 18077, 18083]
+ram kseg0 same       [16172, 16167, 16167, 16165, 16174]
+rom kseg0 same       [16192, 16193, 16189, 16190, 16189]
+rom kseg1 same w1    [14229, 14221, 14230, 14229, 14224]
+ram kseg1 same w1    [14046, 14039, 14037, 14033, 14038]
+ram kseg0 walk       [11809, 11806, 11815, 11823, 11805]     16 bytes apart
+rom kseg0 walk       [13466, 13465, 13460, 13467, 13476]
+ram kseg1 walk       [11712, 11707, 11692, 11710, 11695]
+rom kseg1 walk       [13422, 13423, 13434, 13427, 13423]
+
+Most of each figure is the sequence's own steps. What the ROM costs is the difference from the
+same loads of main memory, over 64.

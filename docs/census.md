@@ -264,3 +264,12 @@ Opens on the IOP, which is where a program's opens arrive too. A file in the ROM
 | `cdrom:` | 1: ttt | none | 7 |
 | `host:` | none | 80 | 175 |
 | `tty00:` | 1: okami | none | 1 |
+
+## The IOP's jumps from memory into the ROM
+
+The IOP's modules run in main memory, so a jump from there into the ROM is the IOP given back to the ROM's own code, as a restart does (discoveries.md). By the address jumped to and the file of the ROM it's in.
+
+| To | In | Games | Probes | Jumps |
+|---|---|---|---|---|
+| `0xbfc4a000` | `IOPBOOT`, its start | all 10 | none | 43 |
+| `0xbfc4a3a4` | `IOPBOOT`, 0x3a4 in | all 10 | none | 53 |

@@ -11,6 +11,7 @@ of the BIOS under the families this reads:
   bios.import       a call on the IOP through an import: the library, its version, the export's
                     number, and a hash of everything the calling module imports
   bios.open         an open on the IOP, by its device, and by its file if that's in the ROM
+  bios.into-rom     a jump on the IOP from main memory into the ROM, by where to
 
 Its scripts/usage makes the counts, a file for each stretch of each game and one for each probe
 program, in its build/usage: `scripts/usage games`, then `scripts/usage probes`, about half an
@@ -319,6 +320,26 @@ def main():
             total = count("bios.open", name, games) + count("bios.open", name, probes)
             lines.append(f"| `{name}` | {by(users('bios.open', name, games), games)} | "
                          f"{by(users('bios.open', name, probes), probes)} | {total:,} |")
+    lines.append("")
+
+    # --- Jumps into the ROM
+    jumps = every("bios.into-rom")
+    lines += [
+        "## The IOP's jumps from memory into the ROM", "",
+        "The IOP's modules run in main memory, so a jump from there into the ROM is the IOP "
+        "given back to the ROM's own code, as a restart does (discoveries.md). By the "
+        "address jumped to and the file of the ROM it's in.", "",
+        "| To | In | Games | Probes | Jumps |", "|---|---|---|---|---|",
+    ]
+    for name in jumps:
+        offset = int(name, 16) & 0x3FFFFF
+        inside = next((f"`{file}`, {offset - start:#x} in" if offset != start else f"`{file}`, its start"
+                       for file, start, size in files if start <= offset < start + size), "no file")
+        total = count("bios.into-rom", name, games) + count("bios.into-rom", name, probes)
+        lines.append(f"| `0x{name}` | {inside} | {by(users('bios.into-rom', name, games), games)} | "
+                     f"{by(users('bios.into-rom', name, probes), probes)} | {total:,} |")
+    if not jumps:
+        lines.append("| none | | | | |")
     lines.append("")
 
     options.output.parent.mkdir(parents=True, exist_ok=True)

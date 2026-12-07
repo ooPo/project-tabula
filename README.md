@@ -19,7 +19,8 @@ console and written down, and then a BIOS that does what the pages say.
 **Nothing of the BIOS is built yet.** This repository holds the design, which is
 [docs/design.md](docs/design.md): what's agreed and what's open, and the first measurement,
 [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of Sony's
-BIOS, which is the extent of what Tabula has to answer.
+BIOS, which is the extent of what Tabula has to answer. What's found on the way is in
+[docs/discoveries.md](docs/discoveries.md).
 
 ## Relatives
 
