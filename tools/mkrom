@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Packs files into a ROM image, or lists the files in one.
+
+usage: mkrom -o <image> RESET=<file> [<NAME>=<file> ...]
+       mkrom --list <image>
+
+The image is in the format Sony's ROMs use, which games see through `rom0:` and so is part of
+the interface (docs/design.md):
+
+- The files lie one after another from the image's first byte, each starting at the next 16
+  bytes after the last.
+- One of them, ROMDIR, is the directory: an entry of 16 bytes for each file in order, itself
+  included, then an entry of zeros. An entry is the file's name in ten bytes, filled out with
+  zeros; two bytes, the size of what the file has in EXTINFO; and its size in four, low byte
+  first.
+- The first file is RESET, the code a processor starts in, at the image's first byte. The
+  directory is found by looking for that name at each 16 bytes.
+- EXTINFO holds more about each file, dates and versions. Tabula's is empty.
+
+RESET comes first, ROMDIR and EXTINFO next, then the files as given. The image is filled out
+with zeros to 4 MB, the size of the ROM.
+"""
+
+import argparse
+import pathlib
+import struct
+import sys
+
+SIZE = 4 << 20
+
+
+def entries(image):
+    """An image's files, from its directory: (name, offset, size)."""
+    at = next((at for at in range(0, len(image) - 16, 16)
+               if image[at:at + 10] == b"RESET".ljust(10, b"\0")), None)
+    if at is None:
+        sys.exit("mkrom: no directory in the image")
+    files, offset = [], 0
+    while image[at] != 0:
+        name = image[at:at + 10].rstrip(b"\0").decode("latin1")
+        _, size = struct.unpack_from("<HI", image, at + 10)
+        files.append((name, offset, size))
+        offset += (size + 15) & ~15
+        at += 16
+    return files
+
+
+def main():
+    parser = argparse.ArgumentParser(description="pack a ROM image, or list one")
+    parser.add_argument("-o", "--output", type=pathlib.Path)
+    parser.add_argument("--list", type=pathlib.Path, metavar="IMAGE")
+    parser.add_argument("files", nargs="*", metavar="NAME=FILE")
+    options = parser.parse_args()
+
+    if options.list:
+        for name, offset, size in entries(options.list.read_bytes()):
+            print(f"{name:10} at 0x{offset:06x}, {size:#x} bytes")
+        return
+    if not options.output or not options.files:
+        parser.error("give -o and the files, or --list")
+
+    given = []
+    for item in options.files:
+        name, _, path = item.partition("=")
+        if not path or not 0 < len(name) <= 10:
+            sys.exit(f"mkrom: {item}: wanted NAME=FILE, the name of ten letters at most")
+        given.append((name, pathlib.Path(path).read_bytes()))
+    if given[0][0] != "RESET":
+        sys.exit("mkrom: the first file must be RESET")
+    if len({name for name, _ in given}) != len(given):
+        sys.exit("mkrom: a name is given twice")
+
+    directory = bytes(16 * (len(given) + 3))  # Every file, itself, EXTINFO and the end
+    files = [given[0], ("ROMDIR", directory), ("EXTINFO", b""), *given[1:]]
+    listing = b"".join(name.encode("latin1").ljust(10, b"\0") + struct.pack("<HI", 0, len(data))
+                       for name, data in files) + bytes(16)
+    files[1] = ("ROMDIR", listing)
+
+    image = bytearray()
+    for name, data in files:
+        image += data + bytes(-len(data) % 16)
+    if len(image) > SIZE:
+        sys.exit(f"mkrom: the files come to {len(image):,} bytes, and the ROM holds {SIZE:,}")
+    image += bytes(SIZE - len(image))
+    if [(name, size) for name, _, size in entries(image)] != [(n, len(d)) for n, d in files]:
+        sys.exit("mkrom: the image's directory doesn't read back as written")
+    options.output.write_bytes(image)
+    print(f"{options.output}: {len(files)} files, {sum(len(d) for _, d in files):,} bytes of {SIZE:,}")
+
+
+if __name__ == "__main__":
+    main()

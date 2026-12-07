@@ -169,6 +169,11 @@ written is a question of its own.
 vector, both on a console, and the IOP's restart, seen in the emulator and not yet watched
 on a console. Milestone 0 is done but for that.
 
+**Milestone 1 has its first step** (2026-12-07): `make` builds the image, and Project
+Emotion's emulator boots it to the EE's kernel's first line with no ROM of Sony's. The image
+is the emulator's form alone so far: its reset takes memory and the caches as fit to use,
+which an emulator's are.
+
 **Milestones 0 to 2 are agreed.** They are a BIOS for measurement, useful if nothing follows,
 and the emulator comes before the console because a try there takes seconds and can't hang
 anything. For them the core stays as small as the probes need: the modern part isn't

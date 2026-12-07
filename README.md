@@ -16,11 +16,35 @@ same documented state. It's meant to do three things, in this order:
 Like Project Emotion, it's documentation first: what Sony's BIOS does, asked of a real
 console and written down, and then a BIOS that does what the pages say.
 
-**Nothing of the BIOS is built yet.** This repository holds the design, which is
-[docs/design.md](docs/design.md): what's agreed and what's open, and the first measurement,
-[docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of Sony's
-BIOS, which is the extent of what Tabula has to answer. What's found on the way is in
-[docs/discoveries.md](docs/discoveries.md).
+**The BIOS is at its first line.** The image builds, in the format Sony's ROMs use, and
+Project Emotion's emulator boots it with nothing of Sony's: its reset code tells the two
+processors apart, loads the EE's kernel from the image's directory, and the kernel says that
+it's up. It does nothing else yet.
+
+- [docs/design.md](docs/design.md): what's agreed and what's open.
+- [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of
+  Sony's BIOS, which is the extent of what Tabula has to answer.
+- [docs/discoveries.md](docs/discoveries.md): what's found on the way.
+
+## Building
+
+`make` builds `build/tabula.bin`, the 4 MB image. It needs Docker, for the ps2dev toolchain's
+container (`scripts/ps2dev`), which supplies the compiler and the linker and nothing else,
+and Python, for `tools/mkrom`, which packs the image and documents its format.
+
+`make check` boots the image in Project Emotion's emulator, taken to be built in
+`../project-emotion` (`EMOTION=<folder>` says otherwise), and passes when the kernel's first
+line comes:
+
+    [info] console: tabula: the EE's kernel is up
+
+| Folder | What's in it |
+|---|---|
+| `rom/` | The reset: the first instructions either processor runs, and the loading of the kernel |
+| `ee/` | The EE's kernel |
+| `tools/` | `mkrom`, which packs a ROM image and lists one |
+| `scripts/` | `census`, which writes the census, and `ps2dev`, the toolchain's container |
+| `experiments/` | One-off measurements, by date, each with what a console answered |
 
 ## Relatives
 
