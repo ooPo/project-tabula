@@ -28,7 +28,7 @@ it's up. It does nothing else yet.
 - [docs/ee-kernel/](docs/ee-kernel/): what Sony's kernel does, a page for each family of
   calls, each asked of a console by a probe and kept as a record. So far:
   [semaphores](docs/ee-kernel/semaphores.md), [threads](docs/ee-kernel/threads.md),
-  [interrupt handlers](docs/ee-kernel/interrupts.md),
+  [interrupt and DMA handlers](docs/ee-kernel/interrupts.md),
   [SetSyscall](docs/ee-kernel/setsyscall.md) and
   [what a started program finds](docs/ee-kernel/start.md).
 

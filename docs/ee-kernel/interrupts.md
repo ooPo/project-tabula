@@ -42,6 +42,25 @@ missed exactly the one call. Returning 0 lets them run.
 semaphore that a handler's iSignalSema signalled on its third call found three calls made
 when it woke, not four.
 
+## The DMA channels' handlers
+
+*Measured, 2026-12-07,* the same way, by `probes/dmac.c` with channel 9, which copies from
+memory to the scratchpad: 27 answers in `tests/results/dmac.txt`, and the emulator gives all
+27. The calls: AddDmacHandler 0x12, RemoveDmacHandler 0x13, EnableDmac 0x16, DisableDmac
+0x17.
+
+**They answer as the interrupts' calls do** in everything asked of both: what add, remove,
+enable and disable return, the order of handlers added with 0 and with -1, a return of -1
+stopping the handlers after it, and the Status bits a handler sees. What's the channels'
+own:
+
+- A handler is called once for a transfer's end, with the channel's number in `$a0`.
+- **The kernel clears the channel's bit in D_STAT before the handler runs:** the handler
+  read it as 0, and it was 0 afterwards.
+- **A transfer that ends while its channel is disabled isn't lost.** The copy is made, no
+  handler is called, and the channel's bit stays set in D_STAT. When the channel is
+  enabled, the handler is called then, once, and the bit is cleared.
+
 ## What Tabula does
 
 Nothing yet.
@@ -51,7 +70,7 @@ Nothing yet.
 - A handler's other return values, and what the kernel does to the interrupt's cause bit
   around the handlers.
 - AddIntcHandler2's fourth argument, and what `$gp` a handler runs with.
-- Handlers for the other interrupts, the timers first, and the DMA channels' handlers
-  (AddDmacHandler and its kin), which every program here uses.
+- Handlers for the other interrupts, the timers first.
+- Whether an interrupt that comes while it's disabled is kept as a DMA channel's end is.
 - What's between a handler's return and the woken thread: whether a thread of higher
   priority made ready this way runs before the interrupted one goes on.

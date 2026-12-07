@@ -1,0 +1,29 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+dmac: add-returns-an-id 1
+dmac: enable-returns-as-started 1
+dmac: enable-again-returns 0
+dmac: transfer-arrived 1
+dmac: transfer-count-left 0
+dmac: transfer-still-started 0
+dmac: handler-calls 1
+dmac: handler-a0 9
+dmac: handler-status-mode-bits 65552
+dmac: handler-saw-the-channel's-bit-in-stat 0
+dmac: the-channel's-bit-in-stat-afterwards 0
+dmac: add-second-minus-first 1
+dmac: added-with-0-order 21
+dmac: calls-of-the-later-handler-when-one-returned-minus-1 0
+dmac: remove-returns-as-started 1
+dmac: remove-again-returns -1
+dmac: added-with-minus-1-order 12
+dmac: disable-returns 1
+dmac: disable-again-returns 0
+dmac: disabled-transfer-arrived 1
+dmac: calls-while-disabled 0
+dmac: the-channel's-bit-in-stat-while-disabled 1
+dmac: enable-after-disable-returns 1
+dmac: calls-for-the-ended-transfer-once-enabled 1
+dmac: the-channel's-bit-in-stat-once-enabled 0
+dmac: remove-with-one-more-left-returns-more-by 1
+dmac: remove-never-added-returns -1
+dmac: finished, 27 answers
