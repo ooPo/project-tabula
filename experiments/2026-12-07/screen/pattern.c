@@ -3,19 +3,24 @@
 // left as many white squares as the number of the stage being shown. Behind it the display's
 // background is blue, so the picture's edge shows against it.
 //
-// The stages go round for ever, eight seconds each:
+// The stages go round for ever, eight seconds each. The first round of them, 2026-12-07, had
+// Tabula's numbers without SMODE1's GCONT, and a screen on a component cable lost the signal
+// for every stage but Sony's own and the one with GCONT: so all have it now.
 //   1  Sony's kernel's SetGsCrt, NTSC interlaced: what to compare with
 //   2  Tabula's numbers for the same, written to the GS's registers by this program
-//   3  stage 2 with SMODE1's GCONT set
-//   4  Sony's kernel's SetGsCrt, NTSC not interlaced
-//   5  Tabula's numbers for the same
-//   6  stage 2 with 32 clock ticks moved from the line's back porch to its front porch
-//   7  stage 2 with 12 lines moved from the frame's back porch to its front porch
+//   3  Sony's kernel's SetGsCrt, NTSC not interlaced
+//   4  Tabula's numbers for the same
+//   5  stage 2 with 32 clock ticks moved from the line's back porch to its front porch
+//   6  stage 2 with 12 lines moved from the frame's back porch to its front porch
+//   7  stage 1 after the kernel's configuration is given the other video output (bit 3 of
+//      what SetOsdConfigParam takes; the kernel's copy alone, put back for the next round):
+//      whether that's where the kernel has GCONT from
 //
 // It writes the GS's sync registers itself, which could stop a console or lose a screen's
 // picture: run with a hand near the reset button.
 
 #include <kernel.h>
+#include <osd_config.h>
 #include <stdio.h>
 #include <tamtypes.h>
 
@@ -118,22 +123,31 @@ static void hold(int seconds) {
 
 int main(void) {
     int stage;
+    ConfigParam config, other;
+    GetOsdConfigParam(&config);
+    other = config;
+    other.videoOutput ^= 1;
+    {
+        u32 word;
+        __builtin_memcpy(&word, &config, sizeof(word));
+        printf("screen: configuration %08x\n", word);
+    }
     CSR = 0x200; // Resets the GS
     IMR = 0xFF00;
     for (;;) {
         for (stage = 1; stage <= STAGES; ++stage) {
             printf("screen: stage %d\n", stage);
             switch (stage) {
-            case 1: SetGsCrt(1, 2, 0); break;
-            case 2: tabula(1, 0, 0, 0); break;
-            case 3: tabula(1, 1, 0, 0); break;
-            case 4: SetGsCrt(0, 2, 0); break;
-            case 5: tabula(0, 0, 0, 0); break;
-            case 6: tabula(1, 0, 32, 0); break;
-            case 7: tabula(1, 0, 0, 12); break;
+            case 1: SetOsdConfigParam(&config); SetGsCrt(1, 2, 0); break;
+            case 2: tabula(1, 1, 0, 0); break;
+            case 3: SetGsCrt(0, 2, 0); break;
+            case 4: tabula(0, 1, 0, 0); break;
+            case 5: tabula(1, 1, 32, 0); break;
+            case 6: tabula(1, 1, 0, 12); break;
+            case 7: SetOsdConfigParam(&other); SetGsCrt(1, 2, 0); break;
             }
             draw(stage);
-            show(stage == 4 || stage == 5 ? 224 : 448);
+            show(stage == 3 || stage == 4 ? 224 : 448);
             hold(SECONDS);
         }
     }

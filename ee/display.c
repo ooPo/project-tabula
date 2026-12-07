@@ -5,6 +5,7 @@
 //   standard  worked out from the television standard and the GS's 54 MHz clock
 //   PS2SDK    PS2SDK's public table for the register (ee/graph/src/graph_mode.c)
 //   measured  counted on a console by probes/display.c
+//   screen    seen on a screen, from a console (experiments/2026-12-07/screen)
 //   watched   none of those settle it: it's what Sony's kernel was seen to leave in the
 //             register in an emulator (experiments/2026-12-07/gscrt)
 
@@ -51,8 +52,11 @@ static const struct Television televisions[2] = {
 
 // SMODE1's other bits, all PS2SDK: PRST (bit 16) and SINT (17) hold the clock while it's set;
 // CLKSEL (30) 1, NVCK (32), SLCK2 (33), VCKSEL (34) 1.
-enum { PRST = 1u << 16, SINT = 1u << 17 };
-#define SMODE1_REST ((1ull << 30) | (1ull << 32) | (1ull << 33) | (1ull << 34))
+// GCONT (25) is screen: without it an SCPH-30001's component cable carried no picture a
+// scaler could lock to, and with it the picture and its timing were those of that console's
+// own kernel. The later kernel that was watched leaves it clear.
+enum { PRST = 1u << 16, SINT = 1u << 17, GCONT = 1u << 25 };
+#define SMODE1_REST (GCONT | (1ull << 30) | (1ull << 32) | (1ull << 33) | (1ull << 34))
 
 // Other displays than the two televisions aren't there yet: the call does nothing for them.
 // A display that isn't interlaced has no fields or frames to choose, and the choice isn't kept.
