@@ -295,17 +295,90 @@ static s64 resume_thread(u64 id) {
 
 // --- What a program's start-up code asks
 
-// Gives the first thread its stack and returns where its stack pointer starts. A stack
-// address of -1 asks for one that ends 4 KB under the top of memory.
+// The arguments ExecPS2 was given, kept until the new program's start-up code asks for them.
+enum { ARGUMENTS = 16, ARGUMENT_TEXT = 256 };
+static u32 argument_count;
+static char argument_text[ARGUMENT_TEXT];
+
+// What InitMainThread fills in for the start-up code: PS2SDK's start-up code reads it so.
+struct Arguments {
+    s32 count;
+    u32 text[ARGUMENTS];
+    char kept[ARGUMENT_TEXT];
+};
+
+static void give_arguments(struct Arguments* to) {
+    u32 at = 0;
+    to->count = (s32)argument_count;
+    for (u32 i = 0; i < argument_count; ++i) {
+        to->text[i] = (u32)&to->kept[at];
+        do {
+            to->kept[at] = argument_text[at];
+        } while (argument_text[at++] != 0);
+    }
+}
+
+// Starts another program in place of the one that asks: ExecPS2(where it starts, its gp, the
+// count of its arguments, the arguments). The thread that asks goes on as the new program's
+// first, its registers as they were but for where it runs and its gp; every other thread,
+// every semaphore and every handler goes. docs/ee-kernel/exec.md has what was seen of Sony's.
+static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
+    const u32* given = (const u32*)(u32)arguments;
+    u32 at = 0;
+    argument_count = 0;
+    for (u32 i = 0; i < (u32)count && i < ARGUMENTS && given; ++i) {
+        const char* text = (const char*)given[i];
+        u32 length = 0;
+        while (text[length] != 0) {
+            ++length;
+        }
+        if (at + length + 1 > ARGUMENT_TEXT) {
+            break;
+        }
+        for (u32 letter = 0; letter <= length; ++letter) {
+            argument_text[at++] = text[letter];
+        }
+        ++argument_count;
+    }
+
+    free_first = free_count = 0;
+    for (s32 id = 1; id < THREADS; ++id) {
+        if (id != current) {
+            threads[id].status = 0;
+            free_id(id);
+        }
+    }
+    reset_semas();
+    reset_handlers();
+
+    struct Thread* thread = &threads[current];
+    thread->function = (u32)entry;
+    thread->gp = (u32)gp;
+    thread->initial_priority = 0;
+    thread->priority = 1;
+    thread->wakeups = 0;
+    thread->context.epc = (u32)entry;
+    thread->context.gpr[28].lo = (u32)gp;
+    thread->context.status = STATUS_PROGRAM;
+    root = (u32)thread_return & 0x1FFFFFFF;
+    heap_end = 0;
+    return (s64)calling->gpr[2].lo;
+}
+
+// Gives the first thread its stack and its arguments, and returns where its stack pointer
+// starts. A stack address of -1 asks for one that ends 4 KB under the top of memory.
 static s64 init_main_thread(u64 gp, u64 stack, u64 stack_size, u64 arguments, u64 given_root) {
     struct Thread* thread = &threads[current];
-    (void)arguments;
+    if ((u32)arguments != 0) {
+        give_arguments((struct Arguments*)(u32)arguments);
+    }
     thread->gp = (u32)gp;
     thread->stack_size = (u32)stack_size;
     thread->stack = (u32)stack == 0xFFFFFFFF ? MEMORY_SIZE - 0x1000 - (u32)stack_size : (u32)stack;
     root = (u32)given_root;
-    // Where in the stack a console's kernel starts it wasn't asked.
-    return (s64)((thread->stack + thread->stack_size - 16) & ~15u);
+    // 0x2A0 under its top: with that, a program's stack pointer deep in its first run is
+    // where Sony's kernel had it (docs/ee-kernel/exec.md).
+    return (s64)(thread->stack + thread->stack_size - 0x2A0);
 }
 
 // The heap runs from where the program says to the first thread's stack, or for as long as
@@ -320,6 +393,7 @@ static s64 end_of_heap(void) {
 }
 
 void set_thread_calls(void) {
+    system_calls[0x07] = CALL(exec);
     system_calls[0x20] = CALL(create_thread);
     system_calls[0x21] = CALL(delete_thread);
     system_calls[0x22] = CALL(start_thread);
@@ -353,6 +427,7 @@ void set_threads(u32 entry) {
     first->stack = MEMORY_SIZE - 0x1000 - 0x1000; // Until InitMainThread says
     first->stack_size = 0x1000;
     set_context(first, 0);
+    first->context.status = STATUS_PROGRAM;
     first->status = RUNNING;
     first->initial_priority = 0;
     first->priority = 1;

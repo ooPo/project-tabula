@@ -149,6 +149,12 @@ static s64 refer_sema(u64 id, u64 to) {
     return (s32)id;
 }
 
+void reset_semas(void) {
+    for (s32 id = 0; id < SEMAS; ++id) {
+        semas[id].used = 0;
+    }
+}
+
 void set_sema_calls(void) {
     system_calls[0x40] = CALL(create_sema);
     system_calls[0x41] = CALL(delete_sema);

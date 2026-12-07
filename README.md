@@ -19,9 +19,9 @@ console and written down, and then a BIOS that does what the pages say.
 **The EE's kernel runs its first programs.** The image builds, in the format Sony's ROMs
 use, and Project Emotion's emulator boots it with nothing of Sony's: the reset loads the
 EE's kernel, and the kernel loads the program packed into the image and runs it in user
-mode, with threads, semaphores, interrupt and DMA handlers and SetSyscall. Eight probes that
-a console's kernel answered get the same answers from Tabula's. There's no IOP, no files,
-no display and no way to start a second program yet, and it has run on no console.
+mode, with threads, semaphores, interrupt and DMA handlers and SetSyscall. Nine probes that
+Sony's kernel answered, eight of them on a console, get the same answers from Tabula's.
+There's no IOP, no files and no display yet, and it has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of
@@ -31,7 +31,7 @@ no display and no way to start a second program yet, and it has run on no consol
   calls, each asked of a console by a probe and kept as a record. So far:
   [semaphores](docs/ee-kernel/semaphores.md), [threads](docs/ee-kernel/threads.md),
   [interrupt and DMA handlers](docs/ee-kernel/interrupts.md),
-  [SetSyscall](docs/ee-kernel/setsyscall.md) and
+  [SetSyscall](docs/ee-kernel/setsyscall.md), [ExecPS2](docs/ee-kernel/exec.md) and
   [what a started program finds](docs/ee-kernel/start.md).
 
 ## Building

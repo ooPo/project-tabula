@@ -24,6 +24,9 @@
 // A thread's: the three coprocessors, EDI and EIE, the interrupts' two lines and the timer's,
 // user mode, and EXL as it is until the `eret` that starts the thread
 #define STATUS_THREAD 0x70030C13
+// A program's first instructions run with EIE clear, so with interrupts off, until its
+// start-up code turns them on
+#define STATUS_PROGRAM 0x70020C13
 // The kernel's own: the same with interrupts off, in kernel mode
 #define STATUS_KERNEL 0x70030C00
 // A handler's: user mode with interrupts off, and EXL until the `eret` that starts it
@@ -128,6 +131,10 @@ void set_threads(u32 entry);
 void schedule(void);
 void make_ready(struct Thread* thread);
 void set_thread_calls(void);
+
+// --- What ExecPS2 puts back as it was at the start
+void reset_semas(void);
+void reset_handlers(void);
 
 // --- sema.c
 void set_sema_calls(void);

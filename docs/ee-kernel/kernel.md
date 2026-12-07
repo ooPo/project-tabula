@@ -4,9 +4,10 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-07:** the eight probes with a record (semaphores, threads three times, interrupt
+**State, 2026-12-07:** the nine probes with a record (semaphores, threads three times, interrupt
 handlers, DMA handlers, SetSyscall, what a started program finds) get from Tabula's kernel
-every answer the SCPH-30001's kernel gave, but the numbers that depend on what ran before
+every answer Sony's kernel gave (the SCPH-30001's, and for ExecPS2 BIOS 1.60's in the
+emulator), but the numbers that depend on what ran before
 the probe. `make test` runs them. It's the emulator's form of the image only, and it runs
 one program, the one packed into the image.
 
@@ -19,7 +20,8 @@ one program, the one packed into the image.
    and starts it as thread 1, in user mode. Thread 0 is the kernel's own, which runs when
    nothing else can.
 
-There's no ExecPS2 or LoadExecPS2 yet, no IOP, and so no files: a probe built for it prints
+ExecPS2 starts another program that's already in memory ([exec.md](exec.md)). There's no
+LoadExecPS2 yet, no IOP, and so no files: a probe built for it prints
 by the EE's serial port (`build/probes/serial`), and leaves out PS2SDK's file and clock
 set-up, which would wait for ever on an IOP that never answers.
 
@@ -55,7 +57,6 @@ Each of these is something a console wasn't asked, where the kernel had to do so
 - **What user mode can reach.** All 32 MB at its own address, the registers at 0x10000000,
   0x11000000 and 0x12000000 uncached, the scratchpad at 0x70000000. Sony's kernel keeps the
   bottom of memory from programs; this doesn't yet.
-- **What InitMainThread returns:** 16 bytes under the first thread's stack's top.
 - **Handler numbers** are given round from the last one given.
 - **A handler added with another handler's number** goes before that one.
 - **Which calls let another thread take over:** those that make a thread ready, end one,
@@ -71,6 +72,6 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 ## Not there yet
 
-ExecPS2 and LoadExecPS2, the SIF calls, SetGsCrt and the rest of the display's calls, the
+LoadExecPS2, the SIF calls, SetGsCrt and the rest of the display's calls, the
 alarms, RotateThreadReadyQueue and ReleaseWaitThread, the TLB's calls, and everything a
 console needs that an emulator doesn't: the caches, the memory controller, and the IOP.

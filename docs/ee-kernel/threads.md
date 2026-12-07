@@ -134,5 +134,4 @@ without a console's answer.
 - How many wakeups are kept at most.
 - Which calls are the ones after which another thread may take over. Tabula's kernel has
   it as those that make a thread ready, end one, make one wait or change a priority.
-- What InitMainThread returns as the first thread's stack pointer.
 - Priorities out of range, and a stack too small or misaligned.

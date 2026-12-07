@@ -1,0 +1,30 @@
+# Project Emotion's emulator, SCPH-39001_BIOS_V7_USA_160.BIN
+exec: exec-returned 0
+exec: entry-status 1879182353
+exec: entry-a0-is-where-it-starts 1
+exec: entry-a1-is-the-gp-given 1
+exec: entry-a2-is-the-count-given 1
+exec: entry-a3-is-the-arguments-given 1
+exec: entry-gp-as-given 1
+exec: entry-sp-under-memory's-top-as-started 4960
+exec: entry-sp-is-zero 0
+exec: entry-sp-is-the-caller's 1
+exec: entry-ra-is-zero 0
+exec: entry-ra-in-the-program 1
+exec: entry-ra-is-where-it-starts 0
+exec: entry-ra-is-what-the-start-up-code-gave 0
+exec: main-count 2
+exec: main-first-argument-reads-as-given 1
+exec: main-second-argument-reads-as-given 1
+exec: main-first-argument-is-the-one-given 0
+exec: thread-is-the-same-number 1
+exec: priority-before-exec 64
+exec: priority-after 1
+exec: first-priority-after 0
+exec: wakeups-after 0
+exec: old-dormant-thread-status 0
+exec: old-ready-thread-status 0
+exec: old-sema-refer-returns-its-number 0
+exec: new-sema-minus-old 0
+exec: old-handler-still-called 0
+exec: finished, 28 answers

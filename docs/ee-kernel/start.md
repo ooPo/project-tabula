@@ -41,7 +41,7 @@ of the image takes the caches as fit to use.
 
 ## Open
 
-- The start-up code's own calls: InitMainThread (0x3C) and InitHeap (0x3D), what they
-  return for the arguments the start-up code gives. What they leave is above.
+- What InitHeap (0x3D) returns. InitMainThread (0x3C) returns 0x2A0 under the stack's
+  top and fills in the program's arguments ([exec.md](exec.md)).
 - The settings' word on a console set to something other than what this one is.
 - FlushCache's other arguments.

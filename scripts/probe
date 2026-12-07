@@ -35,6 +35,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "tests/results"
 SECONDS = 5  # Of the EE's time in the emulator, which is far more than a probe takes
 LOADER_DEPENDENT = ("-id", "-made", "-as-started")
+# Probes that can only print by the EE's serial port, since they end what the IOP's printing
+# stands on. A console as sold shows nothing of that port, so these have no console's record
+# yet: theirs is Sony's kernel run in the emulator, and says so on its first line.
+SERIAL_ONLY = {"exec"}
 
 
 def in_emulator(name, emotion):
@@ -42,11 +46,17 @@ def in_emulator(name, emotion):
     emulator = emotion / "build/release/src/ps2emu"
     if not images or not emulator.exists():
         sys.exit(f"probe: no emulator or no BIOS in {emotion}")
-    run = subprocess.run([emulator, "--bios", images[0], "--software-gs", "--elf",
-                          ROOT / f"build/probes/{name}.elf", str(SECONDS * 294_912_000)],
+    serial = name in SERIAL_ONLY
+    if serial:
+        subprocess.run(["make", "-s", "-C", ROOT, f"build/probes/serial/{name}.elf"], check=True)
+    program = ROOT / (f"build/probes/serial/{name}.elf" if serial else f"build/probes/{name}.elf")
+    seconds = 25 if serial else SECONDS
+    run = subprocess.run([emulator, "--bios", images[0], "--software-gs", "--elf", program,
+                          str(seconds * 294_912_000)],
                          capture_output=True, text=True, errors="replace", cwd=emotion)
-    lines = [line.split("iop console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines()
-             if f"iop console: {name}: " in line]
+    tag = "] console: " if serial else "iop console: "
+    lines = [line.split(tag, 1)[1] for line in (run.stdout + run.stderr).splitlines()
+             if f"{tag}{name}: " in line]
     return f"Project Emotion's emulator, {images[0].name}", lines
 
 
@@ -97,10 +107,15 @@ def main():
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp")
     options = parser.parse_args()
-    if not options.tabula and not (ROOT / f"build/probes/{options.name}.elf").exists():
+    if not options.tabula and options.name not in SERIAL_ONLY \
+            and not (ROOT / f"build/probes/{options.name}.elf").exists():
         sys.exit(f"probe: build/probes/{options.name}.elf isn't built: make probes")
-    if options.record and not options.console:
+    if options.record and not options.console and options.name not in SERIAL_ONLY:
         sys.exit("probe: the record is a console's: --record goes with --console")
+    if options.console and options.name in SERIAL_ONLY:
+        sys.exit(f"probe: {options.name} prints by the serial port, which a console doesn't show")
+    if options.tabula and options.record:
+        sys.exit("probe: Tabula's answers are held to the record, never made it")
 
     where, lines = (on_console(options.name, options.console, options.ps2mcp) if options.console
                     else on_tabula(options.name, options.emotion) if options.tabula

@@ -163,11 +163,23 @@ void interrupts(u32 cause) {
     }
 }
 
-void set_interrupt_calls(void) {
-    // The DMA controller is on, which a transfer needs. What else a console's kernel leaves
-    // in the controller's registers wasn't asked.
+// No handlers, every interrupt and channel disabled and none waiting, the DMA controller on.
+void reset_handlers(void) {
+    for (s32 id = 0; id < HANDLERS; ++id) {
+        handlers[id].used = 0;
+    }
+    for (u32 line = 0; line < LINES; ++line) {
+        chains[INTC][line].count = chains[DMAC][line].count = 0;
+    }
+    I_MASK = I_MASK; // Writing a mask's bits turns them over: off
+    I_STAT = I_STAT; // Writing what's waiting clears it
+    const u32 state = D_STAT;
+    D_STAT = state;
     *(volatile u32*)0xB000E000 = 1;
+}
 
+void set_interrupt_calls(void) {
+    reset_handlers();
     system_calls[0x10] = CALL(add_intc);
     system_calls[0x11] = CALL(remove_intc);
     system_calls[0x12] = CALL(add_dmac);
