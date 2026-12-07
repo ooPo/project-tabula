@@ -16,4 +16,6 @@ start: get-osd-config-returns-as-started 0
 start: get-osd-config-wrote 1
 start: get-osd-config-word-as-started 0
 start: gs-get-imr-as-started 65280
-start: finished, 17 answers
+start: gs-put-imr-returns-the-mask-there-was 1
+start: gs-get-imr-after-put-is-the-same 1
+start: finished, 19 answers

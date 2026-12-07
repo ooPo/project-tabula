@@ -4,8 +4,8 @@ What Sony's kernel tells a program about its memory and its first thread once PS
 start-up code has run, asked with calls that change nothing. Nothing is built for these yet.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/start.c`, whose
-17 answers are the record in `tests/results/start.txt`. Project Emotion's emulator running
-BIOS 1.60 gives the same 16; the other is the GS's interrupt mask as the loader left it.
+19 answers are the record in `tests/results/start.txt`. Project Emotion's emulator running
+BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader left it.
 `scripts/probe start` runs it again.
 
 ## What was found
@@ -19,11 +19,23 @@ BIOS 1.60 gives the same 16; the other is the GS's interrupt mask as the loader 
   ([discoveries.md](../discoveries.md)).
 - GetOsdConfigParam (0x4B) returns 0 and writes the settings' word, which was 0 on this
   console and in the emulator.
+- **GsPutIMR (0x71) returns the mask there was,** which is what GsGetIMR (0x70) returns:
+  0xFF00 under ps2mcp. Only putting back the mask it had was asked.
+
+## The registers at a program's first instruction
+
+`probes/entry.c` starts ahead of PS2SDK's start-up code and keeps all the registers, which
+are in `tests/results/entry.txt` as the console had them. **They're the loader's leftovers,
+and a PS2SDK program needs none of them.** Under ps2mcp's loader `$gp` was 0, `$sp` the
+loader's own stack and `$ra` an address in the loader. As Project Emotion's emulator starts
+a file under BIOS 1.60 every one of them differs, and the same programs run from both. So
+there's no table of start values for Tabula to match for these programs: what a program
+gets, it gets from the start-up code's own calls. What ExecPS2 hands a program, `$a0` and
+`$a1` for its arguments and `$gp` and `$sp` as asked, is for when Tabula has ExecPS2.
 
 ## Open
 
 - The start-up code's own calls: InitMainThread (0x3C) and InitHeap (0x3D), what they
-  return and what they set, and what a program's registers hold at its first instruction.
-  This is the start-state table of [design.md](../design.md).
+  return for the arguments the start-up code gives. What they leave is above.
 - The settings' word on a console set to something other than what this one is.
 - FlushCache's other arguments.

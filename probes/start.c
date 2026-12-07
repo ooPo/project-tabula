@@ -10,7 +10,7 @@
 
 enum {
     K_GetThreadId = 0x2F, K_ReferThreadStatus = 0x30, K_EndOfHeap = 0x3E,
-    K_GetOsdConfigParam = 0x4B, K_FlushCache = 0x64, K_GsGetIMR = 0x70, K_GetMemorySize = 0x7F,
+    K_GetOsdConfigParam = 0x4B, K_FlushCache = 0x64, K_GsGetIMR = 0x70, K_GsPutIMR = 0x71, K_GetMemorySize = 0x7F,
 };
 
 extern u8 _end[];
@@ -45,7 +45,13 @@ int main(void) {
     note("get-osd-config-returns-as-started", SYS1(K_GetOsdConfigParam, &config));
     note("get-osd-config-wrote", config != 0xFFFFFFFF);
     note("get-osd-config-word-as-started", (s32)config);
-    note("gs-get-imr-as-started", SYS0(K_GsGetIMR));
+    {
+        const s32 mask = SYS0(K_GsGetIMR);
+        note("gs-get-imr-as-started", mask);
+        // Putting the mask it has changes nothing
+        note("gs-put-imr-returns-the-mask-there-was", SYS1(K_GsPutIMR, mask) == mask);
+        note("gs-get-imr-after-put-is-the-same", SYS0(K_GsGetIMR) == mask);
+    }
 
     report("start");
     for (;;) {

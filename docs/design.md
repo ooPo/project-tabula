@@ -177,7 +177,7 @@ which an emulator's are.
 The specification has its first pages (2026-12-07):
 [semaphores](ee-kernel/semaphores.md), [threads](ee-kernel/threads.md),
 [interrupt handlers](ee-kernel/interrupts.md), [SetSyscall](ee-kernel/setsyscall.md) and
-[what a started program finds](ee-kernel/start.md), 253 answers from a console, kept in `tests/results` and
+[what a started program finds](ee-kernel/start.md), 285 answers from a console, kept in `tests/results` and
 run again by `scripts/probe`. The 34 system calls the probes make come first
 ([census.md](census.md)), a family at a time.
 

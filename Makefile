@@ -44,16 +44,18 @@ clean:
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.
+# The entry probe starts at its own first instruction, ahead of PS2SDK's.
+EXTRA_entry := -Wl,-e,probe_entry
 PROBES := $(patsubst probes/%.c,build/probes/%.elf,$(wildcard probes/*.c))
 probes: $(PROBES)
 build/probes/%.elf: probes/%.c probes/probe.h
 	@mkdir -p build/probes
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
-	    -Wl,-zmax-page-size=128 $< -o $@ -lkernel"
+	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
 build/probes/trace/%.elf: probes/%.c probes/probe.h
 	@mkdir -p build/probes/trace
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_TRACE -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
-	    -Wl,-zmax-page-size=128 $< -o $@ -lkernel"
+	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
 .PHONY: probes

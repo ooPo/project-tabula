@@ -1,0 +1,32 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+entry: at-as-started 0x0000000000000004
+entry: v0-as-started 0x0000000000000001
+entry: v1-as-started 0x0000000000000001
+entry: a0-as-started 0x0000000001a061c8
+entry: a1-as-started 0x0000000001a864f0
+entry: a2-as-started 0x0000000000000001
+entry: a3-as-started 0xffffffff80075404
+entry: t0-as-started 0x0000000000000002
+entry: t1-as-started 0x0000000001a864f0
+entry: t2-as-started 0x0000000001a2c300
+entry: t3-as-started 0xffffffff80018e0c
+entry: t4-as-started 0x0000000000101168
+entry: t5-as-started 0xffffffff80018e14
+entry: t6-as-started 0xffffffff80018e14
+entry: t7-as-started 0x0000000001a05320
+entry: s0-as-started 0x0000000001a061c8
+entry: s1-as-started 0x0000000001a864f0
+entry: s2-as-started 0x0000000000000001
+entry: s3-as-started 0xffffffff80075404
+entry: s4-as-started 0x0000000000000001
+entry: s5-as-started 0x0000000000000001
+entry: s6-as-started 0x0000000000000001
+entry: s7-as-started 0x0000000001ffeb50
+entry: t8-as-started 0x0000000000000041
+entry: t9-as-started 0x0000000000019600
+entry: k1-as-started 0x0000000000000000
+entry: gp-as-started 0x0000000000000000
+entry: sp-as-started 0x0000000001bd2e00
+entry: fp-as-started 0x0000000000000004
+entry: ra-as-started 0x0000000001a061f0
+entry: finished, 30 answers
