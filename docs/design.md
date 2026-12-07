@@ -163,6 +163,10 @@ written is a question of its own.
 | 4 | Games, held to runs under Sony's BIOS by what they do; games on a console | Compatibility |
 | 5 | The improvements behind the old interfaces | |
 
+**Milestone 0's census is made** (2026-12-07): [census.md](census.md), written by
+`scripts/census` from counts Project Emotion's emulator makes. Its three measurements on a
+console are not: they're the first three of "Open", below.
+
 **Milestones 0 to 2 are agreed.** They are a BIOS for measurement, useful if nothing follows,
 and the emulator comes before the console because a try there takes seconds and can't hang
 anything. For them the core stays as small as the probes need: the modern part isn't
@@ -197,6 +201,24 @@ isn't known yet.
   one game's 10,200 interrupts a second at about 270 each. The eighth, at 37%, is a thread
   that spins on a semaphore. So faster system calls are worth little, and the effort belongs
   in the IOP's memory, file access and what games can't see.
+- **What the probes ask is small, and what games ask isn't** ([census.md](census.md),
+  2026-12-07, ten games and 83 probe programs under BIOS 1.60). The probes make 34 of the EE's
+  system calls, and games 73. On the IOP no probe brings more than a small module of its
+  own, which calls 7 libraries, and fifteen of the ROM's modules are seen at work for them:
+  the threads, the timers, DMA, the vertical blank, files and the ROM's, standard output, the
+  loader, SIF's RPC and its files, and for some the card, the pad's port and the disc. A
+  module is seen when it calls another, so one that only answers, as the interrupt manager
+  does, is at work too and isn't in that count. A game brings 20 to 38 modules of its own, which
+  between them call 480 exports of the ROM's libraries and of each other's. Milestone 1 is
+  the first list, and milestone 3 the second.
+- **Programs put handlers of their own under 15 system call numbers** with `SetSyscall`, the
+  same ones in nearly every game and every probe: 8, 84 to 91, 131, 252 to 255 and 300. They
+  come from the SDK's start-up code, so the kernel has to take them from the first program.
+- **Games ask the ROM for few files by name.** Every open of a file in `rom0:` that all ten
+  games show is one the BIOS's own programs make on the way to a game; the only other is
+  `rom0:SECRMAN`, in nine, and the probes' are `rom0:SIO2MAN`, `MCMAN` and `MCSERV`. The
+  census counts from the reset and can't yet tell the browser's opens from a game's, which
+  is worth separating before milestone 3.
 - **On BIOS 1.10, `LoadExecPS2` can't load from a memory card:** the loader restarts the IOP
   first, to a list with no card modules (ps2mcp, 2026-12-04).
 - **A program that returns from `main` under ps2link loses the console** until its button is

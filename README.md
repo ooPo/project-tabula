@@ -16,8 +16,10 @@ same documented state. It's meant to do three things, in this order:
 Like Project Emotion, it's documentation first: what Sony's BIOS does, asked of a real
 console and written down, and then a BIOS that does what the pages say.
 
-**Nothing is built yet.** This repository holds the design, which is
-[docs/design.md](docs/design.md): what's agreed and what's open.
+**Nothing of the BIOS is built yet.** This repository holds the design, which is
+[docs/design.md](docs/design.md): what's agreed and what's open, and the first measurement,
+[docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of Sony's
+BIOS, which is the extent of what Tabula has to answer.
 
 ## Relatives
 

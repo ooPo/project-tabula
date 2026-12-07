@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+"""Writes docs/census.md: what programs ask of Sony's BIOS, counted in Project Emotion's emulator.
+
+usage: census [--emotion <folder>] [--output <file>]
+
+Project Emotion's emulator, run with --usage, counts what a program asks of the hardware, and
+of the BIOS under the families this reads:
+
+  bios.syscall      an EE system call: its number as $v1 has it, and who made it
+  bios.set-syscall  a SetSyscall, by the number it replaces
+  bios.import       a call on the IOP through an import: the library, its version, the export's
+                    number, and a hash of everything the calling module imports
+  bios.open         an open on the IOP, by its device, and by its file if that's in the ROM
+
+Its scripts/usage makes the counts, a file for each stretch of each game and one for each probe
+program, in its build/usage: `scripts/usage games`, then `scripts/usage probes`, about half an
+hour. This adds them up by game and by probe and says what was asked, by how many.
+
+A module's import tables are the same in memory as in its file, so the hash tells a module in
+the ROM from one a program brought: the ROM's directory is read here, each file's import tables
+found and hashed the same way, and a call is the ROM's if its module's hash is among them. That
+reads the BIOS image Project Emotion is given, for its layout and its modules' imports alone.
+
+The names of system calls are PS2SDK's for the numbers, from memory, and may be wrong where the
+numbers aren't: the numbers are what was counted.
+"""
+
+import argparse
+import collections
+import datetime
+import pathlib
+import struct
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+SYSCALLS = {
+    1: "ResetEE", 2: "SetGsCrt", 4: "Exit", 5: "the interrupt path's return", 6: "LoadExecPS2",
+    7: "ExecPS2", 0x10: "AddIntcHandler", 0x11: "RemoveIntcHandler", 0x12: "AddDmacHandler",
+    0x13: "RemoveDmacHandler", 0x14: "EnableIntc", 0x15: "DisableIntc", 0x16: "EnableDmac",
+    0x17: "DisableDmac", 0x18: "SetAlarm", 0x19: "ReleaseAlarm", 0x1A: "iEnableIntc",
+    0x1B: "iDisableIntc", 0x1C: "iEnableDmac", 0x1D: "iDisableDmac", 0x1E: "iSetAlarm",
+    0x1F: "iReleaseAlarm", 0x20: "CreateThread", 0x21: "DeleteThread", 0x22: "StartThread",
+    0x23: "ExitThread", 0x24: "ExitDeleteThread", 0x25: "TerminateThread",
+    0x26: "iTerminateThread", 0x27: "DisableDispatchThread", 0x28: "EnableDispatchThread",
+    0x29: "ChangeThreadPriority", 0x2A: "iChangeThreadPriority", 0x2B: "RotateThreadReadyQueue",
+    0x2C: "iRotateThreadReadyQueue", 0x2D: "ReleaseWaitThread", 0x2E: "iReleaseWaitThread",
+    0x2F: "GetThreadId", 0x30: "ReferThreadStatus", 0x31: "iReferThreadStatus",
+    0x32: "SleepThread", 0x33: "WakeupThread", 0x34: "iWakeupThread", 0x35: "CancelWakeupThread",
+    0x36: "iCancelWakeupThread", 0x37: "SuspendThread", 0x38: "iSuspendThread",
+    0x39: "ResumeThread", 0x3A: "iResumeThread", 0x3B: "JoinThread", 0x3C: "InitMainThread",
+    0x3D: "InitHeap", 0x3E: "EndOfHeap", 0x40: "CreateSema", 0x41: "DeleteSema",
+    0x42: "SignalSema", 0x43: "iSignalSema", 0x44: "WaitSema", 0x45: "PollSema",
+    0x46: "iPollSema", 0x47: "ReferSemaStatus", 0x48: "iReferSemaStatus",
+    0x4A: "SetOsdConfigParam", 0x4B: "GetOsdConfigParam", 0x4C: "GetGsHParam",
+    0x4D: "GetGsVParam", 0x4E: "SetGsHParam", 0x4F: "SetGsVParam",
+    0x5C: "EnableIntcHandler", 0x5D: "DisableIntcHandler", 0x5E: "EnableDmacHandler",
+    0x5F: "DisableDmacHandler", 0x60: "KSeg0", 0x61: "EnableCache", 0x62: "DisableCache",
+    0x63: "GetCop0", 0x64: "FlushCache", 0x66: "CpuConfig", 0x67: "iGetCop0",
+    0x68: "iFlushCache", 0x6A: "iCpuConfig", 0x6B: "SifStopDma", 0x6C: "SetCPUTimerHandler",
+    0x6D: "SetCPUTimer", 0x6E: "SetOsdConfigParam2", 0x6F: "GetOsdConfigParam2",
+    0x70: "GsGetIMR", 0x71: "GsPutIMR", 0x73: "SetVSyncFlag", 0x74: "SetSyscall",
+    0x76: "SifDmaStat", 0x77: "SifSetDma", 0x78: "SifSetDChain", 0x79: "SifSetReg",
+    0x7A: "SifGetReg", 0x7B: "ExecOSD", 0x7C: "Deci2Call", 0x7D: "PSMode", 0x7E: "MachineType",
+    0x7F: "GetMemorySize",
+}
+CALLERS = {"program": "a program", "low": "the kernel's code under 1 MB", "kernel": "the kernel"}
+MASK = (1 << 64) - 1
+MAGIC = struct.pack("<II", 0x41E00000, 0)
+
+
+def rom_files(rom):
+    """The ROM's files, from its directory: (name, offset, size)."""
+    at = rom.find(b"RESET\0\0\0\0\0")
+    if at < 0:
+        sys.exit("census: no directory in the BIOS image")
+    files, offset = [], 0
+    while rom[at] != 0:
+        name = rom[at:at + 10].rstrip(b"\0").decode("latin1")
+        _, size = struct.unpack_from("<HI", rom, at + 10)
+        files.append((name, offset, size))
+        offset += (size + 15) & ~15
+        at += 16
+    return files
+
+
+def import_hashes(data):
+    """A hash for each run of import tables in a file, one table after another, as the
+    emulator makes it: each table's version and name, then its exports' numbers."""
+    starts = set()
+    at = data.find(MAGIC)
+    while at >= 0:
+        if at % 4 == 0:
+            starts.add(at)
+        at = data.find(MAGIC, at + 4)
+
+    def end_of(start):
+        at = start + 20
+        while at + 8 <= len(data) and data[at:at + 8] != bytes(8):
+            at += 8
+        return at
+
+    hashes, done = [], set()
+    for start in sorted(starts):
+        if start in done:
+            continue
+        value, at = 0xCBF29CE484222325, start
+        while at in starts:
+            done.add(at)
+            version, first, second = struct.unpack_from("<III", data, at + 8)
+            end = end_of(at)
+            numbers = [struct.unpack_from("<I", data, stub + 4)[0] & 0xFFFF
+                       for stub in range(at + 20, end, 8)]
+            for word in (version & 0xFFFF, first, second, *numbers):
+                value = ((value ^ word) * 0x100000001B3) & MASK
+            at = end + 8
+        hashes.append(f"{value:016x}")
+    return hashes
+
+
+def read(paths):
+    """Adds up census files: family to name to count."""
+    total = collections.defaultdict(collections.Counter)
+    for path in paths:
+        for line in path.read_text().splitlines():
+            family, name, count = line.split("\t")
+            if family.startswith("bios."):
+                total[family][name] += int(count)
+    return total
+
+
+def main():
+    parser = argparse.ArgumentParser(description="write docs/census.md")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--output", type=pathlib.Path, default=ROOT / "docs/census.md")
+    options = parser.parse_args()
+
+    usage = options.emotion / "build/usage"
+    games = {folder.name: read(sorted(folder.glob("*.tsv")))
+             for folder in sorted((usage / "games").iterdir()) if folder.is_dir()}
+    games = {name: census for name, census in games.items() if census}
+    probes = {path.stem: read([path]) for path in sorted((usage / "probes").glob("*.tsv"))}
+    probes = {name: census for name, census in probes.items() if census}
+    if not games or not probes:
+        sys.exit(f"census: no counts in {usage}: run Project Emotion's scripts/usage games and "
+                 "scripts/usage probes with an emulator that counts the bios families")
+
+    images = sorted((options.emotion / "bios").glob("*.BIN")) + \
+        sorted((options.emotion / "bios").glob("*.bin"))
+    if not images:
+        sys.exit(f"census: no BIOS image in {options.emotion / 'bios'}")
+    rom = images[0].read_bytes()
+    files = rom_files(rom)
+    in_rom = collections.defaultdict(list)  # A module's hash to the ROM's files with it
+    for name, offset, size in files:
+        for value in import_hashes(rom[offset:offset + size]):
+            in_rom[value].append(name)
+    version = next((rom[offset:offset + size].split(b"\0")[0].decode("latin1").strip()
+                    for name, offset, size in files if name == "ROMVER"), "unknown")
+
+    def users(family, name, runs):
+        return [run for run, census in runs.items() if census[family].get(name)]
+
+    def count(family, name, runs):
+        return sum(census[family].get(name, 0) for census in runs.values())
+
+    def every(family):
+        return sorted({name for runs in (games, probes) for census in runs.values()
+                       for name in census[family]})
+
+    def by(found, runs):
+        """How many of the runs, and which if they're few."""
+        if not found:
+            return "none"
+        if len(found) == len(runs):
+            return f"all {len(runs)}"
+        return f"{len(found)}: {', '.join(found)}" if len(found) <= 4 else str(len(found))
+
+    lines = [
+        "# Census", "",
+        f"Written by `scripts/census` on {datetime.date.today()}. Don't edit it by hand: run the "
+        "script again.", "",
+        "What programs ask of Sony's BIOS, counted in Project Emotion's emulator as it runs them "
+        f"under BIOS `{version}`: {len(games)} games ({', '.join(games)}), each from its boot "
+        f"through the scenes Project Emotion's recipes reach, and {len(probes)} of its probe "
+        "programs, each from when it starts. It's the extent of what Tabula has to answer, as "
+        "far as these programs show it, and nothing here says what any call does.", "",
+        "A game's count begins at the reset, so it holds what the BIOS's own programs ask on "
+        "the way to the game, the browser and the logo among them, and those count here as "
+        "programs: what all ten games show and no probe does may be theirs and not a game's. "
+        "A game not run here may ask for more, and so may a part of these games that wasn't "
+        "reached. The probes are counted as the emulator starts them, with no loader: on a "
+        "console they start under ps2link, which asks for more of its own.", "",
+    ]
+
+    # --- System calls
+    calls = collections.defaultdict(dict)  # (number, caller) to itself, by number
+    for name in every("bios.syscall"):
+        number, caller = name.split()
+        calls[int(number)][caller] = name
+    lines += [
+        "## The EE's system calls", "",
+        f"{len(calls)} numbers, as `$v1` holds them at the `syscall`: negative for the forms "
+        "made with interrupts off. The names are PS2SDK's for the numbers, from memory. A "
+        "caller is a program, the kernel itself, or the code the kernel keeps under the first "
+        "megabyte and runs in a program's place.", "",
+        "| Number | Name | Games | Probes | Calls | Made by |", "|---|---|---|---|---|---|",
+    ]
+    for number in sorted(calls, key=lambda n: (abs(n), n < 0)):
+        names = list(calls[number].values())
+        in_games = sorted({g for n in names for g in users("bios.syscall", n, games)})
+        in_probes = sorted({p for n in names for p in users("bios.syscall", n, probes)})
+        total = sum(count("bios.syscall", n, runs) for n in names for runs in (games, probes))
+        label = SYSCALLS.get(abs(number), "")
+        lines.append(f"| {number} (0x{abs(number):02X}) | {label} | {by(in_games, games)} | "
+                     f"{by(in_probes, probes)} | {total:,} | "
+                     f"{', '.join(CALLERS[c] for c in sorted(calls[number]))} |")
+    unnamed = sorted({abs(n) for n in calls if abs(n) not in SYSCALLS})
+    lines += ["", f"Of the {len(calls)}, {sum(any(users('bios.syscall', n, games) for n in calls[k].values()) for k in calls)} "
+              f"are made in a game and {sum(any(users('bios.syscall', n, probes) for n in calls[k].values()) for k in calls)} "
+              "in a probe." + (f" Without a name here: {', '.join(str(n) for n in unnamed)}." if unnamed else ""), ""]
+
+    replaced = collections.defaultdict(dict)
+    for name in every("bios.set-syscall"):
+        number, caller = name.split()
+        replaced[int(number)][caller] = name
+    lines += ["### The numbers SetSyscall replaces", ""]
+    if replaced:
+        lines += ["A program that calls SetSyscall puts a handler of its own under a number, "
+                  "and the kernel has to take it.", "",
+                  "| Number | Name | Games | Probes | Made by |", "|---|---|---|---|---|"]
+        for number in sorted(replaced, key=lambda n: (abs(n), n < 0)):
+            names = list(replaced[number].values())
+            in_games = sorted({g for n in names for g in users("bios.set-syscall", n, games)})
+            in_probes = sorted({p for n in names for p in users("bios.set-syscall", n, probes)})
+            lines.append(f"| {number} (0x{abs(number):02X}) | {SYSCALLS.get(abs(number), '')} | "
+                         f"{by(in_games, games)} | {by(in_probes, probes)} | "
+                         f"{', '.join(CALLERS[c] for c in sorted(replaced[number]))} |")
+    else:
+        lines.append("None was made.")
+    lines.append("")
+
+    # --- Imports
+    imports = [name.split() for name in every("bios.import")]  # library, version, number, hash
+    brought = [i for i in imports if i[3] not in in_rom]
+    roms = [i for i in imports if i[3] in in_rom]
+
+    def runs_of(entries, runs):
+        return sorted({run for entry in entries
+                       for run in users("bios.import", " ".join(entry), runs)})
+
+    lines += [
+        "## The IOP's exports that programs' own modules call", "",
+        "Calls through an import by a module that isn't one of the ROM's: these are the "
+        "exports a game's modules are linked against, which Tabula's core has to have for "
+        "them. By library and version, each export by its number, with how many of the games "
+        "call it in brackets: (0) is one that only probes call.", "",
+    ]
+    libraries = collections.defaultdict(lambda: collections.defaultdict(list))
+    for entry in brought:
+        libraries[(entry[0], entry[1])][int(entry[2])].append(entry)
+    if libraries:
+        lines += ["| Library | Version | Games | Probes | Exports called, with the games that call each |",
+                  "|---|---|---|---|---|"]
+        for (library, release), numbers in sorted(libraries.items()):
+            everything = [e for entries in numbers.values() for e in entries]
+            exports = ", ".join(f"{number} ({len(runs_of(entries, games))})"
+                                for number, entries in sorted(numbers.items()))
+            lines.append(f"| `{library}` | {release} | {by(runs_of(everything, games), games)} | "
+                         f"{by(runs_of(everything, probes), probes)} | {exports} |")
+        modules = collections.defaultdict(set)
+        for entry in brought:
+            for run in users("bios.import", " ".join(entry), games):
+                modules[run].add(entry[3])
+        lines += ["", f"{sum(len(numbers) for numbers in libraries.values())} exports of "
+                  f"{len(libraries)} libraries, counting each version. Modules of their own that made a call, by game: "
+                  + ", ".join(f"{game} {len(found)}" for game, found in sorted(modules.items()))
+                  + ". A library here that isn't in the ROM is one a game brought and its other "
+                  "modules call.", ""]
+    else:
+        lines += ["None: no module but the ROM's made a call.", ""]
+
+    lines += [
+        "## The ROM's modules that run", "",
+        "The ROM's own modules that made a call through an import, and so were at work, and "
+        "in how many of the runs. One that only answers calls and makes none isn't seen. A module with the same imports as another can't be told "
+        "from it and is listed with it. Tabula replaces these whole, so what they call of "
+        "each other isn't listed.", "",
+        "| Module | Games | Probes |", "|---|---|---|",
+    ]
+    ran = collections.defaultdict(list)
+    for entry in roms:
+        ran[" or ".join(f"`{name}`" for name in in_rom[entry[3]])].append(entry)
+    order = {name: index for index, (name, _, _) in enumerate(files)}
+    for module, entries in sorted(ran.items(), key=lambda m: order.get(m[0].split("`")[1], 0)):
+        lines.append(f"| {module} | {by(runs_of(entries, games), games)} | "
+                     f"{by(runs_of(entries, probes), probes)} |")
+    silent = [name for name, offset, size in files
+              if import_hashes(rom[offset:offset + size])
+              and not any(name in in_rom[e[3]] for e in roms)]
+    lines += ["", "Modules in the ROM that made none: " + (", ".join(f"`{n}`" for n in silent) or "none") + ".", ""]
+
+    # --- Opens
+    opens = every("bios.open")
+    in_the_rom = [name for name in opens if name.startswith("rom")]
+    lines += [
+        "## Files asked for by name", "",
+        "Opens on the IOP, which is where a program's opens arrive too. A file in the ROM is "
+        "listed by its name, which is part of the interface; anywhere else only the device "
+        "is.", "",
+        "| File in the ROM | Games | Probes |", "|---|---|---|",
+    ]
+    for name in in_the_rom:
+        lines.append(f"| `{name}` | {by(users('bios.open', name, games), games)} | "
+                     f"{by(users('bios.open', name, probes), probes)} |")
+    lines += ["", "| Device | Games | Probes | Opens |", "|---|---|---|---|"]
+    for name in opens:
+        if name not in in_the_rom:
+            total = count("bios.open", name, games) + count("bios.open", name, probes)
+            lines.append(f"| `{name}` | {by(users('bios.open', name, games), games)} | "
+                         f"{by(users('bios.open', name, probes), probes)} | {total:,} |")
+    lines.append("")
+
+    options.output.parent.mkdir(parents=True, exist_ok=True)
+    options.output.write_text("\n".join(lines))
+    print(f"{options.output.relative_to(ROOT) if options.output.is_relative_to(ROOT) else options.output}: "
+          f"{len(calls)} system calls, {sum(len(n) for n in libraries.values())} exports called by programs' modules, "
+          f"{len(ran)} of the ROM's modules ran, {len(in_the_rom)} files in the ROM opened")
+
+
+if __name__ == "__main__":
+    main()
