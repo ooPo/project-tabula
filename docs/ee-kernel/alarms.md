@@ -18,8 +18,9 @@ runs it again.
 ## What was found
 
 - **Timer 3 keeps the time.** Its mode reads 0x83 with no alarm set: counting the display's
-  lines. A thousand lines took ten times a hundred, and a line was 18,743 processor
-  cycles to the nearest thousand's worth the probe keeps.
+  lines. A thousand lines took ten times a hundred, and a line came to 19 thousand
+  processor cycles, which is as fine as the probe keeps it (an earlier run that kept
+  hundreds had 187 on the console and 188 in the emulator).
 - SetAlarm returns the alarm's number, **the lowest free:** one set after another had rung
   got the same number.
 - **There are 32.** The 33rd is refused with -1.
