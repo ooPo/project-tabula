@@ -113,3 +113,12 @@ Three things weren't what a reader of the calls' names would expect:
 
 And one that makes a kernel simpler to write: every call returns the semaphore's number when
 it works and -1 when it doesn't, for whatever reason.
+
+## A thread's status call returns the status, and answers for threads that are gone
+
+*Measured, 2026-12-07,* by the thread probe ([ee-kernel/threads.md](ee-kernel/threads.md)).
+ReferThreadStatus returns the thread's status where the semaphore's call returns its number,
+and for a thread deleted or ended it returns 0 and writes a status of 0 instead of failing.
+ChangeThreadPriority returns the old priority. A thread's `attr` and `option` aren't kept.
+And thread numbers aren't the lowest free, as semaphores' are: made in a row they go to the
+top and come round.

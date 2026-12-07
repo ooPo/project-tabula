@@ -27,7 +27,7 @@ it's up. It does nothing else yet.
 - [docs/discoveries.md](docs/discoveries.md): what's found on the way.
 - [docs/ee-kernel/](docs/ee-kernel/): what Sony's kernel does, a page for each family of
   calls, each asked of a console by a probe and kept as a record. So far:
-  [semaphores](docs/ee-kernel/semaphores.md).
+  [semaphores](docs/ee-kernel/semaphores.md) and [threads](docs/ee-kernel/threads.md).
 
 ## Building
 

@@ -174,8 +174,8 @@ Emotion's emulator boots it to the EE's kernel's first line with no ROM of Sony'
 is the emulator's form alone so far: its reset takes memory and the caches as fit to use,
 which an emulator's are.
 
-The specification has its first page (2026-12-07):
-[semaphores](ee-kernel/semaphores.md), 70 answers from a console, kept in `tests/results` and
+The specification has its first pages (2026-12-07):
+[semaphores](ee-kernel/semaphores.md) and [threads](ee-kernel/threads.md), 129 answers from a console, kept in `tests/results` and
 run again by `scripts/probe`. The 34 system calls the probes make come first
 ([census.md](census.md)), a family at a time.
 
