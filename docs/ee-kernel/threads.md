@@ -120,6 +120,10 @@ next call that could change which thread runs (ChangeThreadPriority).
 before the thread that deleted it goes on. A semaphore made afterwards under the same
 number starts with a count of 0 and none waiting.
 
+**A thread whose function returns** goes where the start-up code said (above), and under
+PS2SDK that leaves it dormant, to be deleted or started again (`probes/tlb.c`, which asks
+this too).
+
 ## What Tabula does
 
 All of the above, in `ee/thread.c`: `scripts/probe thread`, `thread2` and `thread3`, each with `--tabula`, asks Tabula's kernel the

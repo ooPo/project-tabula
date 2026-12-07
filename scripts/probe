@@ -33,12 +33,11 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "tests/results"
-SECONDS = 5  # Of the EE's time in the emulator, which is far more than a probe takes
+SECONDS = 25  # Of the EE's time in the emulator: more than a probe takes, ExecPS2's restart included
 LOADER_DEPENDENT = ("-id", "-made", "-as-started")
-# Probes that can only print by the EE's serial port, since they end what the IOP's printing
-# stands on. A console as sold shows nothing of that port, so these have no console's record
-# yet: theirs is Sony's kernel run in the emulator, and says so on its first line.
-SERIAL_ONLY = {"exec"}
+# Probes that can only print by the EE's serial port, of which a console as sold shows nothing:
+# their record is Sony's kernel run in the emulator, and says so on its first line. None now.
+SERIAL_ONLY = set()
 
 
 def in_emulator(name, emotion):
@@ -88,8 +87,11 @@ def on_console(name, address, ps2mcp):
         identity = status.get("identity", {})
         if status.get("program", {}).get("state") == "running":
             await server.stop()
-        result = await server.run(f"{name}.elf", timeout=30, until=f"{name}: finished")
-        await server.stop()
+        result = await server.run(f"{name}.elf", timeout=40, until=f"{name}: finished")
+        try:
+            await server.stop()
+        except Exception:
+            await server.reset() # A probe that ended the loader's own threads, as ExecPS2 does
         lines = [line for line in result.get("output", "").splitlines()
                  if line.startswith(f"{name}: ")]
         return (f"{identity.get('model', 'a console')}, BIOS {identity.get('romver', 'unknown')}, "

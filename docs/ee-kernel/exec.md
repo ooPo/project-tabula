@@ -4,12 +4,15 @@ What Sony's kernel does when a program asks it to start another in its place, an
 Tabula's does. ExecPS2 is system call 7: where the program starts, its `gp`, the count of
 its arguments, and the arguments.
 
-*Measured, 2026-12-07, in an emulator and not yet on a console.* `probes/exec.c` runs itself
-a second time through ExecPS2 and says what the second run was given and what was left of
-the first. ExecPS2 ends what the IOP's printing stands on, so the probe prints by the EE's
-serial port, which a console as sold doesn't show. Its 28 answers in `tests/results/exec.txt`
-are from Sony's kernel of BIOS 1.60 run in Project Emotion's emulator, and the record's
-first line says so. `scripts/probe exec` runs it again.
+*Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/exec.c`, which
+runs itself a second time through ExecPS2 and says what the second run was given and what
+was left of the first: 27 answers in `tests/results/exec.txt`. Project Emotion's emulator
+running BIOS 1.60 gives the same 26, and the other is a difference between the two BIOSes.
+`scripts/probe exec` runs it again.
+
+**On a console it costs a press of the reset button.** ExecPS2 ends the loader's own threads.
+The probe still prints, as the IOP's side is left alone, but afterwards ps2mcp's `reset`
+brings back a loader that says it's idle and can't start a program.
 
 ## What was found
 
@@ -19,8 +22,9 @@ first line says so. `scripts/probe exec` runs it again.
   the arguments' address. The count isn't in `$a0`.
 - `$sp` is the caller's, as it was at the call. `$ra` is an address in the old program.
 - `$gp` is the one given.
-- **Status is 0x70020C11: EIE is clear,** so interrupts are off until the program's
-  start-up code turns them on.
+- **Status is 0x70030C11 under BIOS 1.10,** as in any thread. **Under BIOS 1.60 it's
+  0x70020C11, EIE clear,** so interrupts are off until the program's start-up code turns
+  them on. PS2SDK's start-up code runs under both.
 
 **The arguments come through InitMainThread.** The start-up code's `main` got the count, 2,
 and arguments that read as the ones given, at other addresses: the kernel keeps a copy and
@@ -30,10 +34,11 @@ writes it where InitMainThread's fourth argument says.
 had been 64), and no wakeups kept.
 
 **Everything else of the old program's is gone.** Its other threads, one dormant and one
-ready, answer as threads that don't exist. Its semaphore's number no longer answers, and
-the next semaphore made gets that number. Its vertical-blank handler is no longer called.
+ready, answer as threads that don't exist. Its semaphore is gone: the number answers only
+when the start-up code's own new semaphores have taken it, so the probe knows its own by
+what it was made with. Its vertical-blank handler is no longer called.
 
-Sony's kernel says what it does on the way, on the serial port: it initializes the GS, the
+Sony's kernel of BIOS 1.60 says what it does on the way, on the serial port in the emulator: it initializes the GS, the
 interrupt controller, the timers, the DMA controller, VU1, VIF1, the GIF, VU0, VIF0, the
 IPU, the FPU and the scratchpad, "without memory clear".
 
@@ -42,22 +47,20 @@ IPU, the FPU and the scratchpad, "without memory clear".
 
 ## What Tabula does
 
-All of the above but the hardware's initializing, in `ee/thread.c`: `scripts/probe exec
---tabula` gets the 27 answers that don't depend on what ran before. Of the hardware it puts
-back the interrupt and DMA controllers' masks and nothing else yet.
+All of the above but the hardware's initializing, in `ee/thread.c`, with BIOS 1.10's Status:
+`scripts/probe exec --tabula` gets the console's 27 answers. Of the hardware it puts back
+the interrupt and DMA controllers' masks and nothing else yet.
 
 What it writes for InitMainThread is a count, sixteen addresses and 256 bytes of text,
 which is what PS2SDK's start-up code reads; that it's what Sony's kernel writes rests on
 PS2SDK's start-up code having been written for Sony's.
 
-The 28th answer led to another: with InitMainThread returning 0x2A0 under the stack's top,
-the stack pointer at the probe's ExecPS2 is where it was under Sony's kernel, so that's
-what Tabula's returns.
+One answer led to another: with InitMainThread returning 0x2A0 under the stack's top, the
+stack pointer at the probe's ExecPS2 is where it was under Sony's kernel, on the console and
+in the emulator, so that's what Tabula's returns.
 
 ## Open
 
-- **A console's answers.** The probe needs a way to say them that a console shows, and
-  ExecPS2 ends a loader's threads, so it's run with a hand near the reset button.
 - What each of the hardware's initializings leaves, register by register.
 - What becomes of functions given with SetSyscall.
 - More arguments or longer ones than the kernel keeps, and how many that is.

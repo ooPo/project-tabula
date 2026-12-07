@@ -5,50 +5,104 @@
 
 // --- The TLB: what a program's addresses reach.
 //
-// Programs run in user mode, where every address goes through the TLB. All of main memory is
-// given at its own address, the hardware's registers at theirs, uncached, and the scratchpad
-// at 0x70000000. What Sony's kernel maps, and what it keeps from a program, hasn't been asked
-// of a console (docs/ee-kernel/kernel.md).
+// Programs run in user mode, where every address goes through the TLB, so the TLB's entries
+// are the map of what a program has. These are the entries a console's kernel had, read from
+// it by probes/tlb.c (tests/results/tlb.txt), each as PageMask, EntryHi, EntryLo0, EntryLo1:
+//
+//   0       the scratchpad, at 0x70000000
+//   1       two pages at the top of the address space for the kernel's own use, which this
+//           kernel doesn't use
+//   2-9     the registers at 0x10000000, in 4 KB pages
+//   10-12   the VUs' memory at 0x11000000, the GS at 0x12000000, the ROMs at 0x1E000000
+//   13-21   memory from 0x00080000 to 32 MB, at its own address
+//   22-30   the same again at 0x20080000, uncached
+//   31-38   and from 0x30100000, uncached and write-combined
+//   39-47   nothing
+//
+// Nothing is mapped under 0x00080000, where the kernel is: a program that reads there gets
+// an exception.
 
-static void write_tlb(u32 index, u32 page_mask, u32 entry_hi, u32 entry_lo0, u32 entry_lo1) {
-    __asm__ volatile("mtc0 %0, $0\n"
-                     "mtc0 %1, $5\n"
-                     "mtc0 %2, $10\n"
-                     "mtc0 %3, $2\n"
-                     "mtc0 %4, $3\n"
-                     "sync.p\n"
-                     "tlbwi\n"
-                     "sync.p"
-                     :
-                     : "r"(index), "r"(page_mask), "r"(entry_hi), "r"(entry_lo0), "r"(entry_lo1));
-}
-
-enum {
-    PAGES_4K = 0x00000000, PAGES_64K = 0x0001E000, PAGES_16M = 0x01FFE000,
-    CACHED = 3 << 3, UNCACHED = 2 << 3,
-    WRITABLE_VALID_GLOBAL = 7,
+static const u32 tlb[48][4] = {
+    {0x00000000, 0x70000000, 0x8000001F, 0x0000001F},
+    {0x00006000, 0xFFFF8000, 0x00001E1F, 0x00001F1F},
+    {0x00000000, 0x10000000, 0x00400017, 0x00400053},
+    {0x00000000, 0x10002000, 0x00400097, 0x004000D7},
+    {0x00000000, 0x10004000, 0x00400117, 0x00400157},
+    {0x00000000, 0x10006000, 0x00400197, 0x004001D7},
+    {0x00000000, 0x10008000, 0x00400217, 0x00400257},
+    {0x00000000, 0x1000A000, 0x00400297, 0x004002D7},
+    {0x00000000, 0x1000C000, 0x00400313, 0x00400357},
+    {0x00000000, 0x1000E000, 0x00400397, 0x004003D7},
+    {0x0001E000, 0x11000000, 0x00440017, 0x00440415},
+    {0x00000000, 0x12000000, 0x00480015, 0x00480057},
+    {0x01FFE000, 0x1E000000, 0x00780017, 0x007C0017},
+    {0x0007E000, 0x00080000, 0x0000201F, 0x0000301F},
+    {0x0007E000, 0x00100000, 0x0000401F, 0x0000501F},
+    {0x0007E000, 0x00180000, 0x0000601F, 0x0000701F},
+    {0x001FE000, 0x00200000, 0x0000801F, 0x0000C01F},
+    {0x001FE000, 0x00400000, 0x0001001F, 0x0001401F},
+    {0x001FE000, 0x00600000, 0x0001801F, 0x0001C01F},
+    {0x007FE000, 0x00800000, 0x0002001F, 0x0003001F},
+    {0x007FE000, 0x01000000, 0x0004001F, 0x0005001F},
+    {0x007FE000, 0x01800000, 0x0006001F, 0x0007001F},
+    {0x0007E000, 0x20080000, 0x00002017, 0x00003017},
+    {0x0007E000, 0x20100000, 0x00004017, 0x00005017},
+    {0x0007E000, 0x20180000, 0x00006017, 0x00007017},
+    {0x001FE000, 0x20200000, 0x00008017, 0x0000C017},
+    {0x001FE000, 0x20400000, 0x00010017, 0x00014017},
+    {0x001FE000, 0x20600000, 0x00018017, 0x0001C017},
+    {0x007FE000, 0x20800000, 0x00020017, 0x00030017},
+    {0x007FE000, 0x21000000, 0x00040017, 0x00050017},
+    {0x007FE000, 0x21800000, 0x00060017, 0x00070017},
+    {0x0007E000, 0x30100000, 0x0000403F, 0x0000503F},
+    {0x0007E000, 0x30180000, 0x0000603F, 0x0000703F},
+    {0x001FE000, 0x30200000, 0x0000803F, 0x0000C03F},
+    {0x001FE000, 0x30400000, 0x0001003F, 0x0001403F},
+    {0x001FE000, 0x30600000, 0x0001803F, 0x0001C03F},
+    {0x007FE000, 0x30800000, 0x0002003F, 0x0003003F},
+    {0x007FE000, 0x31000000, 0x0004003F, 0x0005003F},
+    {0x007FE000, 0x31800000, 0x0006003F, 0x0007003F},
+    {0x00000000, 0xE004E000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE0050000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE0052000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE0054000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE0056000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE0058000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE005A000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE005C000, 0x00000010, 0x00000010},
+    {0x00000000, 0xE005E000, 0x00000010, 0x00000010},
 };
-#define FRAME(address) (((address) >> 12) << 6)
-#define SCRATCHPAD 0x80000000u
 
 static void set_tlb(void) {
-    u32 index = 0;
-    const u32 memory = CACHED | WRITABLE_VALID_GLOBAL;
-    const u32 registers = UNCACHED | WRITABLE_VALID_GLOBAL;
-    write_tlb(index++, PAGES_16M, 0x00000000, FRAME(0x00000000) | memory,
-              FRAME(0x01000000) | memory);
-    write_tlb(index++, PAGES_64K, 0x10000000, FRAME(0x10000000) | registers,
-              FRAME(0x10010000) | registers);
-    write_tlb(index++, PAGES_64K, 0x11000000, FRAME(0x11000000) | registers,
-              FRAME(0x11010000) | registers);
-    write_tlb(index++, PAGES_4K, 0x12000000, FRAME(0x12000000) | registers,
-              FRAME(0x12001000) | registers);
-    write_tlb(index++, PAGES_4K, 0x70000000, SCRATCHPAD | memory, memory);
-    const u32 wired = index;
-    for (; index < 48; ++index) { // The rest match nothing a program can ask for
-        write_tlb(index, PAGES_4K, 0xE0000000 + index * 0x2000, 0, 0);
+    for (u32 index = 0; index < 48; ++index) {
+        __asm__ volatile("mtc0 %0, $0\n"
+                         "mtc0 %1, $5\n"
+                         "mtc0 %2, $10\n"
+                         "mtc0 %3, $2\n"
+                         "mtc0 %4, $3\n"
+                         "sync.p\n"
+                         "tlbwi\n"
+                         "sync.p"
+                         :
+                         : "r"(index), "r"(tlb[index][0]), "r"(tlb[index][1]), "r"(tlb[index][2]),
+                           "r"(tlb[index][3]));
     }
+    const u32 wired = 31; // As a console's kernel has it
     __asm__ volatile("mtc0 %0, $6\nmtc0 $0, $10\nsync.p" : : "r"(wired));
+}
+
+// --- What user mode reaches of the kernel's (kernel.h): a handler's way back, system call -5,
+// and a thread's function's, which ends the thread as ExitThread does.
+
+static void set_shared(void) {
+    static const u32 code[8] = {
+        0x2403FFFB, 0x0000000C, 0, 0, // addiu $v1, $zero, -5; syscall
+        0x24030023, 0x0000000C, 0, 0, // addiu $v1, $zero, 0x23; syscall
+    };
+    u32* to = (u32*)(0x80000000 | SHARED_HANDLER_DONE);
+    for (u32 i = 0; i < 8; ++i) {
+        to[i] = code[i];
+    }
 }
 
 // --- The vectors: all five come to the one way in.
@@ -123,7 +177,7 @@ static u32 load_program(const u8* file, u32 size) {
         }
         const u32 offset = word_at(header + 4), address = word_at(header + 8);
         const u32 in_file = word_at(header + 16), in_memory = word_at(header + 20);
-        if (address < 0x00080000 || address + in_memory > MEMORY_SIZE || offset + in_file > size) {
+        if (address < 0x00100000 || address + in_memory > MEMORY_SIZE || offset + in_file > size) {
             stop("PROGRAM has a part that doesn't fit");
         }
         u8* to = (u8*)(0x80000000 | address);
@@ -141,6 +195,7 @@ void kernel_main(void) {
     say("tabula: the EE's kernel is up\n");
     set_tlb();
     set_vectors();
+    set_shared();
     set_system_calls();
 
     u32 size = 0;

@@ -121,8 +121,9 @@ start_first_thread:
     move    $2, $4
 
 # Calls a program's handler: call_handler(function, a0, a1). It runs in user mode with
-# interrupts off, on this stack by its user address, and returns to handler_done, whose system
-# call brings the kernel to finish_handler, which returns here as call_handler's return.
+# interrupts off, on the stack kept for handlers where user mode reaches, and returns to the
+# code at SHARED_HANDLER_DONE, whose system call brings the kernel to finish_handler, which
+# returns here as call_handler's return.
     .globl  call_handler
 call_handler:
     addiu   $29, $29, -128
@@ -150,18 +151,11 @@ call_handler:
     sync.p
     move    $4, $5
     move    $5, $6
-    lui     $8, 0x1FFF
-    ori     $8, $8, 0xFFFF
-    lui     $31, %hi(handler_done)
-    addiu   $31, $31, %lo(handler_done)
-    and     $31, $31, $8
-    addiu   $29, $29, -64
-    and     $29, $29, $8
+    lui     $31, %hi(SHARED_HANDLER_DONE)
+    ori     $31, $31, %lo(SHARED_HANDLER_DONE)
+    lui     $29, %hi(SHARED_STACK_TOP - 64)
+    ori     $29, $29, %lo(SHARED_STACK_TOP - 64)
     eret
-
-handler_done:
-    addiu   $3, $0, -5
-    syscall
 
     .globl  finish_handler
 finish_handler:
@@ -195,14 +189,6 @@ finish_handler:
     .globl  idle
 idle:
     b       idle
-    nop
-
-# Where a thread's function returns to: the thread ends, as ExitThread ends it.
-    .globl  thread_return
-thread_return:
-    addiu   $3, $0, 0x23
-    syscall
-    b       thread_return
     nop
 
     .data

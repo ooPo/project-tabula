@@ -20,7 +20,7 @@ console and written down, and then a BIOS that does what the pages say.
 use, and Project Emotion's emulator boots it with nothing of Sony's: the reset loads the
 EE's kernel, and the kernel loads the program packed into the image and runs it in user
 mode, with threads, semaphores, interrupt and DMA handlers and SetSyscall. Nine probes that
-Sony's kernel answered, eight of them on a console, get the same answers from Tabula's.
+a console's kernel answered get the same answers from Tabula's.
 There's no IOP, no files and no display yet, and it has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.

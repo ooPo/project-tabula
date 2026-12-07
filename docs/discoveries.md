@@ -154,3 +154,27 @@ seven probes with these in it:
 
 The last is the one a game could lean on. The lesson is the design's own: a choice that
 passes every probe is still a guess until a probe asks it.
+
+## A program's library writes into the kernel's memory, at addresses it takes for free
+
+*Found, 2026-12-07,* when Tabula's kernel was moved to 0x80080000 and stopped: PS2SDK's
+start-up code had copied its idle code to 0x00082000, over the kernel. It copies to
+0x80074000, 0x80075000 and 0x80076000 too, and runs the copies in kernel mode through
+SetSyscall ([ee-kernel/kernel.md](ee-kernel/kernel.md)). Until then the kernel had lain
+elsewhere by luck, and had let user mode read low memory, so the patches had gone in and
+done nothing anyone saw. A replacement kernel has to keep those addresses clear, and for
+each patch either stand being patched or show that it doesn't need it.
+
+## The kernel's TLB is the same in BIOS 1.10 and 1.60, but for the GS
+
+*Measured, 2026-12-07* (`probes/tlb.c`). A program's memory starts at 0x00080000, not 0, and
+is mapped three times: cached, uncached at 0x20000000 more, and write-combined at
+0x30000000 more from 0x00100000. 31 entries are kept for good.
+
+## ExecPS2 hands the new program the old one's registers
+
+*Measured, 2026-12-07* ([ee-kernel/exec.md](ee-kernel/exec.md)). `$a0` to `$a3` at the new
+program's first instruction are ExecPS2's own arguments, and `$sp` is the caller's. The
+program's arguments come later, through InitMainThread. BIOS 1.10 starts it with interrupts
+on and 1.60 with EIE clear. And after it, on a console, ps2mcp's loader can be reset but
+can't start a program: the console's button is needed.

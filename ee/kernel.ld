@@ -1,4 +1,6 @@
-/* The EE's kernel, in main memory above the exception vectors, reached through KSEG0. */
+/* The EE's kernel, in main memory above the exception vectors, reached through KSEG0. It ends
+   well under 0x80074000, where programs' libraries copy code of their own into the kernel's
+   memory (docs/ee-kernel/kernel.md). */
 ENTRY(_start)
 SECTIONS {
     _load = 0x80001000;

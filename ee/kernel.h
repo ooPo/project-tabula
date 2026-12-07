@@ -24,9 +24,12 @@
 // A thread's: the three coprocessors, EDI and EIE, the interrupts' two lines and the timer's,
 // user mode, and EXL as it is until the `eret` that starts the thread
 #define STATUS_THREAD 0x70030C13
-// A program's first instructions run with EIE clear, so with interrupts off, until its
-// start-up code turns them on
-#define STATUS_PROGRAM 0x70020C13
+// What user mode reaches of the kernel's, in the half megabyte under 1 MB that programs have
+// and don't load into: two pieces of code a program's code returns to, and the stack its
+// interrupt handlers run on. 0x82000 is left alone: programs' libraries put code there.
+#define SHARED_HANDLER_DONE 0x00084000
+#define SHARED_THREAD_RETURN 0x00084010
+#define SHARED_STACK_TOP 0x00090000
 // The kernel's own: the same with interrupts off, in kernel mode
 #define STATUS_KERNEL 0x70030C00
 // A handler's: user mode with interrupts off, and EXL until the `eret` that starts it
@@ -64,7 +67,6 @@ void stop(const char* why) __attribute__((noreturn));
 extern u32 nesting;            // How many exceptions deep: 1 is a thread's own
 extern const u32 vector_stub[]; // What goes at each of the processor's vectors
 void idle(void);               // What runs when no thread can
-void thread_return(void);      // Where a thread's function returns to
 void start_first_thread(struct Context* context) __attribute__((noreturn));
 
 static inline u32 read_status(void) {

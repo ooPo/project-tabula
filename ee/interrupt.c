@@ -176,6 +176,10 @@ void reset_handlers(void) {
     const u32 state = D_STAT;
     D_STAT = state;
     *(volatile u32*)0xB000E000 = 1;
+    // Timer 3 is the kernel's, for alarms, and its compare interrupt is marked on: a program's
+    // library looks there to see whether the kernel has alarms or needs the library's own,
+    // which are written for Sony's kernel's insides. Tabula's alarms aren't written yet.
+    *(volatile u32*)0xB0001810 = 0x100;
 }
 
 void set_interrupt_calls(void) {

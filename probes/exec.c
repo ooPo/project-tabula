@@ -16,7 +16,7 @@
 enum {
     K_ExecPS2 = 0x07, K_AddIntcHandler = 0x10, K_RemoveIntcHandler = 0x11, K_EnableIntc = 0x14,
     K_CreateThread = 0x20, K_StartThread = 0x22, K_ChangeThreadPriority = 0x29,
-    K_GetThreadId = 0x2F, K_ReferThreadStatus = 0x30, K_CreateSema = 0x40, K_DeleteSema = 0x41,
+    K_GetThreadId = 0x2F, K_ReferThreadStatus = 0x30, K_CreateSema = 0x40,
     K_ReferSemaStatus = 0x47, K_EndOfHeap = 0x3E, K_GetMemorySize = 0x7F,
 };
 enum { VBLANK_START = 2 };
@@ -87,6 +87,7 @@ static void first_run(void) {
     SYS2(K_ReferThreadStatus, first_me, &status);
     first_priority = status.current_priority;
     sema.max_count = 1;
+    sema.option = 0x1A7AB; // To know it by: the start-up code makes semaphores of its own
     first_sema = SYS1(K_CreateSema, &sema);
     first_dormant = make(0, 80);
     first_ready = make(1, 80);
@@ -107,7 +108,7 @@ int main(int argc, char** argv) {
     ee_thread_status_t status;
     volatile int spin;
     int before;
-    s32 me, made;
+    s32 me;
     u32 memory;
 
     if (run == 1) {
@@ -156,11 +157,10 @@ int main(int argc, char** argv) {
     // --- What's left of the first run's
     note("old-dormant-thread-status", (SYS2(K_ReferThreadStatus, first_dormant, &status), status.status));
     note("old-ready-thread-status", (SYS2(K_ReferThreadStatus, first_ready, &status), status.status));
-    note("old-sema-refer-returns-its-number", SYS2(K_ReferSemaStatus, first_sema, &sema) == first_sema);
-    sema.init_count = 0, sema.max_count = 1;
-    made = SYS1(K_CreateSema, &sema);
-    note("new-sema-minus-old", made - first_sema);
-    SYS1(K_DeleteSema, made);
+    // Its number may be a new semaphore's by now, so it's known by what it was made with.
+    sema.option = 0;
+    note("old-sema-still-there",
+         SYS2(K_ReferSemaStatus, first_sema, &sema) == first_sema && sema.option == 0x1A7AB);
     before = handler_calls;
     for (spin = 0; spin < 30000000; ++spin) {
     }

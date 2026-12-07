@@ -1,6 +1,6 @@
-# Project Emotion's emulator, SCPH-39001_BIOS_V7_USA_160.BIN
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
 exec: exec-returned 0
-exec: entry-status 1879182353
+exec: entry-status 1879247889
 exec: entry-a0-is-where-it-starts 1
 exec: entry-a1-is-the-gp-given 1
 exec: entry-a2-is-the-count-given 1
@@ -24,7 +24,6 @@ exec: first-priority-after 0
 exec: wakeups-after 0
 exec: old-dormant-thread-status 0
 exec: old-ready-thread-status 0
-exec: old-sema-refer-returns-its-number 0
-exec: new-sema-minus-old 0
+exec: old-sema-still-there 0
 exec: old-handler-still-called 0
-exec: finished, 28 answers
+exec: finished, 27 answers

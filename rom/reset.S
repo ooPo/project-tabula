@@ -24,7 +24,7 @@ iop_reset:
     nop
 
 ee_reset:
-    lui     $29, 0x8008         # A stack under 0x80080000, for the reset's C alone
+    lui     $29, 0x8007         # A stack under 0x80070000, for the reset's C alone: over the kernel
     lui     $25, %hi(reset_main)
     addiu   $25, $25, %lo(reset_main)
     jr      $25

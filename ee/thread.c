@@ -359,8 +359,8 @@ static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
     thread->wakeups = 0;
     thread->context.epc = (u32)entry;
     thread->context.gpr[28].lo = (u32)gp;
-    thread->context.status = STATUS_PROGRAM;
-    root = (u32)thread_return & 0x1FFFFFFF;
+    thread->context.status = STATUS_THREAD; // BIOS 1.10's; 1.60 starts it with EIE clear
+    root = SHARED_THREAD_RETURN;
     heap_end = 0;
     return (s64)calling->gpr[2].lo;
 }
@@ -427,11 +427,10 @@ void set_threads(u32 entry) {
     first->stack = MEMORY_SIZE - 0x1000 - 0x1000; // Until InitMainThread says
     first->stack_size = 0x1000;
     set_context(first, 0);
-    first->context.status = STATUS_PROGRAM;
     first->status = RUNNING;
     first->initial_priority = 0;
     first->priority = 1;
-    root = (u32)thread_return & 0x1FFFFFFF; // Until the program gives its own
+    root = SHARED_THREAD_RETURN; // Until the program gives its own
     for (s32 id = 2; id < THREADS; ++id) {
         free_id(id);
     }

@@ -4,18 +4,17 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-07:** the nine probes with a record (semaphores, threads three times, interrupt
+**State, 2026-12-07:** the nine probes in `make test` (semaphores, threads three times, interrupt
 handlers, DMA handlers, SetSyscall, what a started program finds) get from Tabula's kernel
-every answer Sony's kernel gave (the SCPH-30001's, and for ExecPS2 BIOS 1.60's in the
-emulator), but the numbers that depend on what ran before
+every answer the SCPH-30001's kernel gave, but the numbers that depend on what ran before
 the probe. `make test` runs them. It's the emulator's form of the image only, and it runs
 one program, the one packed into the image.
 
 ## How it runs a program
 
 1. The reset (`rom/`) copies the kernel from the ROM to 0x80001000 and starts it.
-2. The kernel maps memory for user mode, puts a jump to itself at each of the processor's
-   vectors, and fills its table of system calls.
+2. The kernel writes the TLB, puts a jump to itself at each of the processor's vectors, and
+   fills its table of system calls.
 3. It finds `PROGRAM` in the ROM's directory, an ELF file, loads its parts where they say,
    and starts it as thread 1, in user mode. Thread 0 is the kernel's own, which runs when
    nothing else can.
@@ -50,13 +49,44 @@ to run is chosen again when the handlers are done.
 A call the kernel hasn't got, and an exception it has no answer to, are said on the serial
 port with the address, and the kernel stops.
 
+## What a program's addresses reach
+
+The TLB is the console's own, entry for entry: `probes/tlb.c` read all 48 from the
+SCPH-30001's kernel (`tests/results/tlb.txt`), and Tabula's kernel writes the same
+(`ee/main.c` has the map). A program has memory from 0x00080000 to 32 MB, the same again
+uncached at 0x20080000 and write-combined from 0x30100000, the registers, the ROMs and the
+scratchpad. **Nothing is mapped under 0x00080000,** where the kernel is.
+
+BIOS 1.60 in the emulator has the same map but for the GS's entry, which 1.10 has as two
+4 KB pages and 1.60 as two of 64 KB.
+
+`scripts/probe tlb --tabula` gets 194 of the 197 answers. Two of the others are the
+emulator's: it reads a scratchpad entry back as uncached, which is what the EE's manual
+says, and the console read it back as cached (Project Emotion's docs/discoveries.md). So
+the probe isn't in `make test` yet.
+
+## Where the kernel keeps clear
+
+**A program's library copies code of its own into the kernel's memory,** and the kernel
+has to leave room. PS2SDK's start-up code, with nothing asked of it, copies to 0x80075000
+(functions for the TLB) and, when the kernel shows no alarms, to 0x80076000 and to
+0x00082000; for the first two models' kernels it copies to 0x80074000. It reaches the
+copies with SetSyscall and with two calls it gives the kernel itself, 0x5A and 0x5B. This
+came to light when the kernel was moved over 0x00082000 and stopped.
+
+So Tabula's kernel lies from 0x80001000 and ends well short of 0x80074000. What user mode
+has to reach of it is in a small place of its own from 0x00084000: the two pieces of code a
+handler and a thread's function return to, and under 0x00090000 the stack handlers run on.
+
+**The alarms' patch is one Tabula turns away.** It's written for the insides of Sony's
+kernel, and PS2SDK leaves it out when timer 3's compare interrupt is on, which is how a
+kernel says it has alarms of its own. Tabula sets that bit, and its alarms aren't written
+yet: SetAlarm stops the kernel with its usual message.
+
 ## Chosen, not asked
 
 Each of these is something a console wasn't asked, where the kernel had to do something:
 
-- **What user mode can reach.** All 32 MB at its own address, the registers at 0x10000000,
-  0x11000000 and 0x12000000 uncached, the scratchpad at 0x70000000. Sony's kernel keeps the
-  bottom of memory from programs; this doesn't yet.
 - **Handler numbers** are given round from the last one given.
 - **A handler added with another handler's number** goes before that one.
 - **Which calls let another thread take over:** those that make a thread ready, end one,
@@ -72,6 +102,6 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 ## Not there yet
 
-LoadExecPS2, the SIF calls, SetGsCrt and the rest of the display's calls, the
-alarms, RotateThreadReadyQueue and ReleaseWaitThread, the TLB's calls, and everything a
+LoadExecPS2, the alarms, the SIF calls, SetGsCrt and the rest of the display's calls,
+RotateThreadReadyQueue and ReleaseWaitThread, the TLB's calls, and everything a
 console needs that an emulator doesn't: the caches, the memory controller, and the IOP.
