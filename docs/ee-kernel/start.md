@@ -1,7 +1,7 @@
 # What a started program finds
 
 What Sony's kernel tells a program about its memory and its first thread once PS2SDK's
-start-up code has run, asked with calls that change nothing. Nothing is built for these yet.
+start-up code has run, asked with calls that change nothing.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/start.c`, whose
 19 answers are the record in `tests/results/start.txt`. Project Emotion's emulator running
@@ -32,6 +32,12 @@ a file under BIOS 1.60 every one of them differs, and the same programs run from
 there's no table of start values for Tabula to match for these programs: what a program
 gets, it gets from the start-up code's own calls. What ExecPS2 hands a program, `$a0` and
 `$a1` for its arguments and `$gp` and `$sp` as asked, is for when Tabula has ExecPS2.
+
+## What Tabula does
+
+The calls above answer as the console's did (`scripts/probe start --tabula`), in
+`ee/thread.c` and `ee/syscall.c`. FlushCache does nothing and returns 2: the emulator's form
+of the image takes the caches as fit to use.
 
 ## Open
 

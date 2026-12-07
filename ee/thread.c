@@ -1,0 +1,345 @@
+// The kernel's threads. docs/ee-kernel/threads.md is what a console's kernel showed, and each
+// call here does that. Where the console wasn't asked, the comment says what was chosen.
+//
+// One thread runs: the one of the best priority, a smaller number, that can, and among those
+// of one priority the one whose turn came first. A thread's registers are kept in it whenever
+// the kernel is entered, so changing which thread runs is changing `current`.
+
+#include "kernel.h"
+
+struct Thread threads[THREADS];
+struct Context* current_context;
+s32 current;
+u32 turns;
+
+static s32 last_made; // Numbers are given round from the last one given
+static u32 heap_end;
+
+static struct Thread* thread_of(u64 id, int zero_is_self) {
+    const s32 number = (s32)id;
+    if (number == 0 && zero_is_self) {
+        return &threads[current];
+    }
+    if (number < 0 || number >= THREADS) {
+        return 0;
+    }
+    return &threads[number];
+}
+
+static s32 id_of(const struct Thread* thread) {
+    return (s32)(thread - threads);
+}
+
+void make_ready(struct Thread* thread) {
+    thread->status = READY;
+    thread->turn = ++turns;
+}
+
+void schedule(void) {
+    s32 best = -1;
+    for (s32 i = 0; i < THREADS; ++i) {
+        const struct Thread* thread = &threads[i];
+        if (thread->status != RUNNING && thread->status != READY) {
+            continue;
+        }
+        if (best < 0 || thread->priority < threads[best].priority
+            || (thread->priority == threads[best].priority && thread->turn < threads[best].turn)) {
+            best = i;
+        }
+    }
+    if (threads[current].status == RUNNING) {
+        threads[current].status = READY; // With its turn kept: it goes on before its equals
+    }
+    threads[best].status = RUNNING;
+    current = best;
+    current_context = &threads[best].context;
+}
+
+// Puts a thread at its function's start, as StartThread finds it.
+static void set_context(struct Thread* thread, u32 argument) {
+    struct Context* context = &thread->context;
+    for (u32 i = 0; i < sizeof *context / 4; ++i) {
+        ((u32*)context)[i] = 0;
+    }
+    context->epc = thread->function;
+    context->status = STATUS_THREAD;
+    context->gpr[4].lo = argument;
+    context->gpr[28].lo = thread->gp;
+    // The top of its stack, less room for a caller's frame. A console wasn't asked where.
+    context->gpr[29].lo = (thread->stack + thread->stack_size - 16) & ~15u;
+    context->gpr[31].lo = (u32)thread_return & 0x1FFFFFFF;
+}
+
+// --- The calls
+
+struct ThreadParameters {
+    s32 status;
+    u32 function, stack;
+    s32 stack_size;
+    u32 gp;
+    s32 initial_priority, current_priority;
+    u32 attr, option;
+};
+
+struct ThreadStatus {
+    s32 status;
+    u32 function, stack;
+    s32 stack_size;
+    u32 gp;
+    s32 initial_priority, current_priority;
+    u32 attr, option, wait_type, wait_id, wakeups;
+};
+
+static s64 create_thread(u64 from) {
+    const struct ThreadParameters* given = (const struct ThreadParameters*)(u32)from;
+    for (s32 tried = 1; tried <= THREADS; ++tried) {
+        const s32 id = (last_made + tried) % THREADS;
+        struct Thread* thread = &threads[id];
+        if (thread->status != 0) {
+            continue;
+        }
+        thread->status = DORMANT;
+        thread->function = given->function;
+        thread->stack = given->stack;
+        thread->stack_size = (u32)given->stack_size;
+        thread->gp = given->gp;
+        thread->initial_priority = thread->priority = given->initial_priority;
+        thread->wait_type = WAIT_NONE;
+        thread->wait_id = 0;
+        thread->wakeups = 0;
+        last_made = id;
+        return id;
+    }
+    return -1;
+}
+
+static s64 delete_thread(u64 id) {
+    struct Thread* thread = thread_of(id, 0);
+    if (!thread || thread->status != DORMANT) { // Itself, one that runs, or none at all
+        return -1;
+    }
+    thread->status = 0;
+    return id_of(thread);
+}
+
+static s64 start_thread(u64 id, u64 argument) {
+    struct Thread* thread = thread_of(id, 0);
+    if (!thread || thread->status != DORMANT) {
+        return -1;
+    }
+    set_context(thread, (u32)argument);
+    make_ready(thread);
+    return id_of(thread);
+}
+
+// Ends the thread that runs: it's as it was before it was started.
+static s64 exit_thread(void) {
+    struct Thread* thread = &threads[current];
+    thread->status = DORMANT;
+    thread->priority = thread->initial_priority;
+    thread->wakeups = 0;
+    return 0;
+}
+
+static s64 exit_delete_thread(void) {
+    threads[current].status = 0;
+    return 0;
+}
+
+static s64 terminate_thread(u64 id) {
+    struct Thread* thread = thread_of(id, 0);
+    if (!thread || thread == &threads[current] || thread->status == 0
+        || thread->status == DORMANT) {
+        return -1;
+    }
+    if (thread->status & WAITING) {
+        leave_sema(thread);
+    }
+    thread->status = DORMANT;
+    thread->priority = thread->initial_priority;
+    thread->wait_type = WAIT_NONE;
+    thread->wakeups = 0;
+    return id_of(thread);
+}
+
+// Returns the priority there was. The thread goes behind the others of its new priority, even
+// when the new one is the old one: that's how a thread gives up its turn.
+static s64 change_priority(u64 id, u64 priority) {
+    struct Thread* thread = thread_of(id, 1);
+    if (!thread || thread->status == 0) {
+        return -1;
+    }
+    const s32 before = thread->priority;
+    thread->priority = (s32)priority;
+    thread->turn = ++turns;
+    return before;
+}
+
+static s64 get_thread_id(void) {
+    return current;
+}
+
+// Returns the thread's status. A number in range with no thread answers as a thread whose
+// status is 0, and only a number out of range fails.
+static s64 refer_status(u64 id, u64 to) {
+    const struct Thread* thread = thread_of(id, 1);
+    if (!thread) {
+        return -1;
+    }
+    struct ThreadStatus* status = (struct ThreadStatus*)(u32)to;
+    if (status) {
+        status->status = thread->status;
+        if (thread->status == 0) {
+            return 0; // What else a console's kernel writes then wasn't asked
+        }
+        status->function = thread->function;
+        status->stack = thread->stack;
+        status->stack_size = (s32)thread->stack_size;
+        status->gp = thread->gp;
+        status->initial_priority = thread->initial_priority;
+        status->current_priority = thread->priority;
+        status->attr = 0; // What a thread was made with isn't kept
+        status->option = 0;
+        status->wait_type = thread->wait_type;
+        status->wait_id = thread->wait_id;
+        status->wakeups = thread->wakeups;
+    }
+    return thread->status;
+}
+
+static s64 sleep_thread(void) {
+    struct Thread* thread = &threads[current];
+    if (thread->wakeups > 0) {
+        --thread->wakeups;
+    } else {
+        thread->status = WAITING;
+        thread->wait_type = WAIT_SLEEP;
+        thread->wait_id = 0;
+    }
+    return current;
+}
+
+static s64 wakeup_thread(u64 id) {
+    struct Thread* thread = thread_of(id, 0);
+    if (!thread || thread->status == 0 || thread->status == DORMANT) {
+        return -1;
+    }
+    if ((thread->status & WAITING) && thread->wait_type == WAIT_SLEEP) {
+        thread->wait_type = WAIT_NONE;
+        if (thread->status & SUSPENDED) {
+            thread->status = SUSPENDED;
+        } else {
+            make_ready(thread);
+        }
+    } else {
+        ++thread->wakeups; // Kept for its next sleep
+    }
+    return id_of(thread);
+}
+
+static s64 cancel_wakeup(u64 id) {
+    struct Thread* thread = thread_of(id, 1);
+    if (!thread || thread->status == 0) {
+        return -1;
+    }
+    const u32 kept = thread->wakeups;
+    thread->wakeups = 0;
+    return kept;
+}
+
+static s64 suspend_thread(u64 id) {
+    struct Thread* thread = thread_of(id, 0);
+    // A thread suspending itself wasn't asked of a console, and is refused here.
+    if (!thread || thread == &threads[current]) {
+        return -1;
+    }
+    if (thread->status == READY) {
+        thread->status = SUSPENDED;
+    } else if (thread->status == WAITING) {
+        thread->status = WAITING | SUSPENDED;
+    } else {
+        return -1;
+    }
+    return id_of(thread);
+}
+
+static s64 resume_thread(u64 id) {
+    struct Thread* thread = thread_of(id, 0);
+    if (!thread || !(thread->status & SUSPENDED)) {
+        return -1;
+    }
+    if (thread->status & WAITING) {
+        thread->status = WAITING;
+    } else {
+        make_ready(thread);
+    }
+    return id_of(thread);
+}
+
+// --- What a program's start-up code asks
+
+// Gives the first thread its stack and returns where its stack pointer starts. A stack
+// address of -1 asks for one that ends 4 KB under the top of memory.
+static s64 init_main_thread(u64 gp, u64 stack, u64 stack_size, u64 arguments, u64 root) {
+    struct Thread* thread = &threads[current];
+    (void)arguments;
+    thread->gp = (u32)gp;
+    thread->stack_size = (u32)stack_size;
+    thread->stack = (u32)stack == 0xFFFFFFFF ? MEMORY_SIZE - 0x1000 - (u32)stack_size : (u32)stack;
+    thread->function = (u32)root;
+    // Where in the stack a console's kernel starts it wasn't asked.
+    return (s64)((thread->stack + thread->stack_size - 16) & ~15u);
+}
+
+// The heap runs from where the program says to the first thread's stack, or for as long as
+// the program says.
+static s64 init_heap(u64 start, u64 size) {
+    heap_end = (s32)size == -1 ? threads[current].stack : (u32)start + (u32)size;
+    return heap_end;
+}
+
+static s64 end_of_heap(void) {
+    return heap_end;
+}
+
+void set_thread_calls(void) {
+    system_calls[0x20] = CALL(create_thread);
+    system_calls[0x21] = CALL(delete_thread);
+    system_calls[0x22] = CALL(start_thread);
+    system_calls[0x23] = CALL(exit_thread);
+    system_calls[0x24] = CALL(exit_delete_thread);
+    system_calls[0x25] = CALL(terminate_thread);
+    system_calls[0x29] = CALL(change_priority);
+    system_calls[0x2F] = CALL(get_thread_id);
+    system_calls[0x30] = system_calls[0x31] = CALL(refer_status);
+    system_calls[0x32] = CALL(sleep_thread);
+    system_calls[0x33] = system_calls[0x34] = CALL(wakeup_thread);
+    system_calls[0x35] = CALL(cancel_wakeup);
+    system_calls[0x37] = CALL(suspend_thread);
+    system_calls[0x39] = CALL(resume_thread);
+    system_calls[0x3C] = CALL(init_main_thread);
+    system_calls[0x3D] = CALL(init_heap);
+    system_calls[0x3E] = CALL(end_of_heap);
+}
+
+// Thread 0 is the kernel's own, which runs when no other can. The program is thread 1, at
+// priority 1 from a first priority of 0, as a console's kernel has a program's first thread.
+void set_threads(u32 entry) {
+    struct Thread* nothing = &threads[0];
+    nothing->status = READY;
+    nothing->priority = nothing->initial_priority = PRIORITIES;
+    nothing->context.epc = (u32)idle;
+    nothing->context.status = STATUS_KERNEL | STATUS_EXL | STATUS_IE;
+
+    struct Thread* first = &threads[1];
+    first->function = entry;
+    first->stack = MEMORY_SIZE - 0x1000 - 0x1000; // Until InitMainThread says
+    first->stack_size = 0x1000;
+    set_context(first, 0);
+    first->status = RUNNING;
+    first->initial_priority = 0;
+    first->priority = 1;
+    last_made = 1;
+    current = 1;
+    current_context = &first->context;
+}

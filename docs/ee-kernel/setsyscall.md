@@ -2,8 +2,7 @@
 
 What Sony's kernel does when a program gives it a function for a number. PS2SDK's start-up
 code does this in every program, so Tabula's kernel has to take it before anything of
-PS2SDK's runs on it ([census.md](../census.md) has the numbers replaced). Nothing is built
-for it yet.
+PS2SDK's runs on it ([census.md](../census.md) has the numbers replaced).
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/setsyscall.c`,
 whose 22 answers are the record in `tests/results/setsyscall.txt`. Project Emotion's emulator
@@ -32,7 +31,10 @@ SetSyscall is 0x74: the number in `$a0` and the function in `$a1`.
 
 ## What Tabula does
 
-Nothing yet.
+All of the above, in `ee/syscall.c`: `scripts/probe setsyscall --tabula` asks Tabula's kernel the
+same questions, and it gives the console's answers but for the numbers that depend on what
+ran before. [kernel.md](kernel.md) has how the kernel is built and what in it was chosen
+without a console's answer.
 
 ## Open
 

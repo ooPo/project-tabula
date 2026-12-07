@@ -1,0 +1,179 @@
+// The kernel's part in interrupts: a program adds handlers for an interrupt or for a DMA
+// channel's end, and the kernel calls them when it comes. docs/ee-kernel/interrupts.md is
+// what a console's kernel showed, and this does that.
+//
+// A handler is called in user mode with interrupts off, on the kernel's stack, and it returns
+// to the kernel through a system call of the kernel's own, -5. A handler that returns -1 stops
+// the ones after it. The interrupt's bit is cleared before its handlers run, so one that comes
+// while its line is disabled waits in the hardware until the line is enabled.
+
+#include "kernel.h"
+
+#define I_STAT (*(volatile u32*)0xB000F000)
+#define I_MASK (*(volatile u32*)0xB000F010)
+#define D_STAT (*(volatile u32*)0xB000E010)
+
+enum { HANDLERS = 128, LINES = 16, INTC = 0, DMAC = 1 };
+
+struct Handler {
+    s32 used;
+    u32 function, argument;
+};
+static struct Handler handlers[HANDLERS];
+static s32 last_added; // Numbers are given round from the last one given
+
+// The handlers of each interrupt and of each channel, in the order they're called.
+struct Chain {
+    s32 count;
+    s32 ids[HANDLERS];
+};
+static struct Chain chains[2][LINES];
+
+static s64 add_handler(int kind, u64 line, u64 function, u64 next, u64 argument) {
+    if ((u32)line >= LINES) {
+        return -1;
+    }
+    struct Chain* chain = &chains[kind][(u32)line];
+    for (s32 tried = 1; tried <= HANDLERS; ++tried) {
+        const s32 id = (last_added + tried) % HANDLERS;
+        if (handlers[id].used) {
+            continue;
+        }
+        handlers[id].used = 1;
+        handlers[id].function = (u32)function;
+        handlers[id].argument = (u32)argument;
+        last_added = id;
+
+        // 0 puts it first and -1 last; another handler's number puts it before that one.
+        s32 at = chain->count;
+        if ((s32)next == 0) {
+            at = 0;
+        } else {
+            for (s32 i = 0; i < chain->count; ++i) {
+                if (chain->ids[i] == (s32)next) {
+                    at = i;
+                }
+            }
+        }
+        for (s32 i = chain->count; i > at; --i) {
+            chain->ids[i] = chain->ids[i - 1];
+        }
+        chain->ids[at] = id;
+        ++chain->count;
+        return id;
+    }
+    return -1;
+}
+
+// Returns how many handlers the line has left.
+static s64 remove_handler(int kind, u64 line, u64 id) {
+    if ((u32)line >= LINES) {
+        return -1;
+    }
+    struct Chain* chain = &chains[kind][(u32)line];
+    for (s32 at = 0; at < chain->count; ++at) {
+        if (chain->ids[at] == (s32)id) {
+            for (s32 i = at; i + 1 < chain->count; ++i) {
+                chain->ids[i] = chain->ids[i + 1];
+            }
+            --chain->count;
+            handlers[(s32)id].used = 0;
+            return chain->count;
+        }
+    }
+    return -1;
+}
+
+static s64 add_intc(u64 line, u64 function, u64 next, u64 argument) {
+    return add_handler(INTC, line, function, next, argument);
+}
+static s64 add_dmac(u64 line, u64 function, u64 next, u64 argument) {
+    return add_handler(DMAC, line, function, next, argument);
+}
+static s64 remove_intc(u64 line, u64 id) {
+    return remove_handler(INTC, line, id);
+}
+static s64 remove_dmac(u64 line, u64 id) {
+    return remove_handler(DMAC, line, id);
+}
+
+// Each returns whether it changed anything. A mask's bit is turned over by writing it.
+static s64 enable_intc(u64 line) {
+    const u32 bit = 1u << ((u32)line & 15);
+    if (I_MASK & bit) {
+        return 0;
+    }
+    I_MASK = bit;
+    return 1;
+}
+static s64 disable_intc(u64 line) {
+    const u32 bit = 1u << ((u32)line & 15);
+    if (!(I_MASK & bit)) {
+        return 0;
+    }
+    I_MASK = bit;
+    return 1;
+}
+static s64 enable_dmac(u64 line) {
+    const u32 bit = 0x10000u << ((u32)line & 15);
+    if (D_STAT & bit) {
+        return 0;
+    }
+    D_STAT = bit;
+    return 1;
+}
+static s64 disable_dmac(u64 line) {
+    const u32 bit = 0x10000u << ((u32)line & 15);
+    if (!(D_STAT & bit)) {
+        return 0;
+    }
+    D_STAT = bit;
+    return 1;
+}
+
+static void run(const struct Chain* chain, u32 line) {
+    struct Chain now = *chain; // A handler may add or remove
+    for (s32 i = 0; i < now.count; ++i) {
+        const struct Handler* handler = &handlers[now.ids[i]];
+        if (handler->used && call_handler(handler->function, line, handler->argument) == -1) {
+            break;
+        }
+    }
+}
+
+void interrupts(u32 cause) {
+    if (cause & 0x400) {
+        const u32 pending = I_STAT & I_MASK;
+        for (u32 line = 0; line < LINES; ++line) {
+            if (pending & (1u << line)) {
+                I_STAT = 1u << line;
+                run(&chains[INTC][line], line);
+            }
+        }
+    }
+    if (cause & 0x800) {
+        const u32 state = D_STAT;
+        const u32 pending = state & (state >> 16) & 0xFFFF;
+        for (u32 line = 0; line < LINES; ++line) {
+            if (pending & (1u << line)) {
+                D_STAT = 1u << line;
+                run(&chains[DMAC][line], line);
+            }
+        }
+    }
+}
+
+void set_interrupt_calls(void) {
+    // The DMA controller is on, which a transfer needs. What else a console's kernel leaves
+    // in the controller's registers wasn't asked.
+    *(volatile u32*)0xB000E000 = 1;
+
+    system_calls[0x10] = CALL(add_intc);
+    system_calls[0x11] = CALL(remove_intc);
+    system_calls[0x12] = CALL(add_dmac);
+    system_calls[0x13] = CALL(remove_dmac);
+    system_calls[0x14] = system_calls[0x1A] = CALL(enable_intc);
+    system_calls[0x15] = system_calls[0x1B] = CALL(disable_intc);
+    system_calls[0x16] = system_calls[0x1C] = CALL(enable_dmac);
+    system_calls[0x17] = system_calls[0x1D] = CALL(disable_dmac);
+}

@@ -16,10 +16,12 @@ same documented state. It's meant to do three things, in this order:
 Like Project Emotion, it's documentation first: what Sony's BIOS does, asked of a real
 console and written down, and then a BIOS that does what the pages say.
 
-**The BIOS is at its first line.** The image builds, in the format Sony's ROMs use, and
-Project Emotion's emulator boots it with nothing of Sony's: its reset code tells the two
-processors apart, loads the EE's kernel from the image's directory, and the kernel says that
-it's up. It does nothing else yet.
+**The EE's kernel runs its first programs.** The image builds, in the format Sony's ROMs
+use, and Project Emotion's emulator boots it with nothing of Sony's: the reset loads the
+EE's kernel, and the kernel loads the program packed into the image and runs it in user
+mode, with threads, semaphores, interrupt and DMA handlers and SetSyscall. Seven probes that
+a console's kernel answered get the same answers from Tabula's. There's no IOP, no files,
+no display and no way to start a second program yet, and it has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of
@@ -44,10 +46,13 @@ line comes:
 
     [info] console: tabula: the EE's kernel is up
 
+`make test` asks Tabula's kernel what each probe asked a console's, and passes when the
+answers are the console's (`scripts/probe <name> --tabula` for one).
+
 | Folder | What's in it |
 |---|---|
 | `rom/` | The reset: the first instructions either processor runs, and the loading of the kernel |
-| `ee/` | The EE's kernel |
+| `ee/` | The EE's kernel ([docs/ee-kernel/kernel.md](docs/ee-kernel/kernel.md)) |
 | `probes/` | Programs that ask a kernel what its calls do: the specification (`make probes`) |
 | `tests/results/` | What a console's kernel answered each probe: the record |
 | `tools/` | `mkrom`, which packs a ROM image and lists one |

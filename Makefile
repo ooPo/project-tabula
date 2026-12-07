@@ -3,6 +3,7 @@
 #
 #   make          the image
 #   make check    boots it in Project Emotion's emulator and looks for the kernel's first line
+#   make test     asks Tabula's kernel what the probes asked a console's
 #   make clean
 
 EMOTION ?= ../project-emotion
@@ -22,9 +23,10 @@ build/reset.bin: rom/reset.S rom/reset.c rom/reset.ld
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T rom/reset.ld rom/reset.S rom/reset.c \
 	    -o build/reset.elf && $(OBJCOPY) -O binary build/reset.elf $@"
 
-build/kernel.bin: ee/start.S ee/main.c ee/kernel.ld
+KERNEL := ee/start.S ee/exception.S $(wildcard ee/*.c)
+build/kernel.bin: $(KERNEL) ee/kernel.h ee/kernel.ld
 	@mkdir -p build
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld ee/start.S ee/main.c \
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld $(KERNEL) \
 	    -o build/kernel.elf && $(OBJCOPY) -O binary build/kernel.elf $@"
 
 build/tabula.bin: build/reset.bin build/kernel.bin tools/mkrom
@@ -37,10 +39,15 @@ check: build/tabula.bin
 	@grep -q "the EE's kernel is up" build/check.log && echo "check: passed" \
 	    || { echo "check: the kernel's line didn't come"; exit 1; }
 
+# Asks Tabula's kernel what each probe asked a console's (tests/results).
+TESTS := sema thread thread2 setsyscall start intc dmac
+test: build/tabula.bin
+	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
+
 clean:
 	rm -rf build
 
-.PHONY: all check clean
+.PHONY: all check test clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.
@@ -58,4 +65,14 @@ build/probes/trace/%.elf: probes/%.c probes/probe.h
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_TRACE -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
+# A probe that prints by the EE's serial port, and the image that holds it as its PROGRAM, which
+# Tabula's kernel loads and starts: scripts/probe <name> --tabula runs it.
+build/probes/serial/%.elf: probes/%.c probes/probe.h
+	@mkdir -p build/probes/serial
+	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_SERIAL -I\$$PS2SDK/ee/include \
+	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
+	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
+build/tabula-%.bin: build/reset.bin build/kernel.bin build/probes/serial/%.elf tools/mkrom
+	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin PROGRAM=build/probes/serial/$*.elf
+.PRECIOUS: build/probes/serial/%.elf
 .PHONY: probes

@@ -1,7 +1,7 @@
 # The EE kernel's semaphores
 
 What Sony's kernel does with semaphores, asked of a console, and what Tabula's has to do to
-be taken for it. Nothing is built for these yet.
+be taken for it.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/sema.c`, whose 70
 answers are the record in `tests/results/sema.txt`. Project Emotion's emulator running BIOS
@@ -62,9 +62,10 @@ emulator starts one.
 
 ## What Tabula does
 
-Nothing yet. When it does, it does all of the above, the oddities included: a game that
-signals past a maximum, or waits on a semaphore it has deleted, has been getting these
-answers for as long as it has run.
+All of the above, in `ee/sema.c`: `scripts/probe sema --tabula` asks Tabula's kernel the
+same questions, and it gives the console's answers but for the numbers that depend on what
+ran before. [kernel.md](kernel.md) has how the kernel is built and what in it was chosen
+without a console's answer.
 
 ## Open
 

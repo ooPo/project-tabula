@@ -1,7 +1,7 @@
 # The EE kernel's threads
 
 What Sony's kernel does with threads, asked of a console, as far as the calls the probes
-themselves make and a few more to see them by. Nothing is built for these yet.
+themselves make and a few more to see them by.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/thread.c` and
 `probes/thread2.c`, whose 59 and 35 answers are the records in `tests/results`. Project
@@ -91,7 +91,10 @@ already is gives its turn to the next of that priority,** before the call return
 
 ## What Tabula does
 
-Nothing yet.
+All of the above, in `ee/thread.c`: `scripts/probe thread` and `scripts/probe thread2 --tabula` asks Tabula's kernel the
+same questions, and it gives the console's answers but for the numbers that depend on what
+ran before. [kernel.md](kernel.md) has how the kernel is built and what in it was chosen
+without a console's answer.
 
 ## Open
 

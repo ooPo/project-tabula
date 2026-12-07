@@ -1,7 +1,7 @@
 # The EE kernel's interrupt handlers
 
 What Sony's kernel does with the handlers a program adds for an interrupt, asked with the
-start of the vertical blank. Nothing is built for these yet.
+start of the vertical blank.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/intc.c`, whose
 23 answers are the record in `tests/results/intc.txt`. Project Emotion's emulator running
@@ -63,7 +63,10 @@ own:
 
 ## What Tabula does
 
-Nothing yet.
+All of the above, in `ee/interrupt.c`: `scripts/probe intc` and `scripts/probe dmac --tabula` asks Tabula's kernel the
+same questions, and it gives the console's answers but for the numbers that depend on what
+ran before. [kernel.md](kernel.md) has how the kernel is built and what in it was chosen
+without a console's answer.
 
 ## Open
 

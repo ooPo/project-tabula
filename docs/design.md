@@ -169,10 +169,11 @@ written is a question of its own.
 vector, both on a console, and the IOP's restart, seen in the emulator and not yet watched
 on a console. Milestone 0 is done but for that.
 
-**Milestone 1 has its first step** (2026-12-07): `make` builds the image, and Project
-Emotion's emulator boots it to the EE's kernel's first line with no ROM of Sony's. The image
-is the emulator's form alone so far: its reset takes memory and the caches as fit to use,
-which an emulator's are.
+**Milestone 1 is under way** (2026-12-07): `make` builds the image, and Project Emotion's
+emulator boots it with no ROM of Sony's to a kernel that runs the program packed into the
+image, and gives seven probes the answers a console's kernel gave them
+([ee-kernel/kernel.md](ee-kernel/kernel.md), `make test`). The image is the emulator's form
+alone so far: its reset takes memory and the caches as fit to use, which an emulator's are.
 
 The specification has its first pages (2026-12-07):
 [semaphores](ee-kernel/semaphores.md), [threads](ee-kernel/threads.md),

@@ -1,0 +1,215 @@
+# The kernel's way in and out. Every exception comes here: the registers are kept, the C in
+# syscall.c decides what's done, and the registers it names are given back.
+#
+# A thread's registers are kept in the thread itself, and the kernel's stack is used from its
+# top. An exception that comes while the kernel is answering another, a system call made by
+# a program's own function that the kernel called, keeps its registers on the stack it finds.
+
+#include "kernel.h"
+
+    .set noreorder
+    .set noat
+
+# What goes at each vector: a jump here. $k0 and $k1 are the kernel's to use.
+    .section .rodata
+    .globl  vector_stub
+    .align  2
+vector_stub:
+    lui     $26, %hi(exception_entry)
+    ori     $26, $26, %lo(exception_entry)
+    jr      $26
+    nop
+
+    .text
+    .align  3
+    .globl  exception_entry
+exception_entry:
+    lui     $26, %hi(nesting)
+    lw      $27, %lo(nesting)($26)
+    bnez    $27, 1f
+    nop
+    lui     $26, %hi(current_context)
+    b       2f
+    lw      $26, %lo(current_context)($26)
+1:  addiu   $26, $29, -CONTEXT_SIZE
+    addiu   $27, $0, -16
+    and     $26, $26, $27
+2:
+    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,28,29,30,31
+    sq      $\n, (\n * 16)($26)
+    .endr
+    mfhi    $8
+    sd      $8, CONTEXT_HI($26)
+    mflo    $8
+    sd      $8, CONTEXT_LO($26)
+    mfhi1   $8
+    sd      $8, CONTEXT_HI1($26)
+    mflo1   $8
+    sd      $8, CONTEXT_LO1($26)
+    mfsa    $8
+    sw      $8, CONTEXT_SA($26)
+    mfc0    $8, $14
+    sw      $8, CONTEXT_EPC($26)
+    mfc0    $8, $12
+    sw      $8, CONTEXT_STATUS($26)
+    cfc1    $8, $31
+    sw      $8, CONTEXT_FCR31($26)
+    .irp    n, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+    swc1    $f\n, (CONTEXT_FPR + \n * 4)($26)
+    .endr
+    mtc1    $0, $f0                 # The accumulator has no move of its own:
+    madd.s  $f1, $f0, $f0           # it plus nothing is it
+    swc1    $f1, CONTEXT_ACC($26)
+
+    # The stack: the kernel's from its top for a thread's exception, under the kept registers
+    # for one that came while answering another.
+    lui     $8, %hi(nesting)
+    lw      $9, %lo(nesting)($8)
+    addiu   $10, $9, 1
+    sw      $10, %lo(nesting)($8)
+    bnez    $9, 3f
+    move    $29, $26
+    lui     $29, %hi(_stack_top)
+    addiu   $29, $29, %lo(_stack_top)
+3:  addiu   $29, $29, -32
+    jal     exception
+    move    $4, $26
+
+    # Give back the registers the C named.
+    .globl  leave_exception
+leave_exception:
+    move    $26, $2
+    lui     $8, %hi(nesting)
+    lw      $9, %lo(nesting)($8)
+    addiu   $9, $9, -1
+    sw      $9, %lo(nesting)($8)
+    lw      $8, CONTEXT_STATUS($26) # With EXL set, as it was when kept
+    mtc0    $8, $12
+    lw      $8, CONTEXT_EPC($26)
+    mtc0    $8, $14
+    sync.p
+    lwc1    $f1, CONTEXT_ACC($26)
+    mtc1    $0, $f0
+    adda.s  $f1, $f0
+    .irp    n, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+    lwc1    $f\n, (CONTEXT_FPR + \n * 4)($26)
+    .endr
+    lw      $8, CONTEXT_FCR31($26)
+    ctc1    $8, $31
+    ld      $8, CONTEXT_HI($26)
+    mthi    $8
+    ld      $8, CONTEXT_LO($26)
+    mtlo    $8
+    ld      $8, CONTEXT_HI1($26)
+    mthi1   $8
+    ld      $8, CONTEXT_LO1($26)
+    mtlo1   $8
+    lw      $8, CONTEXT_SA($26)
+    mtsa    $8
+    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,28,29,30,31
+    lq      $\n, (\n * 16)($26)
+    .endr
+    eret
+
+# Starts the first thread: the way out, with nothing having come in.
+    .globl  start_first_thread
+start_first_thread:
+    lui     $8, %hi(nesting)
+    addiu   $9, $0, 1
+    sw      $9, %lo(nesting)($8)
+    b       leave_exception
+    move    $2, $4
+
+# Calls a program's handler: call_handler(function, a0, a1). It runs in user mode with
+# interrupts off, on this stack by its user address, and returns to handler_done, whose system
+# call brings the kernel to finish_handler, which returns here as call_handler's return.
+    .globl  call_handler
+call_handler:
+    addiu   $29, $29, -128
+    sd      $31, 0($29)
+    sd      $16, 8($29)
+    sd      $17, 16($29)
+    sd      $18, 24($29)
+    sd      $19, 32($29)
+    sd      $20, 40($29)
+    sd      $21, 48($29)
+    sd      $22, 56($29)
+    sd      $23, 64($29)
+    sd      $30, 72($29)
+    sd      $28, 80($29)
+    mfc0    $8, $12
+    sw      $8, 88($29)
+    lui     $8, %hi(handler_stack)
+    lw      $9, %lo(handler_stack)($8)
+    sw      $9, 92($29)
+    sw      $29, %lo(handler_stack)($8)
+    mtc0    $4, $14
+    lui     $8, %hi(STATUS_HANDLER)
+    ori     $8, $8, %lo(STATUS_HANDLER)
+    mtc0    $8, $12
+    sync.p
+    move    $4, $5
+    move    $5, $6
+    lui     $8, 0x1FFF
+    ori     $8, $8, 0xFFFF
+    lui     $31, %hi(handler_done)
+    addiu   $31, $31, %lo(handler_done)
+    and     $31, $31, $8
+    addiu   $29, $29, -64
+    and     $29, $29, $8
+    eret
+
+handler_done:
+    addiu   $3, $0, -5
+    syscall
+
+    .globl  finish_handler
+finish_handler:
+    lui     $8, %hi(nesting)
+    lw      $9, %lo(nesting)($8)
+    addiu   $9, $9, -1
+    sw      $9, %lo(nesting)($8)
+    lui     $8, %hi(handler_stack)
+    lw      $29, %lo(handler_stack)($8)
+    lw      $9, 92($29)
+    sw      $9, %lo(handler_stack)($8)
+    lw      $9, 88($29)
+    mtc0    $9, $12
+    sync.p
+    ld      $31, 0($29)
+    ld      $16, 8($29)
+    ld      $17, 16($29)
+    ld      $18, 24($29)
+    ld      $19, 32($29)
+    ld      $20, 40($29)
+    ld      $21, 48($29)
+    ld      $22, 56($29)
+    ld      $23, 64($29)
+    ld      $30, 72($29)
+    ld      $28, 80($29)
+    move    $2, $4
+    jr      $31
+    addiu   $29, $29, 128
+
+# What runs when no thread can: nothing, with interrupts on.
+    .globl  idle
+idle:
+    b       idle
+    nop
+
+# Where a thread's function returns to: the thread ends, as ExitThread ends it.
+    .globl  thread_return
+thread_return:
+    addiu   $3, $0, 0x23
+    syscall
+    b       thread_return
+    nop
+
+    .data
+    .globl  nesting
+    .align  2
+nesting:
+    .word   0
+    .globl  handler_stack
+handler_stack:
+    .word   0

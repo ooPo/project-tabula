@@ -1,0 +1,137 @@
+// What the EE's kernel's files share. The kernel is C and a little assembly, with nothing of
+// PS2SDK's and nothing of Sony's: what it does is what the probes' records say Sony's does
+// (docs/ee-kernel).
+
+#pragma once
+
+// Where things lie in a Context, for the assembly that keeps and gives back the registers.
+#define CONTEXT_HI 512
+#define CONTEXT_LO 520
+#define CONTEXT_HI1 528
+#define CONTEXT_LO1 536
+#define CONTEXT_SA 544
+#define CONTEXT_EPC 548
+#define CONTEXT_STATUS 552
+#define CONTEXT_FCR31 556
+#define CONTEXT_ACC 560
+#define CONTEXT_FPR 576
+#define CONTEXT_SIZE 704
+
+// Status's bits
+#define STATUS_IE 0x00000001
+#define STATUS_EXL 0x00000002
+#define STATUS_USER 0x00000010
+// A thread's: the three coprocessors, EDI and EIE, the interrupts' two lines and the timer's,
+// user mode, and EXL as it is until the `eret` that starts the thread
+#define STATUS_THREAD 0x70030C13
+// The kernel's own: the same with interrupts off, in kernel mode
+#define STATUS_KERNEL 0x70030C00
+// A handler's: user mode with interrupts off, and EXL until the `eret` that starts it
+#define STATUS_HANDLER 0x70030C12
+
+#ifndef __ASSEMBLER__
+
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef int s32;
+typedef unsigned long long u64;
+typedef long long s64;
+
+struct Register {
+    u64 lo, hi;
+} __attribute__((aligned(16)));
+
+// Everything of a thread's that the processor holds.
+struct Context {
+    struct Register gpr[32];
+    u64 hi, lo, hi1, lo1;
+    u32 sa, epc, status, fcr31;
+    u32 acc, unused[3];
+    u32 fpr[32];
+} __attribute__((aligned(16)));
+
+// --- console.c: the EE's serial port
+void say(const char* text);
+void say_hex(u32 value);
+void say_number(s32 value);
+void stop(const char* why) __attribute__((noreturn));
+
+// --- exception.S
+extern u32 nesting;            // How many exceptions deep: 1 is a thread's own
+extern const u32 vector_stub[]; // What goes at each of the processor's vectors
+void idle(void);               // What runs when no thread can
+void thread_return(void);      // Where a thread's function returns to
+void start_first_thread(struct Context* context) __attribute__((noreturn));
+
+static inline u32 read_status(void) {
+    u32 value;
+    __asm__ volatile("mfc0 %0, $12" : "=r"(value));
+    return value;
+}
+static inline void write_status(u32 value) {
+    __asm__ volatile("mtc0 %0, $12\nsync.p" : : "r"(value));
+}
+static inline u32 read_cause(void) {
+    u32 value;
+    __asm__ volatile("mfc0 %0, $13" : "=r"(value));
+    return value;
+}
+static inline u32 read_bad_address(void) {
+    u32 value;
+    __asm__ volatile("mfc0 %0, $8" : "=r"(value));
+    return value;
+}
+
+// --- syscall.c
+// A system call's function: the caller's argument registers as they were, and what it returns
+// is the caller's $v0. A program's own function, given with SetSyscall, is called the same way.
+typedef s64 (*SystemCall)(u64, u64, u64, u64, u64, u64, u64, u64);
+#define SYSTEM_CALLS 512
+// A function of fewer arguments is called as one of all eight: it ignores the rest.
+#define CALL(function) ((SystemCall)(void (*)(void))(function))
+extern SystemCall system_calls[SYSTEM_CALLS];
+extern struct Context* calling; // The registers of whoever made the call now being answered
+struct Context* exception(struct Context* frame);
+void set_system_calls(void);
+
+// --- interrupt.c
+void interrupts(u32 cause);
+void set_interrupt_calls(void);
+// Calls a program's handler in user mode, and returns what it returned (exception.S).
+s32 call_handler(u32 function, u32 a0, u32 a1);
+void finish_handler(s32 result) __attribute__((noreturn));
+extern u32 handler_stack; // Not 0 while a handler runs
+
+// --- thread.c
+enum { THREADS = 256, PRIORITIES = 128 };
+enum {
+    RUNNING = 0x01, READY = 0x02, WAITING = 0x04, SUSPENDED = 0x08, DORMANT = 0x10,
+};
+enum { WAIT_NONE = 0, WAIT_SLEEP = 1, WAIT_SEMA = 2 };
+
+struct Thread {
+    struct Context context;
+    s32 status; // 0 when there's no such thread
+    u32 function, stack, stack_size, gp;
+    s32 initial_priority, priority;
+    u32 wait_type, wait_id, wakeups;
+    u32 turn;    // Its place among the ready threads of its priority: lower runs first
+    u32 waiting; // Its place in the line it waits in: lower is woken first
+};
+extern struct Thread threads[THREADS];
+extern s32 current;
+extern u32 turns;
+
+void set_threads(u32 entry);
+void schedule(void);
+void make_ready(struct Thread* thread);
+void set_thread_calls(void);
+
+// --- sema.c
+void set_sema_calls(void);
+void leave_sema(struct Thread* thread); // A waiting thread is taken out of its line
+
+#define MEMORY_SIZE 0x02000000u
+
+#endif
