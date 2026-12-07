@@ -5,7 +5,7 @@ an empty folder: `PS2MCP_TARGET=<address> python - < ee.py`. results.txt has wha
 import asyncio, json
 from ps2mcp import server
 import os
-server.configure(os.environ["PS2MCP_TARGET"], ".", "none")  # The console's address
+server.configure(os.environ["PS2MCP_TARGET"], ".")  # The console's address
 async def main():
     st = await server.status()
     print(json.dumps({k: st[k] for k in st if k in ("target", "kind", "identity", "program", "version")}, default=str)[:400])

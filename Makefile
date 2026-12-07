@@ -41,3 +41,14 @@ clean:
 	rm -rf build
 
 .PHONY: all check clean
+
+# --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
+# kernel's calls by number. scripts/probe runs them.
+PROBES := $(patsubst probes/%.c,build/probes/%.elf,$(wildcard probes/*.c))
+probes: $(PROBES)
+build/probes/%.elf: probes/%.c probes/probe.h
+	@mkdir -p build/probes
+	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -I\$$PS2SDK/ee/include \
+	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
+	    -Wl,-zmax-page-size=128 $< -o $@ -lkernel"
+.PHONY: probes

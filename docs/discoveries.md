@@ -98,3 +98,18 @@ data, and its hold on the IOP through SIF, all at once and with nothing running 
 One thing to carry forward: the line has to be renewed with the cache's own instructions, as
 the kernel's `FlushCache` is itself a system call and would go through the vector being
 changed.
+
+## A semaphore's maximum isn't kept to, and waiters are woken in the order they came
+
+*Measured, 2026-12-07,* by the first kernel probe ([ee-kernel/semaphores.md](ee-kernel/semaphores.md)).
+Three things weren't what a reader of the calls' names would expect:
+
+- A semaphore made with a maximum of 1 counts 3 after three signals, each returning as if it
+  worked. The maximum is kept and given back and does nothing else that was seen.
+- Of two threads waiting, a signal wakes the one that came first, though the other's
+  priority is higher.
+- WaitSema on a semaphore that's been deleted returns its number at once, where every other
+  call on it returns -1.
+
+And one that makes a kernel simpler to write: every call returns the semaphore's number when
+it works and -1 when it doesn't, for whatever reason.

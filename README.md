@@ -25,6 +25,9 @@ it's up. It does nothing else yet.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of
   Sony's BIOS, which is the extent of what Tabula has to answer.
 - [docs/discoveries.md](docs/discoveries.md): what's found on the way.
+- [docs/ee-kernel/](docs/ee-kernel/): what Sony's kernel does, a page for each family of
+  calls, each asked of a console by a probe and kept as a record. So far:
+  [semaphores](docs/ee-kernel/semaphores.md).
 
 ## Building
 
@@ -42,8 +45,10 @@ line comes:
 |---|---|
 | `rom/` | The reset: the first instructions either processor runs, and the loading of the kernel |
 | `ee/` | The EE's kernel |
+| `probes/` | Programs that ask a kernel what its calls do: the specification (`make probes`) |
+| `tests/results/` | What a console's kernel answered each probe: the record |
 | `tools/` | `mkrom`, which packs a ROM image and lists one |
-| `scripts/` | `census`, which writes the census, and `ps2dev`, the toolchain's container |
+| `scripts/` | `probe`, which runs a probe against its record; `census`, which writes the census; `ps2dev`, the toolchain's container |
 | `experiments/` | One-off measurements, by date, each with what a console answered |
 
 ## Relatives

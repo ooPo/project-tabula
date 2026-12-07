@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Runs a kernel probe and holds its answers to the record.
+
+usage: probe <name> [--console <address> [--record]] [--emotion <folder>] [--ps2mcp <folder>]
+
+A probe is a program in probes/ that asks the kernel what its calls do and prints each answer
+on a line (probes/probe.h). The record is what a console's kernel answered, kept in
+tests/results/<name>.txt with the console and its BIOS on the first line.
+
+With no --console it runs the probe in Project Emotion's emulator under the BIOS that has, which
+is Sony's own code run there, and prints every answer that isn't the record's. With --console
+it runs on a console through ps2mcp, whose loader has to be the one running there, and compares
+the same way; --record writes what the console answered as the record instead.
+
+Numbers that depend on what ran before the probe, a first semaphore's or how many more can be
+made, differ between loaders and are expected to: the cases named `-id` and `-made` are listed
+apart from the differences that matter.
+
+`make probes` builds the probes first. Sony's BIOS isn't in this repository: the emulator's is
+whatever Project Emotion has in its bios folder.
+"""
+
+import argparse
+import asyncio
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "tests/results"
+SECONDS = 5  # Of the EE's time in the emulator, which is far more than a probe takes
+LOADER_DEPENDENT = ("-id", "-made", "-as-started")
+
+
+def in_emulator(name, emotion):
+    images = sorted((emotion / "bios").glob("*.BIN")) + sorted((emotion / "bios").glob("*.bin"))
+    emulator = emotion / "build/release/src/ps2emu"
+    if not images or not emulator.exists():
+        sys.exit(f"probe: no emulator or no BIOS in {emotion}")
+    run = subprocess.run([emulator, "--bios", images[0], "--software-gs", "--elf",
+                          ROOT / f"build/probes/{name}.elf", str(SECONDS * 294_912_000)],
+                         capture_output=True, text=True, errors="replace", cwd=emotion)
+    lines = [line.split("iop console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines()
+             if f"iop console: {name}: " in line]
+    return f"Project Emotion's emulator, {images[0].name}", lines
+
+
+def on_console(name, address, ps2mcp):
+    sys.path.insert(0, str(ps2mcp / "src"))
+    from ps2mcp import server
+
+    async def run():
+        server.configure(address, str(ROOT / "build/probes"))
+        status = await server.status()
+        identity = status.get("identity", {})
+        if status.get("program", {}).get("state") == "running":
+            await server.stop()
+        result = await server.run(f"{name}.elf", timeout=30, until=f"{name}: finished")
+        await server.stop()
+        lines = [line for line in result.get("output", "").splitlines()
+                 if line.startswith(f"{name}: ")]
+        return (f"{identity.get('model', 'a console')}, BIOS {identity.get('romver', 'unknown')}, "
+                f"under {identity.get('stub', 'ps2mcp')}"), lines
+
+    return asyncio.run(run())
+
+
+def main():
+    parser = argparse.ArgumentParser(description="run a kernel probe against its record")
+    parser.add_argument("name")
+    parser.add_argument("--console", metavar="ADDRESS")
+    parser.add_argument("--record", action="store_true")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp")
+    options = parser.parse_args()
+    if not (ROOT / f"build/probes/{options.name}.elf").exists():
+        sys.exit(f"probe: build/probes/{options.name}.elf isn't built: make probes")
+    if options.record and not options.console:
+        sys.exit("probe: the record is a console's: --record goes with --console")
+
+    where, lines = (on_console(options.name, options.console, options.ps2mcp) if options.console
+                    else in_emulator(options.name, options.emotion))
+    if not lines or "finished" not in lines[-1]:
+        sys.exit(f"probe: {options.name} didn't finish on {where}: {len(lines)} lines came")
+
+    record = RESULTS / f"{options.name}.txt"
+    if options.record:
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        record.write_text(f"# {where}\n" + "\n".join(lines) + "\n")
+        print(f"{record.relative_to(ROOT)}: {len(lines) - 1} answers recorded from {where}")
+        return
+    if not record.exists():
+        sys.exit(f"probe: no record for {options.name}: run it with --console <address> --record")
+
+    def answers(text):
+        return dict(line.rsplit(" ", 1) for line in text if not line.startswith("#")
+                    and "finished" not in line)
+
+    kept = record.read_text().splitlines()
+    wanted, got = answers(kept), answers(lines)
+    differ = [case for case in wanted if got.get(case) != wanted[case]] + \
+        [case for case in got if case not in wanted]
+    expected = [case for case in differ if case.endswith(LOADER_DEPENDENT)]
+    print(f"{options.name} on {where}, against {kept[0].lstrip('# ')}:")
+    for case in differ:
+        if case not in expected:
+            print(f"  {case}: {got.get(case, 'missing')}, recorded {wanted.get(case, 'nothing')}")
+    for case in expected:
+        print(f"  ({case}: {got.get(case, 'missing')}, recorded {wanted.get(case, 'nothing')}: "
+              "the loader's)")
+    same = len(wanted) - len([case for case in differ if case in wanted])
+    print(f"  {same} of {len(wanted)} answers as recorded"
+          + ("" if len(differ) > len(expected) else ", and the rest the loader's"))
+    sys.exit(1 if len(differ) > len(expected) else 0)
+
+
+if __name__ == "__main__":
+    main()
