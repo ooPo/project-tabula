@@ -130,6 +130,7 @@ void set_system_calls(void) {
     system_calls[0x7F] = CALL(memory_size);
     set_interrupt_calls();
     set_alarm_calls();
+    set_display_calls();
     set_thread_calls();
     set_sema_calls();
 }

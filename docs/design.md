@@ -30,6 +30,16 @@ taught, where a game can't tell or a new program asks.
   console's ROM and stay there. A module of Tabula's own that relays the card's challenge to
   the drive's controller, with no keys, is a recorded option and nothing more.
 
+## Numbers a console can't be asked for (agreed 2026-12-07)
+
+Some of what the kernel writes can't be read back from a console: the GS's registers for a
+display mode are the first. Such a number is worked out from a standard or from public
+documentation, and checked on a console as far as a program can see. Only what that leaves
+open is taken from watching what Sony's kernel leaves in the hardware, in an emulator; each
+such number is marked *watched* where it's written and where it's documented, with the
+experiment that watched it kept. [ee-kernel/display.md](ee-kernel/display.md) is the first
+table of them.
+
 ## The rule for compatibility
 
 **A game must not be able to tell, unless it asks.** It sorts every improvement:

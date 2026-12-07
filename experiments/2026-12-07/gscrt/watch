@@ -1,0 +1,19 @@
+#!/bin/sh
+# Prints the GS's mode registers after SetGsCrt under the BIOS given, for NTSC (2) and PAL (3),
+# interlaced and not, fields and frames. Run from the repository's root.
+set -eu
+bios=${1:?usage: watch <bios image> [emotion folder]}
+emotion=${2:-../project-emotion}
+here=experiments/2026-12-07/gscrt
+mkdir -p build/gscrt
+for mode in 2 3; do for interlace in 1 0; do for ffmd in 0 1; do
+    elf=build/gscrt/watch-$mode-$interlace-$ffmd.elf
+    scripts/ps2dev sh -c "mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -DMODE=$mode \
+        -DINTERLACE=$interlace -DFFMD=$ffmd -I\$PS2SDK/ee/include -I\$PS2SDK/common/include \
+        -T\$PS2SDK/ee/startup/linkfile -L\$PS2SDK/ee/lib -Wl,-zmax-page-size=128 \
+        $here/watch.c -o $elf -lkernel"
+    echo "mode $mode interlace $interlace ffmd $ffmd"
+    "$emotion/build/release/src/ps2emu" --bios "$bios" --software-gs --elf "$elf" \
+        --dump-ram build/gscrt/ram 2500000000 2>&1 | grep -a "^gs \(smode\|srfsh\|sync\)" | sed 's/^/  /'
+done; done; done
+rm -f build/gscrt/ram.ee build/gscrt/ram.iop

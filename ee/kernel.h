@@ -134,6 +134,9 @@ void schedule(void);
 void make_ready(struct Thread* thread);
 void set_thread_calls(void);
 
+// --- display.c
+void set_display_calls(void);
+
 // --- alarm.c
 void ring_alarms(void);
 void reset_alarms(void);

@@ -19,7 +19,7 @@ console and written down, and then a BIOS that does what the pages say.
 **The EE's kernel runs its first programs.** The image builds, in the format Sony's ROMs
 use, and Project Emotion's emulator boots it with nothing of Sony's: the reset loads the
 EE's kernel, and the kernel loads the program packed into the image and runs it in user
-mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall and ExecPS2. Twelve probes that
+mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall and ExecPS2. Thirteen probes that
 a console's kernel answered get the same answers from Tabula's.
 There's no IOP, no files and no display yet, and it has run on no console.
 
