@@ -6,3 +6,4 @@ build/
 *.iso
 *.ps2
 roms/
+__pycache__/

@@ -65,3 +65,36 @@ a SIF command, and a module of the ROM's makes it. So:
 
 Still to see: which module makes the jump (`UDNL`, by every sign, loaded by `REBOOT`), and a
 console's restart watched, which wants a program that survives one.
+
+## A program can take the kernel's exception vector, and give it back
+
+*Measured, 2026-12-07,* on an SCPH-30001 under ps2mcp, after the same program had run in the
+emulator ([experiments/2026-12-07/kernel-vector](../experiments/2026-12-07/kernel-vector)).
+The console's form of Tabula rests on a program replacing the EE's kernel where it lies in
+memory, and the least of that is the common exception vector, `0x80000180`, where every
+system call arrives.
+
+The program turns interrupts off and enters kernel mode, as PS2SDK's programs may. It keeps
+the four words Sony's kernel has at the vector, writes four of its own that jump to a handler
+in the program, writes the data cache's line back and drops the instruction cache's, and makes
+a system call. Its handler steps past the call and leaves a mark in `$v0`. Then it puts
+Sony's words back the same way and makes the call again.
+
+| | The call gave |
+|---|---|
+| Before, by Sony's kernel | `02000000`, the size of memory |
+| With our vector, three times | `7ab01a00`, our mark, each time |
+| After, by Sony's kernel again | `02000000` |
+
+Status was `70030c11`: its BEV bit is clear, so exceptions go to the vectors in memory and
+not the ROM's. Sony's words read back as kept, and ps2mcp stopped the program and went on
+answering, so the kernel was whole again.
+
+What it means: **the kernel in memory is a program's to replace.** Nothing protects it, the
+vectors are in memory, and the caches obey the two instructions that renew a line. What's
+left for the console's form isn't whether but how much: the other vectors, the kernel's
+data, and its hold on the IOP through SIF, all at once and with nothing running between.
+
+One thing to carry forward: the line has to be renewed with the cache's own instructions, as
+the kernel's `FlushCache` is itself a system call and would go through the vector being
+changed.

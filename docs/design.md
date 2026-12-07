@@ -164,10 +164,10 @@ written is a question of its own.
 | 5 | The improvements behind the old interfaces | |
 
 **Milestone 0's census is made** (2026-12-07): [census.md](census.md), written by
-`scripts/census` from counts Project Emotion's emulator makes. Of its three measurements, the
-ROM's speed is made on a console and the IOP's restart seen in the emulator, both in
-[discoveries.md](discoveries.md). Replacing the EE's kernel in memory from a program hasn't
-been tried: it's the one that could hang a console.
+`scripts/census` from counts Project Emotion's emulator makes. Its three measurements are in
+[discoveries.md](discoveries.md): the ROM's speed and a program taking the kernel's exception
+vector, both on a console, and the IOP's restart, seen in the emulator and not yet watched
+on a console. Milestone 0 is done but for that.
 
 **Milestones 0 to 2 are agreed.** They are a BIOS for measurement, useful if nothing follows,
 and the emulator comes before the console because a try there takes seconds and can't hang
@@ -185,7 +185,10 @@ isn't known yet.
   reset's ([discoveries.md](discoveries.md)). So Tabula's own modules can take the request
   and bring Tabula's back. The console's ROM has the same file in the same place, but its
   restart hasn't been watched.
-- **Can the EE's kernel be replaced in RAM from a program,** as the console wrapper needs? To be tried.
+- **How much of the EE's kernel has to change hands at once.** A program can take the common
+  exception vector on a console and give it back ([discoveries.md](discoveries.md)), so the
+  kernel in memory is replaceable. The whole of it, with its other vectors, its data and its
+  hold on SIF, is milestone 2's to work out.
 - **Where the monitor lives.** On the IOP it would outlast an EE program that crashes or
   takes the exception vectors, if the IOP can stop the EE, which isn't known. Asking a
   console could hang it.
@@ -220,6 +223,8 @@ isn't known yet.
   `rom0:SECRMAN`, in nine, and the probes' are `rom0:SIO2MAN`, `MCMAN` and `MCSERV`. The
   census counts from the reset and can't yet tell the browser's opens from a game's, which
   is worth separating before milestone 3.
+- **A program can take the kernel's exception vector and give it back** (a console,
+  2026-12-07): the vectors are in memory, nothing protects them, and the console stayed whole.
 - **The ROM is read at about 4.4 MB a second by either processor** (a console, 2026-12-07):
   copying the image is cheap, running from it uncached isn't possible, and only code that
   runs rarely could stay there. That matters to the emulator's form alone.

@@ -1,0 +1,15 @@
+kernel_vector.elf, 2026-12-07.
+
+An SCPH-30001 (BIOS 0110AC20000727), run by ps2mcp 1.2.0:
+
+kernel-vector: status 70030c11, its BEV bit 0
+kernel-vector: before, the call gave 02000000
+kernel-vector: with our vector, it gave 7ab01a00 7ab01a00 7ab01a00 (our mark is 7ab01a00)
+kernel-vector: Sony's words back in place: yes
+kernel-vector: after, the call gave 02000000
+kernel-vector finished
+
+ps2mcp stopped the program afterwards and went on answering.
+
+Project Emotion's emulator under BIOS 1.60, the playable machine and the reference: the same
+six lines.
