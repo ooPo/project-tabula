@@ -45,6 +45,33 @@ shown 2, 3, 4 or 5 fields. The two fields take a line's time longer for the line
 Project Emotion's emulator had neither of those two: it does now, and gives every answer
 but what the call returns.
 
+### The other displays, counted
+
+*Measured, 2026-12-07,* by `experiments/2026-12-07/screen/modes.c` on the same console: it
+calls SetGsCrt for each display, counts timer 1's horizontal blanks between every other
+vertical blank, times them by the processor's 294.912 MHz, and reads FIELD at three blanks.
+BIOS 1.10 took all seven and returned. The log is kept beside the program.
+
+| Display (SetGsCrt's number) | Lines in two fields | Fields | Cycles | Fields a second | FIELD |
+|---|---|---|---|---|---|
+| NTSC, interlaced (2) | 525 | 263, 262 | 9,840,162 | 59.94 | turns over |
+| PAL, interlaced (3) | 625 | 313, 312 | 11,796,336 | 50.00 | turns over |
+| PAL, not interlaced | 628 | 314, 314 | 11,852,956 | 49.76 | stays at 1 |
+| 480p (0x50) | 1050 | 525, 525 | 9,840,188 | 59.94 | stays at 1 |
+| 1080i (0x51) | 1125 | 563, 562 | 9,830,272 | 60.00 | turns over |
+| 720p (0x52) | 1500 | 750, 750 | 9,830,320 | 60.00 | stays at 1 |
+| VGA 640 × 480 at 60 Hz (0x1A) | 1050 | 525, 525 | 9,786,540 | 60.27 | stays at 1 |
+
+- **PAL's watched numbers are measured now:** 625 lines interlaced and 628 not, each line
+  PAL's 64 microseconds (18,874 cycles).
+- **A line is the clock's ticks in it:** NTSC's 3432 ticks of 54 MHz are 18,743.3 cycles,
+  and 18,743.2 were counted. The high-definition displays run at 60 fields a second exactly,
+  not 59.94, which is what PS2SDK's SMODE1 for them gives: 13.5 MHz × 22 / 2 / 2 is
+  74.25 MHz. The VGA display's 60.27 is 50.625 MHz over 1600 ticks and 525 lines, the
+  same way.
+- The same rule for FIELD holds in all: it turns over for an interlaced display and reads 1
+  for one that isn't.
+
 ## What Tabula does of SetGsCrt
 
 `ee/display.c` sets the GS going for NTSC's television (2) and PAL's (3), and gives the
@@ -130,7 +157,7 @@ What that says:
 - The watched numbers: a component cable's screen doesn't tell them apart. A composite
   or S-Video picture might, by its colour.
 - GCONT for an RGB cable, and what a later kernel takes it from.
-- PAL on a console: none of it is measured, the console here being NTSC's.
+- PAL's picture on a screen; its lines and time are measured.
 - What else SetGsCrt does: whether it resets the GS, or touches PMODE or the interrupt mask.
 - The other displays: the progressive, high-definition and VESA ones. PS2SDK's table has
   their SMODE1.
