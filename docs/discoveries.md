@@ -122,3 +122,16 @@ and for a thread deleted or ended it returns 0 and writes a status of 0 instead 
 ChangeThreadPriority returns the old priority. A thread's `attr` and `option` aren't kept.
 And thread numbers aren't the lowest free, as semaphores' are: made in a row they go to the
 top and come round.
+
+## FlushCache with 1 stopped the console
+
+*Seen twice, 2026-12-07, not understood.* A probe that made system call 0x64 by number with
+an argument of 1 never came back on the SCPH-30001 (BIOS 1.10, under ps2mcp): a variant that
+printed before each call printed "before flush 1" last. With 0 the call returns. The first
+time ps2mcp's stop got the console back; the second time the console stopped answering the
+network and had to be reset by hand. Project Emotion's emulator under BIOS 1.60 returns 2
+for 0, 1 and 2 alike, so either the two BIOSes differ here or the emulator's caches hide
+what goes wrong.
+
+What it means for the work: a call made by number with an argument a program wouldn't
+normally give is a probe that can hang the console, and is asked for as one.
