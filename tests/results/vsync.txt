@@ -1,0 +1,8 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+vsync: set-vsync-flag-returns-as-started 21845
+vsync: vsync-flag-after-a-blank 1
+vsync: vsync-csr-was-written 1
+vsync: vsync-csr-above-its-low-16-bits-as-started 21781
+vsync: vsync-flag-set-again-after-being-cleared 0
+vsync: vsync-flag-after-places-of-zero 0
+vsync: finished, 6 answers

@@ -131,6 +131,28 @@ static s64 disable_dmac(u64 line) {
     return 1;
 }
 
+// SetVSyncFlag: at the next start of a vertical blank the kernel writes 1 to the first place
+// and the GS's CSR to the second, once. Nothing of its own comes back from the call.
+static volatile u32* vsync_flag;
+static volatile u64* vsync_csr;
+
+static s64 set_vsync_flag(u64 flag, u64 csr) {
+    vsync_flag = (volatile u32*)(u32)flag;
+    vsync_csr = (volatile u64*)(u32)csr;
+    return (s64)calling->gpr[2].lo;
+}
+
+static void mark_vsync(void) {
+    if (vsync_flag) {
+        *vsync_flag = 1;
+    }
+    if (vsync_csr) {
+        *vsync_csr = *(volatile u64*)0xB2001000;
+    }
+    vsync_flag = 0;
+    vsync_csr = 0;
+}
+
 static void run(const struct Chain* chain, u32 line) {
     struct Chain now = *chain; // A handler may add or remove
     for (s32 i = 0; i < now.count; ++i) {
@@ -149,6 +171,8 @@ void interrupts(u32 cause) {
                 I_STAT = 1u << line;
                 if (line == 12) {
                     ring_alarms(); // Timer 3 is the kernel's own
+                } else if (line == 2) {
+                    mark_vsync();
                 }
                 run(&chains[INTC][line], line);
             }
@@ -174,6 +198,8 @@ void reset_handlers(void) {
     for (u32 line = 0; line < LINES; ++line) {
         chains[INTC][line].count = chains[DMAC][line].count = 0;
     }
+    vsync_flag = 0;
+    vsync_csr = 0;
     I_MASK = I_MASK; // Writing a mask's bits turns them over: off
     I_STAT = I_STAT; // Writing what's waiting clears it
     const u32 state = D_STAT;
@@ -184,6 +210,7 @@ void reset_handlers(void) {
 
 void set_interrupt_calls(void) {
     reset_handlers();
+    system_calls[0x73] = CALL(set_vsync_flag);
     system_calls[0x10] = CALL(add_intc);
     system_calls[0x11] = CALL(remove_intc);
     system_calls[0x12] = CALL(add_dmac);

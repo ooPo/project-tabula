@@ -4,7 +4,7 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-07:** the eleven probes in `make test` (semaphores, threads three times, interrupt
+**State, 2026-12-07:** the twelve probes in `make test` (semaphores, threads three times, interrupt
 handlers, DMA handlers, SetSyscall, what a started program finds, ExecPS2, the TLB) get from Tabula's kernel
 every answer the SCPH-30001's kernel gave, but the numbers that depend on what ran before
 the probe. `make test` runs them. It's the emulator's form of the image only, and it runs

@@ -1,0 +1,31 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+display: timer-1-mode-as-started 0
+display: interlaced-field-returns-as-started -1174405110
+display: interlaced-field-lines-in-two-fields 525
+display: interlaced-field-fields-differ-in-lines 1
+display: interlaced-field-field-bit-turns-over 1
+display: interlaced-field-field-bit-stays 0
+display: interlaced-field-cycles-in-two-fields-in-hundred-thousands 98
+display: interlaced-frame-returns-as-started -1174405110
+display: interlaced-frame-lines-in-two-fields 525
+display: interlaced-frame-fields-differ-in-lines 1
+display: interlaced-frame-field-bit-turns-over 1
+display: interlaced-frame-field-bit-stays 0
+display: interlaced-frame-cycles-in-two-fields-in-hundred-thousands 98
+display: not-interlaced-field-returns-as-started -1174405110
+display: not-interlaced-field-lines-in-two-fields 526
+display: not-interlaced-field-fields-differ-in-lines 0
+display: not-interlaced-field-field-bit-turns-over 0
+display: not-interlaced-field-field-bit-stays 1
+display: not-interlaced-field-cycles-in-two-fields-in-hundred-thousands 99
+display: not-interlaced-frame-returns-as-started -1174405110
+display: not-interlaced-frame-lines-in-two-fields 526
+display: not-interlaced-frame-fields-differ-in-lines 0
+display: not-interlaced-frame-field-bit-turns-over 0
+display: not-interlaced-frame-field-bit-stays 1
+display: not-interlaced-frame-cycles-in-two-fields-in-hundred-thousands 99
+display: field-bit-not-interlaced-after-2-fields 1
+display: field-bit-not-interlaced-after-3-fields 1
+display: field-bit-not-interlaced-after-4-fields 1
+display: field-bit-not-interlaced-after-5-fields 1
+display: finished, 29 answers
