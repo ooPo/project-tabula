@@ -4,8 +4,8 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-07:** the nine probes in `make test` (semaphores, threads three times, interrupt
-handlers, DMA handlers, SetSyscall, what a started program finds) get from Tabula's kernel
+**State, 2026-12-07:** the ten probes in `make test` (semaphores, threads three times, interrupt
+handlers, DMA handlers, SetSyscall, what a started program finds, ExecPS2, the TLB) get from Tabula's kernel
 every answer the SCPH-30001's kernel gave, but the numbers that depend on what ran before
 the probe. `make test` runs them. It's the emulator's form of the image only, and it runs
 one program, the one packed into the image.
@@ -60,10 +60,12 @@ scratchpad. **Nothing is mapped under 0x00080000,** where the kernel is.
 BIOS 1.60 in the emulator has the same map but for the GS's entry, which 1.10 has as two
 4 KB pages and 1.60 as two of 64 KB.
 
-`scripts/probe tlb --tabula` gets 194 of the 197 answers. Two of the others are the
-emulator's: it reads a scratchpad entry back as uncached, which is what the EE's manual
-says, and the console read it back as cached (Project Emotion's docs/discoveries.md). So
-the probe isn't in `make test` yet.
+`scripts/probe tlb --tabula` gets every answer but the one that's the loader's. It first
+differed in two more, which were the emulator's: it read a scratchpad entry back as
+uncached, as the EE's manual says, where the console reads it back as cached.
+`probes/tlbwrite.c` asked the console what an entry keeps of its cache field (48 answers,
+`tests/results/tlbwrite.txt`), and Project Emotion's emulator now does the same. That probe
+asks the processor and not the kernel, so it isn't in `make test`.
 
 ## Where the kernel keeps clear
 
