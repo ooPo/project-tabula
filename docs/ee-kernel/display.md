@@ -72,6 +72,32 @@ BIOS 1.10 took all seven and returned. The log is kept beside the program.
 - The same rule for FIELD holds in all: it turns over for an interlaced display and reads 1
   for one that isn't.
 
+*Seen, 2026-12-07,* by Naomi on the same screen, a photograph of each read for the scaler's
+measure. The scaler locked to all seven, and its measures are the program's:
+
+| Display | The scaler's measure | The picture |
+|---|---|---|
+| NTSC, interlaced | 1716 × 525i, 15.73 kHz, 59.94 Hz, "480i" | whole |
+| PAL, interlaced | 1728 × 625i, 15.62 kHz, 50.00 Hz, "576i" | whole |
+| PAL, not interlaced | 1728 × 314p, 15.62 kHz, 49.76 Hz, "288p" | whole |
+| 480p | 1716 × 525p, 31.47 kHz, 59.94 Hz, sampled at 54.00 MHz | whole, with the picture's left edge repeated at the right |
+| 1080i | 2200 × 1125i, 33.75 kHz, 60.00 Hz, sampled at 74.25 MHz | locked, and flickering badly: torn across in the photograph |
+| 720p | 1650 × 750p, 45.00 kHz, 60.00 Hz, sampled at 74.25 MHz | steady; its right edge off the screen. Seen to roll once, perhaps at the change |
+| VGA 640 × 480 | 1716 × 525p as it guessed, 31.64 kHz, 60.27 Hz | locked, **in wrong colours:** white is magenta |
+
+- The scaler samples a television's line at 27 MHz, half the GS's 54: its 1716 and 1728
+  samples are the 3432 and 3456 ticks. The high-definition lines are 2200 and 1650 ticks of
+  74.25 MHz.
+- **The VGA display comes out as red, green and blue,** which a component input takes for
+  something else: so it's GCONT that chooses between the two, clear for a VGA display as
+  PS2SDK's code has it, and set for a television's on this console. And its sync is there
+  on the green wire, since the scaler locked.
+- The repeated edge at 480p, the cut edge at 720p and most of 1080i's trouble are this
+  program's own: PS2SDK's table's places and widths with a 640 by 448 picture, which reads
+  past the picture's width at 480p, and at 1080i shows a still picture of thin lines a
+  field at a time at twice its height. They say nothing of the kernel's numbers. Whether
+  any of 1080i's flicker is the signal's isn't known.
+
 ## What Tabula does of SetGsCrt
 
 `ee/display.c` sets the GS going for NTSC's television (2) and PAL's (3), and gives the
