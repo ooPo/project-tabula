@@ -1,0 +1,90 @@
+# The libraries the core has for a module to call: an export table each, as a module of
+# Sony's has, so that a loaded module's imports are joined to these the way they'd be joined
+# to Sony's (docs/iop/modules.md). A table is 0x41C00000, a word for the loader, the version,
+# the name in eight bytes, and the functions by number, ended by 0. The first four of each
+# are the library's own start and end, which nothing calls here. The names, versions and
+# numbers are the public ones (PS2SDK's headers); a number that isn't written yet has
+# `not_written`.
+
+    .data
+    .balign 4
+
+    .globl stdio_exports
+stdio_exports:
+    .word   0x41C00000, 0, 0x0102
+    .ascii  "stdio\0\0\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_printf                              # 4
+    .word   0
+
+    .globl sysclib_exports
+sysclib_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "sysclib\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, not_written, not_written   # 4 to 6
+    .word   not_written, not_written, not_written   # 7 to 9
+    .word   not_written                             # 10
+    .word   lib_memcmp, lib_memcpy                  # 11, 12
+    .word   not_written                             # 13
+    .word   lib_memset                              # 14
+    .word   not_written, not_written, not_written   # 15 to 17
+    .word   not_written                             # 18
+    .word   lib_sprintf                             # 19
+    .word   0
+
+    .globl intrman_exports
+intrman_exports:
+    .word   0x41C00000, 0, 0x0102
+    .ascii  "intrman\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, not_written, not_written   # 4 to 6
+    .word   not_written, not_written, not_written   # 7 to 9
+    .word   not_written, not_written, not_written   # 10 to 12
+    .word   not_written, not_written, not_written   # 13 to 15
+    .word   not_written                             # 16
+    .word   lib_suspend_interrupts                  # 17
+    .word   lib_resume_interrupts                   # 18
+    .word   0
+
+    .globl timrman_exports
+timrman_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "timrman\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_lend_timer                          # 4
+    .word   not_written, not_written                # 5, 6
+    .word   lib_timer_mode                          # 7
+    .word   not_written, not_written                # 8, 9
+    .word   lib_timer_count                         # 10
+    .word   0
+
+    .globl ioman_exports
+ioman_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "ioman\0\0\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   core_open, core_close, core_read, core_write, core_lseek   # 4 to 8
+    .word   0
+
+# Enters a module: s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv). The module
+# gets its own `gp`, and the core's comes back after. The return address is loaded an
+# instruction before the jump that uses it and not right before: on this processor what a
+# load brings isn't there for the very next instruction.
+    .text
+    .set    noreorder
+    .globl  enter_module
+enter_module:
+    addiu   $sp, $sp, -32
+    sw      $31, 28($sp)
+    sw      $28, 24($sp)
+    move    $8, $4
+    move    $28, $5
+    move    $4, $6
+    move    $5, $7
+    jalr    $8
+    nop
+    lw      $31, 28($sp)
+    lw      $28, 24($sp)
+    jr      $31
+    addiu   $sp, $sp, 32

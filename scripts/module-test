@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Loads a module on the IOP and holds what it prints against what Sony's IOP was watched to
+give the same module: tests/modules/watch.c, loaded twice from host: by loader.c, which also
+asks for a file that's missing and one that isn't a module.
+
+    scripts/module-test                 on Tabula's image
+    scripts/module-test --bios <image>  under another BIOS, to watch it
+    scripts/module-test --record        with --bios: keeps what's printed as the record
+
+The record, tests/modules/watched.txt, is of the console's own BIOS 1.10, read out and run in
+Project Emotion's emulator, and 1.60 gives the same: watched, not measured (docs/design.md).
+Where a module is put and the number it's given are the loader's own business, so addresses
+and numbers are left out of the comparison. The module and its loader are built with PS2SDK,
+as a probe may be.
+"""
+import argparse
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "build/modules"
+RECORD = ROOT / "tests/modules/watched.txt"
+BUILD = r'''
+set -e
+out=build/modules
+src=tests/modules
+flags="-D_IOP -fno-builtin -G0 -Os -Wall -msoft-float -mno-explicit-relocs -I$PS2SDK/iop/include -I$PS2SDK/common/include -I$src"
+mipsel-none-elf-gcc $flags -c $src/watch.c -o $out/watch.o
+{ echo "#include \"irx_imports.h\""; cat $src/imports.lst; } > $out/build-imports.c
+mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports.c -o $out/imports.o
+mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/watch.elf $out/watch.o $out/imports.o -nostdlib -dc -r
+mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/watch.stripped.elf $out/watch.elf
+iopfixup -o $out/watch.irx $out/watch.stripped.elf
+mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 $src/loader.c -o $out/loader.elf -lkernel
+'''
+# What's the loader's own: where things are, and the numbers it gives modules.
+OWN = [(re.compile(r"(start-is-at|gp|sp|at) [0-9a-f]{8}"), r"\1 <address>"),
+       (re.compile(r"(load-returns) \d+"), r"\1 <number>")]
+
+
+def comparable(line):
+    for pattern, to in OWN:
+        line = pattern.sub(to, line)
+    return line
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
+    parser.add_argument("--record", action="store_true")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    options = parser.parse_args()
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    sources = list((ROOT / "tests/modules").glob("*.[ch]")) + [ROOT / "tests/modules/imports.lst"]
+    products = [OUT / "watch.irx", OUT / "loader.elf"]
+    if not all(p.exists() for p in products) or min(p.stat().st_mtime for p in products) < max(
+            s.stat().st_mtime for s in sources):
+        subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD], cwd=ROOT, check=True)
+
+    run = subprocess.run(
+        [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+         "--iop-console-port", "--host", OUT, "--stop-on", "all finished", "--elf",
+         OUT / "loader.elf", "8000000000"], capture_output=True, text=True, errors="replace")
+    lines = [line.split("console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines()
+             if "console: watch:" in line]
+    if options.record:
+        RECORD.write_text("".join(line + "\n" for line in lines))
+        print(f"module-test: {len(lines)} lines kept in {RECORD.relative_to(ROOT)}")
+        return
+    wanted = RECORD.read_text().splitlines()
+    differ = [(a, b) for a, b in zip(wanted, lines) if comparable(a) != comparable(b)]
+    for a, b in differ[:12]:
+        print(f"  watched: {a}\n  here:    {b}")
+    if len(lines) != len(wanted):
+        print(f"  {len(lines)} lines here, {len(wanted)} watched")
+    same = len(wanted) - len(differ) - max(0, len(wanted) - len(lines))
+    print(f"module-test: {same} of {len(wanted)} lines as watched")
+    sys.exit(1 if differ or len(lines) != len(wanted) else 0)
+
+
+if __name__ == "__main__":
+    main()

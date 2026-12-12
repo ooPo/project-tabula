@@ -34,7 +34,7 @@ build/kernel.bin: $(KERNEL) ee/kernel.h ee/kernel.ld
 IOP_CC := mipsel-none-elf-gcc
 IOP_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -nostdlib -fno-pic -mno-abicalls -fno-tree-loop-distribute-patterns -Wl,--build-id=none
-IOPCORE := iop/start.S iop/imports.S $(wildcard iop/*.c)
+IOPCORE := iop/start.S iop/imports.S iop/exports.S $(wildcard iop/*.c)
 build/iopcore.bin: $(IOPCORE) iop/core.h iop/core.ld
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
@@ -77,7 +77,7 @@ test: build/tabula.bin
 # which starts and prints through the IOP, and the one that sends to it.
 whole: build/tabula.bin
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
-	    echo "whole: passed"
+	    scripts/module-test || exit 1; echo "whole: passed"
 
 clean:
 	rm -rf build

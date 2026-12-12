@@ -23,7 +23,8 @@ mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, 
 a console's kernel answered get the same answers from Tabula's.
 The IOP has a first core of Tabula's own, which a program's start and its printing go
 through: eighteen probes run as they're built for a console (`make whole`), one of them reading
-the ROM's files. There are no loaded modules yet, and it has run on no console.
+the ROM's files. It loads a module that has no threads of its own and has the few
+libraries one calls ([docs/iop/modules.md](docs/iop/modules.md)). It has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/romver.md](docs/romver.md): what the image says of its version and region.

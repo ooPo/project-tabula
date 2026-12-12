@@ -1,0 +1,255 @@
+// What the core's libraries do, behind the tables in exports.S: the few functions Project
+// Emotion's modules call so far, each answering as Sony's was watched to (docs/iop/modules.md).
+
+#include "core.h"
+
+// --- For a table's first four, and for what isn't written.
+
+s32 nothing(void) {
+    return 0;
+}
+
+void not_written(void) {
+    stop("tabula: a module called a library's function that isn't written\n");
+}
+
+// --- stdio and sysclib: printing by a format.
+
+struct Out {
+    char* at; // Where the next character goes, or 0 for the console
+    s32 count;
+};
+
+static void put(struct Out* out, char c) {
+    if (out->at) {
+        *out->at++ = c;
+    } else {
+        say_byte(c);
+    }
+    ++out->count;
+}
+
+static void put_padded(struct Out* out, const char* text, u32 length, u32 width, int left,
+                       char fill) {
+    u32 i;
+    if (fill == '0' && length && *text == '-') { // The sign goes before the zeros
+        put(out, *text++);
+        --length;
+        width = width ? width - 1 : 0;
+    }
+    for (i = length; !left && i < width; ++i) {
+        put(out, fill);
+    }
+    for (i = 0; i < length; ++i) {
+        put(out, text[i]);
+    }
+    for (i = length; left && i < width; ++i) {
+        put(out, ' ');
+    }
+}
+
+// %d %i %u %x %X %p %c %s and %%, with a width, `-` and `0`, a precision for %s, and the
+// lengths `l`, `h` and `z` taken as none. Returns how many characters it made.
+static s32 format(struct Out* out, const char* text, __builtin_va_list list) {
+    for (; *text; ++text) {
+        if (*text != '%') {
+            put(out, *text);
+            continue;
+        }
+        int left = 0, limited = 0;
+        char fill = ' ';
+        u32 width = 0, limit = 0;
+        for (++text; *text == '-' || *text == '0'; ++text) {
+            if (*text == '-') {
+                left = 1;
+            } else {
+                fill = '0';
+            }
+        }
+        for (; *text >= '0' && *text <= '9'; ++text) {
+            width = width * 10 + (u32)(*text - '0');
+        }
+        if (*text == '.') {
+            limited = 1;
+            for (++text; *text >= '0' && *text <= '9'; ++text) {
+                limit = limit * 10 + (u32)(*text - '0');
+            }
+        }
+        while (*text == 'l' || *text == 'h' || *text == 'z') {
+            ++text;
+        }
+        if (left) {
+            fill = ' ';
+        }
+        char digits[12];
+        char* first = digits + sizeof digits;
+        switch (*text) {
+        case 'd':
+        case 'i':
+        case 'u':
+        case 'x':
+        case 'X':
+        case 'p': {
+            const u32 base = *text == 'd' || *text == 'i' || *text == 'u' ? 10 : 16;
+            const char* const figures = *text == 'X' ? "0123456789ABCDEF" : "0123456789abcdef";
+            u32 value = __builtin_va_arg(list, u32);
+            const int negative = (*text == 'd' || *text == 'i') && (s32)value < 0;
+            if (negative) {
+                value = 0u - value;
+            }
+            do {
+                *--first = figures[value % base];
+                value /= base;
+            } while (value);
+            if (negative) {
+                *--first = '-';
+            }
+            put_padded(out, first, (u32)(digits + sizeof digits - first), width, left, fill);
+            break;
+        }
+        case 'c':
+            digits[0] = (char)__builtin_va_arg(list, int);
+            put_padded(out, digits, 1, width, left, ' ');
+            break;
+        case 's': {
+            const char* string = __builtin_va_arg(list, const char*);
+            u32 length = 0;
+            if (!string) {
+                string = "(null)";
+            }
+            while (string[length] && !(limited && length == limit)) {
+                ++length;
+            }
+            put_padded(out, string, length, width, left, ' ');
+            break;
+        }
+        case '%': put(out, '%'); break;
+        case 0: return out->count; // The format ended in the middle of one
+        default:
+            put(out, '%');
+            put(out, *text);
+            break;
+        }
+    }
+    return out->count;
+}
+
+s32 lib_printf(const char* text, ...) {
+    struct Out out = {0, 0};
+    __builtin_va_list list;
+    __builtin_va_start(list, text);
+    const s32 count = format(&out, text, list);
+    __builtin_va_end(list);
+    return count;
+}
+
+s32 lib_sprintf(char* to, const char* text, ...) {
+    struct Out out = {to, 0};
+    __builtin_va_list list;
+    __builtin_va_start(list, text);
+    const s32 count = format(&out, text, list);
+    __builtin_va_end(list);
+    *out.at = 0;
+    return count;
+}
+
+// --- sysclib: memory.
+
+s32 lib_memcmp(const void* a, const void* b, u32 bytes) {
+    const u8* one = a;
+    const u8* other = b;
+    for (; bytes; --bytes, ++one, ++other) {
+        if (*one != *other) {
+            return (s32)*one - (s32)*other;
+        }
+    }
+    return 0;
+}
+
+void* lib_memcpy(void* to, const void* from, u32 bytes) {
+    copy(to, from, bytes);
+    return to;
+}
+
+void* lib_memset(void* to, s32 value, u32 bytes) {
+    u8* at = to;
+    for (; bytes; --bytes) {
+        *at++ = (u8)value;
+    }
+    return to;
+}
+
+// --- intrman: all interrupts off and back, by the register that lets them through. A read
+// of it says whether they were let through and stops them.
+
+#define I_CTRL REGISTER(0xBF801078)
+enum { KE_CPUDI = -102, KE_NO_TIMER = -150 };
+
+s32 lib_suspend_interrupts(s32* state) {
+    const u32 were = I_CTRL;
+    if (state) {
+        *state = (s32)were;
+    }
+    return were ? 0 : KE_CPUDI;
+}
+
+s32 lib_resume_interrupts(s32 state) {
+    I_CTRL = (u32)state;
+    return 0;
+}
+
+// --- timrman: the IOP's timers, lent one at a time and never taken back so far. A timer is
+// asked for by what it counts (1 the IOP's clock, 2 the pixel clock, 3 a line of the picture),
+// how many bits it counts in and the most it can divide its clock by. The last 32-bit timer
+// isn't lent: Sony's wasn't, and the core's threads will want one.
+
+static struct Timer {
+    u16 offset;   // Of its registers, from 0xBF800000
+    u8 bits;
+    u8 counts;    // A bit for each thing it can count
+    u16 divides;  // By this much at most
+    u8 lent;
+} timers[] = { // In the order they were seen lent
+    {0x1120, 16, 1 << 1, 8, 0},
+    {0x1490, 32, 1 << 1, 256, 0},
+    {0x1100, 16, 1 << 1 | 1 << 2, 1, 0},
+    {0x1480, 32, 1 << 1 | 1 << 3, 1, 0},
+    {0x1110, 16, 1 << 1 | 1 << 3, 1, 0},
+};
+enum { TIMERS = sizeof timers / sizeof timers[0], TIMER_ID = 0x2FE00000 };
+
+static struct Timer* timer_of(s32 id) {
+    for (u32 i = 0; i < TIMERS; ++i) {
+        if (id == (s32)(TIMER_ID + (timers[i].offset >> 2)) && timers[i].lent) {
+            return &timers[i];
+        }
+    }
+    return 0;
+}
+
+s32 lib_lend_timer(s32 source, s32 bits, s32 prescale) {
+    if (source < 1 || source > 3) {
+        return KE_NO_TIMER;
+    }
+    for (u32 i = 0; i < TIMERS; ++i) {
+        struct Timer* timer = &timers[i];
+        if (!timer->lent && (timer->counts >> source & 1) && timer->bits == bits &&
+            prescale >= 1 && prescale <= (s32)timer->divides) {
+            timer->lent = 1;
+            return (s32)(TIMER_ID + (timer->offset >> 2));
+        }
+    }
+    return KE_NO_TIMER;
+}
+
+u32 lib_timer_count(s32 id) {
+    const struct Timer* timer = timer_of(id);
+    return timer ? REGISTER(0xBF800000 + timer->offset) : 0;
+}
+
+void lib_timer_mode(s32 id, s32 mode) {
+    const struct Timer* timer = timer_of(id);
+    if (timer) {
+        REGISTER(0xBF800000 + timer->offset + 4) = (u32)mode;
+    }
+}

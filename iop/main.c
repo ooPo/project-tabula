@@ -12,6 +12,10 @@
 #define I_CTRL REGISTER(0xBF801078)
 enum { LINE_DMA = 1 << 3 };
 
+void say_byte(char byte) {
+    CONSOLE = (u8)byte;
+}
+
 void say(const char* text) {
     while (*text) {
         CONSOLE = (u8)*text++;
@@ -76,6 +80,7 @@ int main(void) {
     I_STAT = 0;
     set_heap();
     set_files();
+    set_modules();
     set_sif();
     I_MASK = LINE_DMA;
     I_CTRL = 1;

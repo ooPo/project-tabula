@@ -18,6 +18,7 @@ void interrupts_on(void);
 
 // --- main.c
 void say(const char* text);
+void say_byte(char byte);
 void say_hex(u32 value);
 void stop(const char* why) __attribute__((noreturn));
 void copy(void* to, const void* from, u32 bytes);
@@ -50,3 +51,7 @@ void fetch_from_ee(u32 from, void* to, u32 bytes);     // And the other way: ask
 
 // --- files.c: the file service and the heap's
 void set_files(void);
+
+// --- module.c: loading a module, and the service that asks for it
+void set_modules(void);
+s32 load_module(const char* name, const char* arguments, u32 size, s32* result);

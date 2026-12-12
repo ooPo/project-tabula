@@ -1,0 +1,112 @@
+# Loading a module on the IOP
+
+A module is a program for the IOP in a file: a driver, or the IOP's half of a probe. A
+program on the EE asks for one to be loaded by name, and the IOP puts it in memory wherever
+there's room, makes it right for where it was put, joins it to the libraries it calls, and
+runs its start. This is stage 2 of [sif-and-iop.md](../sif-and-iop.md), begun with the
+smallest of Project Emotion's modules: the one that times the IOP, which calls four
+libraries and has no threads.
+
+**Nothing here was measured on a console.** A console's IOP can be asked only through a
+module, and loading one there waits for Naomi's say ([design.md](../design.md)). What's here
+is *watched:* a module of our own, `tests/modules/watch.c`, loaded in Project Emotion's
+emulator under the console's own BIOS 1.10 and under 1.60, printing what it's given and what
+the calls return. Both gave the same 66 lines, kept in `tests/modules/watched.txt`. The
+formats are the public ones, from PS2SDK's headers and what its tools write.
+
+## The file
+
+An ELF of the IOP's own type, 0xFF80, as PS2SDK's `iopfixup` makes it:
+
+- Its first program header, of type 0x70000080, is **about the module:** where its start is,
+  its `gp`, and the sizes of its code, its data and what it wants zeroed, then a version and
+  a name.
+- Its second is **what loads,** as if at address 0.
+- Its sections of relocations say **what to put right** once it's somewhere else. A module
+  built by PS2SDK has three kinds: a whole address (2), a jump's 26 bits (4), and an
+  address in two halves (5 and 6), where a high half goes with the low half that next
+  follows it.
+- For each library it calls it has **an import table:** 0x41E00000, a zero, the version it
+  wants, the library's name in eight bytes, then two instructions for each function, a
+  return and one that does nothing but hold the function's number, and two zero words.
+
+## What was watched
+
+- **The module's start is called as a function,** `start(argc, argv)`, with its own `gp`,
+  in kernel mode with interrupts on: Status read 0x401.
+- **`argv[0]` is the file's name as asked for,** and the arguments follow, one for each text
+  in the block the program sent: "one", "two" and "x" in ten bytes made `argc` 4.
+- **Loading answers a number for the module and what its start returned.** Sony's numbers
+  count the modules loaded since the IOP started, 25 and 26 for the first two a program
+  brings on these BIOS versions.
+- **A start that returns 1 isn't kept:** the second load of the same file went to the same
+  address as the first.
+- **A file that isn't there answers -203, and one that isn't a module -201.**
+- **On the wire,** the program binds to server 0x80000006 and makes call 0 with 512 bytes:
+  the arguments' size, a word that was 0, the name in 252 bytes and the arguments in 252.
+  The answer is 8 bytes, the number and the start's return.
+- `printf` returns how many characters it made. `sprintf` does too, and formats as C's does
+  for `%d %u %x %X %s %c`, a width, `-` and `0`.
+- **CpuSuspendIntr returns 0 and gives 1 as the state when interrupts were on,** and -102
+  with a state of 0 when they were off already. CpuResumeIntr returns 0. Neither changes
+  Status: what they turn is the IOP's register that lets interrupts through at all,
+  0x1F801078, which a read stops and tells.
+- **AllocHardTimer gives a timer by what it's to count, its width and its prescale,** and
+  -150 when none is left. A timer's number is 0x2FE00000 and its registers' address over 4.
+  Asked in this order: the IOP's clock at 32 bits gave the timer at 0x1F801490, then
+  0x1F801480, then -150; the IOP's clock at 16 bits gave 0x1F801120, then 0x1F801100; a
+  line of the picture at 16 bits gave 0x1F801110, and then -150. The pixel clock at 16
+  bits, asked after those, got -150. So did a source of 0 and a width of 8. The timer at
+  0x1F8014A0 was never given.
+- Timers lent to a module that wasn't kept **stayed lent:** the second load got -150 for
+  every one.
+- GetTimerCounter of a number that isn't a timer's returns 0.
+
+## What Tabula does
+
+`iop/module.c` loads and `iop/exports.S` and `iop/library.c` are the libraries.
+
+- **Loading:** the file is read whole through the core's own `ioman` imports, so that
+  `host:` is Project Emotion's and `rom0:` the image's. Memory for what loads is lent from
+  the core's heap, by the larger of what the second program header says and what the first
+  says of the module's parts. The relocations are applied, the import tables found by
+  their first word and each return made a jump to the library's function, and the start
+  called. The module's memory is taken back if the start's return has either of its low
+  two bits set.
+- **The libraries are export tables of Sony's form,** 0x41C00000, a word for the loader,
+  the version, the name, and the functions by number: `stdio`, `sysclib`, `intrman`,
+  `timrman` and `ioman`. The names, versions and numbers are PS2SDK's public ones. What's
+  written is what the modules so far call: `printf`; `sprintf`, `memcmp`, `memcpy` and
+  `memset`; CpuSuspendIntr and CpuResumeIntr; AllocHardTimer, SetTimerMode and
+  GetTimerCounter; and `ioman`'s open, close, read, write and lseek. A function that
+  isn't written is named when a module that wants it is loaded, and stops the core if
+  it's called.
+- **The timers are lent in the order watched:** each has what it can count, its width and
+  the most it divides by, and the first free one that fits is given. The last 32-bit timer
+  isn't lent.
+
+**Its own way:** modules are numbered from 1; a module is at a kseg0 address,
+0x80020000 and up, where Sony's are at 0x00040000 and up as kuseg has them; and the start
+runs on the core's own stack. A module that wants a library the core hasn't isn't
+loaded, and the answer is -200.
+
+## How it's held
+
+`scripts/module-test`, part of `make whole`: the watching module on Tabula's image, its 66
+lines against the record, but for addresses and the modules' numbers. And Project
+Emotion's IOP timing suite, 124 tests that a console answered, gives under Tabula's image
+what it gives under Sony's.
+
+## Open
+
+- Threads, and the libraries that want them (`thbase`, `sifcmd`'s servers): the next
+  piece, for the module that times the link.
+- A module that's kept and has its own export table to register, and one that's started
+  from memory the program sent.
+- What a timer's widths and prescales really are on Sony's: only what the watch asked is
+  known. Whether a module's timers come back when it goes: on Sony's they didn't.
+- The kinds of relocation Sony's own modules have, which PS2SDK's don't.
+- The instruction cache after a module is written to memory: nothing is done, as the
+  emulator's form takes the caches as fit to use ([design.md](../design.md)).
+- `%ld` and the like are taken as `%d`; 64-bit numbers aren't printed.
+- A console's own answers, when a module may be loaded there.

@@ -153,7 +153,10 @@ others stopped at, each a thing the kernel has yet to do:
   asks for. *Done the same day:* [ee-kernel/vhandlers.md](ee-kernel/vhandlers.md), and
   that suite gives all 44 of the console's answers.
 - **Loading a module,** stage 2: all fifteen IOP suites, and the two that time the IOP and
-  the link, bring one.
+  the link, bring one. *Begun the same day:* [iop/modules.md](iop/modules.md). A module
+  with no threads loads and runs, and the suite that times the IOP gives what it gives
+  under Sony's. The one that times the link wants threads; the fifteen want the pad's, the
+  card's and the drive's drivers.
 - A few results of the two timing suites. *Looked into the same day:* one test times a load
   from a cache just emptied, and Tabula's FlushCache emptied nothing; it does now
   ([ee-kernel/start.md](ee-kernel/start.md)), and that suite gives what it gives under

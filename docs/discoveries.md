@@ -178,3 +178,19 @@ program's first instruction are ExecPS2's own arguments, and `$sp` is the caller
 program's arguments come later, through InitMainThread. BIOS 1.10 starts it with interrupts
 on and 1.60 with EIE clear. And after it, on a console, ps2mcp's loader can be reset but
 can't start a program: the console's button is needed.
+
+## A load's value isn't there for the next instruction, on the IOP
+
+*Found, 2026-12-12,* by getting it wrong. The IOP's processor is an R3000, and what a load
+brings from memory isn't in the register for the instruction right after it: that one still
+sees the old value. The compiler knows, and puts an instruction between. Assembly written
+by hand has to.
+
+The core's stub that enters a module ended `lw ra`, `jr ra`, with the stack's adjustment in
+the jump's delay slot. The jump used the old `ra`, which was the stub's own middle, where the
+module had returned to: so the end ran twice, the stack came back 32 bytes too high, and the
+function that had called returned to its caller's caller with every kept register wrong.
+What showed was an answer of 0 where 1 was sent. Project Emotion's emulator has the delay,
+which is how it was found before a console was asked.
+
+The EE has no such delay, so the same lines there are right.
