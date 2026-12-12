@@ -133,9 +133,14 @@ gives the console's answers: `scripts/probe display --tabula` and `scripts/probe
 --tabula`, both in `make test`. For any other number the call does nothing yet: PS2SDK's
 table has fifteen more VGA displays and 576p.
 
-Only a television is interlaced or not as asked. *Measured* (`probes/modes.c`, 36 answers):
+Only a television is interlaced or not as asked. *Measured* (`probes/modes.c`, 44 answers):
 480p, 720p and the VGA display are the same asked for either way, and 1080i is interlaced
 either way.
+
+**A number that no display has leaves the display as it was,** and the call returns:
+*measured* for 4 and 0x7F, asked for after PAL not interlaced, whose 628 lines stayed.
+**0 and 1 set NTSC's television,** on this NTSC console and in the emulator's NTSC BIOS;
+what a PAL console's kernel makes of them wasn't asked. Tabula does both.
 
 ### Where the numbers come from
 
@@ -244,8 +249,7 @@ What that says:
 - PAL's picture on a screen; its lines and time are measured.
 - What else SetGsCrt does: whether it resets the GS, or touches PMODE or the interrupt mask.
 - The fifteen other VGA displays and 576p. PS2SDK's table has their SMODE1.
-- A number that no display has: not asked of a console, which it might stop. BIOS 1.60 in
-  the emulator leaves the display as it was.
+- What 0 and 1 set on a PAL console.
 - The four other displays' pictures by Tabula's numbers, on a screen.
 - BIOS 1.10's own numbers beyond GCONT: the watching was of 1.60, and a screen shows no
   difference.

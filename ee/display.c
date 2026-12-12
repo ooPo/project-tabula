@@ -113,13 +113,16 @@ static void settle(void) {
     } while (now - start < 737280);
 }
 
-// A display that isn't in the table isn't there yet: the call does nothing for it. Only a
+// A number that no display has leaves the display as it was (measured), and so for now do
+// the displays that aren't in the table yet. Only a
 // television is interlaced or not as asked, and has fields or frames as asked when it is;
 // the rest are what they are (watched).
 static s64 set_gs_crt(u64 interlaced, u64 number, u64 frames) {
     const struct Display* display = 0;
+    // 0 and 1 are NTSC's television on an NTSC console (measured); a PAL console wasn't asked
+    const u32 wanted = (u32)number <= 1 ? NTSC : (u32)number;
     for (u32 i = 0; i < sizeof(displays) / sizeof(displays[0]); ++i) {
-        if (displays[i].number == (u32)number) {
+        if (displays[i].number == wanted) {
             display = &displays[i];
         }
     }

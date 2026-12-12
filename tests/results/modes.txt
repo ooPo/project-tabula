@@ -35,4 +35,12 @@ modes: vga-640x480-60-asked-interlaced-field-bit-turns-over 0
 modes: vga-640x480-60-asked-not-lines-in-two-fields 1050
 modes: vga-640x480-60-asked-not-fields-differ 0
 modes: vga-640x480-60-asked-not-field-bit-turns-over 0
-modes: finished, 36 answers
+modes: after-pal-not-interlaced-0-lines-in-two-fields 525
+modes: after-pal-not-interlaced-0-fields-differ 1
+modes: after-pal-not-interlaced-1-lines-in-two-fields 525
+modes: after-pal-not-interlaced-1-fields-differ 1
+modes: after-pal-not-interlaced-4-lines-in-two-fields 628
+modes: after-pal-not-interlaced-4-fields-differ 0
+modes: after-pal-not-interlaced-0x7f-lines-in-two-fields 628
+modes: after-pal-not-interlaced-0x7f-fields-differ 0
+modes: finished, 44 answers

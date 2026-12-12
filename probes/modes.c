@@ -5,8 +5,9 @@
 // fields take is left to experiments/2026-12-07/screen/modes.c, which the emulator doesn't
 // give a console's answers to yet.
 //
-// NTSC interlaced is set again at the end. A number that no display has isn't asked: it
-// might stop a console.
+// Then numbers that no display has, 0, 1, 4 and 0x7F, each asked for after PAL not interlaced,
+// whose 628 lines nothing else has: whether the display is left as it was. They might stop a
+// console. NTSC interlaced is set again at the end.
 
 #include "probe.h"
 
@@ -92,6 +93,31 @@ int main(void) {
             note(name(display, interlace, 1, called, "-fields-differ"), first != second);
             note(name(display, interlace, 2, called, "-field-bit-turns-over"),
                  field_at[1] != field_at[2] && field_at[2] != field_at[3]);
+        }
+    }
+    {
+        static const struct {
+            u32 number;
+            const char* lines;
+            const char* differ;
+        } unknown[4] = {
+            {0x00, "after-pal-not-interlaced-0-lines-in-two-fields", "after-pal-not-interlaced-0-fields-differ"},
+            {0x01, "after-pal-not-interlaced-1-lines-in-two-fields", "after-pal-not-interlaced-1-fields-differ"},
+            {0x04, "after-pal-not-interlaced-4-lines-in-two-fields", "after-pal-not-interlaced-4-fields-differ"},
+            {0x7F, "after-pal-not-interlaced-0x7f-lines-in-two-fields", "after-pal-not-interlaced-0x7f-fields-differ"},
+        };
+        int i;
+        for (i = 0; i < 4; ++i) {
+            u32 first, second;
+            sys(K_SetGsCrt, 0, 0x03, 0, 0);
+            wait_blanks(3);
+            sys(K_SetGsCrt, 1, unknown[i].number, 0, 0);
+            wait_blanks(2);
+            wait_blanks(KEPT);
+            first = (lines_at[2] - lines_at[1]) & 0xFFFF;
+            second = (lines_at[3] - lines_at[2]) & 0xFFFF;
+            note(unknown[i].lines, (s32)(first + second));
+            note(unknown[i].differ, first != second);
         }
     }
     sys(K_SetGsCrt, 1, 0x02, 0, 0);
