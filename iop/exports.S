@@ -83,6 +83,25 @@ thbase_exports:
     .word   lib_delay_thread, lib_system_time                         # 33, 34
     .word   0
 
+    .globl sifcmd_exports
+sifcmd_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "sifcmd\0\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, not_written, not_written, not_written        # 4 to 7
+    .word   lib_set_handlers                                          # 8
+    .word   not_written                                               # 9
+    .word   lib_add_handler                                           # 10
+    .word   not_written, not_written                                  # 11, 12
+    .word   lib_send_command                                          # 13
+    .word   not_written, not_written, not_written                     # 14 to 16
+    .word   lib_register_server                                       # 17
+    .word   not_written                                               # 18
+    .word   lib_set_queue                                             # 19
+    .word   not_written, not_written                                  # 20, 21
+    .word   lib_serve_queue                                           # 22
+    .word   0
+
     .globl ioman_exports
 ioman_exports:
     .word   0x41C00000, 0, 0x0101

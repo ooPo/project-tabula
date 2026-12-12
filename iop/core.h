@@ -44,7 +44,7 @@ struct Server {
 
 void set_sif(void);
 void sif_interrupt(void);
-void sif_work(void);                                   // Answers what has come in
+void start_service(void);                              // The thread for the core's servers
 void add_server(struct Server* server);
 void send_to_ee(const void* from, u32 to, u32 bytes);  // Memory to the EE's memory
 void fetch_from_ee(u32 from, void* to, u32 bytes);     // And the other way: asks, and waits
@@ -61,8 +61,13 @@ struct Asked { // What a thread is made by, as CreateThread is given it
 };
 s32 make_thread(const struct Asked* asked, u32 gp);
 s32 lib_start_thread(s32 number, u32 argument);
+s32 lib_sleep_thread(void);
+s32 lib_thread_id(void);
+s32 lib_wakeup_thread(s32 number);
+extern int in_interrupt; // An interrupt is being answered: nothing gives way until its end
 s32 lib_delete_thread(s32 number);
 int thread_is_dormant(s32 number);
+void thread_tells_at_end(s32 number, s32 whom); // Wakes `whom` when the thread ends
 
 // --- module.c: loading a module, and the service that asks for it
 void set_modules(void);

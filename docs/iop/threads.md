@@ -3,7 +3,7 @@
 **State, 2026-12-12:** the core has threads, and the twelve calls of `thbase` that the watch
 makes. The watching module prints on Tabula's image what it printed under Sony's, all 36
 lines but for the threads' numbers (`scripts/module-test threads`, part of `make whole`).
-The link's commands aren't answered in the interrupt yet, which the next module needs.
+The link's commands are answered in the interrupt, and remote calls made on threads.
 
 A module's work that waits for something is a thread: Project Emotion's module that times
 the link has two, one that polls a flag and one that serves remote calls. This is what
@@ -59,8 +59,8 @@ public ones (`thbase.h`).
 ## The design
 
 One scheduler in the core, of the core's own, with Sony's calls as a layer over it
-([sif-and-iop.md](../sif-and-iop.md), kind B). `iop/thread.c` and the exception's way in,
-`iop/start.S`, are the first three points below; the fourth is still to do.
+([sif-and-iop.md](../sif-and-iop.md), kind B): `iop/thread.c`, the exception's way in,
+`iop/start.S`, and the link, `iop/sif.c`.
 
 - **A thread is a stack and a place in it.** Every exception keeps all of the processor's
   registers on the stack of whatever was running, and the handler answers which stack to
@@ -72,8 +72,12 @@ One scheduler in the core, of the core's own, with Sony's calls as a layer over 
 - **The link's commands are answered in the interrupt,** as a module's command handlers
   expect, and a remote call is passed to the thread that serves it: the core's own for
   files, memory and loading, or a module's that has registered a server.
+- **The core's own servers have one thread,** at priority 8, the priority Sony's was seen
+  to start a module at. It was the core's loop at first, under every thread: a module's
+  thread that only polls, at the least priority a module may have, then kept a program's
+  calls from ever being answered.
 - **A module's start runs on a thread of its own,** at priority 8 with 2,048 bytes of
-  stack as watched, and its loading is answered when that thread's function returns.
+  stack as watched, and its loading is answered when that thread has ended.
 - **Time** is the 32-bit timer the core keeps, for DelayThread and GetSystemTime.
 
 **Its own way, and what's short:**
@@ -96,4 +100,8 @@ One scheduler in the core, of the core's own, with Sony's calls as a layer over 
   least that's taken.
 - What interrupts a module may make its own (`intrman`'s other calls), and what state an
   interrupt handler of a module's runs in.
-- `sifcmd`'s calls, which the link's timing module makes: to be watched the same way.
+- **`sifcmd`'s calls aren't watched yet.** The six the link's timing module makes are
+  written from PS2SDK's public headers and structures alone: setting a table of handlers
+  for a module's own commands and adding one, sending a command from a handler, and a
+  queue, a server on it and the loop that serves it. What they return isn't known, and
+  Tabula's return 0 or a count.

@@ -41,11 +41,14 @@ struct Thread {
     u32 function, gp, attribute, option;
     u32 wakeups;     // Wakeups that came while it wasn't asleep
     u32 until[2];    // When a delay ends, low word first
+    u32 tell;        // A thread to wake when this one ends, for the core's own use
 };
 
+int in_interrupt;
 static struct Thread threads[THREADS];
 static struct Thread* current = &threads[0];
 static u32 order, made;
+static u32 places = 1; // One past the highest place in use: what a look through them goes to
 
 void thread_begins(void);
 void give_way(void);
@@ -82,7 +85,7 @@ static void make_ready(struct Thread* thread) {
 
 static struct Thread* best(void) {
     struct Thread* found = &threads[0];
-    for (u32 i = 1; i < THREADS; ++i) {
+    for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
         if (thread->number && (thread->state == RUNNING || thread->state == READY) &&
             (thread->priority < found->priority ||
@@ -96,7 +99,7 @@ static struct Thread* best(void) {
 static void wake_delayed(void) {
     u32 time[2];
     time_now(time);
-    for (u32 i = 1; i < THREADS; ++i) {
+    for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
         if (thread->number && thread->state == WAITING && thread->waits_for == DELAYED &&
             reached(time, thread->until)) {
@@ -123,7 +126,7 @@ u32* scheduled(u32* frame) {
 
 // After something that may have made another thread the one to run.
 static void settle(u32 status) {
-    const int other = best() != current;
+    const int other = !in_interrupt && best() != current;
     interrupts_back(status);
     if (other) {
         give_way();
@@ -150,7 +153,7 @@ static struct Thread* thread_numbered(s32 number) {
     if (number == 0) {
         return current;
     }
-    for (u32 i = 1; i < THREADS; ++i) {
+    for (u32 i = 1; i < places; ++i) {
         if (threads[i].number == (u32)number) {
             return &threads[i];
         }
@@ -170,6 +173,9 @@ s32 make_thread(const struct Asked* asked, u32 gp) {
     for (u32 i = 1; i < THREADS && !thread; ++i) {
         if (!threads[i].number) {
             thread = &threads[i];
+            if (i >= places) {
+                places = i + 1;
+            }
         }
     }
     u8* stack = thread ? lend(asked->stack_size) : 0;
@@ -189,6 +195,7 @@ s32 make_thread(const struct Asked* asked, u32 gp) {
     thread->attribute = asked->attribute;
     thread->option = asked->option;
     thread->wakeups = 0;
+    thread->tell = 0;
     interrupts_back(status);
     return (s32)thread->number;
 }
@@ -230,6 +237,13 @@ s32 lib_start_thread(s32 number, u32 argument) {
 s32 lib_exit_thread(void) {
     interrupts_off();
     current->state = DORMANT;
+    struct Thread* told = current->tell ? thread_numbered((s32)current->tell) : 0;
+    current->tell = 0;
+    if (told && told->state == WAITING && told->waits_for == SLEEPING) {
+        make_ready(told);
+    } else if (told) {
+        ++told->wakeups;
+    }
     give_way();
     stop("a thread that had ended ran");
 }
@@ -287,7 +301,7 @@ s32 lib_rotate_ready(s32 priority) {
     }
     // The first at that priority goes behind the rest of it
     struct Thread* first = 0;
-    for (u32 i = 1; i < THREADS; ++i) {
+    for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
         if (thread->number && (thread->state == RUNNING || thread->state == READY) &&
             thread->priority == priority && (!first || thread->since < first->since)) {
@@ -390,4 +404,11 @@ s32 lib_delay_thread(u32 microseconds) {
 int thread_is_dormant(s32 number) {
     const struct Thread* thread = thread_numbered(number);
     return !thread || thread->state == DORMANT;
+}
+
+void thread_tells_at_end(s32 number, s32 whom) {
+    struct Thread* thread = thread_numbered(number);
+    if (thread) {
+        thread->tell = (u32)whom;
+    }
 }

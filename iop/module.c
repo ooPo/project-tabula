@@ -21,9 +21,10 @@ s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv);
 void not_written(void);
 
 extern const u32 stdio_exports[], sysclib_exports[], intrman_exports[], timrman_exports[],
-    ioman_exports[], thbase_exports[];
-static const u32* const libraries[] = {stdio_exports, sysclib_exports, intrman_exports,
-                                       timrman_exports, ioman_exports, thbase_exports};
+    ioman_exports[], thbase_exports[], sifcmd_exports[];
+static const u32* const libraries[] = {stdio_exports,   sysclib_exports, intrman_exports,
+                                       timrman_exports, ioman_exports,   thbase_exports,
+                                       sifcmd_exports};
 
 // --- The file's parts.
 
@@ -233,7 +234,7 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
     pointers[count] = 0;
 
     // The start runs on a thread of its own, as Sony's was seen to: priority 8 and 2,048
-    // bytes of stack. The core waits here for it to end, letting it and its threads run.
+    // bytes of stack. This thread sleeps until it has ended.
     starting = (struct Starting){entry, gp, count, 0};
     const struct Asked asked = {0x02000000, 0, (u32)run_start, 0x800, 8};
     const s32 thread = make_thread(&asked, 0);
@@ -241,9 +242,10 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
         take_back(base);
         return KE_NO_MEMORY;
     }
+    thread_tells_at_end(thread, lib_thread_id());
     lib_start_thread(thread, 0);
     while (!thread_is_dormant(thread)) {
-        threads_idle();
+        lib_sleep_thread();
     }
     lib_delete_thread(thread);
     const s32 answer = starting.answer;

@@ -75,7 +75,7 @@ An ELF of the IOP's own type, 0xFF80, as PS2SDK's `iopfixup` makes it:
   two bits set.
 - **The libraries are export tables of Sony's form,** 0x41C00000, a word for the loader,
   the version, the name, and the functions by number: `stdio`, `sysclib`, `intrman`,
-  `timrman` and `ioman`. The names, versions and numbers are PS2SDK's public ones. What's
+  `timrman`, `ioman`, `thbase` and `sifcmd`. The names, versions and numbers are PS2SDK's public ones. What's
   written is what the modules so far call: `printf`; `sprintf`, `memcmp`, `memcpy` and
   `memset`; CpuSuspendIntr and CpuResumeIntr; AllocHardTimer, SetTimerMode and
   GetTimerCounter; and `ioman`'s open, close, read, write and lseek. A function that
@@ -101,8 +101,9 @@ what it gives under Sony's.
 
 ## Open
 
-- `sifcmd`, for the module that times the link: its command handlers run in the
-  interrupt and its servers on threads ([threads.md](threads.md)).
+- `sifcmd` is there for the module that times the link, its command handlers run in the
+  interrupt and its servers on threads ([threads.md](threads.md)), but it's written from
+  the public headers and not watched yet.
 - A module that's kept and has its own export table to register, and one that's started
   from memory the program sent.
 - What a timer's widths and prescales really are on Sony's: only what the watch asked is

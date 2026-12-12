@@ -106,6 +106,24 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 ## Not there yet
 
+- **Speed.** The kernel's calls take several times what Sony's do. *Watched,* 2026-12-12,
+  in Project Emotion's emulator, the least of 16 tries in the EE's Count
+  (`experiments/2026-12-12/calltime`):
+
+  | | Sony's 1.60 | Tabula's |
+  |---|---|---|
+  | GetThreadId | 78 | 279 |
+  | SignalSema and PollSema | 402 | 2,396 |
+  | CreateSema and DeleteSema | 435 | 2,521 |
+  | SifGetReg | 131 | 294 |
+  | FlushCache(0) | 527 | 665 |
+
+  Every call keeps and puts back the whole of the processor's registers, and the
+  semaphores' and threads' calls look through their tables. Nothing had asked how long a
+  call takes until a remote call was timed: Project Emotion's suite of the link's round
+  trips has one take 18,330 cycles on a console, 19,024 under Sony's BIOS in the emulator
+  and 56,024 under Tabula's, and the IOP's part of that is about 7,000.
+
 LoadExecPS2, the SIF calls, SetGsCrt and the rest of the display's calls,
 RotateThreadReadyQueue and ReleaseWaitThread, the TLB's calls, and everything a
 console needs that an emulator doesn't: the caches, the memory controller, and the IOP.

@@ -44,6 +44,11 @@ void stop(const char* why) {
 void copy(void* to, const void* from, u32 bytes) {
     u8* t = to;
     const u8* f = from;
+    if ((((u32)t | (u32)f) & 3) == 0) { // By words while both are on a word's boundary
+        for (; bytes >= 4; bytes -= 4, t += 4, f += 4) {
+            *(u32*)t = *(const u32*)f;
+        }
+    }
     while (bytes--) {
         *t++ = *f++;
     }
@@ -75,7 +80,9 @@ u32* interrupt(u32 cause, u32* frame) {
         // The line is put down, by writing 0 to it, before what raised it is seen to: letting
         // the next command in can raise it again at once
         I_STAT = ~(u32)LINE_DMA;
+        in_interrupt = 1;
         sif_interrupt();
+        in_interrupt = 0;
     }
     return scheduled(frame);
 }
@@ -92,8 +99,8 @@ int main(void) {
     I_MASK = LINE_DMA;
     I_CTRL = 1;
     interrupts_on();
-    for (;;) {
-        sif_work();
+    start_service();
+    for (;;) { // The core's own thread, under all the others: it only lets them run
         threads_idle();
     }
 }
