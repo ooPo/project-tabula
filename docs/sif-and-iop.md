@@ -207,7 +207,8 @@ the link's registers to bring the link up, by the emulator's log of device write
 **Found on the way:**
 
 - PS2SDK's start asks the heap's service to load `rom:ROMVER`, twice, and not `rom0:`. The
-  core takes both names. Tabula's image has no ROMVER, and the start goes on without.
+  core takes both names. Tabula's image had no ROMVER then, and the start went on without;
+  it has one now ([romver.md](romver.md)).
 - An interrupt line has to be put down before what raised it is served: letting the next
   command in raises it again at once, and putting it down afterwards lost the second
   command of a program's first two.
@@ -219,8 +220,6 @@ the link's registers to bring the link up, by the emulator's log of device write
 
 ## Open
 
-- **A ROMVER for Tabula's image:** what it says of version and region is Naomi's to decide.
-  Programs read it to choose a region.
 - File 2: a console's first open file is 2, and Tabula's is too, but while none has that
   number a write to 2 goes to the console, since programs print errors there. What a
   console does with such a write isn't measured.

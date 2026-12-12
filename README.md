@@ -26,6 +26,7 @@ through: eighteen probes run as they're built for a console (`make whole`), one 
 the ROM's files. There are no loaded modules yet, and it has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
+- [docs/romver.md](docs/romver.md): what the image says of its version and region.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of
   Sony's BIOS, which is the extent of what Tabula has to answer.
 - [docs/discoveries.md](docs/discoveries.md): what's found on the way.

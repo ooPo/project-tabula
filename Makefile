@@ -45,9 +45,20 @@ build/osdsys.elf: osdsys/start.S osdsys/osdsys.ld
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S -o $@"
 
-build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/osdsys.elf tools/mkrom
-	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
-	    OSDSYS=build/osdsys.elf
+# ROMVER, which programs read to know the BIOS's version and the console's region: 16 bytes,
+# a version, a region's letter, a kind's letter, a date and a new line (docs/romver.md). The
+# version is the Sony BIOS whose behaviour Tabula gives, the region is REGION (A for the
+# Americas, E for Europe, J for Japan), and the date is the last commit's, so that the same
+# source builds the same image.
+REGION ?= A
+ROMVER_DATE := $(shell git log -1 --format=%cd --date=format:%Y%m%d 2>/dev/null || echo 20261212)
+build/romver: Makefile .git/HEAD $(wildcard .git/refs/heads/*)
+	@mkdir -p build
+	printf '0160%sC%s\n\0' "$(REGION)" "$(ROMVER_DATE)" > $@
+
+build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/osdsys.elf build/romver tools/mkrom
+	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
+	    IOPCORE=build/iopcore.bin OSDSYS=build/osdsys.elf
 
 # A tenth of a second of the EE's time is far more than the reset and the first line take.
 check: build/tabula.bin
@@ -96,14 +107,14 @@ build/probes/serial/%.elf: probes/%.c probes/probe.h
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_SERIAL -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
-build/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/probes/serial/%.elf tools/mkrom
-	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
-	    OSDSYS=build/probes/serial/$*.elf
+build/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/romver build/probes/serial/%.elf tools/mkrom
+	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
+	    IOPCORE=build/iopcore.bin OSDSYS=build/probes/serial/$*.elf
 
 # The same with the probe as it's built for a console: it starts and prints through the IOP.
-build/whole/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/probes/%.elf tools/mkrom
+build/whole/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/romver build/probes/%.elf tools/mkrom
 	@mkdir -p build/whole
-	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
-	    OSDSYS=build/probes/$*.elf
+	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
+	    IOPCORE=build/iopcore.bin OSDSYS=build/probes/$*.elf
 .PRECIOUS: build/probes/serial/%.elf
 .PHONY: probes
