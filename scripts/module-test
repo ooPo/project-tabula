@@ -12,8 +12,8 @@ loader.c, with the libraries it imports and the record.
 
 A record, watched.txt, is of the console's own BIOS 1.10, read out and run in Project
 Emotion's emulator: watched, not measured (docs/design.md).
-Where a module is put and the number it's given are the loader's own business, so addresses
-and numbers are left out of the comparison. The module and its loader are built with PS2SDK,
+Where a module is put and the numbers it and its threads are given are the loader's own
+business, so addresses and numbers are left out of the comparison. The module and its loader are built with PS2SDK,
 as a probe may be.
 """
 import argparse
@@ -38,7 +38,8 @@ mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include -I$PS2SDK/com
 '''
 # What's the loader's own: where things are, and the numbers it gives modules.
 OWN = [(re.compile(r"(start-is-at|gp|sp|at) [0-9a-f]{8}"), r"\1 <address>"),
-       (re.compile(r"(load-returns) \d+"), r"\1 <number>")]
+       (re.compile(r"(load-returns) \d+"), r"\1 <number>"),
+       (re.compile(r"numbers apart by -?\d+ and -?\d+"), "numbers apart by <some>")]
 
 
 def comparable(line):

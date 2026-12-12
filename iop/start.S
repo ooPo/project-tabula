@@ -41,11 +41,15 @@ vector:
     jr      $26
     nop
 
-# An exception: every register a C function may change is kept on the stack that was in use,
-# and `interrupt` is told the cause.
+# An exception: an interrupt, or a thread giving way by a system call. Every register is kept
+# on the stack of what was running, in a frame of 160 bytes: 16 for a called function's use,
+# registers 1 to 31 from 16 up, then HI at 140, LO at 144, where to go back to at 148 and
+# Status at 152. `interrupt` runs on a stack of its own, is told the cause and the frame, and
+# answers the frame to come back by, which is another thread's when it's another's turn
+# (thread.c). A new thread is begun by a frame made for it.
     .text
 entry:
-    addiu   $29, $29, -112
+    addiu   $29, $29, -160
     sw      $1, 16($29)
     sw      $2, 20($29)
     sw      $3, 24($29)
@@ -61,22 +65,40 @@ entry:
     sw      $13, 64($29)
     sw      $14, 68($29)
     sw      $15, 72($29)
-    sw      $24, 76($29)
-    sw      $25, 80($29)
-    sw      $31, 84($29)
+    sw      $16, 76($29)
+    sw      $17, 80($29)
+    sw      $18, 84($29)
+    sw      $19, 88($29)
+    sw      $20, 92($29)
+    sw      $21, 96($29)
+    sw      $22, 100($29)
+    sw      $23, 104($29)
+    sw      $24, 108($29)
+    sw      $25, 112($29)
+    sw      $28, 124($29)
+    sw      $30, 132($29)
+    sw      $31, 136($29)
     mfhi    $8
     mflo    $9
-    sw      $8, 88($29)
-    sw      $9, 92($29)
+    sw      $8, 140($29)
+    sw      $9, 144($29)
+    mfc0    $8, $14
+    mfc0    $9, $12
     mfc0    $4, $13
-    mfc0    $5, $14
-    nop
+    sw      $8, 148($29)
+    sw      $9, 152($29)
+    move    $5, $29
+    lui     $29, %hi(interrupt_stack_top)
     jal     interrupt
-    sw      $5, 96($29)
-    lw      $8, 88($29)
-    lw      $9, 92($29)
+    addiu   $29, $29, %lo(interrupt_stack_top)
+    move    $29, $2
+    lw      $8, 140($29)
+    lw      $9, 144($29)
     mthi    $8
     mtlo    $9
+    lw      $8, 152($29)
+    lw      $26, 148($29)
+    mtc0    $8, $12
     lw      $1, 16($29)
     lw      $2, 20($29)
     lw      $3, 24($29)
@@ -92,13 +114,38 @@ entry:
     lw      $13, 64($29)
     lw      $14, 68($29)
     lw      $15, 72($29)
-    lw      $24, 76($29)
-    lw      $25, 80($29)
-    lw      $31, 84($29)
-    lw      $26, 96($29)
-    addiu   $29, $29, 112
+    lw      $16, 76($29)
+    lw      $17, 80($29)
+    lw      $18, 84($29)
+    lw      $19, 88($29)
+    lw      $20, 92($29)
+    lw      $21, 96($29)
+    lw      $22, 100($29)
+    lw      $23, 104($29)
+    lw      $24, 108($29)
+    lw      $25, 112($29)
+    lw      $28, 124($29)
+    lw      $30, 132($29)
+    lw      $31, 136($29)
+    addiu   $29, $29, 160
     jr      $26
     rfe
+
+# Gives way: the scheduler is asked who runs, and this returns when it's this thread again.
+    .globl give_way
+give_way:
+    syscall
+    jr      $31
+    nop
+
+# Where a new thread begins: its function is in $8 and its argument already in $4, by the
+# frame made for it. When the function returns, the thread has ended.
+    .globl thread_begins
+thread_begins:
+    jalr    $8
+    nop
+    j       thread_ended
+    nop
 
 # Status's low bit lets interrupts in, and bit 10 is the one line they come by.
     .globl interrupts_off
@@ -128,3 +175,5 @@ interrupts_on:
     .balign 16
     .space  0x2000
 stack_top:
+    .space  0x1000
+interrupt_stack_top:

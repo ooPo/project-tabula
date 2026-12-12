@@ -1,0 +1,393 @@
+// The core's threads, and Sony's calls for them as a layer over the core's own scheduler
+// (docs/iop/threads.md). A thread is a stack and a frame in it: every exception keeps all the
+// registers in a frame on the stack of what was running (start.S), and `scheduled` answers
+// whose frame to come back by. A thread gives way by a system call, so one that stopped itself
+// and one an interrupt stopped are the same thing.
+//
+// Who runs is the first ready thread of the best priority, in the order they became ready;
+// a lower number is a better priority. The core's own loop is thread 0, under all of them.
+
+#include "core.h"
+
+enum {
+    THREADS = 64,
+    RUNNING = 1,
+    READY = 2,
+    WAITING = 4,
+    DORMANT = 16,
+    SLEEPING = 1, // What a waiting thread waits for
+    DELAYED = 2,
+    FRAME = 160 / 4, // The frame's words (start.S)
+    F_ARGUMENT = (16 + 4 * 3) / 4,
+    F_FUNCTION = (16 + 4 * 7) / 4,
+    F_GP = (16 + 4 * 27) / 4,
+    F_BACK_TO = 148 / 4,
+    F_STATUS = 152 / 4,
+    LEAST_STACK = 0x200, // Taken to be: 0x100 was refused and 0x800 is in use
+    KE_ILLEGAL_PRIORITY = -403,
+    KE_ILLEGAL_STACK = -404,
+    KE_UNKNOWN_THREAD = -407,
+    KE_NOT_DORMANT = -414,
+    KE_NO_MEMORY = -400,
+};
+
+struct Thread {
+    u32 number; // 0 when the place is free
+    u8 state, waits_for, priority, first_priority;
+    u32 since;  // When it last became ready, by `order`
+    u32* frame; // Where its registers are while it isn't running
+    u8* stack;
+    u32 stack_size;
+    u32 function, gp, attribute, option;
+    u32 wakeups;     // Wakeups that came while it wasn't asleep
+    u32 until[2];    // When a delay ends, low word first
+};
+
+static struct Thread threads[THREADS];
+static struct Thread* current = &threads[0];
+static u32 order, made;
+
+void thread_begins(void);
+void give_way(void);
+
+// --- Time: the core's 32-bit timer, counting the IOP's clock, and how often it has gone
+// round. It's looked at often enough: at every interrupt, and whenever the core has nothing
+// to do.
+
+#define TIMER_COUNT REGISTER(0xBF8014A0)
+#define TIMER_MODE REGISTER(0xBF8014A4)
+static u32 rounds, last_count;
+
+static void time_now(u32* time) {
+    const u32 count = TIMER_COUNT;
+    if (count < last_count) {
+        ++rounds;
+    }
+    last_count = count;
+    time[0] = count;
+    time[1] = rounds;
+}
+
+static int reached(const u32* time, const u32* until) {
+    return time[1] > until[1] || (time[1] == until[1] && time[0] >= until[0]);
+}
+
+// --- Who runs.
+
+static void make_ready(struct Thread* thread) {
+    thread->state = READY;
+    thread->waits_for = 0;
+    thread->since = ++order;
+}
+
+static struct Thread* best(void) {
+    struct Thread* found = &threads[0];
+    for (u32 i = 1; i < THREADS; ++i) {
+        struct Thread* thread = &threads[i];
+        if (thread->number && (thread->state == RUNNING || thread->state == READY) &&
+            (thread->priority < found->priority ||
+             (thread->priority == found->priority && thread->since < found->since))) {
+            found = thread;
+        }
+    }
+    return found;
+}
+
+static void wake_delayed(void) {
+    u32 time[2];
+    time_now(time);
+    for (u32 i = 1; i < THREADS; ++i) {
+        struct Thread* thread = &threads[i];
+        if (thread->number && thread->state == WAITING && thread->waits_for == DELAYED &&
+            reached(time, thread->until)) {
+            make_ready(thread);
+        }
+    }
+}
+
+// Called at the end of every exception with the frame just kept: answers the frame to come
+// back by.
+u32* scheduled(u32* frame) {
+    current->frame = frame;
+    wake_delayed();
+    struct Thread* next = best();
+    if (next != current) {
+        if (current->state == RUNNING) {
+            current->state = READY;
+        }
+        next->state = RUNNING;
+        current = next;
+    }
+    return current->frame;
+}
+
+// After something that may have made another thread the one to run.
+static void settle(u32 status) {
+    const int other = best() != current;
+    interrupts_back(status);
+    if (other) {
+        give_way();
+    }
+}
+
+// What the core does when it has nothing else to: lets delays end and anything ready run.
+void threads_idle(void) {
+    const u32 status = interrupts_off();
+    wake_delayed();
+    settle(status);
+}
+
+void set_threads(void) {
+    threads[0].number = 1;
+    threads[0].state = RUNNING;
+    threads[0].priority = threads[0].first_priority = 127;
+    TIMER_MODE = 0; // Counting the IOP's clock, and no interrupt of its own
+}
+
+// --- Sony's calls (thbase).
+
+static struct Thread* thread_numbered(s32 number) {
+    if (number == 0) {
+        return current;
+    }
+    for (u32 i = 1; i < THREADS; ++i) {
+        if (threads[i].number == (u32)number) {
+            return &threads[i];
+        }
+    }
+    return 0;
+}
+
+s32 make_thread(const struct Asked* asked, u32 gp) {
+    if (asked->priority < 1 || asked->priority > 126) {
+        return KE_ILLEGAL_PRIORITY;
+    }
+    if (asked->stack_size < LEAST_STACK) {
+        return KE_ILLEGAL_STACK;
+    }
+    const u32 status = interrupts_off();
+    struct Thread* thread = 0;
+    for (u32 i = 1; i < THREADS && !thread; ++i) {
+        if (!threads[i].number) {
+            thread = &threads[i];
+        }
+    }
+    u8* stack = thread ? lend(asked->stack_size) : 0;
+    if (!stack) {
+        interrupts_back(status);
+        return KE_NO_MEMORY;
+    }
+    // A number that's above the ones before it and says which place is its
+    thread->number = (++made << 8) | (u32)(thread - threads);
+    thread->state = DORMANT;
+    thread->waits_for = 0;
+    thread->priority = thread->first_priority = (u8)asked->priority;
+    thread->stack = stack;
+    thread->stack_size = asked->stack_size;
+    thread->function = asked->function;
+    thread->gp = gp;
+    thread->attribute = asked->attribute;
+    thread->option = asked->option;
+    thread->wakeups = 0;
+    interrupts_back(status);
+    return (s32)thread->number;
+}
+
+s32 lib_create_thread(const struct Asked* asked) {
+    register u32 gp __asm__("$28"); // The caller's, which is the module's
+    return make_thread(asked, gp);
+}
+
+s32 lib_start_thread(s32 number, u32 argument) {
+    const u32 status = interrupts_off();
+    struct Thread* thread = number ? thread_numbered(number) : 0;
+    if (!thread || thread == &threads[0]) {
+        interrupts_back(status);
+        return KE_UNKNOWN_THREAD;
+    }
+    if (thread->state != DORMANT) {
+        interrupts_back(status);
+        return KE_NOT_DORMANT;
+    }
+    // The frame it begins by, at the top of its stack under 16 bytes for its function's use
+    u32* frame = (u32*)(thread->stack + (thread->stack_size & ~15u) - 16) - FRAME;
+    for (u32 i = 0; i < FRAME; ++i) {
+        frame[i] = 0;
+    }
+    frame[F_ARGUMENT] = argument;
+    frame[F_FUNCTION] = thread->function;
+    frame[F_GP] = thread->gp;
+    frame[F_BACK_TO] = (u32)thread_begins;
+    frame[F_STATUS] = 0x404; // Interrupts on once it's come back to, in kernel mode
+    thread->frame = frame;
+    thread->priority = thread->first_priority;
+    thread->wakeups = 0;
+    make_ready(thread);
+    settle(status);
+    return 0;
+}
+
+s32 lib_exit_thread(void) {
+    interrupts_off();
+    current->state = DORMANT;
+    give_way();
+    stop("a thread that had ended ran");
+}
+
+void thread_ended(void) { // A thread's function returned (start.S)
+    lib_exit_thread();
+}
+
+s32 lib_delete_thread(s32 number) {
+    const u32 status = interrupts_off();
+    struct Thread* thread = number ? thread_numbered(number) : 0;
+    if (!thread || thread == &threads[0]) {
+        interrupts_back(status);
+        return KE_UNKNOWN_THREAD;
+    }
+    if (thread->state != DORMANT) {
+        interrupts_back(status);
+        return KE_NOT_DORMANT;
+    }
+    take_back(thread->stack);
+    thread->number = 0;
+    interrupts_back(status);
+    return 0;
+}
+
+s32 lib_thread_id(void) {
+    return (s32)current->number;
+}
+
+s32 lib_change_priority(s32 number, s32 priority) {
+    if (priority < 1 || priority > 126) {
+        return KE_ILLEGAL_PRIORITY;
+    }
+    const u32 status = interrupts_off();
+    struct Thread* thread = thread_numbered(number);
+    if (!thread || thread == &threads[0]) {
+        interrupts_back(status);
+        return KE_UNKNOWN_THREAD;
+    }
+    thread->priority = (u8)priority;
+    if (thread->state == READY || thread->state == RUNNING) {
+        thread->since = ++order; // It goes behind the others at its new priority
+    }
+    settle(status);
+    return 0;
+}
+
+s32 lib_rotate_ready(s32 priority) {
+    if (priority < 0 || priority > 126) {
+        return KE_ILLEGAL_PRIORITY;
+    }
+    const u32 status = interrupts_off();
+    if (priority == 0) {
+        priority = current->priority;
+    }
+    // The first at that priority goes behind the rest of it
+    struct Thread* first = 0;
+    for (u32 i = 1; i < THREADS; ++i) {
+        struct Thread* thread = &threads[i];
+        if (thread->number && (thread->state == RUNNING || thread->state == READY) &&
+            thread->priority == priority && (!first || thread->since < first->since)) {
+            first = thread;
+        }
+    }
+    if (first) {
+        first->since = ++order;
+    }
+    settle(status);
+    return 0;
+}
+
+struct Status { // What ReferThreadStatus fills in
+    u32 attribute, option;
+    s32 state;
+    u32 function, stack;
+    s32 stack_size;
+    u32 gp;
+    s32 first_priority, priority, waits_for, waits_on, wakeups;
+    u32 registers, kept[4];
+};
+
+s32 lib_thread_status(s32 number, struct Status* to) {
+    const u32 status = interrupts_off();
+    const struct Thread* thread = thread_numbered(number);
+    if (!thread || thread == &threads[0]) {
+        interrupts_back(status);
+        return KE_UNKNOWN_THREAD;
+    }
+    *to = (struct Status){thread->attribute, thread->option, thread->state, thread->function,
+                          (u32)thread->stack, (s32)thread->stack_size, thread->gp,
+                          thread->first_priority, thread->priority, thread->waits_for, 0,
+                          (s32)thread->wakeups, 0, {0, 0, 0, 0}};
+    interrupts_back(status);
+    return 0;
+}
+
+s32 lib_sleep_thread(void) {
+    const u32 status = interrupts_off();
+    if (current == &threads[0]) {
+        stop("the core's own thread was put to sleep");
+    }
+    if (current->wakeups) {
+        --current->wakeups;
+        interrupts_back(status);
+        return 0;
+    }
+    current->state = WAITING;
+    current->waits_for = SLEEPING;
+    interrupts_back(status);
+    give_way();
+    return 0;
+}
+
+s32 lib_wakeup_thread(s32 number) {
+    const u32 status = interrupts_off();
+    struct Thread* thread = number ? thread_numbered(number) : 0;
+    if (!thread || thread == &threads[0]) {
+        interrupts_back(status);
+        return KE_UNKNOWN_THREAD;
+    }
+    if (thread->state == WAITING && thread->waits_for == SLEEPING) {
+        make_ready(thread);
+    } else {
+        ++thread->wakeups;
+    }
+    settle(status);
+    return 0;
+}
+
+s32 lib_system_time(u32* time) {
+    const u32 status = interrupts_off();
+    time_now(time);
+    interrupts_back(status);
+    return 0;
+}
+
+// A delay is in microseconds, and the clock counts 36.864 to each.
+s32 lib_delay_thread(u32 microseconds) {
+    const u32 status = interrupts_off();
+    if (current == &threads[0]) {
+        stop("the core's own thread was delayed");
+    }
+    u32 time[2];
+    time_now(time);
+    const u32 ticks = microseconds * 36 + microseconds / 1000 * 864 +
+                      microseconds % 1000 * 864 / 1000;
+    current->until[0] = time[0] + ticks;
+    current->until[1] = time[1] + (current->until[0] < time[0]);
+    current->state = WAITING;
+    current->waits_for = DELAYED;
+    interrupts_back(status);
+    give_way();
+    return 0;
+}
+
+// --- For the core's own use: whether a thread has ended, and its going.
+
+int thread_is_dormant(s32 number) {
+    const struct Thread* thread = thread_numbered(number);
+    return !thread || thread->state == DORMANT;
+}

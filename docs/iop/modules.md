@@ -85,9 +85,11 @@ An ELF of the IOP's own type, 0xFF80, as PS2SDK's `iopfixup` makes it:
   the most it divides by, and the first free one that fits is given. The last 32-bit timer
   isn't lent.
 
-**Its own way:** modules are numbered from 1; a module is at a kseg0 address,
-0x80020000 and up, where Sony's are at 0x00040000 and up as kuseg has them; and the start
-runs on the core's own stack. A module that wants a library the core hasn't isn't
+**Its own way:** modules are numbered from 1, and a module is at a kseg0 address,
+0x80020000 and up, where Sony's are at 0x00040000 and up as kuseg has them. The start runs
+on a thread made for it, at priority 8 with 2,048 bytes of stack as Sony's was watched to
+have ([threads.md](threads.md)), and the core waits for that thread to end before it
+answers. A module that wants a library the core hasn't isn't
 loaded, and the answer is -200.
 
 ## How it's held
@@ -99,9 +101,8 @@ what it gives under Sony's.
 
 ## Open
 
-- Threads, and the libraries that want them (`thbase`, `sifcmd`'s servers): the next
-  piece, for the module that times the link. [threads.md](threads.md) has what was
-  watched and the design.
+- `sifcmd`, for the module that times the link: its command handlers run in the
+  interrupt and its servers on threads ([threads.md](threads.md)).
 - A module that's kept and has its own export table to register, and one that's started
   from memory the program sent.
 - What a timer's widths and prescales really are on Sony's: only what the watch asked is

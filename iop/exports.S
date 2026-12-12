@@ -59,6 +59,30 @@ timrman_exports:
     .word   lib_timer_count                         # 10
     .word   0
 
+    .globl thbase_exports
+thbase_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "thbase\0\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_create_thread, lib_delete_thread, lib_start_thread    # 4 to 6
+    .word   not_written                                               # 7
+    .word   lib_exit_thread                                           # 8
+    .word   not_written, not_written, not_written                     # 9 to 11
+    .word   not_written, not_written                                  # 12, 13
+    .word   lib_change_priority                                       # 14
+    .word   not_written                                               # 15
+    .word   lib_rotate_ready                                          # 16
+    .word   not_written, not_written, not_written                     # 17 to 19
+    .word   lib_thread_id                                             # 20
+    .word   not_written                                               # 21
+    .word   lib_thread_status                                         # 22
+    .word   not_written                                               # 23
+    .word   lib_sleep_thread, lib_wakeup_thread                       # 24, 25
+    .word   not_written, not_written, not_written, not_written        # 26 to 29
+    .word   not_written, not_written, not_written                     # 30 to 32
+    .word   lib_delay_thread, lib_system_time                         # 33, 34
+    .word   0
+
     .globl ioman_exports
 ioman_exports:
     .word   0x41C00000, 0, 0x0101

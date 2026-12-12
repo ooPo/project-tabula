@@ -21,9 +21,9 @@ s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv);
 void not_written(void);
 
 extern const u32 stdio_exports[], sysclib_exports[], intrman_exports[], timrman_exports[],
-    ioman_exports[];
+    ioman_exports[], thbase_exports[];
 static const u32* const libraries[] = {stdio_exports, sysclib_exports, intrman_exports,
-                                       timrman_exports, ioman_exports};
+                                       timrman_exports, ioman_exports, thbase_exports};
 
 // --- The file's parts.
 
@@ -152,6 +152,16 @@ static u32 loaded; // How many modules have been, which is each one's number
 static char texts[512];
 static char* pointers[34];
 
+// What the thread that runs a module's start is to call, and what the start returned.
+static struct Starting {
+    u32 entry, gp;
+    s32 count, answer;
+} starting;
+
+static void run_start(void) {
+    starting.answer = enter_module(starting.entry, starting.gp, starting.count, pointers);
+}
+
 s32 load_module(const char* name, const char* arguments, u32 size, s32* result) {
     const s32 number = ioman_open(name, 1);
     if (number < 0) {
@@ -222,7 +232,21 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
     }
     pointers[count] = 0;
 
-    const s32 answer = enter_module(entry, gp, count, pointers);
+    // The start runs on a thread of its own, as Sony's was seen to: priority 8 and 2,048
+    // bytes of stack. The core waits here for it to end, letting it and its threads run.
+    starting = (struct Starting){entry, gp, count, 0};
+    const struct Asked asked = {0x02000000, 0, (u32)run_start, 0x800, 8};
+    const s32 thread = make_thread(&asked, 0);
+    if (thread < 0) {
+        take_back(base);
+        return KE_NO_MEMORY;
+    }
+    lib_start_thread(thread, 0);
+    while (!thread_is_dormant(thread)) {
+        threads_idle();
+    }
+    lib_delete_thread(thread);
+    const s32 answer = starting.answer;
     if (result) {
         *result = answer;
     }

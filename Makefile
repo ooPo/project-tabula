@@ -49,10 +49,10 @@ build/osdsys.elf: osdsys/start.S osdsys/osdsys.ld
 # a version, a region's letter, a kind's letter, a date and a new line (docs/romver.md). The
 # version is the Sony BIOS whose behaviour Tabula gives, the region is REGION (A for the
 # Americas, E for Europe, J for Japan), and the date is the last commit's, so that the same
-# source builds the same image.
+# source builds the same image. A copy of the source that isn't git's gets a date kept here.
 REGION ?= A
 ROMVER_DATE := $(shell git log -1 --format=%cd --date=format:%Y%m%d 2>/dev/null || echo 20261212)
-build/romver: Makefile .git/HEAD $(wildcard .git/refs/heads/*)
+build/romver: Makefile $(wildcard .git/HEAD .git/refs/heads/*)
 	@mkdir -p build
 	printf '0160%sC%s\n\0' "$(REGION)" "$(ROMVER_DATE)" > $@
 
@@ -77,7 +77,7 @@ test: build/tabula.bin
 # which starts and prints through the IOP, and the one that sends to it.
 whole: build/tabula.bin
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
-	    scripts/module-test calls || exit 1; echo "whole: passed"
+	    scripts/module-test calls || exit 1; scripts/module-test threads || exit 1; echo "whole: passed"
 
 clean:
 	rm -rf build

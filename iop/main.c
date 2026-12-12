@@ -56,12 +56,17 @@ int same_text(const char* a, const char* b) {
     return *a == *b;
 }
 
-void interrupt(u32 cause, u32 epc) {
-    if ((cause >> 2) & 31) {
+u32* interrupt(u32 cause, u32* frame) {
+    const u32 kind = (cause >> 2) & 31;
+    if (kind == 8) { // A thread giving way: it comes back after its system call
+        frame[148 / 4] += 4;
+        return scheduled(frame);
+    }
+    if (kind) {
         say("tabula: the IOP's exception ");
-        say_hex((cause >> 2) & 31);
+        say_hex(kind);
         say(" at ");
-        say_hex(epc);
+        say_hex(frame[148 / 4]);
         say("\n");
         stop("an exception it has no answer to");
     }
@@ -72,6 +77,7 @@ void interrupt(u32 cause, u32 epc) {
         I_STAT = ~(u32)LINE_DMA;
         sif_interrupt();
     }
+    return scheduled(frame);
 }
 
 int main(void) {
@@ -79,6 +85,7 @@ int main(void) {
     I_MASK = 0;
     I_STAT = 0;
     set_heap();
+    set_threads();
     set_files();
     set_modules();
     set_sif();
@@ -87,5 +94,6 @@ int main(void) {
     interrupts_on();
     for (;;) {
         sif_work();
+        threads_idle();
     }
 }

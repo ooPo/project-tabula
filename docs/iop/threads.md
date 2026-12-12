@@ -1,7 +1,9 @@
 # Threads on the IOP
 
-**State, 2026-12-12:** watched and designed, not built. The core has no threads yet, so a
-module that makes one isn't loaded: `thbase` isn't among its libraries.
+**State, 2026-12-12:** the core has threads, and the twelve calls of `thbase` that the watch
+makes. The watching module prints on Tabula's image what it printed under Sony's, all 36
+lines but for the threads' numbers (`scripts/module-test threads`, part of `make whole`).
+The link's commands aren't answered in the interrupt yet, which the next module needs.
 
 A module's work that waits for something is a thread: Project Emotion's module that times
 the link has two, one that polls a flag and one that serves remote calls. This is what
@@ -57,7 +59,8 @@ public ones (`thbase.h`).
 ## The design
 
 One scheduler in the core, of the core's own, with Sony's calls as a layer over it
-([sif-and-iop.md](../sif-and-iop.md), kind B).
+([sif-and-iop.md](../sif-and-iop.md), kind B). `iop/thread.c` and the exception's way in,
+`iop/start.S`, are the first three points below; the fourth is still to do.
 
 - **A thread is a stack and a place in it.** Every exception keeps all of the processor's
   registers on the stack of whatever was running, and the handler answers which stack to
@@ -72,6 +75,19 @@ One scheduler in the core, of the core's own, with Sony's calls as a layer over 
 - **A module's start runs on a thread of its own,** at priority 8 with 2,048 bytes of
   stack as watched, and its loading is answered when that thread's function returns.
 - **Time** is the 32-bit timer the core keeps, for DelayThread and GetSystemTime.
+
+**Its own way, and what's short:**
+
+- A thread's number is a count of the threads made, with its place in the table under it,
+  so later ones are above earlier ones. Sony's weren't in order.
+- **A delay ends when the core next looks:** at any interrupt, or when nothing else is
+  running. The timer raises no interrupt of its own yet, so a thread that runs without
+  stopping keeps a better one's delay from ending on time.
+- The least stack taken is 512 bytes, and less answers -404. What Sony's least is, and its
+  answer, weren't watched: only that 256 was refused.
+- StartThread of a thread that's running or waiting answers -414, by PS2SDK's name for it.
+  Not watched.
+- There are 64 threads at most.
 
 ## Open
 

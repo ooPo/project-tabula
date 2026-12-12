@@ -23,7 +23,7 @@ void say_hex(u32 value);
 void stop(const char* why) __attribute__((noreturn));
 void copy(void* to, const void* from, u32 bytes);
 int same_text(const char* a, const char* b);
-void interrupt(u32 cause, u32 epc);
+u32* interrupt(u32 cause, u32* frame); // Answers the frame to come back by
 
 // --- heap.c: the memory the core lends
 void set_heap(void);
@@ -51,6 +51,18 @@ void fetch_from_ee(u32 from, void* to, u32 bytes);     // And the other way: ask
 
 // --- files.c: the file service and the heap's
 void set_files(void);
+
+// --- thread.c: the core's threads
+void set_threads(void);
+u32* scheduled(u32* frame); // Whose frame to come back by, at an exception's end
+void threads_idle(void);    // Lets what's ready run
+struct Asked { // What a thread is made by, as CreateThread is given it
+    u32 attribute, option, function, stack_size, priority;
+};
+s32 make_thread(const struct Asked* asked, u32 gp);
+s32 lib_start_thread(s32 number, u32 argument);
+s32 lib_delete_thread(s32 number);
+int thread_is_dormant(s32 number);
 
 // --- module.c: loading a module, and the service that asks for it
 void set_modules(void);
