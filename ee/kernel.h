@@ -142,6 +142,9 @@ void ring_alarms(void);
 void reset_alarms(void);
 void set_alarm_calls(void);
 
+// --- hardware.c
+void set_hardware(void);
+
 // --- sif.c
 void reset_sif(void);
 void set_sif_calls(void);

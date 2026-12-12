@@ -35,7 +35,8 @@ the ROM's files. There are no loaded modules yet, and it has run on no console.
   [interrupt and DMA handlers](docs/ee-kernel/interrupts.md),
   [SetSyscall](docs/ee-kernel/setsyscall.md), [ExecPS2](docs/ee-kernel/exec.md),
   [alarms](docs/ee-kernel/alarms.md), [the display's calls](docs/ee-kernel/display.md),
-  [the SIF calls](docs/ee-kernel/sif.md) and
+  [the SIF calls](docs/ee-kernel/sif.md),
+  [what it leaves the hardware as](docs/ee-kernel/hardware.md) and
   [what a started program finds](docs/ee-kernel/start.md).
 
 ## Building

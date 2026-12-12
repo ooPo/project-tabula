@@ -147,9 +147,9 @@ others stopped at, each a thing the kernel has yet to do:
   another: valid, in 64 KB pages. `probes/gspage.c` asks a console what a program sees of
   it, and hasn't been run there. Eleven GIF suites wait on it.
 - **What the kernel leaves the hardware as.** The VIFs' CYCLE reads 0x404 on a console and
-  0x101 under Tabula, which sets nothing up: Sony's kernel says at its start that it
-  initialises the GS, the timers, the DMA controller, both VUs and VIFs, the GIF, the IPU
-  and the FPU. What each is left as is to be read on a console by a probe.
+  read 0x101 under Tabula, which set nothing up. *Done the same day:*
+  [ee-kernel/hardware.md](ee-kernel/hardware.md), and the 23 VIF suites give 18 as the
+  console, as under BIOS 1.60.
 - **SetVCommonHandler and SetVTLBRefillHandler,** which the suite of exceptions' causes
   asks for.
 - **Loading a module,** stage 2: all fifteen IOP suites, and the two that time the IOP and

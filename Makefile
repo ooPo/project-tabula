@@ -65,7 +65,7 @@ test: build/tabula.bin
 # The same asked of the kernel and the IOP's core together: each probe as built for a console,
 # which starts and prints through the IOP, and the one that sends to it.
 whole: build/tabula.bin
-	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
+	@for probe in $(TESTS) sifdma file hardware; do scripts/probe $$probe --tabula --whole || exit 1; done; \
 	    echo "whole: passed"
 
 clean:
