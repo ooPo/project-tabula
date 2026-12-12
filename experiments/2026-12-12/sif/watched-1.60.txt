@@ -1,0 +1,88 @@
+as-started d5-chcr 00000184
+as-started d5-madr 0013a840
+as-started d5-qwc 00000000
+as-started d6-chcr 00000084
+as-started d6-madr 00021d10
+as-started d6-qwc 00000000
+as-started d6-tadr 000212f0
+as-started d-stat 00a00000
+as-started mscom 00000000
+as-started smcom 00019600
+as-started msflg 00010000
+as-started smflg 00030000
+set 1 returns 12340000
+then get 1 12340000
+then mscom 12340000
+set 2 returns 00000000
+then get 2 00019600
+then smcom 00019600
+set 3 0x100 returns 00010100
+then get 3 00010100
+then msflg 00010100
+set 4 0x100 returns 00030000
+then get 4 00030000
+then smflg 00030000
+set 0x80000000 returns 00000000
+then get 0x80000000 00004321
+then smcom again 00019600
+set-dma of no transfers returns 00001300
+long: stat at once 00000001
+long: d6-chcr at once 30000184
+second while the first goes: id less the first's 00000200
+second: stat of the first 00000001
+second: stat of the second 00000001
+second: stat in the end ffffffff
+two in a call: id's low byte 00000002
+60 bytes: id less the last 000001ff
+after-transfers d5-chcr 00000184
+after-transfers d5-madr 0013a840
+after-transfers d5-qwc 00000000
+after-transfers d6-chcr 00000084
+after-transfers d6-madr 00022190
+after-transfers d6-qwc 00000000
+after-transfers d6-tadr 00021380
+after-transfers d-stat 00a00000
+after-transfers mscom 12340000
+after-transfers smcom 00019600
+after-transfers msflg 00010100
+after-transfers smflg 00030000
+set-dchain returns 00000184
+after-set-dchain d5-chcr 00000184
+after-set-dchain d5-madr 0013a840
+after-set-dchain d5-qwc 00000000
+after-set-dchain d6-chcr 00000084
+after-set-dchain d6-madr 00022190
+after-set-dchain d6-qwc 00000000
+after-set-dchain d6-tadr 00021380
+after-set-dchain d-stat 00a00000
+after-set-dchain mscom 12340000
+after-set-dchain smcom 00019600
+after-set-dchain msflg 00010100
+after-set-dchain smflg 00030000
+stop-dma returns 00000000
+after-stop-dma d5-chcr 00000084
+after-stop-dma d5-madr 0013a840
+after-stop-dma d5-qwc 00000000
+after-stop-dma d6-chcr 00000084
+after-stop-dma d6-madr 00022190
+after-stop-dma d6-qwc 00000000
+after-stop-dma d6-tadr 00021380
+after-stop-dma d-stat 00a00000
+after-stop-dma mscom 12340000
+after-stop-dma smcom 00019600
+after-stop-dma msflg 00010100
+after-stop-dma smflg 00030000
+set-dchain again returns 00000184
+after-set-dchain-again d5-chcr 00000184
+after-set-dchain-again d5-madr 0013a840
+after-set-dchain-again d5-qwc 00000000
+after-set-dchain-again d6-chcr 00000084
+after-set-dchain-again d6-madr 00022190
+after-set-dchain-again d6-qwc 00000000
+after-set-dchain-again d6-tadr 00021380
+after-set-dchain-again d-stat 00a00000
+after-set-dchain-again mscom 12340000
+after-set-dchain-again smcom 00019600
+after-set-dchain-again msflg 00010100
+after-set-dchain-again smflg 00030000
+finished

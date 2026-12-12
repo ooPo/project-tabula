@@ -41,7 +41,7 @@ check: build/tabula.bin
 	    || { echo "check: a processor's line didn't come"; exit 1; }
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
-TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes
+TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
 

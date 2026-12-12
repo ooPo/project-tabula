@@ -1,0 +1,162 @@
+// The kernel's side of SIF, the link to the IOP: a few numbers both processors read, and the
+// two DMA channels, SIF1 out to the IOP (channel 6) and SIF0 back from it (channel 5).
+// docs/ee-kernel/sif.md is what a console and a watched BIOS showed of the calls.
+//
+// What goes over the link, commands and remote calls, is a program's library's and not the
+// kernel's: the kernel sends what it's given, and lets the way back run.
+//
+// A transfer out is a chain of the kernel's own tags: for each piece, one that sends the
+// quadword after it, which holds the IOP's tag (where the piece goes there, and its size in
+// words), then one that sends the piece from where the program has it. Sony's kernel adds to a
+// chain that's still going. This one waits for it to end first, with interrupts off, which
+// keeps nothing between calls but the last id: the IOP takes what's sent whatever the EE is
+// doing, so the wait ends.
+
+#include "kernel.h"
+
+#define REGISTER(address) (*(volatile u32*)(address))
+#define D5_CHCR REGISTER(0xB000C000)
+#define D5_QWC REGISTER(0xB000C020)
+#define D6_CHCR REGISTER(0xB000C400)
+#define D6_QWC REGISTER(0xB000C420)
+#define D6_TADR REGISTER(0xB000C430)
+#define MSCOM REGISTER(0xB000F200)
+#define SMCOM REGISTER(0xB000F210)
+#define MSFLG REGISTER(0xB000F220)
+#define SMFLG REGISTER(0xB000F230)
+
+enum {
+    CHCR_START = 0x100,
+    CHCR_CHAIN = 0x184, // Chain mode, a tag's interrupt bit ends it, and going: as watched
+    TAG_REFE = 0u << 28, // Send what's at the address, then end
+    TAG_CNT = 1u << 28,  // Send what follows the tag; the next tag is after that
+    TAG_REF = 3u << 28,  // Send what's at the address; the next tag follows this one
+    FROM_SCRATCHPAD = 0x80000000,
+    // A transfer's attributes that the kernel acts on (PS2SDK's sifdma.h has the rest)
+    ATTRIBUTE_INTERRUPT_IOP = 0x04, // The IOP is interrupted when the piece is in
+    ATTRIBUTE_SCRATCHPAD = 0x08,    // It's sent from the scratchpad
+    ATTRIBUTE_END = 0x40,           // The IOP's transfer ends with this piece
+    IOP_TAG_INTERRUPT = 0x40000000,
+    IOP_TAG_END = 0x80000000,
+    PIECES = 32, // The most in one call
+    SIF_STARTED = 0x10000,
+};
+
+struct Transfer {
+    u32 from, to;
+    s32 size;
+    u32 attributes;
+};
+
+struct Quadword {
+    u32 words[4];
+} __attribute__((aligned(16)));
+
+static struct Quadword chain[PIECES * 3];
+static u32 sent;    // How many pieces have been taken, since the start
+static s32 last_id; // The id of the chain last started
+
+// --- The numbers: 1 to 4 are the link's own registers, and 0x80000000 to 0x8000001F are the
+// kernel's to keep for a program's library.
+static u32 numbers[32];
+
+static s64 get_reg(u64 number) {
+    switch ((u32)number) {
+    case 1: return (s32)MSCOM;
+    case 2: return (s32)SMCOM;
+    case 3: return (s32)MSFLG;
+    case 4: return (s32)SMFLG;
+    }
+    if (((u32)number & 0x80000000) && ((u32)number & 0x7FFFFFFF) < 32) {
+        return (s32)numbers[(u32)number & 31];
+    }
+    return 0;
+}
+
+// Each of the link's registers takes a write its own way: the EE sets bits of its flags and
+// clears bits of the IOP's, and the IOP's word isn't the EE's to write.
+static s64 set_reg(u64 number, u64 value) {
+    switch ((u32)number) {
+    case 1: MSCOM = (u32)value; return (s32)MSCOM;
+    case 2: return 0;
+    case 3: MSFLG = (u32)value; return (s32)MSFLG;
+    case 4: SMFLG = (u32)value; return (s32)SMFLG;
+    }
+    if (((u32)number & 0x80000000) && ((u32)number & 0x7FFFFFFF) < 32) {
+        numbers[(u32)number & 31] = (u32)value;
+    }
+    return 0;
+}
+
+// --- Out to the IOP
+
+// The id says how many pieces the call gave, in its low byte, and above that how many had
+// been given before.
+static s64 set_dma(u64 transfers, u64 count) {
+    const struct Transfer* transfer = (const struct Transfer*)(u32)transfers;
+    const s32 pieces = (s32)count;
+    const s32 id = (s32)(((sent & 0xFFFF) << 8) | ((u32)pieces & 0xFF));
+    if (pieces <= 0) {
+        return id;
+    }
+    if (pieces > (s32)PIECES) {
+        return 0;
+    }
+    while (D6_CHCR & CHCR_START) {
+    }
+
+    struct Quadword* tag = (struct Quadword*)((u32)chain | 0x20000000); // Uncached
+    for (s32 i = 0; i < pieces; ++i, ++transfer, tag += 3) {
+        const u32 quadwords = ((u32)transfer->size + 15) / 16;
+        u32 iop = transfer->to & 0x00FFFFFF;
+        if (transfer->attributes & ATTRIBUTE_INTERRUPT_IOP) {
+            iop |= IOP_TAG_INTERRUPT;
+        }
+        if (transfer->attributes & ATTRIBUTE_END) {
+            iop |= IOP_TAG_END;
+        }
+        tag[0] = (struct Quadword){{TAG_CNT | 1, 0, 0, 0}};
+        tag[1] = (struct Quadword){{iop, quadwords * 4, 0, 0}};
+        tag[2] = (struct Quadword){{(i == pieces - 1 ? TAG_REFE : TAG_REF) | quadwords,
+                                    transfer->attributes & ATTRIBUTE_SCRATCHPAD
+                                        ? (transfer->from & 0x3FFF) | FROM_SCRATCHPAD
+                                        : transfer->from & 0x1FFFFFFF,
+                                    0, 0}};
+    }
+    D6_QWC = 0;
+    D6_TADR = (u32)chain & 0x1FFFFFFF;
+    D6_CHCR = CHCR_CHAIN;
+    sent += (u32)pieces;
+    last_id = id;
+    return id;
+}
+
+// 1 for a transfer that hasn't all gone, and -1 for any that has and for an id never given.
+static s64 dma_stat(u64 id) {
+    return last_id != 0 && (s32)id == last_id && (D6_CHCR & CHCR_START) ? 1 : -1;
+}
+
+// --- Back from the IOP: the IOP says where each piece goes, so the channel is only let run.
+static s64 set_dchain(void) {
+    D5_QWC = 0;
+    D5_CHCR = CHCR_CHAIN;
+    return CHCR_CHAIN;
+}
+
+static s64 stop_dma(void) {
+    D5_CHCR = D5_CHCR & ~(u32)CHCR_START;
+    return 0;
+}
+
+void reset_sif(void) {
+    MSFLG = SIF_STARTED;
+}
+
+void set_sif_calls(void) {
+    system_calls[0x6B] = CALL(stop_dma);
+    system_calls[0x76] = CALL(dma_stat);
+    system_calls[0x77] = CALL(set_dma);
+    system_calls[0x78] = CALL(set_dchain);
+    system_calls[0x79] = CALL(set_reg);
+    system_calls[0x7A] = CALL(get_reg);
+}

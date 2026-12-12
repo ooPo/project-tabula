@@ -1,0 +1,27 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+sif: get-00000000-as-started 0
+sif: get-00000001-as-started 0
+sif: get-00000002-as-started 103936
+sif: get-00000003-as-started 65536
+sif: get-00000004-as-started 458752
+sif: get-00000005-as-started 0
+sif: get-00000006-as-started 0
+sif: get-00000007-as-started 0
+sif: get-00000008-as-started 0
+sif: get-80000000-as-started 103936
+sif: get-80000001-as-started 29184000
+sif: get-80000002-as-started 1
+sif: get-80000003-as-started 0
+sif: get-8000001f-as-started 0
+sif: get-80000020-as-started 0
+sif: get-7fffffff-as-started 0
+sif: set-8000001f-returns 0
+sif: get-8000001f-after-set 4660
+sif: set-80000020-returns 0
+sif: get-80000020-after-set 0
+sif: set-8-returns 0
+sif: get-8-after-set 0
+sif: stat-of-0 -1
+sif: stat-of-minus-1 -1
+sif: stat-of-0x12345678 -1
+sif: finished, 25 answers

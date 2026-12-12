@@ -131,6 +131,8 @@ void set_system_calls(void) {
     set_interrupt_calls();
     set_alarm_calls();
     set_display_calls();
+    set_sif_calls();
+    reset_sif();
     set_thread_calls();
     set_sema_calls();
 }

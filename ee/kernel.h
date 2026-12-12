@@ -142,6 +142,10 @@ void ring_alarms(void);
 void reset_alarms(void);
 void set_alarm_calls(void);
 
+// --- sif.c
+void reset_sif(void);
+void set_sif_calls(void);
+
 // --- What ExecPS2 puts back as it was at the start
 void reset_semas(void);
 void reset_handlers(void);

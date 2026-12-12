@@ -108,6 +108,10 @@ Two things the emulator does today by knowing Sony's ROM:
   console's lines between. A probe's whole run under BIOS 1.60 is about 660 of them from
   the reset, most of them the BIOS's own on the way.
 
+- **The kernel's SIF calls** (2026-12-12): asked of the console by two probes, with the rest
+  watched, and written in `ee/sif.c` ([ee-kernel/sif.md](ee-kernel/sif.md)). The one that
+  makes a transfer, `sifdma`, waits for an IOP that answers a program's library.
+
 ## Open
 
 - Whether an IOP probe can be run on the console as easily as an EE one, and what it can
