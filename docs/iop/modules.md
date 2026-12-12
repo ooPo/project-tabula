@@ -9,9 +9,9 @@ libraries and has no threads.
 
 **Nothing here was measured on a console.** A console's IOP can be asked only through a
 module, and loading one there waits for Naomi's say ([design.md](../design.md)). What's here
-is *watched:* a module of our own, `tests/modules/watch.c`, loaded in Project Emotion's
+is *watched:* a module of our own, `tests/modules/calls/module.c`, loaded in Project Emotion's
 emulator under the console's own BIOS 1.10 and under 1.60, printing what it's given and what
-the calls return. Both gave the same 66 lines, kept in `tests/modules/watched.txt`. The
+the calls return. Both gave the same 66 lines, kept in `tests/modules/calls/watched.txt`. The
 formats are the public ones, from PS2SDK's headers and what its tools write.
 
 ## The file
@@ -92,7 +92,7 @@ loaded, and the answer is -200.
 
 ## How it's held
 
-`scripts/module-test`, part of `make whole`: the watching module on Tabula's image, its 66
+`scripts/module-test calls`, part of `make whole`: the watching module on Tabula's image, its 66
 lines against the record, but for addresses and the modules' numbers. And Project
 Emotion's IOP timing suite, 124 tests that a console answered, gives under Tabula's image
 what it gives under Sony's.
@@ -100,7 +100,8 @@ what it gives under Sony's.
 ## Open
 
 - Threads, and the libraries that want them (`thbase`, `sifcmd`'s servers): the next
-  piece, for the module that times the link.
+  piece, for the module that times the link. [threads.md](threads.md) has what was
+  watched and the design.
 - A module that's kept and has its own export table to register, and one that's started
   from memory the program sent.
 - What a timer's widths and prescales really are on Sony's: only what the watch asked is

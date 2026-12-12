@@ -1,0 +1,36 @@
+watch: loading
+watch: the start's thread has a number above 0: 1
+watch: start refer-returns 0 status 1 priority 8 of 8 stack-size 2048 attr 02000000 option 0 wait 0 wakeups 0
+watch: made, numbers apart by -2814 and -2814, the first above the start's: 1
+watch: refer-of-one-not-started 0 status 16
+watch: start-the-one-below returns 0
+watch: start-the-one-at-the-same returns 0
+watch: thread-1 runs with 1
+watch: thread-1 refer-returns 0 status 1 priority 7 of 7 stack-size 4096 attr 02000000 option 0 wait 0 wakeups 0
+watch: start-the-one-above returns 0
+watch: thread-1 runs with 1
+watch: thread-1 refer-returns 0 status 1 priority 7 of 7 stack-size 4096 attr 02000000 option 0 wait 0 wakeups 0
+watch: start-it-again returns 0
+watch: refer-of-one-ended 0 status 16
+watch: delete-one-ended returns 0
+watch: delete-it-again returns -407
+watch: thread-2 runs with 2
+watch: rotate-own-priority returns 0
+watch: after the rotate
+watch: a-priority-of-0 -403 of-127 -403 of-126 1
+watch: a-stack-of-0 0 of-0x100 0
+watch: start-of-none -407 wakeup-of-none -407 delete-of-none -407
+watch: the sleeper sleeps
+watch: the sleeper woke, sleep-returns 0
+watch: wakeup returns 0
+watch: the sleeper woke again, sleep-returns 0
+watch: two wakeups return 0 0
+watch: thread-3 runs with 3
+watch: change-own-priority-to-lower returns 0
+watch: after the change
+watch: start refer-returns 0 status 1 priority 10 of 8 stack-size 2048 attr 02000000 option 0 wait 0 wakeups 0
+watch: the start returns
+watch: load-returned-a-number 1
+watch: delay-returns 0 and took-over-9-ms 1 under-12-ms 1
+watch: the sleeper ends
+watch: all finished

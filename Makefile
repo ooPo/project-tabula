@@ -77,7 +77,7 @@ test: build/tabula.bin
 # which starts and prints through the IOP, and the one that sends to it.
 whole: build/tabula.bin
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
-	    scripts/module-test || exit 1; echo "whole: passed"
+	    scripts/module-test calls || exit 1; echo "whole: passed"
 
 clean:
 	rm -rf build

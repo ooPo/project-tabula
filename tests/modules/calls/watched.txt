@@ -3,7 +3,7 @@ watch: file-init-returns 0
 watch: start-is-at 00045030
 watch: gp 0004d640 sp 001fedb8 status 00000401
 watch: argc 1
-watch: argv-0 at 001fee78 is 'host:watch.irx'
+watch: argv-0 at 001fee78 is 'host:module.irx'
 watch: twelve
 watch: printf-returns 14
 watch: sprintf-returns 39 '-1 2 abc 00000ABC s c    42|42   |00042'
@@ -33,7 +33,7 @@ watch: load-returns 25
 watch: start-is-at 00045030
 watch: gp 0004d640 sp 001fed98 status 00000401
 watch: argc 4
-watch: argv-0 at 001fee68 is 'host:watch.irx'
+watch: argv-0 at 001fee68 is 'host:module.irx'
 watch: argv-1 at 001fee77 is 'one'
 watch: argv-2 at 001fee7b is 'two'
 watch: argv-3 at 001fee7f is 'x'

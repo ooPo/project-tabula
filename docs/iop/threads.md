@@ -1,0 +1,83 @@
+# Threads on the IOP
+
+**State, 2026-12-12:** watched and designed, not built. The core has no threads yet, so a
+module that makes one isn't loaded: `thbase` isn't among its libraries.
+
+A module's work that waits for something is a thread: Project Emotion's module that times
+the link has two, one that polls a flag and one that serves remote calls. This is what
+Sony's IOP was seen to do with a module's threads, and how Tabula's core is to do the same.
+
+**Nothing here was measured on a console** ([modules.md](modules.md) says why). It's
+*watched:* `tests/modules/threads/module.c`, loaded in Project Emotion's emulator under the
+console's own BIOS 1.10 and under 1.60, which gave the same 36 lines
+(`tests/modules/threads/watched.txt`). The calls' names, numbers and structures are PS2SDK's
+public ones (`thbase.h`).
+
+## What was watched
+
+**The thread a module's start runs on:**
+
+- Its priority is 8, its stack 2,048 bytes, its attribute 0x02000000, and its state 1,
+  running. A lower number is a higher priority.
+
+**Making and starting:**
+
+- CreateThread returns a number above 0 that isn't small or in order: three made one after
+  another were 2,814 apart, downward.
+- A thread made and not started is in state 16, and so is one that has ended.
+- **StartThread returns 0, and a thread above the caller's priority runs at once,** before
+  the call returns, with the argument given. One at the caller's priority or below doesn't.
+- **A thread ends by returning from its function,** and can be started again: it ran a
+  second time.
+- DeleteThread of one that has ended returns 0, and again, or of a number that's no
+  thread's, -407. StartThread and WakeupThread of a number that's no thread's: -407.
+- A priority of 0 or of 127 is refused with -403; 126 is taken. A stack of 0 or of 256
+  bytes is refused.
+
+**Who runs:**
+
+- **RotateThreadReadyQueue of the caller's own priority lets the next thread at that
+  priority run:** the one started earlier at the same priority ran then, to its end, and
+  the caller went on.
+- **ChangeThreadPriority to a lower one returns 0 and lets what's now above run first:** the
+  thread started below ran before the call returned. The caller's current priority read 10
+  after, and the priority it began with still 8.
+
+**Sleeping:**
+
+- SleepThread returns 0 when the thread is woken. WakeupThread returns 0, and **a thread
+  above the caller that's woken runs at once.**
+- **A wakeup for a thread that isn't asleep is kept:** two in a row returned 0 and 0, and
+  the thread's next SleepThread returned at once.
+- DelayThread(10000) returned 0 after between 9 and 12 ms by GetSystemTime, taking the
+  clock's low word as counting 36,864,000 a second. Other threads ran meanwhile, and the
+  module's start returned and its loading was answered while the thread waited.
+- ExitThread ends the thread: what came after it didn't run.
+
+## The design
+
+One scheduler in the core, of the core's own, with Sony's calls as a layer over it
+([sif-and-iop.md](../sif-and-iop.md), kind B).
+
+- **A thread is a stack and a place in it.** Every exception keeps all of the processor's
+  registers on the stack of whatever was running, and the handler answers which stack to
+  come back to. A thread that gives way does it by a system call, so there's one way in
+  and out, and a thread stopped by an interrupt is no different from one that stopped
+  itself.
+- **Who runs is the first ready thread of the best priority,** in the order they became
+  ready, as watched. The core's own waiting loop is the thread under all of them.
+- **The link's commands are answered in the interrupt,** as a module's command handlers
+  expect, and a remote call is passed to the thread that serves it: the core's own for
+  files, memory and loading, or a module's that has registered a server.
+- **A module's start runs on a thread of its own,** at priority 8 with 2,048 bytes of
+  stack as watched, and its loading is answered when that thread's function returns.
+- **Time** is the 32-bit timer the core keeps, for DelayThread and GetSystemTime.
+
+## Open
+
+- Everything not watched yet: semaphores, event flags, message boxes; suspending; a
+  thread's ending while others wait on it; what the refused stack sizes answer, and the
+  least that's taken.
+- What interrupts a module may make its own (`intrman`'s other calls), and what state an
+  interrupt handler of a module's runs in.
+- `sifcmd`'s calls, which the link's timing module makes: to be watched the same way.
