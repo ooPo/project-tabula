@@ -36,12 +36,16 @@ gets, it gets from the start-up code's own calls. What ExecPS2 hands a program, 
 ## What Tabula does
 
 The calls above answer as the console's did (`scripts/probe start --tabula`), in
-`ee/thread.c` and `ee/syscall.c`. FlushCache does nothing and returns 2: the emulator's form
-of the image takes the caches as fit to use.
+`ee/thread.c` and `ee/syscall.c`. FlushCache returns 2 and
+empties the cache asked for with the processor's own operations, on both ways of every
+line: the data cache, written back, for 0, and the instruction cache for 2, which are
+PS2SDK's names for the two. For 1 it does nothing. At first it did nothing at all, and a
+test of Project Emotion's that times a load from a cache just emptied got 4 cycles for the
+console's 36.
 
 ## Open
 
 - What InitHeap (0x3D) returns. InitMainThread (0x3C) returns 0x2A0 under the stack's
   top and fills in the program's arguments ([exec.md](exec.md)).
 - The settings' word on a console set to something other than what this one is.
-- FlushCache's other arguments.
+- FlushCache's other arguments, and how long Sony's takes: Tabula's hasn't been held to it.

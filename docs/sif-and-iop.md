@@ -154,7 +154,14 @@ others stopped at, each a thing the kernel has yet to do:
   that suite gives all 44 of the console's answers.
 - **Loading a module,** stage 2: all fifteen IOP suites, and the two that time the IOP and
   the link, bring one.
-- A few results of the two timing suites, not looked into yet.
+- A few results of the two timing suites. *Looked into the same day:* one test times a load
+  from a cache just emptied, and Tabula's FlushCache emptied nothing; it does now
+  ([ee-kernel/start.md](ee-kernel/start.md)), and that suite gives what it gives under
+  Sony's. The other suite, of the performance counters, has three results more than under
+  Sony's that differ: a loop of 776 cycles there takes 818 here, round after round. That
+  is about what one miss of the instruction cache costs, and the likely cause is that
+  Tabula's kernel, run between rounds to print, puts the loop's line out of the cache
+  where Sony's happens not to. Not shown, and left.
 
 ## The core so far
 
