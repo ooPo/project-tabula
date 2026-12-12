@@ -136,10 +136,30 @@ and answers what comes over it, one thing at a time. It lends memory from 0x0002
 | 0x80000008 | The end of something the core asked: so far only memory fetched from the EE |
 
 Two servers: **the heap's,** 0x80000003 (1 lends, 2 takes back, 3 loads a ROM file to an
-address), and **the file service,** 0x80000001 (open, close, read and seek on the ROM's
-files; write to the console, as files 0 to 2). A write's first bytes, up to the EE's next
-16, come with the call, and the core fetches the rest from the EE with 0x8000000C, as
-Sony's was watched to.
+address), and **the file service,** 0x80000001 (open, close, read, write and seek). A
+write's first bytes, up to the EE's next 16, come with the call, and the core fetches the
+rest from the EE with 0x8000000C, as Sony's was watched to. A read's whole 16s go straight
+to the EE's memory and the bytes at either end go back beside the answer, for the program's
+library to put in place.
+
+**The files** are the console, for writing, and the ROM's, for reading. *Measured,
+2026-12-12,* on the SCPH-30001 by `probes/file.c`, 34 answers that the emulator under BIOS
+1.60 and Tabula's core all give:
+
+- A file the ROM hasn't got is -2, a device there isn't is -19, a number that isn't open is
+  -9 for close, read and seek, and a ROM file opened for writing is -13.
+- A second open's number is one more than the first's, and each keeps its own place.
+- A read ends at the file's end: 5 bytes of 16 asked for 5 before it, then 0.
+- **A seek to anywhere outside the file lands on its end,** before its start as well as
+  past it. A way of seeking that isn't 0, 1 or 2 is -22.
+- A write to a ROM file returns 0.
+- **Closing returns the file's number,** not 0.
+
+**`host:` is the emulator's.** Project Emotion answers it where a module calls IOMAN
+through an import, so the file service reaches the core's own files through an import
+table of its own (`iop/imports.S`), and a `host:` path never gets to the core. It needed a
+fix there: the emulator took the calls' addresses as Sony's modules pass them, and the
+core's are kseg0's. `experiments/2026-12-12/host/try` reads a file and writes it back.
 
 **Watched, not measured:** the packets Sony's modules send back, word for word, by
 `scripts/wire` under BIOS 1.60; and the values Sony's IOP writes to its DMA controller and
@@ -161,13 +181,16 @@ the link's registers to bring the link up, by the emulator's log of device write
 
 ## Open
 
-- **`host:`,** which 80 of Project Emotion's probes open: the emulator answers it by catching
-  IOMAN's imports, which the core hasn't got. Next.
+- **Project Emotion's own probes on Tabula's image,** which is milestone 1's proof: their
+  runner starts a program in the emulator its own way, under Sony's BIOS, and has to learn
+  to start one under Tabula's. Next.
 - **A ROMVER for Tabula's image:** what it says of version and region is Naomi's to decide.
   Programs read it to choose a region.
-- What Sony's file service returns for a file that isn't there, or a number that isn't open:
-  the core returns errno's values, unmeasured.
-- Reading a ROM file through the file service is written and hasn't been used by anything.
+- File 2: a console's first open file is 2, and Tabula's is too, but while none has that
+  number a write to 2 goes to the console, since programs print errors there. What a
+  console does with such a write isn't measured.
+- The file service's other calls: directories, a file's status, removing, and devices
+  added by a module.
 - Threads, which the first loaded module will want.
 - Whether an IOP probe can be run on the console as easily as an EE one, and what it can
   report through.

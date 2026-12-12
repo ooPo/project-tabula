@@ -56,7 +56,8 @@ marked so below.
 In `ee/sif.c`: the numbers as above, with register 3 set to 0x10000 at the kernel's start;
 SifSetDChain and SifStopDma as watched; and transfers by a chain of the kernel's own tags on
 channel 6, with ids that count the pieces given. `scripts/probe sif --tabula` gets the
-console's answers but for what the loader left. `sifdma` waits for an IOP.
+console's answers but for what the loader left. `sifdma` needs an IOP, and gets the console's
+answers from Tabula's own (`make whole`, [sif-and-iop.md](../sif-and-iop.md)).
 
 **One thing is its own way.** Sony's kernel takes a transfer while another goes and sends it
 after. Tabula's waits in the call, with interrupts off, for the one before to end, and then

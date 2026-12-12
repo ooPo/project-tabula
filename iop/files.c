@@ -2,14 +2,16 @@
 // memory and loads a file into it, and the file service (0x80000001). The calls' numbers and
 // what's passed are PS2SDK's public ones (fileio-common.h, iopheap.h).
 //
-// Files so far: the console, for writing, as 0, 1 and 2; and `rom0:`, the image's own files,
-// for reading. Nothing has yet opened one of those: only the console's writing and the heap's
-// three calls have been used by a program.
+// Files so far: the console, for writing, as 0, 1 and 2; `rom0:`, the image's own files, for
+// reading; and in the emulator `host:`, which is the emulator's own (imports.S).
 
 #include "core.h"
 
 enum { HEAP_SERVICE = 0x80000003, FILE_SERVICE = 0x80000001 };
-enum { NO_SUCH_FILE = -2, NOT_OPEN = -9, TOO_MANY_OPEN = -24 }; // Not measured: errno's own
+// What a console's file service answered (probes/file.c), but for the last, not measured
+enum { NO_SUCH_FILE = -2, NOT_OPEN = -9, NOT_ALLOWED = -13, NO_SUCH_DEVICE = -19,
+       NOT_A_WAY_TO_SEEK = -22, TOO_MANY_OPEN = -24 };
+enum { FOR_WRITING = 0x0002 };
 
 #define CONSOLE (*(volatile u8*)0xBF802023)
 
@@ -82,14 +84,100 @@ static void* heap_service(u32 number, void* buffer, u32 size) {
     return heap_answer;
 }
 
-// --- The file service
+// --- The core's own files, called as IOMAN's are: the console for writing, as 0 and 1, and
+// the ROM's files for reading, numbered from 2 as a console's are. 2 is also the console
+// while no file has that number, which isn't a console's way: programs print errors there.
 
 struct Open {
     const u8* file; // 0 when the number's free
     u32 size, at;
 };
-enum { FIRST = 3, OPENS = 16, CHUNK = 1024 };
+enum { FIRST = 2, OPENS = 16, CHUNK = 1024 };
 static struct Open opens[OPENS];
+
+static struct Open* opened(s32 number) {
+    return number >= FIRST && number < OPENS && opens[number].file ? &opens[number] : 0;
+}
+
+s32 core_open(const char* name, s32 flags) {
+    u32 size;
+    const char* named = in_rom(name);
+    const u8* file = named ? rom_file(named, &size) : 0;
+    if (!named) {
+        return NO_SUCH_DEVICE;
+    }
+    if (!file) {
+        return NO_SUCH_FILE;
+    }
+    if (flags & FOR_WRITING) {
+        return NOT_ALLOWED;
+    }
+    for (int number = FIRST; number < OPENS; ++number) {
+        if (!opens[number].file) {
+            opens[number] = (struct Open){file, size, 0};
+            return number;
+        }
+    }
+    return TOO_MANY_OPEN;
+}
+
+s32 core_close(s32 number) {
+    struct Open* open = opened(number);
+    if (!open) {
+        return NOT_OPEN;
+    }
+    open->file = 0;
+    return number; // As a console's does
+}
+
+s32 core_read(s32 number, void* to, s32 size) {
+    struct Open* open = opened(number);
+    if (!open) {
+        return NOT_OPEN;
+    }
+    if ((u32)size > open->size - open->at) {
+        size = (s32)(open->size - open->at);
+    }
+    copy(to, open->file + open->at, (u32)size);
+    open->at += (u32)size;
+    return size;
+}
+
+s32 core_write(s32 number, const void* from, s32 size) {
+    if (opened(number)) {
+        return 0; // The ROM takes nothing
+    }
+    if (number < 0 || number > 2) {
+        return NOT_OPEN;
+    }
+    for (s32 i = 0; i < size; ++i) {
+        CONSOLE = ((const u8*)from)[i];
+    }
+    return size;
+}
+
+s32 core_lseek(s32 number, s32 offset, s32 whence) {
+    struct Open* open = opened(number);
+    if (!open) {
+        return NOT_OPEN;
+    }
+    if (whence < 0 || whence > 2) {
+        return NOT_A_WAY_TO_SEEK;
+    }
+    const s32 at = whence == 0 ? offset : whence == 1 ? (s32)open->at + offset
+                                                      : (s32)open->size + offset;
+    // Anywhere outside the file is its end, before its start too
+    open->at = at < 0 || (u32)at > open->size ? open->size : (u32)at;
+    return (s32)open->at;
+}
+
+// --- The file service: a program's calls, passed on through the imports (imports.S)
+
+s32 ioman_open(const char* name, s32 flags);
+s32 ioman_close(s32 number);
+s32 ioman_read(s32 number, void* to, s32 size);
+s32 ioman_write(s32 number, const void* from, s32 size);
+s32 ioman_lseek(s32 number, s32 offset, s32 whence);
 
 static u32 file_buffer[272] __attribute__((aligned(16)));
 static s32 file_answer[4] __attribute__((aligned(16)));
@@ -102,96 +190,91 @@ struct ReadEnds { // What a read sends back of the bytes that don't fill 16 at e
 };
 static struct ReadEnds ends __attribute__((aligned(16)));
 
-static s32 open(const char* name) {
-    u32 size;
-    const char* named = in_rom(name);
-    const u8* file = named ? rom_file(named, &size) : 0;
-    if (!file) {
-        return NO_SUCH_FILE;
-    }
-    for (int number = FIRST; number < OPENS; ++number) {
-        if (!opens[number].file) {
-            opens[number] = (struct Open){file, size, 0};
-            return number;
-        }
-    }
-    return TOO_MANY_OPEN;
-}
-
 // The bytes before the EE's memory comes to 16 and those after its last whole 16 go back in
 // `ends`, for the program's library to put in place, and the rest straight to its memory.
-static s32 read(struct Open* open, u32 to, u32 size, u32 ends_at) {
-    if (size > open->size - open->at) {
-        size = open->size - open->at;
-    }
-    const u8* from = open->file + open->at;
-    u32 left = size;
-    ends.size1 = (16 - (to & 15)) & 15;
-    if (ends.size1 > left) {
-        ends.size1 = left;
-    }
+static s32 read_to_ee(s32 number, u32 to, u32 size, u32 ends_at) {
+    u32 done = 0;
+    int ended = 0;
+    ends.size1 = ends.size2 = 0;
     ends.to1 = to;
-    copy(ends.bytes1, from, ends.size1);
-    from += ends.size1, to += ends.size1, left -= ends.size1;
-    while (left >= 16) {
-        const u32 now = left > CHUNK ? CHUNK : left & ~15u;
-        copy(chunk, from, now);
-        send_to_ee(chunk, to, now);
-        from += now, to += now, left -= now;
+    u32 first = (16 - (to & 15)) & 15;
+    if (first > size) {
+        first = size;
     }
-    ends.size2 = left;
-    ends.to2 = to;
-    copy(ends.bytes2, from, left);
+    if (first) {
+        const s32 got = ioman_read(number, ends.bytes1, (s32)first);
+        if (got < 0) {
+            return got;
+        }
+        ends.size1 = done = (u32)got;
+        ended = (u32)got < first;
+    }
+    while (!ended && size - done >= 16) {
+        const u32 now = size - done > CHUNK ? CHUNK : (size - done) & ~15u;
+        const s32 got = ioman_read(number, chunk, (s32)now);
+        if (got < 0) {
+            return got;
+        }
+        const u32 whole = (u32)got & ~15u;
+        send_to_ee(chunk, to + done, whole);
+        done += whole;
+        if ((u32)got < now) { // The file's end: what's past the last whole 16 goes in `ends`
+            ended = 1;
+            ends.size2 = (u32)got - whole;
+            copy(ends.bytes2, chunk + whole, ends.size2);
+        }
+    }
+    if (!ended && size > done) {
+        const s32 got = ioman_read(number, ends.bytes2, (s32)(size - done));
+        if (got < 0) {
+            return got;
+        }
+        ends.size2 = (u32)got;
+    }
+    ends.to2 = to + done;
     send_to_ee(&ends, ends_at, sizeof ends);
-    open->at += size;
-    return (s32)size;
+    return (s32)(done + ends.size2);
 }
 
-// The console takes what's written. The bytes before the EE's memory comes to 16 arrive with
-// the call, and the rest are fetched from the EE.
-static s32 write_console(const u32* given) {
-    const u32 size = given[2], with_call = given[3];
-    const u8* bytes = (const u8*)&given[4];
-    for (u32 i = 0; i < with_call && i < size; ++i) {
-        CONSOLE = bytes[i];
+// The bytes before the EE's memory comes to 16 arrive with the call, and the rest are fetched
+// from the EE.
+static s32 write_from_ee(s32 number, u32 from, u32 size, u32 with_call, const u8* first) {
+    s32 done = 0;
+    if (with_call > size) {
+        with_call = size;
     }
-    u32 from = given[1] + with_call;
-    for (u32 left = size > with_call ? size - with_call : 0; left;) {
+    if (with_call) {
+        done = ioman_write(number, first, (s32)with_call);
+        if (done < 0) {
+            return done;
+        }
+    }
+    from += with_call;
+    for (u32 left = size - with_call; left;) {
         const u32 now = left > CHUNK ? CHUNK : left;
         fetch_from_ee(from, chunk, now);
-        for (u32 i = 0; i < now; ++i) {
-            CONSOLE = chunk[i];
+        const s32 got = ioman_write(number, chunk, (s32)now);
+        if (got < 0) {
+            return got;
         }
+        done += got;
         from += now, left -= now;
     }
-    return (s32)size;
+    return done;
 }
 
 static void* file_service(u32 number, void* buffer, u32 size) {
     const u32* given = buffer;
-    struct Open* file = given[0] >= FIRST && given[0] < OPENS && opens[given[0]].file
-                            ? &opens[given[0]] : 0;
     (void)size;
     switch (number) {
-    case 0: file_answer[0] = open((const char*)&given[1]); break;
-    case 1:
-        file_answer[0] = file ? 0 : NOT_OPEN;
-        if (file) {
-            file->file = 0;
-        }
+    case 0: file_answer[0] = ioman_open((const char*)&given[1], (s32)given[0]); break;
+    case 1: file_answer[0] = ioman_close((s32)given[0]); break;
+    case 2: file_answer[0] = read_to_ee((s32)given[0], given[1], given[2], given[3]); break;
+    case 3:
+        file_answer[0] =
+            write_from_ee((s32)given[0], given[1], given[2], given[3], (const u8*)&given[4]);
         break;
-    case 2: file_answer[0] = file ? read(file, given[1], given[2], given[3]) : NOT_OPEN; break;
-    case 3: file_answer[0] = given[0] < FIRST ? write_console(given) : NOT_OPEN; break;
-    case 4: {
-        const s32 offset = (s32)given[1];
-        if (file) {
-            const s32 at = given[2] == 0 ? offset
-                           : given[2] == 1 ? (s32)file->at + offset : (s32)file->size + offset;
-            file->at = at < 0 ? 0 : (u32)at > file->size ? file->size : (u32)at;
-        }
-        file_answer[0] = file ? (s32)file->at : NOT_OPEN;
-        break;
-    }
+    case 4: file_answer[0] = ioman_lseek((s32)given[0], (s32)given[1], (s32)given[2]); break;
     default:
         say("tabula: the file service has no call ");
         say_hex(number);

@@ -1,0 +1,36 @@
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+file: open-missing-file -2
+file: open-missing-device -19
+file: close-never-opened -9
+file: read-never-opened -9
+file: seek-never-opened -9
+file: open-is-not-negative 1
+file: second-open-minus-first 1
+file: seek-end-is-at-least-96 1
+file: seek-end-is-whole-entries 0
+file: seek-start 0
+file: read-48 48
+file: seek-current-after-read 48
+file: read-48-to-odd-address 48
+file: odd-read-is-the-same-bytes 1
+file: odd-read-leaves-before-alone 1
+file: odd-read-leaves-after-alone 1
+file: read-9-from-7 9
+file: read-from-7-is-the-same-bytes 1
+file: the-other-open-is-still-at-0 0
+file: seek-5-before-end-minus-size -5
+file: read-16-at-5-before-end 5
+file: read-at-end 0
+file: seek-past-end-minus-size 0
+file: read-past-end 0
+file: seek-before-start-minus-size 0
+file: seek-current-after-that-minus-size 0
+file: seek-whence-3 -22
+file: read-0 0
+file: write-to-rom-file 0
+file: close-returns-id 2
+file: close-again -9
+file: read-after-close -9
+file: close-other-minus-first-close 1
+file: open-for-writing -13
+file: finished, 34 answers
