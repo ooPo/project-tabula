@@ -4,6 +4,7 @@
 #   make          the image
 #   make check    boots it in Project Emotion's emulator and looks for the kernel's first line
 #   make test     asks Tabula's kernel what the probes asked a console's
+#   make whole    asks the kernel and the IOP's core together, by the probes as a console's
 #   make clean
 
 EMOTION ?= ../project-emotion
@@ -29,15 +30,25 @@ build/kernel.bin: $(KERNEL) ee/kernel.h ee/kernel.ld
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld $(KERNEL) \
 	    -o build/kernel.elf && $(OBJCOPY) -O binary build/kernel.elf $@"
 
-build/tabula.bin: build/reset.bin build/kernel.bin tools/mkrom
-	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin
+# The IOP's core, for an R3000, by the IOP's own compiler.
+IOP_CC := mipsel-none-elf-gcc
+IOP_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
+    -nostdlib -fno-pic -mno-abicalls -fno-tree-loop-distribute-patterns -Wl,--build-id=none
+IOPCORE := iop/start.S $(wildcard iop/*.c)
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/core.ld
+	@mkdir -p build
+	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
+	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
+
+build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin tools/mkrom
+	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin
 
 # A tenth of a second of the EE's time is far more than the reset and the first line take.
 check: build/tabula.bin
 	@$(EMULATOR) --bios build/tabula.bin --software-gs --iop-console-port 30000000 2>&1 \
 	    | grep -a "tabula:" | tee build/check.log
 	@grep -q "the EE's kernel is up" build/check.log \
-	    && grep -q "the IOP's reset is reached" build/check.log && echo "check: passed" \
+	    && grep -q "the IOP's core is up" build/check.log && echo "check: passed" \
 	    || { echo "check: a processor's line didn't come"; exit 1; }
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
@@ -45,10 +56,16 @@ TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm v
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
 
+# The same asked of the kernel and the IOP's core together: each probe as built for a console,
+# which starts and prints through the IOP, and the one that sends to it.
+whole: build/tabula.bin
+	@for probe in $(TESTS) sifdma; do scripts/probe $$probe --tabula --whole || exit 1; done; \
+	    echo "whole: passed"
+
 clean:
 	rm -rf build
 
-.PHONY: all check test clean
+.PHONY: all check test whole clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.
@@ -73,7 +90,14 @@ build/probes/serial/%.elf: probes/%.c probes/probe.h
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_SERIAL -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
-build/tabula-%.bin: build/reset.bin build/kernel.bin build/probes/serial/%.elf tools/mkrom
-	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin PROGRAM=build/probes/serial/$*.elf
+build/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/probes/serial/%.elf tools/mkrom
+	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
+	    PROGRAM=build/probes/serial/$*.elf
+
+# The same with the probe as it's built for a console: it starts and prints through the IOP.
+build/whole/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/probes/%.elf tools/mkrom
+	@mkdir -p build/whole
+	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
+	    PROGRAM=build/probes/$*.elf
 .PRECIOUS: build/probes/serial/%.elf
 .PHONY: probes

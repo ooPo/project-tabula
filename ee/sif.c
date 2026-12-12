@@ -123,6 +123,9 @@ static s64 set_dma(u64 transfers, u64 count) {
                                         : transfer->from & 0x1FFFFFFF,
                                     0, 0}};
     }
+    // The channel reads the chain from memory, which the compiler can't know: all of it is
+    // to be written before the registers are.
+    __asm__ volatile("" : : : "memory");
     D6_QWC = 0;
     D6_TADR = (u32)chain & 0x1FFFFFFF;
     D6_CHCR = CHCR_CHAIN;

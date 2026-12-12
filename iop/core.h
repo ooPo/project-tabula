@@ -1,0 +1,52 @@
+// What the IOP's core's files share. The core is Tabula's own program for the IOP: C and a
+// little assembly for an R3000, with nothing of PS2SDK's and nothing of Sony's. What it
+// answers is what a program's library asks of Sony's modules (docs/sif-and-iop.md).
+
+#pragma once
+
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef int s32;
+
+#define REGISTER(address) (*(volatile u32*)(address))
+
+// --- start.S
+u32 interrupts_off(void);         // Returns Status as it was
+void interrupts_back(u32 status); // Puts back what interrupts_off returned
+void interrupts_on(void);
+
+// --- main.c
+void say(const char* text);
+void say_hex(u32 value);
+void stop(const char* why) __attribute__((noreturn));
+void copy(void* to, const void* from, u32 bytes);
+int same_text(const char* a, const char* b);
+void interrupt(u32 cause, u32 epc);
+
+// --- heap.c: the memory the core lends
+void set_heap(void);
+void* lend(u32 bytes); // 0 when there isn't that much
+int take_back(void* memory);
+
+// --- sif.c: the link to the EE
+enum { PACKET_WORDS = 28 }; // A command is at most 112 bytes
+
+// A server of remote calls: `function` gets the call's number and what was sent, in `buffer`,
+// and returns where its answer is.
+struct Server {
+    u32 id;
+    void* (*function)(u32 number, void* buffer, u32 size);
+    void* buffer;
+    struct Server* next;
+};
+
+void set_sif(void);
+void sif_interrupt(void);
+void sif_work(void);                                   // Answers what has come in
+void add_server(struct Server* server);
+void send_to_ee(const void* from, u32 to, u32 bytes);  // Memory to the EE's memory
+void fetch_from_ee(u32 from, void* to, u32 bytes);     // And the other way: asks, and waits
+
+// --- files.c: the file service and the heap's
+void set_files(void);

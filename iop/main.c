@@ -1,0 +1,86 @@
+// The IOP's core: what runs on the IOP in place of Sony's kernel and modules. So far it is one
+// flow and its interrupts, with no threads: it brings up the link to the EE and then answers
+// what comes over it, one thing at a time (sif.c), which is what a program's start and its
+// printing need. Threads and loaded modules come with the first thing that needs them
+// (docs/sif-and-iop.md).
+
+#include "core.h"
+
+#define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port (docs/sif-and-iop.md)
+#define I_STAT REGISTER(0xBF801070)
+#define I_MASK REGISTER(0xBF801074)
+#define I_CTRL REGISTER(0xBF801078)
+enum { LINE_DMA = 1 << 3 };
+
+void say(const char* text) {
+    while (*text) {
+        CONSOLE = (u8)*text++;
+    }
+}
+
+void say_hex(u32 value) {
+    static const char digits[] = "0123456789abcdef";
+    char text[11] = "0x";
+    for (int i = 0; i < 8; ++i) {
+        text[2 + i] = digits[(value >> (28 - 4 * i)) & 15];
+    }
+    text[10] = 0;
+    say(text);
+}
+
+void stop(const char* why) {
+    say("tabula: the IOP's core stops: ");
+    say(why);
+    say("\n");
+    interrupts_off();
+    for (;;) {
+    }
+}
+
+void copy(void* to, const void* from, u32 bytes) {
+    u8* t = to;
+    const u8* f = from;
+    while (bytes--) {
+        *t++ = *f++;
+    }
+}
+
+int same_text(const char* a, const char* b) {
+    while (*a && *a == *b) {
+        ++a, ++b;
+    }
+    return *a == *b;
+}
+
+void interrupt(u32 cause, u32 epc) {
+    if ((cause >> 2) & 31) {
+        say("tabula: the IOP's exception ");
+        say_hex((cause >> 2) & 31);
+        say(" at ");
+        say_hex(epc);
+        say("\n");
+        stop("an exception it has no answer to");
+    }
+    const u32 lines = I_STAT & I_MASK;
+    if (lines & LINE_DMA) {
+        // The line is put down, by writing 0 to it, before what raised it is seen to: letting
+        // the next command in can raise it again at once
+        I_STAT = ~(u32)LINE_DMA;
+        sif_interrupt();
+    }
+}
+
+int main(void) {
+    say("tabula: the IOP's core is up\n");
+    I_MASK = 0;
+    I_STAT = 0;
+    set_heap();
+    set_files();
+    set_sif();
+    I_MASK = LINE_DMA;
+    I_CTRL = 1;
+    interrupts_on();
+    for (;;) {
+        sif_work();
+    }
+}

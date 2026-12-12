@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs a kernel probe and holds its answers to the record.
 
-usage: probe <name> [--tabula | --console <address> [--record]] [--emotion <folder>]
+usage: probe <name> [--tabula [--whole] | --console <address> [--record]] [--emotion <folder>]
              [--ps2mcp <folder>]
 
 A probe is a program in probes/ that asks the kernel what its calls do and prints each answer
@@ -16,6 +16,10 @@ the same way; --record writes what the console answered as the record instead.
 With --tabula it's Tabula's kernel that's asked: the probe is built to print by the EE's
 serial port, packed into the image as its program, and the image booted in the emulator. This
 is the test of the kernel: its answers are to be the console's.
+
+With --whole as well, the probe is the one built for a console, which starts and prints
+through the IOP: so it's Tabula's IOP's core that's asked too, with its lines taken from the
+IOP's console port.
 
 Numbers that depend on what ran before the probe, a first semaphore's or how many more can be
 made, differ between loaders and are expected to: the cases named `-id` and `-made` are listed
@@ -59,22 +63,24 @@ def in_emulator(name, emotion):
     return f"Project Emotion's emulator, {images[0].name}", lines
 
 
-def on_tabula(name, emotion):
+def on_tabula(name, emotion, whole):
     """Builds the image that holds the probe as its program, and boots it in the emulator."""
-    image = ROOT / f"build/tabula-{name}.bin"
+    image = ROOT / (f"build/whole/tabula-{name}.bin" if whole else f"build/tabula-{name}.bin")
     built = subprocess.run(["make", "-s", "-C", ROOT, str(image.relative_to(ROOT))],
                            capture_output=True, text=True)
     emulator = emotion / "build/release/src/ps2emu"
     if built.returncode != 0 or not emulator.exists():
         sys.exit(f"probe: no image or no emulator: {built.stderr[-400:]}")
-    run = subprocess.run([emulator, "--bios", image, "--software-gs", str(SECONDS * 294_912_000)],
+    run = subprocess.run([emulator, "--bios", image, "--software-gs", "--iop-console-port",
+                          str(SECONDS * 294_912_000)],
                          capture_output=True, text=True, errors="replace", cwd=emotion)
     said = [line.split("console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines()
-            if "] console: " in line]
+            if "console: " in line]
     lines = [line for line in said if line.startswith(f"{name}: ")]
     if not lines or "finished" not in lines[-1]:
         print("\n".join(line for line in said if line.startswith("tabula: ")), file=sys.stderr)
-    return "Tabula's kernel in Project Emotion's emulator", lines
+    return ("Tabula's kernel and IOP in Project Emotion's emulator" if whole
+            else "Tabula's kernel in Project Emotion's emulator"), lines
 
 
 def on_console(name, address, ps2mcp):
@@ -106,6 +112,7 @@ def main():
     parser.add_argument("--console", metavar="ADDRESS")
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--tabula", action="store_true")
+    parser.add_argument("--whole", action="store_true")
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp")
     options = parser.parse_args()
@@ -120,7 +127,7 @@ def main():
         sys.exit("probe: Tabula's answers are held to the record, never made it")
 
     where, lines = (on_console(options.name, options.console, options.ps2mcp) if options.console
-                    else on_tabula(options.name, options.emotion) if options.tabula
+                    else on_tabula(options.name, options.emotion, options.whole) if options.tabula
                     else in_emulator(options.name, options.emotion))
     if not lines or "finished" not in lines[-1]:
         sys.exit(f"probe: {options.name} didn't finish on {where}: {len(lines)} lines came")

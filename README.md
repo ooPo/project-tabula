@@ -21,7 +21,9 @@ use, and Project Emotion's emulator boots it with nothing of Sony's: the reset l
 EE's kernel, and the kernel loads the program packed into the image and runs it in user
 mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2 and the calls of the link to the IOP. Sixteen probes that
 a console's kernel answered get the same answers from Tabula's.
-There's no IOP, no files and no display yet, and it has run on no console.
+The IOP has a first core of Tabula's own, which a program's start and its printing go
+through: seventeen probes run as they're built for a console (`make whole`). There are no
+files but the ROM's yet, no loaded modules, and it has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of

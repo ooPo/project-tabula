@@ -112,8 +112,63 @@ Two things the emulator does today by knowing Sony's ROM:
   watched, and written in `ee/sif.c` ([ee-kernel/sif.md](ee-kernel/sif.md)). The one that
   makes a transfer, `sifdma`, waits for an IOP that answers a program's library.
 
+- **The IOP's core, as far as a program's start and its printing** (2026-12-12): `iop/`,
+  described below. `make whole` runs seventeen probes as they're built for a console, on
+  Tabula's kernel and core with nothing of Sony's, and each gets the console's answers but
+  for what a loader left.
+
+## The core so far
+
+The reset finds the file `IOPCORE` in the image, copies it to 0x80001000 in the IOP's RAM
+and enters it. It is one flow and its interrupts, with no threads yet: it brings up the link
+and answers what comes over it, one thing at a time. It lends memory from 0x00020000 up.
+
+**What it answers,** each seen asked for by PS2SDK's start-up and printing:
+
+| Command | What the core does |
+|---|---|
+| 0x80000000 | Takes the EE's new address for commands |
+| 0x80000001 | Keeps the number given, one of 32 |
+| 0x80000002 | Option 0: takes the EE's address for commands. Option 1: sends 0x80000001 setting number 0 to 1, which the EE waits for |
+| 0x80000009 | Finds the server asked for and sends 0x80000008 with it and its buffer, or with 0 if it hasn't one |
+| 0x8000000A | Calls the server's function on what was sent to its buffer, and sends the answer to where the call says, then 0x80000008 |
+| 0x8000000C | Sends the memory asked for, then 0x80000008 |
+| 0x80000008 | The end of something the core asked: so far only memory fetched from the EE |
+
+Two servers: **the heap's,** 0x80000003 (1 lends, 2 takes back, 3 loads a ROM file to an
+address), and **the file service,** 0x80000001 (open, close, read and seek on the ROM's
+files; write to the console, as files 0 to 2). A write's first bytes, up to the EE's next
+16, come with the call, and the core fetches the rest from the EE with 0x8000000C, as
+Sony's was watched to.
+
+**Watched, not measured:** the packets Sony's modules send back, word for word, by
+`scripts/wire` under BIOS 1.60; and the values Sony's IOP writes to its DMA controller and
+the link's registers to bring the link up, by the emulator's log of device writes
+(`--trace-io`). `iop/sif.c` names each. No console has been asked any of it.
+
+**Found on the way:**
+
+- PS2SDK's start asks the heap's service to load `rom:ROMVER`, twice, and not `rom0:`. The
+  core takes both names. Tabula's image has no ROMVER, and the start goes on without.
+- An interrupt line has to be put down before what raised it is served: letting the next
+  command in raises it again at once, and putting it down afterwards lost the second
+  command of a program's first two.
+- The tags a DMA channel reads from memory have to be written before the channel's
+  registers, and a compiler doesn't know that: it moved the stores after. Both the core and
+  the EE's kernel now say so to it.
+- The core keeps under 0x00010000 and lends from 0x00020000: Project Emotion's emulator
+  takes three addresses between as Sony's print routines, and would print what ran there.
+
 ## Open
 
+- **`host:`,** which 80 of Project Emotion's probes open: the emulator answers it by catching
+  IOMAN's imports, which the core hasn't got. Next.
+- **A ROMVER for Tabula's image:** what it says of version and region is Naomi's to decide.
+  Programs read it to choose a region.
+- What Sony's file service returns for a file that isn't there, or a number that isn't open:
+  the core returns errno's values, unmeasured.
+- Reading a ROM file through the file service is written and hasn't been used by anything.
+- Threads, which the first loaded module will want.
 - Whether an IOP probe can be run on the console as easily as an EE one, and what it can
   report through.
 - How much of THREADMAN the file path really needs. The census sees it at work for every
