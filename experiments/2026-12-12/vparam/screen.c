@@ -1,0 +1,104 @@
+// For a person at a screen: whether SetGsVParam's number is the video output on a console
+// too. The test picture of experiments/2026-12-07/screen, two stages of eight seconds going
+// round for ever, each Sony's kernel's SetGsCrt for NTSC interlaced:
+//   1 square   after SetGsVParam with 1
+//   2 squares  after SetGsVParam with 0
+// On a component cable the second is expected to have no picture. With RESTORE it sets 1 and
+// the display once and sleeps, to leave a console as it was found.
+
+#include <kernel.h>
+#include <stdio.h>
+#include <tamtypes.h>
+
+#define GS(offset) (*(volatile u64*)(0x12000000 + (offset)))
+#define PMODE GS(0x00)
+#define SMODE1 GS(0x10)
+#define SMODE2 GS(0x20)
+#define SRFSH GS(0x30)
+#define SYNCH1 GS(0x40)
+#define SYNCH2 GS(0x50)
+#define SYNCV GS(0x60)
+#define DISPFB2 GS(0x90)
+#define DISPLAY2 GS(0xA0)
+#define BGCOLOR GS(0xE0)
+#define CSR GS(0x1000)
+#define IMR GS(0x1010)
+#define D2_CHCR (*(volatile u32*)0x1000A000)
+#define D2_MADR (*(volatile u32*)0x1000A010)
+#define D2_QWC (*(volatile u32*)0x1000A020)
+
+static u64 packet[2 * 80] __attribute__((aligned(16)));
+static int used;
+
+static void put(u64 value, u64 reg) {
+    packet[used++] = value;
+    packet[used++] = reg;
+}
+
+static void box(int x0, int y0, int x1, int y1, u32 rgb) {
+    put(6, 0x00);                                   // PRIM: a sprite
+    put(rgb | 0x80000000ull | (0x3F800000ull << 32), 0x01); // RGBAQ
+    put(((u64)x0 << 4) | ((u64)y0 << 20), 0x05);    // XYZ2
+    put(((u64)x1 << 4) | ((u64)y1 << 20), 0x05);
+}
+
+static void draw(int stage) {
+    static const u32 bars[7] = {0xC0C0C0, 0x00C0C0, 0xC0C000, 0x00C000, 0xC000C0, 0x0000C0, 0xC00000};
+    int i;
+    used = 2;
+    put(10ull << 16, 0x4C);                         // FRAME_1: at 0, 640 wide, 32 bits
+    put(1ull << 32, 0x4E);                          // ZBUF_1: not written
+    put(0, 0x18);                                   // XYOFFSET_1
+    put((639ull << 16) | (447ull << 48), 0x40);     // SCISSOR_1
+    put(1, 0x1A);                                   // PRMODECONT
+    put(0, 0x47);                                   // TEST_1: every pixel passes
+    box(0, 0, 640, 448, 0xFFFFFF);                  // The frame: white, then black inside it
+    box(4, 4, 636, 444, 0x000000);
+    for (i = 0; i < 7; ++i) {
+        box(40 + i * 80, 120, 120 + i * 80, 360, bars[i]);
+    }
+    box(318, 60, 322, 420, 0xFFFFFF);               // The cross
+    box(20, 222, 620, 226, 0xFFFFFF);
+    for (i = 0; i < stage; ++i) {
+        box(24 + i * 40, 24, 48 + i * 40, 48, 0xFFFFFF);
+    }
+    packet[0] = (u64)(used / 2 - 1) | (1ull << 15) | (1ull << 60); // A+D, the last, one register
+    packet[1] = 0xE;
+    FlushCache(0);
+    D2_MADR = (u32)packet;
+    D2_QWC = (u32)(used / 2);
+    D2_CHCR = 0x101;
+    while (D2_CHCR & 0x100) {
+    }
+}
+
+int main(void) {
+    int stage, second;
+    CSR = 0x200; // Resets the GS
+    IMR = 0xFF00;
+    for (;;) {
+        for (stage = 1; stage <= 2; ++stage) {
+            printf("screen: stage %d\n", stage);
+            SetGsVParam(stage == 1);
+            SetGsCrt(1, 2, 0);
+            draw(stage);
+            DISPFB2 = 10ull << 9;
+            DISPLAY2 = 652ull | (50ull << 12) | (3ull << 23) | (2559ull << 32) | (447ull << 44);
+            BGCOLOR = 0x600000; // Blue
+            PMODE = 0x8026;     // The second circuit alone
+#ifdef RESTORE
+            for (;;) {
+                SleepThread();
+            }
+#endif
+            for (second = 0; second < 8; ++second) {
+                u32 start, now;
+                __asm__ volatile("mfc0 %0, $9" : "=r"(start));
+                do {
+                    __asm__ volatile("mfc0 %0, $9" : "=r"(now));
+                } while (now - start < 294912000u);
+            }
+        }
+    }
+    return 0;
+}

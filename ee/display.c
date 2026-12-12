@@ -52,11 +52,26 @@ static const struct Television televisions[2] = {
 
 // SMODE1's other bits, all PS2SDK: PRST (bit 16) and SINT (17) hold the clock while it's set;
 // CLKSEL (30) 1, NVCK (32), SLCK2 (33), VCKSEL (34) 1.
-// GCONT (25) is screen: without it an SCPH-30001's component cable carried no picture a
-// scaler could lock to, and with it the picture and its timing were those of that console's
-// own kernel. The later kernel that was watched leaves it clear.
+// GCONT (25) is the number SetGsVParam was last given: watched, in every television's SMODE1
+// after it; and screen, since an SCPH-30001 that started with 1 needed GCONT for its
+// component cable to carry a picture, and its VGA display, which never has it, came out as
+// red, green and blue. So 1 is a component cable's signal and 0 an RGB cable's.
 enum { PRST = 1u << 16, SINT = 1u << 17, GCONT = 1u << 25 };
-#define SMODE1_REST (GCONT | (1ull << 30) | (1ull << 32) | (1ull << 33) | (1ull << 34))
+#define SMODE1_REST ((1ull << 30) | (1ull << 32) | (1ull << 33) | (1ull << 34))
+
+// 0 as Sony's kernel has it before anything sets it. A program's start sets it, from the
+// console's settings it's supposed.
+static u32 video_output;
+
+static s64 set_gs_v_param(u64 output) {
+    video_output = (u32)output & 1;
+    return (s64)calling->gpr[2].lo;
+}
+
+// The lowest bit is the number set. The 4 above it is BIOS 1.10's, whatever it means.
+static s64 get_gs_v_param(void) {
+    return 4 | video_output;
+}
 
 // Other displays than the two televisions aren't there yet: the call does nothing for them.
 // A display that isn't interlaced has no fields or frames to choose, and the choice isn't kept.
@@ -66,7 +81,7 @@ static s64 set_gs_crt(u64 interlaced, u64 display, u64 frames) {
     }
     const struct Television* tv = &televisions[(u32)display - NTSC];
     const u64 smode1 = tv->rc | (tv->lc << 3) | (tv->t1248 << 10) | (tv->cmod << 13)
-                       | (tv->spml << 21) | SMODE1_REST;
+                       | (tv->spml << 21) | (video_output ? GCONT : 0) | SMODE1_REST;
 
     GS_SMODE1 = smode1 | PRST | SINT;
     GS_SYNCH1 = tv->hfp | (tv->hbp << 11) | (tv->hseq << 22) | ((u64)tv->hsvs << 32)
@@ -83,4 +98,6 @@ static s64 set_gs_crt(u64 interlaced, u64 display, u64 frames) {
 
 void set_display_calls(void) {
     system_calls[0x02] = CALL(set_gs_crt);
+    system_calls[0x4D] = CALL(get_gs_v_param);
+    system_calls[0x4F] = CALL(set_gs_v_param);
 }

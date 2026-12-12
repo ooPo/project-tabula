@@ -1,0 +1,112 @@
+display 2 interlaced 1 after SetGsVParam(0)
+  gs smode1 0x0000000740814504
+  gs smode2 0x0000000000000001
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5b61f06f040
+  gs synch2 0x000000000033a4d8
+  gs syncv 0x00c7800601a01801
+display 2 interlaced 1 after SetGsVParam(1)
+  gs smode1 0x0000000742814504
+  gs smode2 0x0000000000000001
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5b61f06f040
+  gs synch2 0x000000000033a4d8
+  gs syncv 0x00c7800601a01801
+display 2 interlaced 0 after SetGsVParam(0)
+  gs smode1 0x0000000740814504
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5b61f06f040
+  gs synch2 0x000000000033a4d8
+  gs syncv 0x00c7800601a01802
+display 2 interlaced 0 after SetGsVParam(1)
+  gs smode1 0x0000000742814504
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5b61f06f040
+  gs synch2 0x000000000033a4d8
+  gs syncv 0x00c7800601a01802
+display 3 interlaced 1 after SetGsVParam(0)
+  gs smode1 0x0000000740816504
+  gs smode2 0x0000000000000001
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5c21fc83030
+  gs synch2 0x00000000003484bc
+  gs syncv 0x00a9000502101401
+display 3 interlaced 1 after SetGsVParam(1)
+  gs smode1 0x0000000742816504
+  gs smode2 0x0000000000000001
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5c21fc83030
+  gs synch2 0x00000000003484bc
+  gs syncv 0x00a9000502101401
+display 3 interlaced 0 after SetGsVParam(0)
+  gs smode1 0x0000000740816504
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5c21fc83030
+  gs synch2 0x00000000003484bc
+  gs syncv 0x00a9000502101404
+display 3 interlaced 0 after SetGsVParam(1)
+  gs smode1 0x0000000742816504
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000008
+  gs synch1 0x0007f5c21fc83030
+  gs synch2 0x00000000003484bc
+  gs syncv 0x00a9000502101404
+display 80 interlaced 0 after SetGsVParam(0)
+  gs smode1 0x0000001740410504
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000402da2003482b
+  gs synch2 0x0000000000197a71
+  gs syncv 0x00c7800001e00009
+display 80 interlaced 0 after SetGsVParam(1)
+  gs smode1 0x0000001742410504
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000402da2003482b
+  gs synch2 0x0000000000197a71
+  gs syncv 0x00c7800001e00009
+display 81 interlaced 1 after SetGsVParam(0)
+  gs smode1 0x00000003402004b2
+  gs smode2 0x0000000000000001
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000344200b043829
+  gs synch2 0x000000000020eb63
+  gs syncv 0x0150e00201c00005
+display 81 interlaced 1 after SetGsVParam(1)
+  gs smode1 0x00000003422004b2
+  gs smode2 0x0000000000000001
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000344200b043829
+  gs synch2 0x000000000020eb63
+  gs syncv 0x0150e00201c00005
+display 82 interlaced 0 after SetGsVParam(0)
+  gs smode1 0x00000013402004b2
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000343110a063843
+  gs synch2 0x0000000000178210
+  gs syncv 0x00ab400001400005
+display 82 interlaced 0 after SetGsVParam(1)
+  gs smode1 0x00000013422004b2
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000343110a063843
+  gs synch2 0x0000000000178210
+  gs syncv 0x00ab400001400005
+display 26 interlaced 0 after SetGsVParam(0)
+  gs smode1 0x000000134040047a
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000602603002a82b
+  gs synch2 0x000000000017aa0b
+  gs syncv 0x004780000210000a
+display 26 interlaced 0 after SetGsVParam(1)
+  gs smode1 0x000000134040047a
+  gs smode2 0x0000000000000000
+  gs srfsh 0x0000000000000004
+  gs synch1 0x000602603002a82b
+  gs synch2 0x000000000017aa0b
+  gs syncv 0x004780000210000a

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Prints what the BIOS given leaves in the GS's mode registers after SetGsVParam with 0 and with
+# 1 and then SetGsCrt, for each display (its number and whether interlaced). Run from the
+# repository's root. It's the fallback's instrument (docs/design.md): what it prints is watched.
+set -eu
+bios=${1:?usage: watch <bios image> [emotion folder]}
+emotion=${2:-../project-emotion}
+mkdir -p build/vparam
+for display in "2 1" "2 0" "3 1" "3 0" "80 0" "81 1" "82 0" "26 0"; do for vparam in 0 1; do
+    set -- $display
+    printf '#include <kernel.h>\nint main(void) { SetGsVParam(%s); SetGsCrt(%s, %s, 0); for (;;) SleepThread(); return 0; }\n' \
+        "$vparam" "$2" "$1" > build/vparam/watch.c
+    scripts/ps2dev sh -c "mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I\$PS2SDK/ee/include \
+        -I\$PS2SDK/common/include -T\$PS2SDK/ee/startup/linkfile -L\$PS2SDK/ee/lib \
+        -Wl,-zmax-page-size=128 build/vparam/watch.c -o build/vparam/watch.elf -lkernel"
+    echo "display $1 interlaced $2 after SetGsVParam($vparam)"
+    "$emotion/build/release/src/ps2emu" --bios "$bios" --software-gs --elf build/vparam/watch.elf \
+        --dump-ram build/vparam/ram 2500000000 2>&1 | grep -a "^gs \(smode\|srfsh\|sync\)" | sed 's/^/  /'
+done; done
+rm -f build/vparam/ram.ee build/vparam/ram.iop

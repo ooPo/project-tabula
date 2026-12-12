@@ -20,6 +20,31 @@ Tabula does this (`ee/interrupt.c`, `scripts/probe vsync --tabula`), at the blan
 Whether a console's kernel writes at the start or the end, and whether the call enables
 the blank's interrupt for a program that hasn't, weren't asked: the probe had it enabled.
 
+## SetGsVParam and GetGsVParam
+
+System calls 0x4F and 0x4D. SetGsVParam takes one number, and every one of the census's ten
+games calls it at its start.
+
+*Measured, 2026-12-12,* by `probes/vparam.c` on the SCPH-30001 (39 answers), and *watched*
+in the emulator under BIOS 1.60 (`experiments/2026-12-12/vparam`):
+
+- **It's the video output: 1 for a component cable's signal, 0 for an RGB cable's.**
+  *Watched:* after SetGsVParam with 1, SetGsCrt leaves SMODE1's GCONT set for every
+  television and high-definition display, and after 0 clear; nothing else in the six
+  registers changes, and a VGA display never has it. *Seen* (below): this console, on a
+  component cable, needs GCONT for a picture.
+- **A console started with it at 1,** under ps2mcp: GetGsVParam returned 5. The emulator's
+  BIOS, started before its own menu runs, has 0. So something in a console's start sets
+  it, from the console's settings it's supposed: that isn't shown.
+- **GetGsVParam's lowest bit is the number.** Above it BIOS 1.10 has 4 and BIOS 1.60 0x84,
+  the same after each set.
+- What SetGsVParam returns is nothing of its own: 0x40 and 0x41 from BIOS 1.10, 0 from 1.60.
+- **A program can't see it otherwise:** the lines, the time and FIELD of NTSC's and PAL's
+  displays, interlaced and not, are the same after 0 and after 1.
+
+Tabula keeps the number, starts with 0, gives it back with 1.10's 4 above it, and sets GCONT
+from it in SetGsCrt: `scripts/probe vparam --tabula`, in `make test`.
+
 ## SetGsCrt
 
 System call 2: whether the display is interlaced, which display it is (2 is NTSC), and
@@ -112,7 +137,7 @@ documentation, and checked on a console as far as a program can see; only what t
 open is taken from watching what Sony's kernel leaves in the registers in an emulator, and
 is marked *watched*. `experiments/2026-12-07/gscrt/watch` does the watching, and its
 output from BIOS 1.60 is kept beside it. Every register Tabula writes comes out the same
-as that kernel's, but for SMODE1's GCONT, which a screen decided.
+as that kernel's.
 
 The registers' layouts are PS2SDK's (`ee/libgs/include/libgs.h` for SMODE1 and SMODE2) and,
 for SYNCH1, SYNCH2 and SYNCV, the layout under which the standards' numbers below fall out
@@ -124,7 +149,7 @@ of the watched values whole: that agreement is the evidence for it.
 | | SPML | 4 | 4 | PS2SDK; divides the clock back to 13.5 MHz |
 | | CMOD | 2 | 3 | PS2SDK: the colour carrier |
 | | CLKSEL, NVCK, SLCK2, VCKSEL | 1, 1, 1, 1 | the same | PS2SDK; their meaning isn't known here |
-| | GCONT | 1 | 1 | *screen* (below): BIOS 1.10's, where the watched 1.60 has 0 |
+| | GCONT | SetGsVParam's number | | *watched,* and *screen* (below) |
 | | PRST, SINT | set, then PRST alone left | the same | PS2SDK for the order; *watched* that PRST stays |
 | SMODE2 | INT, FFMD | the arguments | | PS2SDK; *watched* that FFMD isn't kept when not interlaced |
 | SYNCH1 | HS | 254 | 254 | *standard:* the sync pulse, 4.7 µs at 54 MHz |
@@ -165,10 +190,10 @@ this and aren't kept here.
 
 What that says:
 
-- **GCONT has to be set here,** and BIOS 1.10 sets it: PS2SDK's table has the note "old
-  bios has GCONT enabled". BIOS 1.60 in the emulator leaves it clear. Neither changed with
-  the configuration's video output bit, which read 0 in both. Tabula sets it. What an RGB
-  cable wants, and what decides it in a later kernel, isn't known.
+- **GCONT has to be set here,** and the console's kernel had set it: SetGsVParam's number
+  was 1 when the program started (above). The emulator's BIOS 1.60 leaves it clear only
+  because nothing had set the number there. The configuration's video output bit doesn't
+  reach SetGsCrt by itself, in either.
 - **With it, Tabula's numbers are a console's own to a scaler's eye,** in both modes: the
   line's length, the lines in a field, the rates, and where the picture sits.
 - The scaler's 263 lines at 59.83 Hz for a display that isn't interlaced are the 526 lines
@@ -182,7 +207,9 @@ What that says:
 
 - The watched numbers: a component cable's screen doesn't tell them apart. A composite
   or S-Video picture might, by its colour.
-- GCONT for an RGB cable, and what a later kernel takes it from.
+- What sets SetGsVParam's number at a console's start, and from what. An RGB cable's
+  picture, which hasn't been seen.
+- Whether ExecPS2 keeps the number.
 - PAL's picture on a screen; its lines and time are measured.
 - What else SetGsCrt does: whether it resets the GS, or touches PMODE or the interrupt mask.
 - The other displays: the progressive, high-definition and VESA ones. PS2SDK's table has
