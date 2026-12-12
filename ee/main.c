@@ -19,6 +19,10 @@
 //   31-38   and from 0x30100000, uncached and write-combined
 //   39-47   nothing
 //
+// Entry 11 is the one that isn't the record's: under ps2mcp the GS's first 4 KB reads as not
+// valid, which is ps2mcp's doing. The kernel's own has the GS's first 64 KB valid
+// (docs/ee-kernel/gs-page.md).
+//
 // Nothing is mapped under 0x00080000, where the kernel is: a program that reads there gets
 // an exception.
 
@@ -34,7 +38,7 @@ static const u32 tlb[48][4] = {
     {0x00000000, 0x1000C000, 0x00400313, 0x00400357},
     {0x00000000, 0x1000E000, 0x00400397, 0x004003D7},
     {0x0001E000, 0x11000000, 0x00440017, 0x00440415},
-    {0x00000000, 0x12000000, 0x00480015, 0x00480057},
+    {0x0001E000, 0x12000000, 0x00480017, 0x00480415},
     {0x01FFE000, 0x1E000000, 0x00780017, 0x007C0017},
     {0x0007E000, 0x00080000, 0x0000201F, 0x0000301F},
     {0x0007E000, 0x00100000, 0x0000401F, 0x0000501F},

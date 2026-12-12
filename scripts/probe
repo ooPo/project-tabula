@@ -23,7 +23,8 @@ IOP's console port.
 
 Numbers that depend on what ran before the probe, a first semaphore's or how many more can be
 made, differ between loaders and are expected to: the cases named `-id` and `-made` are listed
-apart from the differences that matter.
+apart from the differences that matter. So are the few a loader changes whose cases aren't
+named so, which tests/results/loaders.txt lists with the kernel's own answer for each.
 
 `make probes` builds the probes first. Sony's BIOS isn't in this repository: the emulator's is
 whatever Project Emotion has in its bios folder.
@@ -37,6 +38,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "tests/results"
+OWN = RESULTS / "loaders.txt"  # Answers that are a loader's doing, with the kernel's own
 SECONDS = 25  # Of the EE's time in the emulator: more than a probe takes, ExecPS2's restart included
 LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 # Probes that can only print by the EE's serial port, of which a console as sold shows nothing:
@@ -150,17 +152,27 @@ def main():
     differ = [case for case in wanted if got.get(case) != wanted[case]] + \
         [case for case in got if case not in wanted]
     expected = [case for case in differ if case.endswith(LOADER_DEPENDENT)]
+    own = {}
+    if options.tabula and OWN.exists():
+        listed = answers(line for line in OWN.read_text().splitlines()
+                         if line.startswith(f"{options.name}: "))
+        own = {case: value for case, value in listed.items()
+               if case in differ and got.get(case) == value}
     print(f"{options.name} on {where}, against {kept[0].lstrip('# ')}:")
     for case in differ:
-        if case not in expected:
+        if case not in expected and case not in own:
             print(f"  {case}: {got.get(case, 'missing')}, recorded {wanted.get(case, 'nothing')}")
+    for case in own:
+        print(f"  ({case}: {got[case]}, recorded {wanted.get(case, 'nothing')}: "
+              "the loader's, as listed)")
     for case in expected:
         print(f"  ({case}: {got.get(case, 'missing')}, recorded {wanted.get(case, 'nothing')}: "
               "the loader's)")
     same = len(wanted) - len([case for case in differ if case in wanted])
+    fails = len(differ) > len(expected) + len(own)
     print(f"  {same} of {len(wanted)} answers as recorded"
-          + ("" if len(differ) > len(expected) else ", and the rest the loader's"))
-    sys.exit(1 if len(differ) > len(expected) else 0)
+          + ("" if fails else ", and the rest the loader's" + ""))
+    sys.exit(1 if fails else 0)
 
 
 if __name__ == "__main__":

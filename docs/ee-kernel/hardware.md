@@ -28,8 +28,9 @@ in both, and those are taken as the kernel's.
 
 The console had counts left in the DMA channels (0x4F8E in five of them), channel 2's
 control at 1, a row and a column left in VIF0, VIF1's TOP at 2, a stall address, and bit 2
-of the interrupt mask. Any of these may be the loader's, the console's last program's, or
-BIOS 1.10's where 1.60 differs. Unsettled, and left alone.
+of the interrupt mask. Any of these may be the loader's or the console's last program's.
+They aren't BIOS 1.10's: the console's own BIOS, read out and run in the emulator, leaves
+what 1.60 does. Unsettled, and left alone.
 
 ## What Tabula does
 

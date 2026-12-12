@@ -1,0 +1,15 @@
+# Answers in the records that are a loader's doing and not the kernel's, though their cases
+# aren't named so: "<probe>: <case> <the kernel's own answer>". scripts/probe --tabula lists a
+# case here apart from the differences that matter, as long as Tabula's answer is the one
+# given. The kernel's own answer is what the console's BIOS, read out and run in Project
+# Emotion's emulator, gives with no loader.
+
+# ps2mcp's stub marks the GS's first page of registers not valid and does a program's writes
+# there itself, to know what the display was set to (docs/ee-kernel/gs-page.md).
+tlb: tlb-11-mask 122880
+tlb: tlb-11-lo0 4718615
+tlb: tlb-11-lo1 4719637
+gspage: entry-11-lo0-before 4718615
+gspage: entry-11-lo1-before 4719637
+gspage: entry-11-lo0-after 4718615
+gspage: entry-11-lo1-after 4719637

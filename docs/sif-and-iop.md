@@ -130,22 +130,21 @@ ROM of Sony's. *First run, 2026-12-12:* every saved suite, offline against the c
 answers, under BIOS 1.60 and under Tabula's image
 (`PS2EMU_BIOS=<image> scripts/accuracy-status --output <file>` in Project Emotion):
 
-| | Suites | As the console, under 1.60 | Under Tabula's image |
-|---|---|---|---|
-| All | 299 | 260 | 227 |
-| GIF | 12 | 12 | 1 |
-| VIF | 23 | 18 | 9 |
-| IOP | 15 | 12 | 0 |
-| CPUs | 13 | 7 | 6 |
+| | Suites | As the console, under 1.60 | Under Tabula's image, first run | And after the day's fixes |
+|---|---|---|---|---|
+| All | 299 | 260 | 227 | 247 |
+| GIF | 12 | 12 | 1 | 12 |
+| VIF | 23 | 18 | 9 | 18 |
+| IOP | 15 | 12 | 0 | 0 |
+| CPUs | 13 | 7 | 6 | 6 |
 
 The GS's, the VUs' and the IPU's suites, and the rest, give the same under both. What the
 others stopped at, each a thing the kernel has yet to do:
 
-- **The GS's first page of registers,** 0x12000000. The console's TLB entry for it isn't
-  valid (`tests/results/tlb.txt`, entry 11), Tabula's copies that, and a program's first
-  write there is an exception Tabula's kernel has no answer to. BIOS 1.60's entry is
-  another: valid, in 64 KB pages. `probes/gspage.c` asks a console what a program sees of
-  it, and hasn't been run there. Eleven GIF suites wait on it.
+- **The GS's first page of registers,** 0x12000000: the TLB's record has it not valid,
+  Tabula copied that, and a program's first write there was an exception with no answer.
+  *Done the same day:* it's ps2mcp's doing and not the kernel's
+  ([ee-kernel/gs-page.md](ee-kernel/gs-page.md)), and Tabula has the kernel's own entry.
 - **What the kernel leaves the hardware as.** The VIFs' CYCLE reads 0x404 on a console and
   read 0x101 under Tabula, which set nothing up. *Done the same day:*
   [ee-kernel/hardware.md](ee-kernel/hardware.md), and the 23 VIF suites give 18 as the
