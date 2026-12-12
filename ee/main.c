@@ -165,7 +165,7 @@ static u32 word_at(const u8* at) {
 
 static u32 load_program(const u8* file, u32 size) {
     if (size < 52 || word_at(file) != 0x464C457F) {
-        stop("PROGRAM isn't an ELF file");
+        stop("OSDSYS isn't an ELF file");
     }
     const u32 headers = word_at(file + 0x1C);
     const u32 header_size = file[0x2A] | (u32)file[0x2B] << 8;
@@ -178,7 +178,7 @@ static u32 load_program(const u8* file, u32 size) {
         const u32 offset = word_at(header + 4), address = word_at(header + 8);
         const u32 in_file = word_at(header + 16), in_memory = word_at(header + 20);
         if (address < 0x00100000 || address + in_memory > MEMORY_SIZE || offset + in_file > size) {
-            stop("PROGRAM has a part that doesn't fit");
+            stop("OSDSYS has a part that doesn't fit");
         }
         u8* to = (u8*)(0x80000000 | address);
         for (u32 at = 0; at < in_file; ++at) {
@@ -199,9 +199,9 @@ void kernel_main(void) {
     set_system_calls();
 
     u32 size = 0;
-    const u8* program = rom_file("PROGRAM", &size);
+    const u8* program = rom_file("OSDSYS", &size);
     if (!program) {
-        say("tabula: the ROM has no PROGRAM to run\n");
+        say("tabula: the ROM has no OSDSYS to run\n");
         for (;;) {
         }
     }

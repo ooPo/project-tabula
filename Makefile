@@ -40,8 +40,14 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/core.ld
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
 
-build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin tools/mkrom
-	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin
+# The program the kernel starts, which has nothing to start yet.
+build/osdsys.elf: osdsys/start.S osdsys/osdsys.ld
+	@mkdir -p build
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S -o $@"
+
+build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/osdsys.elf tools/mkrom
+	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
+	    OSDSYS=build/osdsys.elf
 
 # A tenth of a second of the EE's time is far more than the reset and the first line take.
 check: build/tabula.bin
@@ -83,7 +89,7 @@ build/probes/trace/%.elf: probes/%.c probes/probe.h
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_TRACE -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
-# A probe that prints by the EE's serial port, and the image that holds it as its PROGRAM, which
+# A probe that prints by the EE's serial port, and the image that holds it as its OSDSYS, which
 # Tabula's kernel loads and starts: scripts/probe <name> --tabula runs it.
 build/probes/serial/%.elf: probes/%.c probes/probe.h
 	@mkdir -p build/probes/serial
@@ -92,12 +98,12 @@ build/probes/serial/%.elf: probes/%.c probes/probe.h
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
 build/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/probes/serial/%.elf tools/mkrom
 	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
-	    PROGRAM=build/probes/serial/$*.elf
+	    OSDSYS=build/probes/serial/$*.elf
 
 # The same with the probe as it's built for a console: it starts and prints through the IOP.
 build/whole/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/probes/%.elf tools/mkrom
 	@mkdir -p build/whole
 	tools/mkrom -o $@ RESET=build/reset.bin KERNEL=build/kernel.bin IOPCORE=build/iopcore.bin \
-	    PROGRAM=build/probes/$*.elf
+	    OSDSYS=build/probes/$*.elf
 .PRECIOUS: build/probes/serial/%.elf
 .PHONY: probes

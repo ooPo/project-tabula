@@ -11,7 +11,7 @@ scripts/ps2dev sh -c "mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I\$PS2SDK/e
     -I\$PS2SDK/common/include -T\$PS2SDK/ee/startup/linkfile -L\$PS2SDK/ee/lib \
     -Wl,-zmax-page-size=128 experiments/2026-12-12/host/try.c -o build/hosttry/try.elf"
 tools/mkrom -o build/hosttry/tabula.bin RESET=build/reset.bin KERNEL=build/kernel.bin \
-    IOPCORE=build/iopcore.bin PROGRAM=build/hosttry/try.elf > /dev/null
+    IOPCORE=build/iopcore.bin OSDSYS=build/hosttry/try.elf > /dev/null
 "$emotion/build/release/src/ps2emu" --bios build/hosttry/tabula.bin --software-gs \
     --iop-console-port --host build/hosttry/host 1500000000 2>&1 | grep -a "console: try" || true
 cmp build/hosttry/host/in.txt build/hosttry/host/out.txt && echo "the file came back the same"

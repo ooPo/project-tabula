@@ -117,6 +117,45 @@ Two things the emulator does today by knowing Sony's ROM:
   Tabula's kernel and core with nothing of Sony's, and each gets the console's answers but
   for what a loader left.
 
+- **OSDSYS** (2026-12-12): the program the kernel starts has the name a console's ROM gives
+  it, and the plain image has one of Tabula's own, `osdsys/`, which says it has nothing to
+  start and sleeps. The emulator swaps a program given with `--elf` in where the image's
+  OSDSYS starts, which it now reads from the image, so Project Emotion's probes start on
+  Tabula's image as they do on Sony's.
+
+## The proof, as it stands
+
+Milestone 1's proof is Project Emotion's hardware suites giving the same results with no
+ROM of Sony's. *First run, 2026-12-12:* every saved suite, offline against the console's
+answers, under BIOS 1.60 and under Tabula's image
+(`PS2EMU_BIOS=<image> scripts/accuracy-status --output <file>` in Project Emotion):
+
+| | Suites | As the console, under 1.60 | Under Tabula's image |
+|---|---|---|---|
+| All | 299 | 260 | 227 |
+| GIF | 12 | 12 | 1 |
+| VIF | 23 | 18 | 9 |
+| IOP | 15 | 12 | 0 |
+| CPUs | 13 | 7 | 6 |
+
+The GS's, the VUs' and the IPU's suites, and the rest, give the same under both. What the
+others stopped at, each a thing the kernel has yet to do:
+
+- **The GS's first page of registers,** 0x12000000. The console's TLB entry for it isn't
+  valid (`tests/results/tlb.txt`, entry 11), Tabula's copies that, and a program's first
+  write there is an exception Tabula's kernel has no answer to. BIOS 1.60's entry is
+  another: valid, in 64 KB pages. `probes/gspage.c` asks a console what a program sees of
+  it, and hasn't been run there. Eleven GIF suites wait on it.
+- **What the kernel leaves the hardware as.** The VIFs' CYCLE reads 0x404 on a console and
+  0x101 under Tabula, which sets nothing up: Sony's kernel says at its start that it
+  initialises the GS, the timers, the DMA controller, both VUs and VIFs, the GIF, the IPU
+  and the FPU. What each is left as is to be read on a console by a probe.
+- **SetVCommonHandler and SetVTLBRefillHandler,** which the suite of exceptions' causes
+  asks for.
+- **Loading a module,** stage 2: all fifteen IOP suites, and the two that time the IOP and
+  the link, bring one.
+- A few results of the two timing suites, not looked into yet.
+
 ## The core so far
 
 The reset finds the file `IOPCORE` in the image, copies it to 0x80001000 in the IOP's RAM
@@ -181,9 +220,6 @@ the link's registers to bring the link up, by the emulator's log of device write
 
 ## Open
 
-- **Project Emotion's own probes on Tabula's image,** which is milestone 1's proof: their
-  runner starts a program in the emulator its own way, under Sony's BIOS, and has to learn
-  to start one under Tabula's. Next.
 - **A ROMVER for Tabula's image:** what it says of version and region is Naomi's to decide.
   Programs read it to choose a region.
 - File 2: a console's first open file is 2, and Tabula's is too, but while none has that

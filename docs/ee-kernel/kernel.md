@@ -16,7 +16,8 @@ one program, the one packed into the image.
 1. The reset (`rom/`) copies the kernel from the ROM to 0x80001000 and starts it.
 2. The kernel writes the TLB, puts a jump to itself at each of the processor's vectors, and
    fills its table of system calls.
-3. It finds `PROGRAM` in the ROM's directory, an ELF file, loads its parts where they say,
+3. It finds `OSDSYS` in the ROM's directory, the name a console's ROM has for the program
+   its kernel starts, an ELF file, loads its parts where they say,
    and starts it as thread 1, in user mode. Thread 0 is the kernel's own, which runs when
    nothing else can.
 
