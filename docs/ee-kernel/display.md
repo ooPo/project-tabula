@@ -31,8 +31,10 @@ in the emulator under BIOS 1.60 (`experiments/2026-12-12/vparam`):
 - **It's the video output: 1 for a component cable's signal, 0 for an RGB cable's.**
   *Watched:* after SetGsVParam with 1, SetGsCrt leaves SMODE1's GCONT set for every
   television and high-definition display, and after 0 clear; nothing else in the six
-  registers changes, and a VGA display never has it. *Seen* (below): this console, on a
-  component cable, needs GCONT for a picture.
+  registers changes, and a VGA display never has it. *Seen,* 2026-12-12, by Naomi on the
+  SCPH-30001's component cable (`experiments/2026-12-12/vparam/screen.c`): that console's
+  own SetGsCrt gives a picture after SetGsVParam with 1 and none after 0, turn about. So
+  BIOS 1.10 does the same.
 - **A console started with it at 1,** under ps2mcp: GetGsVParam returned 5. The emulator's
   BIOS, started before its own menu runs, has 0. So something in a console's start sets
   it, from the console's settings it's supposed: that isn't shown.
