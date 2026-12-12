@@ -1,8 +1,9 @@
-# SIF and the least of an IOP: a proposal
+# SIF and the least of an IOP
 
-**Proposed, 2026-12-12. Nothing here is agreed or built.** It's what milestone 1 still wants
-after the EE's kernel: the kernel's SIF calls, the IOP they talk to, and LoadExecPS2. The
-decisions it asks for are at the end.
+**Agreed by Naomi, 2026-12-12,** all four decisions at the end as recommended: an IOP of
+kind B, the stages in this order, the wire watched in the emulator, and a port for the
+IOP's printing. Nothing of it is built yet. It's what milestone 1 still wants after the EE's
+kernel: the kernel's SIF calls, the IOP they talk to, and LoadExecPS2.
 
 ## What's wanted, by the census
 
@@ -107,7 +108,7 @@ Two things the emulator does today by knowing Sony's ROM:
 - LoadExecPS2's own steps, of which only this is known: BIOS 1.10 restarts the IOP first.
 - Deci2Call (0x7C), which every game makes and no retail console can do much with.
 
-## Decisions asked
+## Decisions, agreed 2026-12-12
 
 1. **The kind of IOP:** A, B or C. B is recommended.
 2. **The stages' order,** and that LoadExecPS2 waits for stage 3.

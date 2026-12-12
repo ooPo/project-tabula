@@ -30,6 +30,12 @@ taught, where a game can't tell or a new program asks.
   console's ROM and stay there. A module of Tabula's own that relays the card's challenge to
   the drive's controller, with no keys, is a recorded option and nothing more.
 
+## SIF and the first IOP (agreed 2026-12-12)
+
+[sif-and-iop.md](sif-and-iop.md): one core of Tabula's own with Sony's libraries registered
+by name from the start, built in three stages, the wire between the processors specified
+by watching it in the emulator, and a port for the IOP's printing.
+
 ## Numbers a console can't be asked for (agreed 2026-12-07)
 
 Some of what the kernel writes can't be read back from a console: the GS's registers for a
@@ -203,8 +209,6 @@ isn't known yet.
 
 ## Open
 
-- **SIF, the least of an IOP, and LoadExecPS2:** proposed in
-  [sif-and-iop.md](sif-and-iop.md), 2026-12-12, with four decisions asked.
 
 - **A game's restart of the IOP, watched on a console.** In the emulator it's software: a
   module of the ROM's jumps to the ROM's `IOPBOOT`, at a fixed address, and never to the
