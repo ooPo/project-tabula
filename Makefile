@@ -34,10 +34,11 @@ build/tabula.bin: build/reset.bin build/kernel.bin tools/mkrom
 
 # A tenth of a second of the EE's time is far more than the reset and the first line take.
 check: build/tabula.bin
-	@$(EMULATOR) --bios build/tabula.bin --software-gs 30000000 2>&1 | grep -a "tabula:" \
-	    | tee build/check.log
-	@grep -q "the EE's kernel is up" build/check.log && echo "check: passed" \
-	    || { echo "check: the kernel's line didn't come"; exit 1; }
+	@$(EMULATOR) --bios build/tabula.bin --software-gs --iop-console-port 30000000 2>&1 \
+	    | grep -a "tabula:" | tee build/check.log
+	@grep -q "the EE's kernel is up" build/check.log \
+	    && grep -q "the IOP's reset is reached" build/check.log && echo "check: passed" \
+	    || { echo "check: a processor's line didn't come"; exit 1; }
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
 TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes

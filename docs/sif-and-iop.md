@@ -93,9 +93,20 @@ Two things the emulator does today by knowing Sony's ROM:
 - **`host:` is answered by catching IOMAN's imports,** by library name and export number.
   A core of kind B can keep that working if its file server reaches its own IOMAN through
   an import, as a loaded module would.
-- **The IOP's printing is caught at addresses in Sony's ROM.** Tabula's has to come out
-  another way: the simplest is a `tty` that writes to a port the emulator logs, as the EE's
-  kernel does with its serial port. Which port is to be chosen with Project Emotion.
+- **The IOP's printing is caught at addresses in Sony's ROM.** Tabula's comes out through a
+  port: with `--iop-console-port` the emulator takes a byte written to `0x1F802023` on the
+  IOP as a character of its console (Project Emotion 2026-12-12). It's where a PlayStation
+  development board's serial port took one, and no hardware of a PS2's that's known: what a
+  console does with a write there hasn't been asked, and the console's form won't use it.
+
+## Built so far
+
+- **The port, and the reset's line through it** (2026-12-12): the IOP's side of the reset
+  prints "the IOP's reset is reached", and `make check` wants both processors' lines.
+- **`scripts/wire`** (2026-12-12): runs a program under a BIOS in the emulator with
+  `--watch-sif` and shows every transfer each way, commands by their headers, with the
+  console's lines between. A probe's whole run under BIOS 1.60 is about 660 of them from
+  the reset, most of them the BIOS's own on the way.
 
 ## Open
 
