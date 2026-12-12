@@ -120,7 +120,28 @@ static s64 memory_size(void) {
     return MEMORY_SIZE;
 }
 
+// SetVTLBRefillHandler and SetVCommonHandler: a program's own handler for a cause, for the
+// TLB's three by the first call and for 4 to 13 but system calls by the second. Each returns
+// the handler given, and 0 for a cause that isn't its to set, as Sony's kernels were watched
+// to. The table is one: Tabula's vectors all come by the same way in.
+static s64 set_refill_handler(u64 cause, u64 function) {
+    if ((u32)cause < 1 || (u32)cause > 3) {
+        return 0;
+    }
+    vector_handlers[(u32)cause] = (u32)function;
+    return (s64)(u32)function;
+}
+static s64 set_common_handler(u64 cause, u64 function) {
+    if ((u32)cause < 4 || (u32)cause > 13 || (u32)cause == 8) {
+        return 0;
+    }
+    vector_handlers[(u32)cause] = (u32)function;
+    return (s64)(u32)function;
+}
+
 void set_system_calls(void) {
+    system_calls[0x0D] = CALL(set_refill_handler);
+    system_calls[0x0E] = CALL(set_common_handler);
     system_calls[0x4A] = CALL(set_settings);
     system_calls[0x4B] = CALL(get_settings);
     system_calls[0x64] = CALL(flush_cache);

@@ -15,10 +15,35 @@
     .globl  vector_stub
     .align  2
 vector_stub:
-    lui     $26, %hi(exception_entry)
-    ori     $26, $26, %lo(exception_entry)
+    lui     $26, %hi(vector_entry)
+    ori     $26, $26, %lo(vector_entry)
     jr      $26
     nop
+
+# Every exception comes here first, and goes on to the handler its cause has in
+# `vector_handlers`: the kernel's own, below, unless a program has put one of its own there
+# with SetVTLBRefillHandler or SetVCommonHandler. A program's is entered as the processor left
+# things, in kernel mode with the exception level set and every register the program's but
+# $k0 and $k1, and returns with `eret` itself (docs/ee-kernel/vhandlers.md).
+    .text
+    .align  3
+    .globl  vector_entry
+vector_entry:
+    mfc0    $26, $13
+    andi    $26, $26, 0x7C
+    lui     $27, %hi(vector_handlers)
+    addu    $27, $27, $26
+    lw      $26, %lo(vector_handlers)($27)
+    jr      $26
+    nop
+
+    .data
+    .align  2
+    .globl  vector_handlers
+vector_handlers:
+    .rept   32
+    .word   exception_entry
+    .endr
 
     .text
     .align  3

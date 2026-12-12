@@ -150,7 +150,8 @@ others stopped at, each a thing the kernel has yet to do:
   [ee-kernel/hardware.md](ee-kernel/hardware.md), and the 23 VIF suites give 18 as the
   console, as under BIOS 1.60.
 - **SetVCommonHandler and SetVTLBRefillHandler,** which the suite of exceptions' causes
-  asks for.
+  asks for. *Done the same day:* [ee-kernel/vhandlers.md](ee-kernel/vhandlers.md), and
+  that suite gives all 44 of the console's answers.
 - **Loading a module,** stage 2: all fifteen IOP suites, and the two that time the IOP and
   the link, bring one.
 - A few results of the two timing suites, not looked into yet.

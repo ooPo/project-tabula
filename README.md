@@ -38,7 +38,8 @@ the ROM's files. There are no loaded modules yet, and it has run on no console.
   [alarms](docs/ee-kernel/alarms.md), [the display's calls](docs/ee-kernel/display.md),
   [the SIF calls](docs/ee-kernel/sif.md),
   [what it leaves the hardware as](docs/ee-kernel/hardware.md),
-  [the GS's first page](docs/ee-kernel/gs-page.md) and
+  [the GS's first page](docs/ee-kernel/gs-page.md),
+  [a program's exception handlers](docs/ee-kernel/vhandlers.md) and
   [what a started program finds](docs/ee-kernel/start.md).
 
 ## Building
