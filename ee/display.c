@@ -1,4 +1,5 @@
-// SetGsCrt: sets the GS's display going for a television, NTSC's or PAL's.
+// SetGsCrt: sets the GS's display going: a television, NTSC's or PAL's, 480p, 1080i, 720p, or
+// a VGA display of 640 by 480 at 60 Hz.
 //
 // The GS's registers for this can't be read back from a console, so where each number comes
 // from is said beside it, and docs/ee-kernel/display.md has the reasoning:
@@ -18,46 +19,75 @@
 #define GS_SYNCH2 (*(volatile u64*)0xB2000050)
 #define GS_SYNCV (*(volatile u64*)0xB2000060)
 
-enum { NTSC = 2, PAL = 3 };
+enum { NTSC = 2, PAL = 3, VGA_640_60 = 0x1A, DTV_480P = 0x50, DTV_1080I = 0x51, DTV_720P = 0x52 };
+enum { TELEVISION, PROGRESSIVE, ALWAYS_INTERLACED };
 
-struct Television {
-    // The clock: 13.5 MHz times LC over RC, halved when T1248 is 1, is 54 MHz, four times the
-    // 13.5 MHz that both standards' digital form samples a line at. SPML divides it back to that.
-    u32 rc, lc, t1248, spml; // PS2SDK, and standard: they give 54 MHz
+struct Display {
+    u32 number, kind;
+    // The clock: 13.5 MHz times LC over RC, halved when T1248 is 1. For a television that's
+    // 54 MHz, four times the 13.5 MHz both standards' digital form samples a line at, and
+    // twice 480p's 27; 74.25 MHz is the high-definition standards' own; the VGA display's
+    // 50.625 is twice the nearest these numbers come to its 25.175. SPML divides it back.
+    u32 rc, lc, t1248, spml; // PS2SDK, and standard for the clock they give
     u32 cmod;                // PS2SDK: the colour carrier, 2 NTSC's and 3 PAL's
+    u32 vcksel, vhp;         // PS2SDK
+    u32 prst_stays;          // watched
+    u32 rgb_only;            // watched, and screen: no GCONT for the VGA display
     // A line, in ticks of the clock. The five that aren't the two halves' own add up to it.
-    u32 hs;                // standard: the sync pulse, 4.7 microseconds
-    u32 hseq;              // standard: an equalising pulse, 2.3 and 2.35 microseconds
-    u32 hsvs;              // standard: a half line less a sync pulse, the vertical sync's
+    u32 hs;                // standard for the televisions (4.7 microseconds) and VGA; else watched
+    u32 hseq;              // standard: an equalising pulse, or the standard's own sync pulse
+    u32 hsvs;              // standard: a half line less hseq's pulse, or hs's for a television
     u32 hfp, hbp, hf, hb;  // watched; standard only for their sum, the line less its pulse
-    // A frame, in lines
-    u32 vs;                    // standard: the vertical sync's lines in a frame's two fields
-    u32 vfpe, vbpe;            // standard: the equalising lines before it and after
-    u32 vdp;                   // standard: the lines of picture
-    u32 vbp;                   // watched; standard only for the frame's sum with vfp
-    u32 vfp, vfp_not_interlaced; // watched; NTSC's sum of 526 not interlaced is measured
-    u32 srfsh;                 // watched
+    // A frame, in lines: all standard but the televisions' split of vfp and vbp
+    u32 vs, vfpe, vbpe, vdp, vbp;
+    u32 vfp, vfp_not_interlaced; // watched for a television; NTSC's 526 is measured
+    u32 srfsh;                   // watched
 };
 
-static const struct Television televisions[2] = {
-    {.rc = 4, .lc = 32, .t1248 = 1, .spml = 4, .cmod = 2,
+static const struct Display displays[] = {
+    {.number = NTSC, .kind = TELEVISION,
+     .rc = 4, .lc = 32, .t1248 = 1, .spml = 4, .cmod = 2, .vcksel = 1, .prst_stays = 1,
      .hs = 254, .hseq = 124, .hsvs = 3432 / 2 - 254, .hfp = 64, .hbp = 222, .hf = 1240, .hb = 1652,
      .vs = 6, .vfpe = 6, .vbpe = 6, .vdp = 480, .vbp = 26, .vfp = 1, .vfp_not_interlaced = 2,
      .srfsh = 8},
-    {.rc = 4, .lc = 32, .t1248 = 1, .spml = 4, .cmod = 3,
+    {.number = PAL, .kind = TELEVISION,
+     .rc = 4, .lc = 32, .t1248 = 1, .spml = 4, .cmod = 3, .vcksel = 1, .prst_stays = 1,
      .hs = 254, .hseq = 127, .hsvs = 3456 / 2 - 254, .hfp = 48, .hbp = 262, .hf = 1212, .hb = 1680,
      .vs = 5, .vfpe = 5, .vbpe = 5, .vdp = 576, .vbp = 33, .vfp = 1, .vfp_not_interlaced = 4,
      .srfsh = 8},
+    // 480p: CEA-861's 720 by 480, 858 samples of 27 MHz a line and 525 lines; 6 lines of
+    // sync after 9 and before 30
+    {.number = DTV_480P, .kind = PROGRESSIVE,
+     .rc = 4, .lc = 32, .t1248 = 1, .spml = 2, .vcksel = 1, .vhp = 1, .prst_stays = 1,
+     .hs = 128, .hseq = 128, .hsvs = 1716 / 2 - 128, .hfp = 43, .hbp = 105, .hf = 625, .hb = 815,
+     .vs = 6, .vdp = 480, .vbp = 30, .vfp = 9, .vfp_not_interlaced = 9, .srfsh = 4},
+    // 1080i: SMPTE 274M's 2200 samples of 74.25 MHz a line and 1125 lines; sync pulses of 44
+    {.number = DTV_1080I, .kind = ALWAYS_INTERLACED,
+     .rc = 2, .lc = 22, .t1248 = 1, .spml = 1,
+     .hs = 104, .hseq = 44, .hsvs = 2200 / 2 - 44, .hfp = 41, .hbp = 135, .hf = 867, .hb = 1053,
+     .vs = 10, .vbpe = 2, .vdp = 1080, .vbp = 28, .vfp = 5, .vfp_not_interlaced = 5, .srfsh = 4},
+    // 720p: SMPTE 296M's 1650 samples a line and 750 lines; sync pulses of 40, 5 lines of
+    // sync after 5 and before 20
+    {.number = DTV_720P, .kind = PROGRESSIVE,
+     .rc = 2, .lc = 22, .t1248 = 1, .spml = 1, .vhp = 1,
+     .hs = 104, .hseq = 40, .hsvs = 1650 / 2 - 40, .hfp = 67, .hbp = 199, .hf = 528, .hb = 752,
+     .vs = 5, .vdp = 720, .vbp = 20, .vfp = 5, .vfp_not_interlaced = 5, .srfsh = 4},
+    // VGA, 640 by 480 at 60 Hz: VESA's 800 dots a line, two ticks each, and 525 lines; a sync
+    // pulse of 96 dots, 2 lines of sync after 10 and before 33
+    {.number = VGA_640_60, .kind = PROGRESSIVE,
+     .rc = 2, .lc = 15, .t1248 = 1, .spml = 2, .vhp = 1, .rgb_only = 1,
+     .hs = 192, .hseq = 192, .hsvs = 1600 / 2 - 192, .hfp = 43, .hbp = 85, .hf = 523, .hb = 757,
+     .vs = 2, .vdp = 480, .vbp = 33, .vfp = 10, .vfp_not_interlaced = 10, .srfsh = 4},
 };
 
 // SMODE1's other bits, all PS2SDK: PRST (bit 16) and SINT (17) hold the clock while it's set;
-// CLKSEL (30) 1, NVCK (32), SLCK2 (33), VCKSEL (34) 1.
+// CLKSEL (30) 1, NVCK (32), SLCK2 (33). VCKSEL (34) and VHP (36) are each display's.
 // GCONT (25) is the number SetGsVParam was last given: watched, in every television's SMODE1
 // after it; and screen, since an SCPH-30001 that started with 1 needed GCONT for its
 // component cable to carry a picture, and its VGA display, which never has it, came out as
 // red, green and blue. So 1 is a component cable's signal and 0 an RGB cable's.
 enum { PRST = 1u << 16, SINT = 1u << 17, GCONT = 1u << 25 };
-#define SMODE1_REST ((1ull << 30) | (1ull << 32) | (1ull << 33) | (1ull << 34))
+#define SMODE1_REST ((1ull << 30) | (1ull << 32) | (1ull << 33))
 
 // 0 as Sony's kernel has it before anything sets it. A program's start sets it, from the
 // console's settings it's supposed.
@@ -73,26 +103,50 @@ static s64 get_gs_v_param(void) {
     return 4 | video_output;
 }
 
-// Other displays than the two televisions aren't there yet: the call does nothing for them.
-// A display that isn't interlaced has no fields or frames to choose, and the choice isn't kept.
-static s64 set_gs_crt(u64 interlaced, u64 display, u64 frames) {
-    if ((u32)display != NTSC && (u32)display != PAL) {
+// 2.5 milliseconds of the processor's 294.912 MHz, which PS2SDK's code waits for a clock that
+// isn't a television's to settle.
+static void settle(void) {
+    u32 start, now;
+    __asm__ volatile("mfc0 %0, $9" : "=r"(start));
+    do {
+        __asm__ volatile("mfc0 %0, $9" : "=r"(now));
+    } while (now - start < 737280);
+}
+
+// A display that isn't in the table isn't there yet: the call does nothing for it. Only a
+// television is interlaced or not as asked, and has fields or frames as asked when it is;
+// the rest are what they are (watched).
+static s64 set_gs_crt(u64 interlaced, u64 number, u64 frames) {
+    const struct Display* display = 0;
+    for (u32 i = 0; i < sizeof(displays) / sizeof(displays[0]); ++i) {
+        if (displays[i].number == (u32)number) {
+            display = &displays[i];
+        }
+    }
+    if (!display) {
         return (s64)calling->gpr[2].lo;
     }
-    const struct Television* tv = &televisions[(u32)display - NTSC];
-    const u64 smode1 = tv->rc | (tv->lc << 3) | (tv->t1248 << 10) | (tv->cmod << 13)
-                       | (tv->spml << 21) | (video_output ? GCONT : 0) | SMODE1_REST;
+    const u32 interlace = display->kind == TELEVISION ? (u32)interlaced & 1
+                                                      : display->kind == ALWAYS_INTERLACED;
+    const u64 smode1 = display->rc | (display->lc << 3) | (display->t1248 << 10)
+                       | (display->cmod << 13) | (display->spml << 21)
+                       | (video_output && !display->rgb_only ? GCONT : 0) | SMODE1_REST
+                       | ((u64)display->vcksel << 34) | ((u64)display->vhp << 36);
 
     GS_SMODE1 = smode1 | PRST | SINT;
-    GS_SYNCH1 = tv->hfp | (tv->hbp << 11) | (tv->hseq << 22) | ((u64)tv->hsvs << 32)
-                | ((u64)tv->hs << 43);
-    GS_SYNCH2 = tv->hf | (tv->hb << 11);
-    GS_SYNCV = (interlaced & 1 ? tv->vfp : tv->vfp_not_interlaced) | (tv->vfpe << 10)
-               | (tv->vbp << 20) | ((u64)tv->vbpe << 32) | ((u64)tv->vdp << 42)
-               | ((u64)tv->vs << 53);
-    GS_SMODE2 = interlaced & 1 ? 1 | ((frames & 1) << 1) : 0;
-    GS_SRFSH = tv->srfsh;
-    GS_SMODE1 = smode1 | PRST; // watched: PRST is left set for a television
+    GS_SYNCH1 = display->hfp | (display->hbp << 11) | (display->hseq << 22)
+                | ((u64)display->hsvs << 32) | ((u64)display->hs << 43);
+    GS_SYNCH2 = display->hf | (display->hb << 11);
+    GS_SYNCV = (interlace ? display->vfp : display->vfp_not_interlaced) | (display->vfpe << 10)
+               | (display->vbp << 20) | ((u64)display->vbpe << 32) | ((u64)display->vdp << 42)
+               | ((u64)display->vs << 53);
+    GS_SMODE2 = display->kind == TELEVISION && interlace ? 1 | ((frames & 1) << 1) : interlace;
+    GS_SRFSH = display->srfsh;
+    if (!display->prst_stays) {
+        GS_SMODE1 = smode1 | SINT; // PS2SDK: the clock runs, and is given time, before the rest
+        settle();
+    }
+    GS_SMODE1 = smode1 | (display->prst_stays ? PRST : 0);
     return (s64)calling->gpr[2].lo;
 }
 

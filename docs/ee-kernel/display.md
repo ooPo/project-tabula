@@ -127,9 +127,15 @@ measure. The scaler locked to all seven, and its measures are the program's:
 
 ## What Tabula does of SetGsCrt
 
-`ee/display.c` sets the GS going for NTSC's television (2) and PAL's (3), and gives the
-console's answers: `scripts/probe display --tabula`, in `make test`. For any other display
-the call does nothing yet.
+`ee/display.c` sets the GS going for six displays: NTSC's television (2) and PAL's (3),
+480p (0x50), 1080i (0x51), 720p (0x52) and a VGA display of 640 by 480 at 60 Hz (0x1A). It
+gives the console's answers: `scripts/probe display --tabula` and `scripts/probe modes
+--tabula`, both in `make test`. For any other number the call does nothing yet: PS2SDK's
+table has fifteen more VGA displays and 576p.
+
+Only a television is interlaced or not as asked. *Measured* (`probes/modes.c`, 36 answers):
+480p, 720p and the VGA display are the same asked for either way, and 1080i is interlaced
+either way.
 
 ### Where the numbers come from
 
@@ -165,6 +171,29 @@ of the watched values whole: that agreement is the evidence for it.
 | | VFP, VBP | 1, 26 | 1, 33 | *watched;* *standard* for the sum, which makes the frame 525 and 625 |
 | | VFP, not interlaced | 2 | 4 | *measured* for NTSC's total of 526 (above); *watched* that the line more is here, and all of PAL's 628 |
 | SRFSH | | 8 | 8 | *watched* |
+
+### The other four displays' numbers
+
+The same way, 2026-12-12: the standard each display is of, PS2SDK's table for SMODE1, and
+for the rest what BIOS 1.60 was watched to leave (`experiments/2026-12-12/vparam`). Every
+register Tabula writes for them comes out as that kernel's, with SetGsVParam at 0 and at 1.
+The clock and the line and frame each standard gives are what the console and the scaler
+measured (above).
+
+| | 480p | 1080i | 720p | VGA 640 × 480 | From |
+|---|---|---|---|---|---|
+| The standard | CEA-861 | SMPTE 274M | SMPTE 296M | VESA's | |
+| RC, LC, T1248: the clock | 4, 32, 1: 54 MHz | 2, 22, 1: 74.25 MHz | the same | 2, 15, 1: 50.625 MHz | PS2SDK; *standard:* twice 27 MHz, the standards' 74.25, and twice the nearest to VESA's 25.175 |
+| SPML, VCKSEL, VHP | 2, 1, 1 | 1, 0, 0 | 1, 0, 1 | 2, 0, 1 | PS2SDK |
+| The line, in ticks | 1716 | 2200 | 1650 | 1600 | *standard* |
+| HSEQ | 128 | 44 | 40 | 192 | *standard* for the last three: their sync pulse. 480p's is 124 in the standard: *watched* |
+| HS | 128 | 104 | 104 | 192 | *standard* for VGA; *watched* |
+| HSVS | 730 | 1056 | 785 | 608 | *standard:* half a line less HSEQ |
+| HFP, HBP, HF, HB | 43, 105, 625, 815 | 41, 135, 867, 1053 | 67, 199, 528, 752 | 43, 85, 523, 757 | *watched;* *standard* for their sum |
+| VS, VFP, VBP, VDP | 6, 9, 30, 480 | 10, 5, 28 and VBPE 2, 1080 | 5, 5, 20, 720 | 2, 10, 33, 480 | *standard,* all of them |
+| SRFSH | 4 | 4 | 4 | 4 | *watched* |
+| PRST left set | yes | no | no | no | *watched;* PS2SDK's code for the order, and for the 2.5 ms it gives the clock |
+| GCONT | SetGsVParam's | SetGsVParam's | SetGsVParam's | never | *watched;* *screen* for VGA's colours |
 
 So of 21 numbers a television has, the watched ones are HFP, HBP, HF, HB (three free
 choices, their sum being the standard's), the split of VFP and VBP, PAL's lines when not
@@ -214,8 +243,10 @@ What that says:
 - Whether ExecPS2 keeps the number.
 - PAL's picture on a screen; its lines and time are measured.
 - What else SetGsCrt does: whether it resets the GS, or touches PMODE or the interrupt mask.
-- The other displays: the progressive, high-definition and VESA ones. PS2SDK's table has
-  their SMODE1.
+- The fifteen other VGA displays and 576p. PS2SDK's table has their SMODE1.
+- A number that no display has: not asked of a console, which it might stop. BIOS 1.60 in
+  the emulator leaves the display as it was.
+- The four other displays' pictures by Tabula's numbers, on a screen.
 - BIOS 1.10's own numbers beyond GCONT: the watching was of 1.60, and a screen shows no
   difference.
 - SetGsVParam (0x4F), which every game here calls.
