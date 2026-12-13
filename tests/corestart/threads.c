@@ -1,0 +1,191 @@
+// What a module in THREADMAN's place finds of the interrupt manager's calls that only a
+// thread manager makes (docs/iop/corestart.md): the two functions it gives for switching
+// threads as an interrupt ends, and the call that runs a function in kernel mode. It's
+// started by Sony's start from an image, where a game's THREADMAN is, with no thread
+// manager there. It prints on the emulator's port for the IOP's console.
+//
+// What an interrupt keeps is this module's own registers, which hold marks while it waits,
+// so the whole of it is printed.
+
+#include <intrman.h>
+#include <irx.h>
+
+IRX_ID("Tabula_threads_watch", 1, 1);
+
+extern unsigned wait_marked(volatile int* until);
+extern char wait_loop[], wait_loop_end[], elsewhere[];
+
+static void put(char c) { *(volatile unsigned char*)0xBF802023 = (unsigned char)c; }
+
+static void say(const char* text) {
+    while (*text) {
+        put(*text++);
+    }
+}
+
+static void hex(unsigned value) {
+    for (int shift = 28; shift >= 0; shift -= 4) {
+        put("0123456789abcdef"[(value >> shift) & 15]);
+    }
+}
+
+static void value(const char* name, unsigned word) {
+    say(name);
+    hex(word);
+}
+
+static unsigned status(void) {
+    unsigned word;
+    __asm__ volatile("mfc0 %0, $12\nnop" : "=r"(word));
+    return word;
+}
+
+static unsigned stack(void) {
+    unsigned word;
+    __asm__ volatile("move %0, $sp" : "=r"(word));
+    return word;
+}
+
+static volatile int rings, done, phase;
+static int asked, switched;
+static unsigned copy[64];
+
+static int ring(void* word) { // The timer's handler
+    ++rings;
+    if (rings <= 2 || phase) {
+        value("watch: handler with ", (unsigned)word);
+        value(" in-interrupt ", QueryIntrContext());
+        value(" on-the-interrupts-stack ", QueryIntrStack((void*)stack()));
+        value(" status ", status());
+        put('\n');
+    }
+    if (phase == 0 && rings == 2) {
+        done = 1;
+    }
+    if (phase == 1 && rings == 2) {
+        done = 1;
+    }
+    if (phase == 2 && rings == 2) {
+        phase = 3; // The next switch goes elsewhere
+    }
+    return 1;
+}
+
+static int preempt(unsigned a0, unsigned a1, unsigned a2, unsigned a3) {
+    ++asked;
+    value("watch: should-switch asked with ", a0);
+    value(" ", a1);
+    value(" in-interrupt ", QueryIntrContext());
+    value(" status ", status());
+    say(phase >= 2 ? " answers 1\n" : " answers 0\n");
+    return phase >= 2;
+}
+
+static unsigned* context(unsigned* kept, unsigned a1, unsigned a2, unsigned a3) {
+    ++switched;
+    value("watch: new-context asked with ", (unsigned)kept);
+    value(" ", a1);
+    value(" in-interrupt ", QueryIntrContext());
+    value(" on-the-interrupts-stack ", QueryIntrStack(kept));
+    put('\n');
+    if (switched == 1) { // What was kept, whole: where each mark is says what's where
+        for (int i = 0; i < 48; ++i) {
+            say("watch: kept-word-");
+            put((char)('0' + i / 10));
+            put((char)('0' + i % 10));
+            put(' ');
+            const unsigned word = kept[i];
+            if ((word & 0xFFFFFF00) == 0x7E570000) {
+                value("mark ", word & 0xFF);
+            } else if (word >= (unsigned)wait_loop && word < (unsigned)wait_loop_end) {
+                say("where it waited");
+            } else {
+                hex(word);
+            }
+            put('\n');
+        }
+    }
+    if (phase == 3) { // A copy with $s0's mark changed and the place moved: is that resumed?
+        int changed = 0;
+        for (int i = 0; i < 48; ++i) {
+            copy[i] = kept[i];
+            if (kept[i] == 0x7E570010) {
+                copy[i] = 0x7E5700AA;
+                ++changed;
+            } else if (kept[i] >= (unsigned)wait_loop && kept[i] < (unsigned)wait_loop_end) {
+                copy[i] = (unsigned)elsewhere;
+                ++changed;
+            }
+        }
+        phase = 4;
+        value("watch: new-context answers a copy with words changed ", changed);
+        put('\n');
+        return copy;
+    }
+    return kept;
+}
+
+static int in_kernel(int a, int b, int c) {
+    value("watch: invoked with ", a);
+    value(" ", b);
+    value(" ", c);
+    value(" status ", status());
+    value(" in-interrupt ", QueryIntrContext());
+    put('\n');
+    return 0x1234;
+}
+
+static void timer(void) { // Timer 0, to ring about a thousand times a second
+    *(volatile unsigned*)0xBF801104 = 0;
+    *(volatile unsigned*)0xBF801108 = 0x9000;
+    *(volatile unsigned*)0xBF801100 = 0;
+    *(volatile unsigned*)0xBF801104 = 0x58;
+}
+
+static void wait(const char* what) {
+    rings = 0;
+    done = 0;
+    asked = 0;
+    const unsigned answer = wait_marked(&done);
+    say("watch: waited ");
+    say(what);
+    value(": the wait answered ", answer);
+    value(" should-switch asked ", asked);
+    put('\n');
+}
+
+int _start(int argc, char* argv[]) {
+    say("watch: in THREADMAN's place\n");
+    value("watch: status ", status());
+    value(" in-interrupt ", QueryIntrContext());
+    value(" on-the-interrupts-stack ", QueryIntrStack((void*)stack()));
+    put('\n');
+    value("watch: invoke-in-kernel-mode answered ", CpuInvokeInKmode(in_kernel, 1, 2, 3));
+    value(" status after ", status());
+    put('\n');
+
+    value("watch: register-handler ", RegisterIntrHandler(4, 1, ring, (void*)0x77));
+    value(" enable ", EnableIntr(4));
+    value(" interrupts-on ", CpuEnableIntr());
+    put('\n');
+    timer();
+    wait("with neither function given");
+
+    SetShouldPreemptCb(preempt);
+    SetNewCtxCb(context);
+    say("watch: both functions given\n");
+    phase = 1;
+    wait("answering not to switch");
+    phase = 2;
+    switched = 0;
+    done = 0;
+    rings = 0;
+    asked = 0;
+    const unsigned answer = wait_marked(&done); // Ends by being resumed elsewhere
+    value("watch: waited answering to switch: the wait answered ", answer);
+    value(" new-context asked ", switched);
+    put('\n');
+    *(volatile unsigned*)0xBF801104 = 0;
+    say("watch: finished\n");
+    return 1;
+}

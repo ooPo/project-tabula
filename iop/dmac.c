@@ -57,3 +57,28 @@ void lib_dma_start(u32 number) {
 void lib_dma_priority(u32 number, u32 priority) { change(number, 7, priority & 7); }
 void lib_dma_on(u32 number) { change(number, 0, ON); }
 void lib_dma_off(u32 number) { change(number, ON, 0); }
+
+// A channel's registers and the controller's two, written and read as they are: a drive's
+// driver sets its transfers up this way. A channel there isn't reads as 0.
+void lib_dma_set_address(u32 number, u32 value) {
+    if (number < CHANNELS) {
+        channel(number)[0] = value;
+    }
+}
+u32 lib_dma_address(u32 number) { return number < CHANNELS ? channel(number)[0] : 0; }
+void lib_dma_set_count(u32 number, u32 value) {
+    if (number < CHANNELS) {
+        channel(number)[1] = value;
+    }
+}
+u32 lib_dma_count(u32 number) { return number < CHANNELS ? channel(number)[1] : 0; }
+void lib_dma_set_control(u32 number, u32 value) {
+    if (number < CHANNELS) {
+        channel(number)[2] = value;
+    }
+}
+u32 lib_dma_control(u32 number) { return number < CHANNELS ? channel(number)[2] : 0; }
+void lib_dma_set_bits(u32 value) { *(volatile u32*)0xBF8010F0 = value; }
+u32 lib_dma_bits(void) { return *(volatile u32*)0xBF8010F0; }
+void lib_dma_set_bits_2(u32 value) { *(volatile u32*)0xBF801570 = value; }
+u32 lib_dma_bits_2(void) { return *(volatile u32*)0xBF801570; }

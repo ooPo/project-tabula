@@ -1,0 +1,82 @@
+watch: loading
+watch: create 1024 flag 0: given 1 memory-taken 1024
+watch: free-at-first 984
+watch: pieces given 1 1 1 1 on-4-bytes 1 apart -112 -16 -16
+watch: free-after-four 256
+watch: free-the-first 0
+watch: the-second-still-holds 1
+watch: free-it-again -1
+watch: free-what-isn't-a-piece -1
+watch: the-same-size-again is-the-first's-place 1
+watch: a-piece-of-twice-the-heap given 0 memory-taken-now 1024
+watch: pieces-of-64-until-none 10 memory-taken-now 1024
+watch: deleted: memory-taken 0
+watch: create 1024 flag 1: given 1 memory-taken 1024
+watch: free-at-first 984
+watch: pieces given 1 1 1 1 on-4-bytes 1 apart -112 -16 -16
+watch: free-after-four 256
+watch: free-the-first 0
+watch: the-second-still-holds 1
+watch: free-it-again -1
+watch: free-what-isn't-a-piece -1
+watch: the-same-size-again is-the-first's-place 1
+watch: a-piece-of-twice-the-heap given 1 memory-taken-now 3328
+watch: pieces-of-64-until-none 60 memory-taken-now 7424
+watch: deleted: memory-taken 0
+watch: create 4096 flag 1: given 1 memory-taken 4096
+watch: free-at-first 4056
+watch: pieces given 1 1 1 1 on-4-bytes 1 apart -112 -16 -16
+watch: free-after-four 256
+watch: free-the-first 0
+watch: the-second-still-holds 1
+watch: free-it-again -1
+watch: free-what-isn't-a-piece -1
+watch: the-same-size-again is-the-first's-place 1
+watch: a-piece-of-twice-the-heap given 1 memory-taken-now 12544
+watch: pieces-of-64-until-none 60 memory-taken-now 16640
+watch: deleted: memory-taken 0
+watch: create 100 flag 0: given 1 memory-taken 256
+watch: free-at-first 56
+watch: pieces given 0 0 1 1 on-4-bytes 1 apart 0 0 -16
+watch: free-after-four 32
+watch: free-nothing -1
+watch: deleted: memory-taken 0
+watch: create 0 flag 0: given 0 memory-taken 0
+watch: grows: heap 1024 pieces of 64: free 984
+watch: grows: at-piece 14 took 1024 more: free 968
+watch: grows: at-piece 27 took 1024 more: free 1024
+watch: grows: at-piece 40 took 1024 more: free 1080
+watch: grows: at-piece 53 took 1024 more: free 1136
+watch: grows: at-piece 66 took 1024 more: free 1192
+watch: grows: deleted: memory-taken 0
+watch: grows: heap 1024 pieces of 500: free 984
+watch: grows: at-piece 2 took 1024 more: free 952
+watch: grows: at-piece 3 took 1024 more: free 1432
+watch: grows: at-piece 4 took 1024 more: free 1912
+watch: grows: at-piece 5 took 1024 more: free 2392
+watch: grows: at-piece 6 took 1024 more: free 2872
+watch: grows: deleted: memory-taken 0
+watch: grows: heap 1024 pieces of 1000: free 984
+watch: grows: at-piece 1 took 1280 more: free 1224
+watch: grows: at-piece 2 took 1280 more: free 1464
+watch: grows: at-piece 3 took 1280 more: free 1704
+watch: grows: at-piece 4 took 1280 more: free 1944
+watch: grows: at-piece 5 took 1280 more: free 2184
+watch: grows: deleted: memory-taken 0
+watch: grows: heap 1000 pieces of 64: free 960
+watch: grows: at-piece 14 took 1024 more: free 944
+watch: grows: at-piece 27 took 1024 more: free 1000
+watch: grows: at-piece 40 took 1024 more: free 1056
+watch: grows: at-piece 53 took 1024 more: free 1112
+watch: grows: at-piece 66 took 1024 more: free 1168
+watch: grows: deleted: memory-taken 0
+watch: grows: heap 4096 pieces of 64: free 4056
+watch: grows: at-piece 57 took 4096 more: free 4016
+watch: grows: at-piece 113 took 4096 more: free 4048
+watch: grows: at-piece 169 took 4096 more: free 4080
+watch: grows: at-piece 225 took 4096 more: free 4112
+watch: grows: at-piece 281 took 4096 more: free 4144
+watch: grows: deleted: memory-taken 0
+watch: free-in-no-heap -4
+watch: load-returned-a-number 1
+watch: all finished

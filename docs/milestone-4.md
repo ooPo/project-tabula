@@ -1,8 +1,8 @@
 # Milestone 4: a game that brings its own core
 
-**State, 2026-12-13: a proposal.** The first step's watching is done
-([iop/corestart.md](iop/corestart.md)); nothing is built, and the decisions at the end are
-Naomi's. The game is Okami, her choice, one of the nine census games whose image replaces
+**State, 2026-12-13: agreed, and step 2 begun.** The first step's watching is done
+([iop/corestart.md](iop/corestart.md)); nothing is built. Naomi took the recommendations
+at the end as written (2026-12-13). The game is Okami, her choice, one of the nine census games whose image replaces
 the core's own pieces. Emulator only, as milestone 3 was.
 
 ## What Okami brings, and what it leaves
@@ -71,7 +71,10 @@ copies the same way later, which is A, a step at a time.
 2. **The inside calls, watched,** each by a module of ours under Sony's BIOS: `intrman`
    14, 28 and 30 and whatever else the pieces' own libraries have that a THREADMAN uses;
    `heaplib` 4 to 8; `dmacman`'s register calls; `excepman`'s. This is where a stop is most
-   likely, and it comes before anything is built on it.
+   likely, and it comes before anything is built on it. *Done:* the thread manager's three
+   calls ([iop/corestart.md](iop/corestart.md)), which turned out to be readable from
+   outside in full; the heap ([iop/heap.md](iop/heap.md)) and the DMA controller's register
+   calls, both now written in the core; and no game's module calls `excepman` or `ssbusc`.
 3. **The starter,** checked with `scripts/core-watch`: the watching module in SYSMEM's
    place and LOADCORE's, on Tabula's image, finds what it found under Sony's.
 4. **The pieces as module files,** one at a time, each checked by being loaded under
@@ -82,7 +85,10 @@ copies the same way later, which is A, a step at a time.
    Tabula's list.
 6. **Okami run and compared,** by `scripts/game-test okami`.
 
-## Decisions that are Naomi's
+## Decisions that were Naomi's
+
+All taken as recommended, 2026-12-13: structure B, and Tabula's modules may be tested
+inside Sony's BIOS in the emulator.
 
 1. **The structure:** B, as recommended, A, or another.
 2. **Step 4's check runs Tabula's modules inside Sony's BIOS in the emulator,** in the

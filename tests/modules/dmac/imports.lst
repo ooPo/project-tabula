@@ -3,6 +3,16 @@ I_printf
 stdio_IMPORTS_end
 
 dmacman_IMPORTS_start
+I_dmac_ch_set_madr
+I_dmac_ch_get_madr
+I_dmac_ch_set_bcr
+I_dmac_ch_get_bcr
+I_dmac_ch_set_chcr
+I_dmac_ch_get_chcr
+I_dmac_set_dpcr
+I_dmac_get_dpcr
+I_dmac_set_dpcr2
+I_dmac_get_dpcr2
 I_sceSetSliceDMA
 I_sceStartDMA
 I_sceSetDMAPriority

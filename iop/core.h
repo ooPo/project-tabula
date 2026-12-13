@@ -50,6 +50,7 @@ void heap_grows_to(u32 end);
 u32 heap_free(void);
 void* lend(u32 bytes); // 0 when there isn't that much
 int take_back(void* memory);
+void* lib_allocate(s32 way, u32 bytes, void* at); // sysmem's own call: 0 from the bottom
 
 // --- sif.c: the link to the EE
 enum { PACKET_WORDS = 28 }; // A command is at most 112 bytes

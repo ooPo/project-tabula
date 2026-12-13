@@ -58,6 +58,36 @@ thread: the starter's own stack.
 
 **The link at that moment:** the EE's flag word had 0x10000 set and the IOP's none.
 
+## What only a thread manager asks of the interrupt manager
+
+Watched the same way: a module of ours in THREADMAN's place (`tests/corestart/threads.c`,
+`scripts/core-watch --case THREADMAN`), where a game's own is started, with the libraries
+before it there and no thread manager. It has a timer ring and waits with a mark in each
+register, so that what an interrupt keeps can be read. The same under 1.10 and 1.60.
+
+- **It's started with interrupts off:** the processor's status read 0, and CpuEnableIntr
+  put them on.
+- **CpuInvokeInKmode** (a function, then its arguments) called the function at once with
+  those arguments and answered what it answered. The status read 0 inside.
+- **With neither function given,** an interrupt runs its handler and goes back. The handler
+  runs on the interrupts' own stack, with the status at 0x404.
+- **SetShouldPreemptCb's function is asked as each interrupt ends,** after the handlers,
+  still in the interrupt. Its first argument is the address of what was kept, which is on
+  the stack of what was interrupted. Answering 0, the interrupted code goes on.
+- **Answering other than 0, SetNewCtxCb's function is asked next,** with that address.
+  **What it answers is the address of what to resume:** answering a copy with one register's
+  word and the place changed, the wait resumed at the other place with the other value.
+- **What's kept is 36 words:** a word that says which registers are in it, then registers
+  1 to 31 in their order at words 1 to 31, two more at 32 and 33 taken to be the
+  multiplier's, the status as the interrupt found it at 34 (0x404), and the place to go
+  back to at 35. The first word read 0xFFFFFFFE when the second function was asked, a bit
+  for each of the 31. The second function's second argument read 0xFF00FFFE, the same
+  without registers 16 to 23, the ones a called function keeps: taken to be what's kept
+  when no switch is asked, not looked at further.
+
+**Games' modules call nothing of `excepman` or `ssbusc`** in the census: those two are the
+ROM's own modules' business.
+
 ## Not known
 
 - What LOADCORE does with words 2, 4 and 5, and with what its place answers.

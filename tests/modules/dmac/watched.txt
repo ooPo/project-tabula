@@ -34,5 +34,14 @@ watch: slice-big on-12 returned 1: address 00aaaaaa count 23452345 control 00000
 watch: put-back-as-it-was 1
 watch: slice-on-a-channel-there-isn't on-5 returned 0: address 00000000 count 00000000 control 00000000
 watch: started: control 41000200
+watch: set-by-call: address 00123450 count 00020040 control 00000201
+watch: got-by-call: address 00123450 count 00020040 control 00000201
+watch: a-kernel-address-set-by-call 00123450
+watch: on-9 address-as-set 1 got-as-set 1
+watch: on-a-channel-there-isn't got 00000000 00000000 00000000
+watch: controller got-as-read 1 1
+watch: controller set: changed-by 00500000
+watch: controller-2 set: changed-by 00000500
+watch: put-back 1 1
 watch: load-returned-a-number 1
 watch: all finished

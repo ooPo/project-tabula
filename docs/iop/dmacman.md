@@ -26,6 +26,11 @@ first seven, 0xBF801570 for the rest.
 - **sceStartDMA** sets bit 24 of the control: 0x40000200 read 0x41000200 after, on a
   channel with nothing behind it.
 
+**The register calls** (4 to 9, and 14 to 17): each writes or reads one of a channel's three
+registers, or one of the controller's two, as it is; a channel there isn't reads 0. A
+drive's driver in a game's image sets its transfers up with them. Watched and written
+2026-12-13; the test has 47 lines.
+
 ## What Tabula does
 
 `iop/dmac.c`, as watched. A channel number of 13 or more does nothing.

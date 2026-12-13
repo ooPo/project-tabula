@@ -68,5 +68,36 @@ int _start(int argc, char* argv[]) {
     sceStartDMA(5);
     printf("watch: started: control %08x\n", pio[2]);
     pio[2] = control;
+
+    // The calls that write and read a channel's registers and the controller's, as a drive's
+    // driver makes them: on PIO's channel again, and nothing is started
+    const unsigned was[3] = {pio[0], pio[1], pio[2]};
+    dmac_ch_set_madr(5, 0x00123450);
+    dmac_ch_set_bcr(5, 0x00020040);
+    dmac_ch_set_chcr(5, 0x00000201);
+    printf("watch: set-by-call: address %08x count %08x control %08x\n", pio[0], pio[1], pio[2]);
+    printf("watch: got-by-call: address %08x count %08x control %08x\n", (unsigned)dmac_ch_get_madr(5),
+           (unsigned)dmac_ch_get_bcr(5), (unsigned)dmac_ch_get_chcr(5));
+    dmac_ch_set_madr(5, 0x80123450);
+    printf("watch: a-kernel-address-set-by-call %08x\n", pio[0]);
+    dmac_ch_set_madr(9, 0x00123450); // On one of the second seven, and put back
+    const unsigned nine = channel(9)[0];
+    printf("watch: on-9 address-as-set %d got-as-set %d\n", nine == 0x00123450,
+           dmac_ch_get_madr(9) == nine);
+    channel(9)[0] = 0;
+    pio[0] = was[0];
+    pio[1] = was[1];
+    pio[2] = was[2];
+    printf("watch: on-a-channel-there-isn't got %08x %08x %08x\n", (unsigned)dmac_ch_get_madr(13),
+           (unsigned)dmac_ch_get_bcr(13), (unsigned)dmac_ch_get_chcr(13));
+    const unsigned first = DPCR, second = DPCR2;
+    printf("watch: controller got-as-read %d %d\n", dmac_get_dpcr() == first, dmac_get_dpcr2() == second);
+    dmac_set_dpcr(first ^ 0x00500000); // PIO's priority, changed and put back
+    printf("watch: controller set: changed-by %08x\n", DPCR ^ first);
+    dmac_set_dpcr(first);
+    dmac_set_dpcr2(second ^ 0x00000500); // The expansion bay's
+    printf("watch: controller-2 set: changed-by %08x\n", DPCR2 ^ second);
+    dmac_set_dpcr2(second);
+    printf("watch: put-back %d %d\n", DPCR == first, DPCR2 == second);
     return MODULE_RESIDENT_END;
 }

@@ -190,6 +190,16 @@ sysmem_exports:
     .word   lib_memory_free                         # 8
     .word   0
 
+    .globl heaplib_exports
+heaplib_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "heaplib\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_heap_create, lib_heap_delete        # 4, 5
+    .word   lib_heap_allocate, lib_heap_free        # 6, 7
+    .word   lib_heap_free_size                      # 8
+    .word   0
+
     .globl loadcore_exports
 loadcore_exports:
     .word   0x41C00000, 0, 0x0101
@@ -250,10 +260,13 @@ dmacman_exports:
     .word   0x41C00000, 0, 0x0101
     .ascii  "dmacman\0"
     .word   nothing, nothing, nothing, nothing
-    .word   not_written, not_written, not_written, not_written   # 4 to 7
-    .word   not_written, not_written, not_written, not_written   # 8 to 11
-    .word   not_written, not_written, not_written, not_written   # 12 to 15
-    .word   not_written, not_written, not_written, not_written   # 16 to 19
+    .word   lib_dma_set_address, lib_dma_address    # 4, 5
+    .word   lib_dma_set_count, lib_dma_count        # 6, 7
+    .word   lib_dma_set_control, lib_dma_control    # 8, 9
+    .word   not_written, not_written, not_written, not_written   # 10 to 13
+    .word   lib_dma_set_bits, lib_dma_bits          # 14, 15
+    .word   lib_dma_set_bits_2, lib_dma_bits_2      # 16, 17
+    .word   not_written, not_written                # 18, 19
     .word   not_written, not_written, not_written, not_written   # 20 to 23
     .word   not_written, not_written, not_written, not_written   # 24 to 27
     .word   lib_dma_slices                          # 28
@@ -297,7 +310,6 @@ vblank_exports:
 
     library_to_come excepman_exports, excepman
     library_to_come ssbusc_exports, ssbusc
-    library_to_come heaplib_exports, heaplib
     library_to_come thmsgbx_exports, thmsgbx
     library_to_come thfpool_exports, thfpool
     library_to_come thvpool_exports, thvpool

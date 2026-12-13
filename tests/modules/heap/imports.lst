@@ -1,0 +1,15 @@
+stdio_IMPORTS_start
+I_printf
+stdio_IMPORTS_end
+
+sysmem_IMPORTS_start
+I_QueryTotalFreeMemSize
+sysmem_IMPORTS_end
+
+heaplib_IMPORTS_start
+I_CreateHeap
+I_DeleteHeap
+I_AllocHeapMemory
+I_FreeHeapMemory
+I_HeapTotalFreeSize
+heaplib_IMPORTS_end

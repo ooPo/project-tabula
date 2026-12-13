@@ -17,7 +17,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CASES = {"SYSMEM": ["SYSMEM"], "LOADCORE": ["LOADCORE"], "BOTH": ["SYSMEM", "LOADCORE"]}
+CASES = {"SYSMEM": ["SYSMEM"], "LOADCORE": ["LOADCORE"], "BOTH": ["SYSMEM", "LOADCORE"],
+         "THREADMAN": ["THREADMAN"]}  # The last has its own module, tests/corestart/threads.c
 BUILD = r'''
 set -e
 out=build/corestart
@@ -28,7 +29,14 @@ mipsel-none-elf-gcc $flags -c $src/entry.S -o $out/entry.o
 mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/module.elf $out/entry.o $out/watch.o -nostdlib -dc -r
 mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/module.stripped.elf $out/module.elf
 iopfixup -o $out/module.irx $out/module.stripped.elf
-for image in SYSMEM LOADCORE BOTH; do
+mipsel-none-elf-gcc $flags -c $src/threads.c -o $out/threads.o
+mipsel-none-elf-gcc $flags -c $src/threads.S -o $out/threads-wait.o
+{ echo "#include \"irx_imports.h\""; cat $src/threads-imports.lst; } > $out/build-imports.c
+mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports.c -o $out/imports.o
+mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/threads.elf $out/threads.o $out/threads-wait.o $out/imports.o -nostdlib -dc -r
+mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/threads.stripped.elf $out/threads.elf
+iopfixup -o $out/threads.irx $out/threads.stripped.elf
+for image in SYSMEM LOADCORE BOTH THREADMAN; do
 mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -DIMAGE=\"$image\" -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 $src/loader.c -o $out/loader-$image.elf -lkernel
 done
 '''
@@ -50,7 +58,8 @@ def main():
                    cwd=ROOT, check=True)
     for image, names in CASES.items():
         subprocess.run([ROOT / "tools/mkrom", "--modules", "-o", out / "files" / f"{image}.IMG",
-                        *[f"{name}={out / 'module.irx'}@{options.version}" for name in names]],
+                        *[f"{name}={out / ('threads.irx' if image == 'THREADMAN' else 'module.irx')}@{options.version}"
+                          for name in names]],
                        check=True, capture_output=True)
     subprocess.run([ROOT / "tools/mkiso", out / "files", out / "disc.iso"], check=True)
 
