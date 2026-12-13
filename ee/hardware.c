@@ -51,6 +51,7 @@ void set_hardware(void) {
         REGISTER(channel + 0x80) = 0;
     }
     REGISTER(0xB0008000) = 1;
+    REGISTER(0xB000A000) = 1; // The GIF's too: on a console it reads 1 whatever is written
     REGISTER(0xB000B400) = 1;
     REGISTER(0xB000D400) = 1;
     REGISTER(0xB000E000) = 1; // The controller on, and nothing else of its control

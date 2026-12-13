@@ -3,6 +3,9 @@
 # program built with PS2SDK's start-up code reads there, which sets a timer and two masks
 # for itself before the program's own code runs. The GIF's tag registers and counts aren't
 # here: what a reset of the GIF leaves in them on a console isn't measured yet.
+# VIF0's ITOP and VIF1's TOP aren't here either: on a console a reset of a VIF leaves them,
+# and only a microprogram's start changes them. The interrupt mask's third value is under
+# ps2mcp, whose own handler for the vertical blank is there before the program.
 
 t0-mode 0
 t0-comp 65535
@@ -26,7 +29,6 @@ vif0-num 0
 vif0-mask 0
 vif0-code 0
 vif0-itops 0
-vif0-itop 0
 vif0-r0 0
 vif0-r1 0
 vif0-r2 0
@@ -48,7 +50,6 @@ vif1-base 0
 vif1-ofst 0
 vif1-tops 0
 vif1-itop 0
-vif1-top 0
 vif1-r0 0
 vif1-r1 0
 vif1-r2 0
@@ -69,7 +70,7 @@ d1-qwc 0
 d1-tadr 0
 d1-asr0 0
 d1-asr1 0
-d2-chcr 0
+d2-chcr 1
 d2-madr 0
 d2-qwc 0
 d2-tadr 0
@@ -97,6 +98,6 @@ d-sqwc 0
 d-rbsr 0
 d-rbor 0
 d-stadr 0
-intc-mask 2 2050
+intc-mask 2 2050 2054
 d-stat-masks 8388608 10485760
 fcr31 16777217

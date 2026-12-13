@@ -5,10 +5,10 @@ and every one after: the same each time, whatever ran before. It's milestone 2's
 ([console.md](console.md)), and the first place Tabula's kernel differs from Sony's on
 purpose ([design.md](design.md)).
 
-**Status, 2026-12-13:** the table below is written, the kernel sets it, and in the emulator
-a program that leaves its marks everywhere leaves none for the next (`make startstate`).
-**Not on a console yet,** and three things wait for it: whether the resets do on hardware
-what they do in the emulator, the GIF's tag registers, and the cost in time.
+**Status, 2026-12-13:** the table below is written, the kernel sets it, and a program that
+leaves its marks everywhere leaves none for the next, in the emulator (`make startstate`)
+and on the SCPH-30001 (below). Still open: the GIF's tag registers, two registers of the
+VIFs' that a reset doesn't reach, and the cost in time.
 
 ## What Sony's kernel leaves
 
@@ -42,7 +42,7 @@ exception. So those two are the kernel's and its start-up code's only.
 | The IPU | Reset |
 | The GIF | Reset; its status 0 |
 | VIF0, VIF1 | Reset; cycle 4 and 4; no mask, mode, base, offset or mark; row and column zero; no error masked. VIF0's last code is a NOP, VIF1's is STCOL and its mark was set, to 0, as Sony's leaves them |
-| Data channels 0 to 4, 8, 9 | Stopped, with no address, count, tag address or kept address; channels 0, 4 and 9 say their one direction |
+| Data channels 0 to 4, 8, 9 | Stopped, with no address, count, tag address or kept address; channels 0, 2, 4 and 9 say their one direction |
 | The DMA controller | On; no priorities, interleave, ring or stall address |
 | The interrupt masks | The link's, and SIF2's channel, and no other |
 | The FPU | No flags |
@@ -82,14 +82,19 @@ whatever kernel is there, `leftover` last.
 *Measured, 2026-12-13,* on the SCPH-30001 under ps2mcp with Tabula's kernel handed the EE
 (`build/PLAIN.ELF`):
 
-- **`hardware`, a program as it starts: 92 of 96 as the table.** The resets work on
+- **`hardware`, a program as it starts,** read the table but for four: the resets work on
   hardware at every start. The four: the vertical blank's interrupt is let through, which
-  is ps2mcp's; channel 2's control reads 1, as it did in the first record; and VIF0's ITOP
-  reads 8 and VIF1's TOP 514, which a reset of a VIF doesn't clear on the console and does
-  in the emulator.
-- **`leftover`** found a fault of the kernel's link to the IOP before it could be read
-  ([discoveries.md](discoveries.md)): its lines came garbled. Of the lines that did come,
-  every one was the table's but VIF1's TOP.
+  is ps2mcp's; channel 2's control reads 1 whatever is written, as it did in the first
+  record; and VIF0's ITOP and VIF1's TOP hold what they held (8 and 514 one time, 0 and 2
+  another), which a reset of a VIF doesn't clear on the console and does in the emulator.
+  The table was changed for all four: the kernel writes channel 2's control as 1, and the
+  two VIF registers are held to nothing.
+- **`leftover`** first found a fault of the kernel's link to the IOP
+  ([discoveries.md](discoveries.md)): its lines came garbled. With that mended, every mark
+  it leaves is gone after the restart: it read the table but for VIF1's TOP and channel 2's
+  control, the same two, before the table was changed for them. **That's the start state
+  shown on the console:** nothing a program can write there outlasts it, of what the table
+  holds.
 - **Under Sony's kernel** `leftover` is stopped by the kernel, for its interrupts let
   through with no handler ([discoveries.md](discoveries.md)); what Sony's kernel leaves is
   still only watched.
