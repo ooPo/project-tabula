@@ -264,6 +264,16 @@ its data in the cache gets what it would from Sony's kernel: what memory has. Re
 code; the build with the change hasn't run on the console yet. Nothing shows in an emulator
 with no cache.
 
+## Removing a file through the ROM's file service leaves a folder of its name
+
+Seen 2026-12-13 on the console (SCPH-30001, BIOS 1.10), with the ROM's SIO2MAN and MCMAN
+loaded and a file on a memory card removed by a program's `unlink`. The IOP's own log had
+"remove file" for the path and then "mkdir name" for the same path; the remove answered 0,
+and the folder afterwards held an empty folder of the file's name, which `rmdir` took away.
+So on this ROM a remove is followed by a make-folder of the same name. A file service of
+Tabula's own shouldn't copy that, and a program written for this ROM may be found to follow
+its removes with an `rmdir`.
+
 ## An interrupt let through with no handler stops Sony's kernel
 
 *Measured, 2026-12-13,* on the SCPH-30001 under ps2mcp, twice: a program that calls
