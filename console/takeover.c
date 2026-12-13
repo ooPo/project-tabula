@@ -167,6 +167,9 @@ void take_over(void) {
 #ifdef WATCH
     handover.watch = WATCH;
 #endif
+#ifdef REBOOT
+    handover.reboot = REBOOT;
+#endif
 #ifdef WATCH_PRETEND
     handover.watch_pretend = WATCH_PRETEND;
 #endif

@@ -306,6 +306,11 @@ the EE:
 - `BACK.ELF` from under Tabula's kernel: the console came up in the launcher on the
   memory card, as it had from Sony's, and ps2mcp was started from there by hand.
 
+**The way back is now the kernel's own**, a reboot ([ee-kernel/reboot.md](ee-kernel/reboot.md)):
+the steps of `BACK.ELF` in the kernel, asked for by a call or, through the watch, by a
+third bit of the link's flags that ps2mcp sets for its `reboot`. `BACK.ELF` stays until
+the kernel's own has run on the console.
+
 So a probe that starts itself again no longer costs the console's button, and neither does
 going back to Sony's kernel. A kernel that stops with interrupts off still does.
 

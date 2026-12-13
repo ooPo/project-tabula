@@ -201,6 +201,34 @@ static s64 stop_dma(void) {
 }
 
 // The numbers the kernel before this one kept, on a console (handover.h).
+// For the kernel's reboot: the IOP is asked to start again with the words EELOAD sends
+// (eeload/eeload.c), its flags put down first so that the one seen after is the new IOP's.
+// It's waited for, but not for ever: an IOP that doesn't answer is left behind. Interrupts
+// are off, so everything is looked at and nothing waited on.
+void restart_iop(void) {
+    enum { WAIT = 600000000 }; // Of a loop of a few instructions: some seconds
+    static u32 packet[32] __attribute__((aligned(64)));
+    static const char how[] = "rom0:UDNL rom0:EELOADCNF";
+    u32* out = (u32*)((u32)packet | 0x20000000); // Around the cache: the channel reads memory
+    for (u32 i = 0; i < 32; ++i) {
+        out[i] = 0;
+    }
+    out[0] = 16 + 22 * 4;
+    out[2] = 0x80000003; // The IOP's command for it
+    out[4] = sizeof how;
+    for (u32 i = 0; i < sizeof how; ++i) {
+        ((volatile char*)&out[6])[i] = how[i];
+    }
+    const struct Transfer transfer = {(u32)packet, SMCOM, 16 + 22 * 4,
+                                      ATTRIBUTE_INTERRUPT_IOP | ATTRIBUTE_END};
+    SMFLG = 0x70000;
+    set_dma((u32)&transfer, 1);
+    for (u32 i = 0; i < WAIT && (D6_CHCR & CHCR_START); ++i) {
+    }
+    for (u32 i = 0; i < WAIT && !(SMFLG & 0x40000); ++i) {
+    }
+}
+
 void keep_numbers(const u32* kept) {
     for (u32 i = 0; i < 32; ++i) {
         numbers[i] = kept[i];

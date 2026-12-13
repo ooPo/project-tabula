@@ -159,8 +159,12 @@ void set_alarm_calls(void);
 void set_hardware(void);
 extern u32 watch_bits;
 extern int restart_wanted;
-void set_watch(u32 bits, u32 after, u32 entry, u32 gp, const char* name);
+void set_watch(u32 bits, u32 reboot_bit, u32 after, u32 entry, u32 gp, const char* name);
 void watch_look(void);
+enum { REBOOT_CALL = 0x1FF }; // Tabula's own call, the table's last: no console's kernel has it
+void reboot(void) __attribute__((noreturn));
+void restart_iop(void);
+void set_reboot_calls(void);
 void watch_restart(void);
 void restart_program(u32 entry, u32 gp, const char* name);
 void set_masks(void);

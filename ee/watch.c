@@ -10,6 +10,9 @@
 // looks running are ones nobody answered, and the first program is started again, at its
 // entry, as the loader starts itself again, in place of whatever was running.
 //
+// A third bit, if the kernel is told one, asks for more: the whole machine started again from
+// its ROM (reboot.c), for when the first program itself is no longer to be trusted.
+//
 // It's the first of the kernel's monitor (docs/design.md), and the only part of ps2mcp's
 // protocol the kernel knows. With nothing handed over, there's no watch.
 
@@ -19,13 +22,17 @@
 
 u32 watch_bits;          // 0 for no watch
 int restart_wanted;      // Read at an interrupt's end (syscall.c), which is where it's done
-static u32 seen, pretend, looks;
+static u32 reboot_bit;   // The bit that asks for a reboot (reboot.c) in place of the first program
+static u32 seen, pretend, pretend_bits, looks;
 static u32 first_entry, first_gp;
 static char first_name[64];
 
-void set_watch(u32 bits, u32 after, u32 entry, u32 gp, const char* name) {
-    watch_bits = bits;
+void set_watch(u32 bits, u32 reboot, u32 after, u32 entry, u32 gp, const char* name) {
+    watch_bits = bits | reboot;
+    reboot_bit = reboot;
     pretend = after;
+    pretend_bits = reboot && after >> 31 ? reboot : bits; // The test's top bit: as if for a reboot
+    pretend &= 0x7FFFFFFF;
     first_entry = entry;
     first_gp = gp;
     for (u32 i = 0; i < sizeof first_name - 1 && name[i]; ++i) {
@@ -38,12 +45,12 @@ void watch_look(void) {
     if (!watch_bits) {
         return;
     }
-    const u32 now = pretend && ++looks >= pretend ? watch_bits : SMFLG & watch_bits;
+    const u32 now = pretend && ++looks >= pretend ? pretend_bits : SMFLG & watch_bits;
     if (now) {
         trace(0xEE000000 | now | seen >> 8); // The trace: bits seen at a look, and the look before
     }
     if (now & seen) {
-        restart_wanted = 1;
+        restart_wanted = now & seen & reboot_bit ? 2 : 1;
         pretend = looks = 0;
         seen = 0;
     } else {

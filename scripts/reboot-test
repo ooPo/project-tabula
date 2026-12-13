@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Tries Tabula's reboot (ee/reboot.c, docs/ee-kernel/reboot.md) in Project Emotion's emulator,
+three ways:
+
+  its own    an image of Tabula's with probes/reboot.c for its first program: the program
+             asks, the ROM starts again, and the program, started again, finds its mark
+  handed     Tabula's kernel handed the EE under the console's BIOS, the same program
+             carried: the program asks, and the console's own ROM starts again
+  watched    handed the EE with a program that never asks, and the kernel told to act as if
+             it had seen the reboot's bit of the link's flags go unanswered
+
+No console's kernel has the call, so there's no record: what's held to is that the ROM is
+seen to start again. Never run on a console: scripts/probe and ps2mcp's `reboot` are for that.
+"""
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EMOTION = ROOT.parent / "project-emotion"
+EMULATOR = EMOTION / "build/release/src/ps2emu"
+FLAGS = ("-O2 -G0 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "
+         "-fno-tree-loop-distribute-patterns -fno-pic -mno-abicalls -Wl,--build-id=none "
+         "-Wl,-zmax-page-size=128 -T console/console.ld")
+
+
+def run(*arguments, cycles):
+    done = subprocess.run([EMULATOR, *arguments, "--software-gs", str(cycles)],
+                          capture_output=True, text=True, errors="replace", cwd=EMOTION)
+    return [line.split("console: ", 1)[1] for line in (done.stdout + done.stderr).splitlines()
+            if "console: " in line]
+
+
+def main():
+    images = sorted((EMOTION / "bios").glob("*110*.BIN"))
+    made = subprocess.run(["make", "-s", "-C", ROOT, "build/whole/tabula-reboot.bin",
+                           "build/console/tabula-reboot.elf", "build/probes/sema.elf",
+                           "build/console/image.bin"], capture_output=True, text=True)
+    watched = ROOT / "build/console/reboot-watched.elf"
+    built = subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c",
+                            f"mips64r5900el-ps2-elf-gcc {FLAGS} -DWATCH=0x300 -DREBOOT=0x800 "
+                            "-DWATCH_PRETEND=0x80000008 -DFIRST='\"build/probes/sema.elf\"' "
+                            "-DFIRST_NAME='\"host:sema.elf\"' console/start.S console/takeover.c "
+                            f"ee/cache.S -o {watched.relative_to(ROOT)}"],
+                           cwd=ROOT, capture_output=True, text=True)
+    if made.returncode or built.returncode or not EMULATOR.exists() or not images:
+        sys.exit(f"reboot-test: nothing to run: {(made.stderr + built.stderr)[-400:]}")
+
+    failed = False
+
+    def held(case, what, passed):
+        nonlocal failed
+        failed |= not passed
+        print(f"  {case}: {what}: {'yes' if passed else 'NO'}")
+
+    own = run("--bios", ROOT / "build/whole/tabula-reboot.bin", "--iop-console-port", cycles=6_000_000_000)
+    held("its own", "the program asked", "reboot: asking" in own)
+    held("its own", "the kernel started twice", sum("the EE's kernel is up" in l for l in own) == 2)
+    held("its own", "the IOP started again", any("the IOP starts again" in l for l in own))
+    held("its own", "the program found its mark", "reboot: second-start 1" in own)
+    held("its own", "the call didn't come back", "reboot: came-back 1" not in own)
+
+    for case, program in (("handed", ROOT / "build/console/tabula-reboot.elf"), ("watched", watched)):
+        lines = run("--bios", images[0], "--elf", program, cycles=9_000_000_000)
+        held(case, "Tabula's kernel was up", any("the EE's kernel is up" in l for l in lines))
+        held(case, "the kernel said it was rebooting", "tabula: reboot" in lines)
+        held(case, "the console's ROM started twice", sum("Initialize Done" in l for l in lines) == 2)
+        held(case, "its IOP started twice", sum("IOP Realtime Kernel" in l for l in lines) == 2)
+        if case == "watched":
+            held(case, "the program had run", any("sema: finished" in l for l in lines))
+    print("reboot: " + ("FAILED" if failed else "passed"))
+    sys.exit(1 if failed else 0)
+
+
+main()
