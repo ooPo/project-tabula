@@ -14,6 +14,7 @@ struct Handover {
     u32 entry, gp;         // The first program, already in memory
     u32 numbers[32];
     char name[64];         // Its one argument
-    u32 colours;           // The kernel shows how far it got, as TABULA.ELF does
+    u32 colours;           // 1: the kernel shows how far it got, as TABULA.ELF does; with 2,
+                           // system calls still go the short way, which aren't traced
     u32 status;            // Status as the hand-over found it in kernel mode, for the record
 };

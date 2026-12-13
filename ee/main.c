@@ -248,7 +248,7 @@ void kernel_main(const struct Handover* given) {
         if (handed.colours) { // Black, and from here console.c's colours say how far it gets
             GS_BGCOLOR = 0;
             colours = 1;
-            for (u32 i = 0; i < SYSTEM_CALLS; ++i) { // Every call the long way, where it's traced
+            for (u32 i = 0; i < SYSTEM_CALLS && !(handed.colours & 2); ++i) { // Every call the long way, where it's traced
                 fast_calls[i] = 0;
             }
             // And the kernel's own thread plays the trace out when no other can run

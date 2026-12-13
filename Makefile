@@ -108,8 +108,12 @@ build/console/coloured-%.elf: $(HANDOVER) build/probes/%.elf
 PS2MCP_LOADER ?= ../ps2mcp/build/console/ps2mcp.elf
 LOADER_ENTRY = $(shell tools/elfsym $(PS2MCP_LOADER))
 LOADER_GP = $(shell tools/elfsym $(PS2MCP_LOADER) _gp)
-build/TABULA.ELF: $(HANDOVER) $(PS2MCP_LOADER) tools/elfsym
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DCOLOURS \
+# PLAIN.ELF is the same with no colours and no trace: the kernel as it is everywhere else.
+# SHORT.ELF has the colours and the trace with the short way for system calls left on.
+build/TABULA.ELF: SHOWN = -DCOLOURS
+build/SHORT.ELF: SHOWN = -DCOLOURS -DSHORT_CALLS
+build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) tools/elfsym
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld $(SHOWN) \
 	    -DFIRST_ENTRY=$(LOADER_ENTRY) -DFIRST_GP=$(LOADER_GP) \
 	    -DFIRST_NAME='\"ps2mcp\"' console/start.S console/takeover.c ee/cache.S -o $@"
 

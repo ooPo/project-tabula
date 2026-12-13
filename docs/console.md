@@ -222,7 +222,16 @@ most ended with the console's button.
   before, that's all seventeen of `make test` on the console under Tabula's kernel, every
   answer the console's own kernel's but those the records list as the loader's. That's
   step 5, the proof, with the coloured build: every system call the long way, and the
-  kernel's own thread playing the trace. The plain build hasn't been on the console.
+  kernel's own thread playing the trace.
+- **The plain build,** `build/PLAIN.ELF`, the kernel as it is everywhere else, came up at
+  its first start, and fifteen of the seventeen gave the same counts as above (`sif` 25 of
+  25, one more). Two didn't, and both pass with the coloured build on the console and with
+  the plain one in the emulator. `thread` stopped answering after its first answer, at
+  ReferThreadStatus, a call that goes the short way. `alarm` got 16 of 26: ReleaseAlarm,
+  which goes the long way, answered 0 each time, for an alarm that had rung, for one set,
+  and for -1, and released nothing. **Open.** The plain build differs from the coloured in
+  two things, the short way for system calls and the kernel's own thread, and
+  `build/SHORT.ELF`, coloured with the short way left on, is there to tell which.
 
 ## What the proof is, and isn't
 

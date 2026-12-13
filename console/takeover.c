@@ -164,6 +164,9 @@ void take_over(void) {
 #ifdef COLOURS
     handover.colours = 1;
 #endif
+#ifdef SHORT_CALLS
+    handover.colours |= 2; // And the short way for system calls is left as it is
+#endif
     copy((u8*)handover.name, (const u8*)FIRST_NAME, sizeof FIRST_NAME);
     if (!handover.entry) {
         stop(0x0000FF);
