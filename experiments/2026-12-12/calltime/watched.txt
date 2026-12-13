@@ -1,11 +1,11 @@
 # The least of 16 tries of each, in the EE's Count, in Project Emotion's emulator, 2026-12-12:
-# under Sony's BIOS 1.60, then under Tabula's image as it was that day.
-nothing                1      1
-get-thread-id         78    279
-signal-and-poll      402   2396
-signal-and-wait      575   2396
-create-and-delete    435   2521
-write-back-64         21     21
-di-ei                 27     27
-flush-cache-0        527    665
-sif-get-reg          131    294
+# under Sony's BIOS 1.60, under Tabula's image as it was, and as it is after the day's work.
+nothing                1      1      1
+get-thread-id         78    279     94
+signal-and-poll      402   2396    276
+signal-and-wait      575   2396    276
+create-and-delete    435   2521    401
+write-back-64         21     21     21
+di-ei                 27     27     27
+flush-cache-0        527    665    480
+sif-get-reg          131    294    109

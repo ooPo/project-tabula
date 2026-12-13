@@ -49,6 +49,97 @@ vector_handlers:
     .align  3
     .globl  exception_entry
 exception_entry:
+    # The short way, for a system call that's on the list of those that need no more
+    # (`fast_calls`, syscall.c): its function is called as it stands, on the kernel's stack,
+    # with only the registers a C function may change kept, and they're put back as they
+    # were but for the answer in $v0's low half. A console's kernel was seen to give back
+    # every register across a call (docs/ee-kernel/speed.md), and so does this: what a C
+    # function doesn't change is never touched. If the call has made another thread the one
+    # to run, everything is put back and the long way is taken with `call_done` set, to keep
+    # the whole of the thread's registers and change threads without making the call again.
+    mfc0    $26, $13
+    bltz    $26, 9f                 # In a branch's delay slot: the long way
+    andi    $27, $26, 0x7C
+    addiu   $27, $27, -32
+    bnez    $27, 9f                 # Not a system call
+    lui     $27, %hi(nesting)
+    lw      $27, %lo(nesting)($27)
+    sltiu   $26, $3, 512            # SYSTEM_CALLS: a negative number isn't under it
+    bnez    $27, 9f                 # While answering another exception
+    sll     $27, $3, 2
+    beqz    $26, 9f
+    lui     $26, %hi(fast_calls)
+    addu    $26, $26, $27
+    lw      $26, %lo(fast_calls)($26)
+    lui     $27, %hi(_stack_top - 320)
+    beqz    $26, 9f                 # Not on the list
+    addiu   $27, $27, %lo(_stack_top - 320)
+    sq      $29, 288($27)
+    move    $29, $27
+    sq      $1, 0($29)
+    sq      $2, 16($29)
+    sq      $3, 32($29)
+    sq      $4, 48($29)
+    sq      $5, 64($29)
+    sq      $6, 80($29)
+    sq      $7, 96($29)
+    sq      $8, 112($29)
+    sq      $9, 128($29)
+    sq      $10, 144($29)
+    sq      $11, 160($29)
+    sq      $12, 176($29)
+    sq      $13, 192($29)
+    sq      $14, 208($29)
+    sq      $15, 224($29)
+    sq      $24, 240($29)
+    sq      $25, 256($29)
+    sq      $31, 272($29)
+    mfhi    $24
+    mflo    $25
+    sd      $24, 304($29)
+    sd      $25, 312($29)
+    lui     $24, %hi(nesting)
+    addiu   $25, $0, 1
+    jalr    $26
+    sw      $25, %lo(nesting)($24)
+    sd      $2, 16($29)             # The answer, where $v0 is put back from
+    lui     $24, %hi(nesting)
+    sw      $0, %lo(nesting)($24)
+    lui     $24, %hi(reschedule)
+    lw      $26, %lo(reschedule)($24)
+    ld      $24, 304($29)
+    ld      $25, 312($29)
+    mthi    $24
+    mtlo    $25
+    lq      $1, 0($29)
+    lq      $2, 16($29)
+    lq      $3, 32($29)
+    lq      $4, 48($29)
+    lq      $5, 64($29)
+    lq      $6, 80($29)
+    lq      $7, 96($29)
+    lq      $8, 112($29)
+    lq      $9, 128($29)
+    lq      $10, 144($29)
+    lq      $11, 160($29)
+    lq      $12, 176($29)
+    lq      $13, 192($29)
+    lq      $14, 208($29)
+    lq      $15, 224($29)
+    lq      $24, 240($29)
+    lq      $25, 256($29)
+    lq      $31, 272($29)
+    bnez    $26, 8f
+    lq      $29, 288($29)
+    mfc0    $26, $14
+    addiu   $26, $26, 4
+    mtc0    $26, $14
+    sync.p
+    eret
+8:  lui     $27, %hi(call_done)
+    addiu   $26, $0, 1
+    sw      $26, %lo(call_done)($27)
+9:
     lui     $26, %hi(nesting)
     lw      $27, %lo(nesting)($26)
     bnez    $27, 1f

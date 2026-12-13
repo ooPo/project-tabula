@@ -97,6 +97,9 @@ typedef s64 (*SystemCall)(u64, u64, u64, u64, u64, u64, u64, u64);
 #define SYSTEM_CALLS 512
 // A function of fewer arguments is called as one of all eight: it ignores the rest.
 #define CALL(function) ((SystemCall)(void (*)(void))(function))
+extern SystemCall fast_calls[]; // The calls that go the short way
+extern u32 call_done;
+extern int reschedule;
 extern SystemCall system_calls[SYSTEM_CALLS];
 extern struct Context* calling; // The registers of whoever made the call now being answered
 struct Context* exception(struct Context* frame);
@@ -127,6 +130,8 @@ struct Thread {
     u32 waiting; // Its place in the line it waits in: lower is woken first
 };
 extern struct Thread threads[THREADS];
+extern u8 live[THREADS]; // The threads there are
+extern s32 live_count;
 extern s32 current;
 extern u32 turns;
 extern int reschedule; // Set by a call after which another thread may be the one to run

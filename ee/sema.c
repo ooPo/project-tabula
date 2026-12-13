@@ -27,8 +27,8 @@ static struct Sema* sema_of(u64 id) {
 // The thread that has waited longest on a semaphore.
 static struct Thread* first_waiter(s32 id) {
     struct Thread* first = 0;
-    for (s32 i = 0; i < THREADS; ++i) {
-        struct Thread* thread = &threads[i];
+    for (s32 each = 0; each < live_count; ++each) {
+        struct Thread* thread = &threads[live[each]];
         if ((thread->status & WAITING) && thread->status != DORMANT
             && thread->wait_type == WAIT_SEMA && (s32)thread->wait_id == id
             && (!first || thread->waiting < first->waiting)) {

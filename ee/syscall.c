@@ -9,6 +9,13 @@
 #include "kernel.h"
 
 SystemCall system_calls[SYSTEM_CALLS];
+
+// The calls that go the short way (exception.S): the same functions, for the numbers whose
+// functions don't look at the caller's kept registers, call nothing of a program's, and
+// don't mind the exception level staying set. `call_done` says the short way has made the
+// call already and only the change of threads is left.
+SystemCall fast_calls[SYSTEM_CALLS];
+u32 call_done;
 struct Context* calling;
 
 static void system_call(struct Context* frame) {
@@ -60,6 +67,15 @@ struct Context* exception(struct Context* frame) {
         say(nesting > 1 ? ", in the kernel\n" : "\n");
         stop("an exception it has no answer to");
     }
+    if (call_done) { // Made the short way: what's left is who runs
+        call_done = 0;
+        frame->epc += 4;
+        if (reschedule) {
+            schedule();
+        }
+        reschedule = 0;
+        return &threads[current].context;
+    }
     if ((s32)frame->gpr[3].lo == -5 && handler_stack != 0) { // A handler's way back
         finish_handler((s32)frame->gpr[2].lo);
     }
@@ -84,6 +100,7 @@ struct Context* exception(struct Context* frame) {
 static s64 set_syscall(u64 number, u64 function) {
     if ((u32)number < SYSTEM_CALLS) {
         system_calls[(u32)number] = (SystemCall)(u32)function;
+        fast_calls[(u32)number] = 0; // A program's function may change any register
     }
     return (s64)calling->gpr[2].lo;
 }
@@ -171,4 +188,15 @@ void set_system_calls(void) {
     set_hardware();
     set_thread_calls();
     set_sema_calls();
+
+    // The short way's list: threads' calls but for the ones that end a thread or start a
+    // program, the semaphores', the link's, and a few that only answer.
+    static const u16 fast[] = {
+        0x14, 0x15, 0x16, 0x17, 0x20, 0x21, 0x22, 0x29, 0x2B, 0x2F, 0x30, 0x32, 0x33,
+        0x35, 0x37, 0x39, 0x40, 0x41, 0x42, 0x44, 0x45, 0x47, 0x64, 0x6B, 0x70, 0x71,
+        0x76, 0x77, 0x78, 0x79, 0x7A, 0x7F,
+    };
+    for (u32 i = 0; i < sizeof fast / sizeof fast[0]; ++i) {
+        fast_calls[fast[i]] = system_calls[fast[i]];
+    }
 }

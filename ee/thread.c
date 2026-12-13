@@ -20,8 +20,19 @@ static u32 free_first, free_count;
 static u32 heap_end;
 static u32 root; // Where a thread's function returns to: what the program gave InitMainThread
 
+// The threads there are, in no order: what a look through the threads goes by, so that it
+// takes as long as there are threads and not as long as the table is.
+u8 live[THREADS];
+s32 live_count;
+
 static void free_id(s32 id) {
     free_ids[(free_first + free_count++) % THREADS] = (u8)id;
+    for (s32 i = 0; i < live_count; ++i) {
+        if (live[i] == id) {
+            live[i] = live[--live_count];
+            break;
+        }
+    }
 }
 
 static struct Thread* thread_of(u64 id, int zero_is_self) {
@@ -47,7 +58,8 @@ void make_ready(struct Thread* thread) {
 
 void schedule(void) {
     s32 best = -1;
-    for (s32 i = 0; i < THREADS; ++i) {
+    for (s32 each = 0; each < live_count; ++each) {
+        const s32 i = live[each];
         const struct Thread* thread = &threads[i];
         if (thread->status != RUNNING && thread->status != READY) {
             continue;
@@ -106,6 +118,7 @@ static s64 create_thread(u64 from) {
         free_first = (free_first + 1) % THREADS;
         --free_count;
         struct Thread* thread = &threads[id];
+        live[live_count++] = (u8)id;
         thread->status = DORMANT;
         thread->function = given->function;
         thread->stack = given->stack;
@@ -342,6 +355,9 @@ static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
     }
 
     free_first = free_count = 0;
+    live[0] = 0;
+    live[1] = (u8)current;
+    live_count = 2;
     for (s32 id = 1; id < THREADS; ++id) {
         if (id != current) {
             threads[id].status = 0;
@@ -434,6 +450,9 @@ void set_threads(u32 entry) {
     for (s32 id = 2; id < THREADS; ++id) {
         free_id(id);
     }
+    live[0] = 0;
+    live[1] = 1;
+    live_count = 2;
     current = 1;
     current_context = &first->context;
 }

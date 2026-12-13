@@ -41,7 +41,8 @@ It has run on no console.
   [the SIF calls](docs/ee-kernel/sif.md),
   [what it leaves the hardware as](docs/ee-kernel/hardware.md),
   [the GS's first page](docs/ee-kernel/gs-page.md),
-  [a program's exception handlers](docs/ee-kernel/vhandlers.md) and
+  [a program's exception handlers](docs/ee-kernel/vhandlers.md),
+  [how long its calls take](docs/ee-kernel/speed.md) and
   [what a started program finds](docs/ee-kernel/start.md).
 
 ## Building

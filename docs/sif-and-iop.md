@@ -156,9 +156,9 @@ others stopped at, each a thing the kernel has yet to do:
   the link, bring one. *Begun the same day:* [iop/modules.md](iop/modules.md). A module
   loads and runs, with threads of its own ([iop/threads.md](iop/threads.md)), and the suite
   that times the IOP gives what it gives under Sony's. The one that times the link runs
-  to its end: its mailbox's round trip takes what it takes under Sony's, a command's 7,201
-  cycles for a console's 5,738, and a remote call's 56,024 for 18,330, most of which is the
-  EE kernel's own slowness ([ee-kernel/kernel.md](ee-kernel/kernel.md)). The fifteen want
+  to its end: its mailbox's round trip takes what it takes under Sony's, a command's 6,890
+  cycles for a console's 5,738, and a remote call's 17,621 for 18,330, once the EE kernel's
+  own slowness was seen to ([ee-kernel/speed.md](ee-kernel/speed.md)). The fifteen want
   the pad's, the card's and the drive's drivers.
 - A few results of the two timing suites. *Looked into the same day:* one test times a load
   from a cache just emptied, and Tabula's FlushCache emptied nothing; it does now

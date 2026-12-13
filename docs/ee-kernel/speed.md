@@ -1,0 +1,76 @@
+# How long the kernel's calls take
+
+Nothing asked this until a remote call was timed. Project Emotion's suite of the link's
+round trips has one take 18,330 of the EE's cycles on a console; under Tabula's image it
+took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
+
+## What was watched
+
+*Watched,* 2026-12-12, in Project Emotion's emulator: the least of 16 tries of each, in the
+EE's Count (`experiments/2026-12-12/calltime`).
+
+| | Sony's 1.60 | Tabula's, before | Tabula's, after |
+|---|---|---|---|
+| GetThreadId | 78 | 279 | 94 |
+| SignalSema and PollSema | 402 | 2,396 | 276 |
+| CreateSema and DeleteSema | 435 | 2,521 | 401 |
+| SifGetReg | 131 | 294 | 109 |
+| FlushCache(0) | 527 | 665 | 480 |
+
+**What comes back from a call.** `probes/sysregs.c` gives every register a pattern in both
+its halves, makes a call, and looks: one call that only answers, one that changes something,
+and one that lets another thread run before it returns. *Watched* under the console's own
+BIOS 1.10 and under 1.60, which agree in all 91 answers
+(`experiments/2026-12-12/sysregs/watched-1.10.txt`):
+
+- **Every register comes back as it went in, in both halves:** the arguments' but the
+  first, the temporaries, the kept ones and `fp`; HI, LO and their second halves; the shift
+  amount; and all 32 of the FPU's. That holds across another thread's running too.
+- **$v0's high half is left alone:** the answer goes in its low half.
+- Not asked: `at` and $v1. In an earlier form of the probe $v1 never came back, and `at`'s
+  low half didn't from GetThreadId alone.
+
+So a program may count on more than its compiler does, and Sony's kernel is quick all the
+same: what it keeps, it keeps by not touching.
+
+**Not measured on a console yet.** The probe's calls are ordinary ones with ordinary
+arguments; it waits for Naomi's word like any other.
+
+## Where the time went, and what Tabula does now
+
+Two things, found one after the other.
+
+- **Looking through all the threads.** The scheduler and the semaphores looked through
+  the whole table of 256 threads, each with the whole of a thread's registers in it, so
+  every look went through memory the cache didn't hold. A list of the threads there are
+  is kept now, and a look goes through that. That alone took the semaphores' pair from
+  2,396 to 645.
+- **Keeping every register for every call.** The way in kept all of a thread's registers,
+  FPU and all, and the way out put all of them back: about 150 instructions around a call
+  of ten. There's a **short way** now (`ee/exception.S`): for a call on a list, the
+  function is called as it stands on the kernel's stack, with only the registers a C
+  function may change kept and put back, and the answer put in $v0's low half. Everything
+  else comes back as it went in because nothing touches it. If the call has made another
+  thread the one to run, the registers are put back and the long way is taken, with a mark
+  that the call is made already, to keep the whole thread and change over.
+
+  The list (`ee/syscall.c`) is the calls whose functions don't look at the caller's kept
+  registers, call nothing of a program's and don't mind the exception level staying set:
+  the threads' but for those that end one or start a program, the semaphores', the link's,
+  the interrupts' enables, and a few that only answer. A number a program takes with
+  SetSyscall leaves the list. A call made in a branch's delay slot, by a negative number,
+  or while another exception is being answered goes the long way.
+
+The link's remote call now takes 17,621 cycles for the console's 18,330, and
+`probes/sysregs.c` gives on Tabula what it gave under Sony's, all 91.
+
+## Open
+
+- **An interrupt still goes the long way,** in and out. The link's command round trip, which
+  is two interrupts and no call, takes 6,890 cycles for the console's 5,738 and 6,006 under
+  Sony's BIOS in the emulator.
+- An exception inside a call made the short way, a bad address given to the kernel, is
+  reported with the call's own address and not the instruction's.
+- Whether Sony's kernel also gives back everything across an interrupt handler of a
+  program's, which may use the FPU: not asked.
+- The console's own answers to `probes/sysregs.c`.
