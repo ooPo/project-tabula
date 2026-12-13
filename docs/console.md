@@ -1,0 +1,166 @@
+# The console's form: milestone 2
+
+**A design, written 2026-12-12, and not agreed.** Nothing here is built. It says what
+milestone 2 is, what's already known that bears on it, a way to do it in steps that each
+show something, what every step risks on the console, and the decisions that are Naomi's.
+
+Milestone 2, from [design.md](design.md): *the same on a console, with Sony's IOP kept; the
+start state and the monitor. It proves that suites recorded under Tabula match the record.*
+
+## Where it starts from
+
+- **The kernel answers what a console's kernel answered,** probe for probe: seventeen
+  probes, with their records from the SCPH-30001 (`make test`). But every one of those
+  answers was given in Project Emotion's emulator. Tabula has run on no console.
+- **A program can take the common exception vector on the console and give it back**
+  (*measured,* [discoveries.md](discoveries.md)): the vectors are in memory, Status has BEV
+  clear, nothing protects them, and a cache line is renewed with the cache's own
+  instructions.
+- **The kernel's TLB is the console's own,** entry for entry (*measured,* `probes/tlb.c`),
+  so the map doesn't change when the kernel does.
+- **Programs' libraries write into the kernel's memory** at 0x80074000 to 0x80076FFF and
+  run what they wrote (*found,* discoveries.md). Tabula's kernel ends at 0x8003FF40 and
+  keeps clear of them.
+- **`FlushCache(1)` stopped the console** (*measured,* [ee-kernel/start.md](ee-kernel/start.md)).
+  Tabula's does nothing for 1.
+- **ps2mcp's loader comes back by its entry.** Its protocol is answered by its module on
+  the IOP, over TCP. Its part on the EE sits at 0x01A00000 and starts again from its first
+  instruction whenever a program ends, by ExecPS2 on its own entry, finding the IOP as it
+  left it (ps2mcp's `console/ee/loader.c`). So what the EE runs can change under it, as long
+  as the IOP isn't restarted and something starts the loader again.
+
+## The plan in one paragraph
+
+`TABULA.ELF` is an ordinary program that ps2mcp runs from the host. It carries Tabula's
+kernel. With interrupts off and in kernel mode it quiets the EE's hardware, copies the
+kernel over Sony's where that lies in memory, renews the caches, and enters it. Tabula's
+kernel starts as it does at the reset, but for three things: memory and the caches are
+already fit to use, because Sony's boot made them so; the IOP isn't touched; and its first
+program isn't `OSDSYS` but ps2mcp's loader, which is still in memory, started at its entry
+as ExecPS2 would start it. The loader finds its module on the IOP, and the console answers
+ps2mcp again, now with Tabula's kernel under every program it's given. It lasts until the
+console's button.
+
+## What changes hands, and how
+
+All of the EE's kernel at once, with nothing running between:
+
+| | Sony's, as the program finds it | After |
+|---|---|---|
+| The five vectors, 0x80000000 to 0x80000200 | Sony's | Tabula's stub at each |
+| The kernel's code and data | Sony's, under 0x80080000 | Tabula's, 0x80001000 to 0x8003FF40 |
+| The TLB | The 48 entries measured | Written again, the same |
+| Status, and the interrupt and DMA controllers' masks | As the loader's program left them | As Tabula's kernel sets them at its start |
+| The timers, the VIFs, the channels' directions | As left | As `ee/hardware.c` sets them |
+| The link to the IOP | Sony's kernel's count of transfers, and 32 numbers kept for programs | Read first with SifGetReg and given to Tabula's kernel; the channels left as they are |
+| The IOP, its modules, the network | Sony's kernel, Sony's modules, ps2mcp's | Untouched |
+
+The order in the program: interrupts off; wait for both of the link's channels to be idle;
+read what's to be carried over; copy the kernel; write back the data cache and empty the
+instruction cache, by the cache's instructions and not by FlushCache, which is a call
+through the vector being replaced; jump to the kernel's start.
+
+Three things the kernel needs that it hasn't got:
+
+1. **A start that isn't the reset's.** It's told where its files are (EELOAD is the only
+   one it reads on a console, 2 KB, which fits after the kernel) and what to start first:
+   an address, a `gp` and one argument, in place of `rom0:OSDSYS`.
+2. **The link's state given to it,** in place of the fresh state it assumes after a reset.
+3. **Pending interrupts put down** before it lets any through: on a console things have
+   happened before it arrives.
+
+Nothing else of the emulator's form changes, and the image for an emulator stays as it is.
+
+## With Sony's IOP kept
+
+- **`rom0:` is Sony's ROM,** because Sony's IOP is what answers a program's file calls.
+  That settles the open question in design.md for this milestone: nothing is served from
+  Tabula's image.
+- **The card is Sony's modules' affair,** as agreed. Tabula's EE kernel never sees it.
+- **Tabula's IOP core doesn't run on the console in this milestone.** Its drivers are the
+  emulator's form's until milestone 3.
+- **LoadExecPS2 on the console would restart Sony's IOP,** through Tabula's EELOAD, which
+  sends what Sony's sends. That takes ps2mcp's module with it, as it does under Sony's
+  kernel today. It isn't part of this milestone's proof and no probe makes the call.
+
+## The monitor
+
+design.md has the monitor in this milestone, speaking ps2mcp's protocol. **Proposed: for
+milestone 2 the monitor is ps2mcp's own loader and module, as they are.** They already
+read and write memory, run and stop programs, catch crashes and take the screen, and
+they'd do it over Tabula's kernel as over Sony's, through the system calls the loader
+makes. Those calls become a test of the kernel in themselves. A monitor of Tabula's own, in
+the image, is needed when Tabula has to stand without ps2mcp: milestone 3 or later.
+
+What the loader asks of a kernel hasn't been listed. It's to be counted in the emulator
+before anything goes near the console: `scripts/census` over ps2mcp's loader.
+
+## The start state
+
+Agreed in aim in design.md, its table unwritten. It comes after the hand-over works,
+because it's where Tabula's kernel begins to differ from Sony's on purpose, and the proof
+below wants the kernel as like Sony's as it can be first. Then: a probe reads every register
+a program can, under Sony's kernel after a cold start and under each loader; the table is
+written from that; Tabula's kernel sets it before each program; the same probe shows
+nothing left over from the program before.
+
+## Steps, and what each risks
+
+Each step in the emulator first. The emulator has no caches and no real bus, so it shows
+mistakes of logic and none of timing or of the caches.
+
+| | Step | Where | Shows | Risk on the console |
+|---|---|---|---|---|
+| 1 | The loader's calls counted; any the kernel hasn't got, written and probed | Emulator | What the loader needs | None |
+| 2 | `TABULA.ELF` under Sony's BIOS 1.10, taking over and starting a probe packed into it | Emulator | The hand-over's logic | None |
+| 3 | The same on the console, with a probe that prints through Sony's IOP | Console | Tabula's kernel runs on hardware | **A hang, ended by the button.** Nothing is written anywhere that lasts |
+| 4 | The first program is ps2mcp's loader | Console | The console answers ps2mcp over Tabula's kernel | A hang, as above |
+| 5 | `scripts/probe <name> --console` for the seventeen | Console | **The proof:** the records match under Tabula's kernel | A probe that hangs under Tabula and didn't under Sony's |
+| 6 | The start state's table, and its probe | Both | Programs start clean | Small |
+
+Step 3 can't tell anyone why it failed: a console that hangs shows a black screen or the
+last picture. So step 3's program fills the screen with a colour at each stage it passes: the
+GS's background colour, with both of its pictures turned off in PMODE. Those are two of the
+GS's registers and neither is one of its sync registers, so the television's signal isn't
+touched. Step 2 is run until the emulator shows every colour in order.
+
+Every try from step 3 on is a hang risk and is asked for before it's run.
+
+## What the proof is, and isn't
+
+*Suites recorded under Tabula match the record.* Tabula's own seventeen probes are that
+directly: their records are this console's, under ps2mcp. Project Emotion's hardware suites
+are recorded under ps2link, which is a different first program: starting ps2link from the
+card under Tabula's kernel is possible in the same way and is a step after 5, not before.
+
+What a pass won't show: the IOP's core, the drivers, LoadExecPS2, or anything of milestone
+3's. They stay proven in the emulator only.
+
+## Decisions
+
+1. **How it gets there:** run from the host by ps2mcp, nothing written to the card.
+   Putting `TABULA.ELF` on the card comes later and is Naomi's to do.
+2. **The monitor for this milestone is ps2mcp's, unchanged,** and Tabula's own waits.
+3. **The IOP isn't restarted at the hand-over,** and the link's state is carried across.
+4. **`rom0:` on the console is Sony's ROM** while Sony's IOP is kept.
+5. **The start state comes after the proof,** not before.
+6. **Each console try is approved when it's asked for,** with what it does said first.
+
+## Open
+
+- **Whether ps2mcp needs anything.** The program has to know the loader's entry and `gp`.
+  They're fixed by ps2mcp's build today, 0x01A00000 for the first, and could be read from
+  its ELF file on the host when `TABULA.ELF` is built. If ps2mcp would rather say them, that's
+  a change there.
+- **What Sony's kernel has going at the moment of the hand-over** that a program can't
+  see: a timer it uses, an interrupt it expects. Step 2 shows what Tabula's kernel finds
+  unexpected, in the emulator's terms only.
+- **Whether the link's count of transfers matters to Sony's IOP,** or only to the EE's
+  callers. If it doesn't, less is carried over.
+- **The EE's serial port,** where Tabula's kernel says why it stops. A console as sold shows
+  nothing of it, so on the console a stop is silent. A colour for a stop, as in step 3,
+  would be kept in the console's form for good.
+- **Where the monitor lives in the end,** from design.md: on the IOP it would outlast an EE
+  program that takes the vectors, if the IOP can stop the EE, which isn't known, and asking
+  could hang the console.
+- **Other consoles.** Everything here is one SCPH-30001 with BIOS 1.10.

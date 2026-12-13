@@ -32,6 +32,7 @@ started again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.m
 It has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
+- [docs/console.md](docs/console.md): milestone 2, Tabula's kernel on a console: a design, not yet agreed.
 - [docs/romver.md](docs/romver.md): what the image says of its version and region.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of
   Sony's BIOS, which is the extent of what Tabula has to answer.
