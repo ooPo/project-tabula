@@ -34,8 +34,17 @@ build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld
 IOP_CC := mipsel-none-elf-gcc
 IOP_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -nostdlib -fno-pic -mno-abicalls -fno-tree-loop-distribute-patterns -Wl,--build-id=none
-IOPCORE := iop/start.S iop/imports.S iop/exports.S $(wildcard iop/*.c)
-build/iopcore.bin: $(IOPCORE) iop/core.h iop/core.ld
+IOPCORE := iop/start.S iop/imports.S iop/exports.S iop/blob.S $(wildcard iop/*.c)
+
+# What starts a game's own SYSMEM and LOADCORE (iop/starter/starter.c): the core has it to
+# copy to its place.
+build/starter.bin: iop/starter/start.S iop/starter/starter.c iop/starter/starter.ld iop/irx.h
+	@mkdir -p build
+	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/starter/starter.ld iop/starter/start.S \
+	    iop/starter/starter.c -lgcc -o build/starter.elf && \
+	    mipsel-none-elf-objcopy -O binary build/starter.elf $@"
+
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/core.ld build/starter.bin
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"

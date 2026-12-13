@@ -13,6 +13,7 @@
 IRX_ID("Tabula_threads_watch", 1, 1);
 
 extern unsigned wait_marked(volatile int* until);
+extern unsigned invoke_marked(void* function);
 extern char wait_loop[], wait_loop_end[], elsewhere[];
 
 static void put(char c) { *(volatile unsigned char*)0xBF802023 = (unsigned char)c; }
@@ -46,7 +47,7 @@ static unsigned stack(void) {
     return word;
 }
 
-static volatile int rings, done, phase;
+static volatile int rings, done, phase, invoking;
 static int asked, switched;
 static unsigned copy[64];
 
@@ -77,8 +78,9 @@ static int preempt(unsigned a0, unsigned a1, unsigned a2, unsigned a3) {
     value(" ", a1);
     value(" in-interrupt ", QueryIntrContext());
     value(" status ", status());
-    say(phase >= 2 ? " answers 1\n" : " answers 0\n");
-    return phase >= 2;
+    value(" kept's-first-word ", *(unsigned*)a0);
+    say(phase >= 2 || invoking == 2 ? " answers 1\n" : " answers 0\n");
+    return phase >= 2 || invoking == 2;
 }
 
 static unsigned* context(unsigned* kept, unsigned a1, unsigned a2, unsigned a3) {
@@ -88,6 +90,14 @@ static unsigned* context(unsigned* kept, unsigned a1, unsigned a2, unsigned a3) 
     value(" in-interrupt ", QueryIntrContext());
     value(" on-the-interrupts-stack ", QueryIntrStack(kept));
     put('\n');
+    if (invoking) { // Asked as a call in kernel mode ends: what's kept then
+        value("watch: kept by the call: first-word ", kept[0]);
+        value(" status ", kept[34]);
+        value(" on-the-interrupts-stack ", QueryIntrStack(kept));
+        say(kept[16] == 0x7E5700B0 ? " register-16's mark is there" : " register-16's mark isn't there");
+        say(kept[2] == 0x1234 ? " the function's answer is there\n" : " the function's answer isn't there\n");
+        return kept;
+    }
     if (switched == 1) { // What was kept, whole: where each mark is says what's where
         for (int i = 0; i < 48; ++i) {
             say("watch: kept-word-");
@@ -125,12 +135,16 @@ static unsigned* context(unsigned* kept, unsigned a1, unsigned a2, unsigned a3) 
     return kept;
 }
 
+static unsigned outer_stack;
+
 static int in_kernel(int a, int b, int c) {
     value("watch: invoked with ", a);
     value(" ", b);
     value(" ", c);
     value(" status ", status());
     value(" in-interrupt ", QueryIntrContext());
+    value(" on-the-interrupts-stack ", QueryIntrStack((void*)stack()));
+    value(" stack-below-the-caller's-by ", outer_stack - stack());
     put('\n');
     return 0x1234;
 }
@@ -160,6 +174,7 @@ int _start(int argc, char* argv[]) {
     value(" in-interrupt ", QueryIntrContext());
     value(" on-the-interrupts-stack ", QueryIntrStack((void*)stack()));
     put('\n');
+    outer_stack = stack();
     value("watch: invoke-in-kernel-mode answered ", CpuInvokeInKmode(in_kernel, 1, 2, 3));
     value(" status after ", status());
     put('\n');
@@ -176,6 +191,21 @@ int _start(int argc, char* argv[]) {
     say("watch: both functions given\n");
     phase = 1;
     wait("answering not to switch");
+    // The call in kernel mode again, now that the two functions are given: is a switch
+    // asked as it ends? First answering no, then yes, with a mark in register 16.
+    for (invoking = 1; invoking <= 2; ++invoking) {
+        asked = 0;
+        switched = 0;
+        *(volatile unsigned*)0xBF801104 = 0; // No ring meanwhile
+        outer_stack = stack();
+        const unsigned answered = invoke_marked(in_kernel);
+        value("watch: invoked with both given: answered ", answered);
+        value(" should-switch asked ", asked);
+        value(" new-context asked ", switched);
+        put('\n');
+    }
+    invoking = 0;
+    timer();
     phase = 2;
     switched = 0;
     done = 0;

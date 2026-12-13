@@ -76,7 +76,9 @@ copies the same way later, which is A, a step at a time.
    outside in full; the heap ([iop/heap.md](iop/heap.md)) and the DMA controller's register
    calls, both now written in the core; and no game's module calls `excepman` or `ssbusc`.
 3. **The starter,** checked with `scripts/core-watch`: the watching module in SYSMEM's
-   place and LOADCORE's, on Tabula's image, finds what it found under Sony's.
+   place and LOADCORE's, on Tabula's image, finds what it found under Sony's. *Done*
+   ([iop/corestart.md](iop/corestart.md)): Okami's own SYSMEM and LOADCORE start on
+   Tabula, with a list that has its sixteen modules and none of the thirteen yet.
 4. **The pieces as module files,** one at a time, each checked by being loaded under
    Sony's BIOS in its ROM module's place, from an image, with the suites' module tests run
    against it there: Tabula's INTRMAN under Sony's THREADMAN is the same cut as under

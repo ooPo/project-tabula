@@ -109,7 +109,22 @@ static void look(const char* name, unsigned address, int words, int deeper) {
     }
 }
 
+// PAD and CLEARED make the module bigger, in its data and in what's cleared for it, to see
+// what of what's handed on moves with a module's size.
+#ifdef PAD
+static volatile char pad[PAD] = {1};
+#endif
+#ifdef CLEARED
+static volatile char cleared[CLEARED];
+#endif
+
 int watch(unsigned* saved) {
+#ifdef PAD
+    pad[0] = 2;
+#endif
+#ifdef CLEARED
+    cleared[0] = 2;
+#endif
     static const char* const names[] = {
         "zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7",
         "s0",   "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9", "k0", "k1", "gp", "sp", "fp", "ra",

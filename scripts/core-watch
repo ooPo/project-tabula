@@ -24,7 +24,7 @@ set -e
 out=build/corestart
 src=tests/corestart
 flags="-D_IOP -fno-builtin -G0 -Os -Wall -msoft-float -mno-explicit-relocs -I$PS2SDK/iop/include -I$PS2SDK/common/include -I$src"
-mipsel-none-elf-gcc $flags -DRETURNS=$returns -c $src/watch.c -o $out/watch.o
+mipsel-none-elf-gcc $flags -DRETURNS=$returns $defines -c $src/watch.c -o $out/watch.o
 mipsel-none-elf-gcc $flags -c $src/entry.S -o $out/entry.o
 mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/module.elf $out/entry.o $out/watch.o -nostdlib -dc -r
 mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/module.stripped.elf $out/module.elf
@@ -50,11 +50,14 @@ def main():
     parser.add_argument("--version", default="0x7fff", help="the version the image gives the module")
     parser.add_argument("--returns", default="0", help="what the module answers its starter")
     parser.add_argument("--case", action="append", choices=list(CASES))
+    parser.add_argument("--define", action="append", default=[],
+                        help="PAD=<bytes> or CLEARED=<bytes>: makes the module bigger")
     options = parser.parse_args()
 
     out, source = ROOT / "build/corestart", ROOT / "tests/corestart"
+    defines = " ".join(f"-D{define}" for define in options.define)
     (out / "files").mkdir(parents=True, exist_ok=True)
-    subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", f"returns={options.returns}\n" + BUILD],
+    subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", f"returns={options.returns}\ndefines='{defines}'\n" + BUILD],
                    cwd=ROOT, check=True)
     for image, names in CASES.items():
         subprocess.run([ROOT / "tools/mkrom", "--modules", "-o", out / "files" / f"{image}.IMG",
@@ -71,7 +74,7 @@ def main():
              "--stop-on", "all finished", "--elf", out / f"loader-{image}.elf", "6000000000"],
             capture_output=True, text=True, errors="replace", cwd=options.emotion)
         log = (run.stdout + run.stderr).splitlines()
-        lines += [f"{image} returning {options.returns}: " + line.split("console: ", 1)[1] for line in log
+        lines += [f"{image} returning {options.returns}{''.join(' ' + d for d in options.define)}: " + line.split("console: ", 1)[1] for line in log
                   if "console: watch: " in line and "all finished" not in line]
     print("\n".join(lines))
     if options.record:

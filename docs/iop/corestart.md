@@ -1,10 +1,11 @@
 # The IOP's start with an image's own SYSMEM and LOADCORE
 
-**State, 2026-12-13: watched, and nothing built.** Nine of the census's ten games restart
+**State, 2026-12-13: watched, and the starter built.** Nine of the census's ten games restart
 the IOP with an image that has its own SYSMEM and LOADCORE, the two modules the IOP's start
 runs before there's a loader, a thread or a library. This is what Sony's start hands a
-module in either place. Tabula's core stops at such an image today, with a line that names
-the piece. What to build from this is [milestone-4.md](../milestone-4.md)'s.
+module in either place. Tabula's starter (`iop/starter/starter.c`) now does the same, and the watching module finds
+on Tabula what it found under Sony's, but for a shorter list: see the end. What's built
+from this is [milestone-4.md](../milestone-4.md)'s.
 
 **Watched, not measured:** `scripts/core-watch`, in Project Emotion's emulator, under BIOS
 1.10 and 1.60, which gave the same lines but for addresses. The module, the images and the
@@ -38,8 +39,8 @@ that LOADCORE's header was at 0x1600, the next 256 bytes after its own end.
 | 1 | 3 | the kind of start: a module finds 3 in the boot mode's word during such a restart ([restart.md](restart.md)) |
 | 2 | 0 | not known |
 | 3 | 0x830 | where SYSMEM's place has its code. Sony's SYSMEM has its library's table there, first thing: `sysmem`, version 1.1. It was 0x830 whatever SYSMEM's place answered |
-| 4 | an address in the starter's own memory | not known: it held nothing |
-| 5 | an address after the two modules | not known |
+| 4 | an address in the starter's own memory | where the image's files were copied to: the first file lay 0x20 and the image's own directory after it |
+| 5 | a size | the image's size and 0x120 more. Made bigger in its data, the module moved this by twice as much, being in the image twice; made bigger only in what's cleared for it, hardly at all |
 | 6 | 29 | how many addresses the list has |
 | 7 | the list's address | |
 
@@ -69,6 +70,9 @@ register, so that what an interrupt keeps can be read. The same under 1.10 and 1
   put them on.
 - **CpuInvokeInKmode** (a function, then its arguments) called the function at once with
   those arguments and answered what it answered. The status read 0 inside.
+  With interrupts on it read 0x404 inside, as after an exception, yet the function ran on
+  its caller's own stack, a few words down, and not in an interrupt. **Neither of the two
+  functions below is asked as it ends,** whatever they'd answer.
 - **With neither function given,** an interrupt runs its handler and goes back. The handler
   runs on the interrupts' own stack, with the status at 0x404.
 - **SetShouldPreemptCb's function is asked as each interrupt ends,** after the handlers,
@@ -90,8 +94,31 @@ ROM's own modules' business.
 
 ## Not known
 
-- What LOADCORE does with words 2, 4 and 5, and with what its place answers.
+- What LOADCORE does with words 2, 4 and 5, and with what its place answers. Words 4 and 5
+  are taken to be the memory to keep until the list's files are loaded.
 - How LOADCORE finds SYSMEM's library: word 3 points at its table in Sony's, and that's all
   that was seen.
 - What the starter does when a file isn't a module's.
 - Anything on a console.
+
+## What Tabula does
+
+When a restart's image has both SYSMEM and LOADCORE, at versions no lower than the core's
+own pieces, the core copies **the starter** to 0x00100000 and jumps to it, and nothing of
+the core runs after: the first module is loaded where the core lay. The starter copies the
+image to 0x00101D20, makes the list at 0x00101920 and the record at 0x00101900, loads
+SYSMEM's file with its record at 0x800 and starts it with the size of memory, loads
+LOADCORE's where that answers, and starts it with the record's address. Both are started
+with the status at 0x401 and the interrupt controller's switch off, as watched.
+
+`scripts/core-watch --case BOTH` on Tabula's image gives what Sony's gave, but for:
+
+- **The list has only what there's a file for:** the image's modules, and Tabula's ROM's
+  for any of the boot list's names it has a module file under. Today it has none, so a
+  game's LOADCORE finds its own image's modules and nothing for the thirteen names the
+  image leaves. Those are milestone 4's step 4.
+- The registers the starter's caller left: the interrupt mask, and the second DMA
+  controller's word.
+- An image with only one of the two is still refused by the core, with a line.
+
+The census's second game's own SYSMEM and LOADCORE start this way, and its LOADCORE runs.

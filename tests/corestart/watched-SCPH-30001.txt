@@ -24,7 +24,7 @@ SYSMEM returning 0: watch: s6 00001860
 SYSMEM returning 0: watch: s7 001ffca8
 SYSMEM returning 0: watch: t8 00101860
 SYSMEM returning 0: watch: t9 00000009
-SYSMEM returning 0: watch: k0 001013d4
+SYSMEM returning 0: watch: k0 001013d8
 SYSMEM returning 0: watch: k1 00030805
 SYSMEM returning 0: watch: gp 00109880
 SYSMEM returning 0: watch: sp 001ffc20
@@ -80,7 +80,7 @@ LOADCORE returning 0: watch: s6 00001860
 LOADCORE returning 0: watch: s7 001ffca0
 LOADCORE returning 0: watch: t8 00101860
 LOADCORE returning 0: watch: t9 00000009
-LOADCORE returning 0: watch: k0 001013d8
+LOADCORE returning 0: watch: k0 001013dc
 LOADCORE returning 0: watch: k1 00030805
 LOADCORE returning 0: watch: gp 00109880
 LOADCORE returning 0: watch: sp 001ffc18
@@ -172,7 +172,7 @@ BOTH returning 0: watch: s6 00002c50
 BOTH returning 0: watch: s7 001ffca8
 BOTH returning 0: watch: t8 00101860
 BOTH returning 0: watch: t9 00000009
-BOTH returning 0: watch: k0 001013f0
+BOTH returning 0: watch: k0 00101360
 BOTH returning 0: watch: k1 00030805
 BOTH returning 0: watch: gp 00109880
 BOTH returning 0: watch: sp 001ffc20
@@ -226,7 +226,7 @@ BOTH returning 0: watch: s6 00002c50
 BOTH returning 0: watch: s7 001ffca8
 BOTH returning 0: watch: t8 00101860
 BOTH returning 0: watch: t9 00000009
-BOTH returning 0: watch: k0 001013f0
+BOTH returning 0: watch: k0 00101360
 BOTH returning 0: watch: k1 00030805
 BOTH returning 0: watch: gp 00109880
 BOTH returning 0: watch: sp 001ffc20
@@ -314,7 +314,7 @@ BOTH returning 0x12340: watch: s6 00002c70
 BOTH returning 0x12340: watch: s7 001ffca8
 BOTH returning 0x12340: watch: t8 00101860
 BOTH returning 0x12340: watch: t9 00000009
-BOTH returning 0x12340: watch: k0 001013d8
+BOTH returning 0x12340: watch: k0 001013f0
 BOTH returning 0x12340: watch: k1 00030805
 BOTH returning 0x12340: watch: gp 00109880
 BOTH returning 0x12340: watch: sp 001ffc20
@@ -368,7 +368,7 @@ BOTH returning 0x12340: watch: s6 00002c70
 BOTH returning 0x12340: watch: s7 001ffca8
 BOTH returning 0x12340: watch: t8 00101860
 BOTH returning 0x12340: watch: t9 00000009
-BOTH returning 0x12340: watch: k0 001013d8
+BOTH returning 0x12340: watch: k0 001013f0
 BOTH returning 0x12340: watch: k1 00030805
 BOTH returning 0x12340: watch: gp 00109880
 BOTH returning 0x12340: watch: sp 001ffc20
@@ -460,7 +460,7 @@ BOTH returning 1: watch: s6 00002c50
 BOTH returning 1: watch: s7 001ffca8
 BOTH returning 1: watch: t8 00101860
 BOTH returning 1: watch: t9 00000009
-BOTH returning 1: watch: k0 001013f0
+BOTH returning 1: watch: k0 00101360
 BOTH returning 1: watch: k1 00030805
 BOTH returning 1: watch: gp 00109880
 BOTH returning 1: watch: sp 001ffc20
@@ -490,10 +490,302 @@ BOTH returning 1: watch: memory-in-use 11111100000000001000000000001111
 BOTH returning 1: watch: first-page-in-use 1001110011111111
 BOTH returning 1: watch: returns 00000001
 BOTH returning 1: watch: the IOP isn't back
+BOTH returning 0x12340 PAD=4096: watch: asks for BOTH
+BOTH returning 0x12340 PAD=4096: watch: started at 00000830 status 00000401
+BOTH returning 0x12340 PAD=4096: watch: v0 00000830
+BOTH returning 0x12340 PAD=4096: watch: v1 00002398
+BOTH returning 0x12340 PAD=4096: watch: a0 00200000
+BOTH returning 0x12340 PAD=4096: watch: a1 00000800
+BOTH returning 0x12340 PAD=4096: watch: a2 00002398
+BOTH returning 0x12340 PAD=4096: watch: a3 00000001
+BOTH returning 0x12340 PAD=4096: watch: t0 00000401
+BOTH returning 0x12340 PAD=4096: watch: t1 00000c04
+BOTH returning 0x12340 PAD=4096: watch: t2 00001000
+BOTH returning 0x12340 PAD=4096: watch: t3 00000f80
+BOTH returning 0x12340 PAD=4096: watch: t4 00010000
+BOTH returning 0x12340 PAD=4096: watch: t5 00000000
+BOTH returning 0x12340 PAD=4096: watch: t6 00000000
+BOTH returning 0x12340 PAD=4096: watch: t7 00000001
+BOTH returning 0x12340 PAD=4096: watch: s0 00101920
+BOTH returning 0x12340 PAD=4096: watch: s1 00000800
+BOTH returning 0x12340 PAD=4096: watch: s2 00101900
+BOTH returning 0x12340 PAD=4096: watch: s3 00200000
+BOTH returning 0x12340 PAD=4096: watch: s4 fffffff0
+BOTH returning 0x12340 PAD=4096: watch: s5 00000003
+BOTH returning 0x12340 PAD=4096: watch: s6 00004c90
+BOTH returning 0x12340 PAD=4096: watch: s7 001ffca8
+BOTH returning 0x12340 PAD=4096: watch: t8 00101860
+BOTH returning 0x12340 PAD=4096: watch: t9 00000009
+BOTH returning 0x12340 PAD=4096: watch: k0 001013d4
+BOTH returning 0x12340 PAD=4096: watch: k1 00030805
+BOTH returning 0x12340 PAD=4096: watch: gp 00109880
+BOTH returning 0x12340 PAD=4096: watch: sp 001ffc20
+BOTH returning 0x12340 PAD=4096: watch: fp 001ffcf8
+BOTH returning 0x12340 PAD=4096: watch: ra 00100aa0
+BOTH returning 0x12340 PAD=4096: watch: at-a1 words 00000000 0000136c 00000101 00000000 00000830 0000a390 00000830 00000840 00001330 00000090 00000000 00000000 - - - -
+BOTH returning 0x12340 PAD=4096: watch: a1 word-05 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-05 holds other things
+BOTH returning 0x12340 PAD=4096: watch: at-a2 words 0000136c 00000101 00000000 00000000 00000830 00002398 - 00000800 00002398 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0x12340 PAD=4096: watch: a2 word-14 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-14 holds other things
+BOTH returning 0x12340 PAD=4096: watch: at-sp words 001007c0 00000000 00000002 00018630 00000004 00000830 0000a390 00000830 00000840 00001330 00000090 00001c00 00002398 00004870 00101900 00000002
+BOTH returning 0x12340 PAD=4096: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 PAD=4096: watch: interrupt-mask 00030805
+BOTH returning 0x12340 PAD=4096: watch: interrupt-control 00000000
+BOTH returning 0x12340 PAD=4096: watch: dma-control 0777f777
+BOTH returning 0x12340 PAD=4096: watch: dma-interrupts 00000000
+BOTH returning 0x12340 PAD=4096: watch: dma-control-2 07bb7777
+BOTH returning 0x12340 PAD=4096: watch: dma-interrupts-2 00000000
+BOTH returning 0x12340 PAD=4096: watch: link-ee-flag 00010000
+BOTH returning 0x12340 PAD=4096: watch: link-iop-flag 00000000
+BOTH returning 0x12340 PAD=4096: watch: link-ee-word 00000000
+BOTH returning 0x12340 PAD=4096: watch: link-iop-word 00019600
+BOTH returning 0x12340 PAD=4096: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0x12340 PAD=4096: watch: first-page-in-use 1001110011111111
+BOTH returning 0x12340 PAD=4096: watch: returns 00012340
+BOTH returning 0x12340 PAD=4096: watch: started at 00012370 status 00000401
+BOTH returning 0x12340 PAD=4096: watch: v0 00012370
+BOTH returning 0x12340 PAD=4096: watch: v1 00013ed8
+BOTH returning 0x12340 PAD=4096: watch: a0 00101900
+BOTH returning 0x12340 PAD=4096: watch: a1 00012340
+BOTH returning 0x12340 PAD=4096: watch: a2 00013ed8
+BOTH returning 0x12340 PAD=4096: watch: a3 00000001
+BOTH returning 0x12340 PAD=4096: watch: t0 00000401
+BOTH returning 0x12340 PAD=4096: watch: t1 00000c04
+BOTH returning 0x12340 PAD=4096: watch: t2 00001000
+BOTH returning 0x12340 PAD=4096: watch: t3 00000f80
+BOTH returning 0x12340 PAD=4096: watch: t4 00010000
+BOTH returning 0x12340 PAD=4096: watch: t5 00000000
+BOTH returning 0x12340 PAD=4096: watch: t6 00000000
+BOTH returning 0x12340 PAD=4096: watch: t7 00000001
+BOTH returning 0x12340 PAD=4096: watch: s0 00101920
+BOTH returning 0x12340 PAD=4096: watch: s1 00012340
+BOTH returning 0x12340 PAD=4096: watch: s2 00101900
+BOTH returning 0x12340 PAD=4096: watch: s3 00200000
+BOTH returning 0x12340 PAD=4096: watch: s4 fffffff0
+BOTH returning 0x12340 PAD=4096: watch: s5 00000003
+BOTH returning 0x12340 PAD=4096: watch: s6 00004c90
+BOTH returning 0x12340 PAD=4096: watch: s7 001ffca8
+BOTH returning 0x12340 PAD=4096: watch: t8 00101860
+BOTH returning 0x12340 PAD=4096: watch: t9 00000009
+BOTH returning 0x12340 PAD=4096: watch: k0 001013d4
+BOTH returning 0x12340 PAD=4096: watch: k1 00030805
+BOTH returning 0x12340 PAD=4096: watch: gp 00109880
+BOTH returning 0x12340 PAD=4096: watch: sp 001ffc20
+BOTH returning 0x12340 PAD=4096: watch: fp 001ffcf8
+BOTH returning 0x12340 PAD=4096: watch: ra 00100b24
+BOTH returning 0x12340 PAD=4096: watch: at-a0 words 00000002 00000003 00000000 00000830 00101d00 00004990 0000001d 00101920 00101d90 00104190 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0x12340 PAD=4096: watch: a0 word-03 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-03 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a0 word-04 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-04 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 PAD=4096: watch: a0 word-05 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-05 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a0 word-07 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-07 words 00101d90 00104190 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0x12340 PAD=4096: watch: a0 word-08 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-08 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0x12340 PAD=4096: watch: a0 word-09 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-09 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0x12340 PAD=4096: watch: a0 word-10 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-10 is the ROM's
+BOTH returning 0x12340 PAD=4096: watch: a0 word-11 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-11 is the ROM's
+BOTH returning 0x12340 PAD=4096: watch: a0 word-12 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-12 is the ROM's
+BOTH returning 0x12340 PAD=4096: watch: a0 word-13 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-13 is the ROM's
+BOTH returning 0x12340 PAD=4096: watch: a0 word-14 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-14 is the ROM's
+BOTH returning 0x12340 PAD=4096: watch: a0 word-15 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-15 is the ROM's
+BOTH returning 0x12340 PAD=4096: watch: at-a1 words 00000000 00012eac 00000101 - 00012370 0001bed0 00012370 00000840 00001330 00000090 - - - - - -
+BOTH returning 0x12340 PAD=4096: watch: a1 word-05 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-05 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a1 word-07 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-07 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a1 word-08 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-08 words 00003774 00003073 00003173 00003273 00003373 00003473 00003573 00003673
+BOTH returning 0x12340 PAD=4096: watch: at-a2 words 00012eac 00000101 00000000 00000000 00012370 00013ed8 00101900 00012340 00013ed8 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0x12340 PAD=4096: watch: a2 word-06 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-06 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a2 word-11 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-11 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a2 word-12 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-12 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a2 word-13 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-13 holds other things
+BOTH returning 0x12340 PAD=4096: watch: a2 word-14 points
+BOTH returning 0x12340 PAD=4096: watch: at-word-14 holds other things
+BOTH returning 0x12340 PAD=4096: watch: the-list memory-file memory-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file 00000000
+BOTH returning 0x12340 PAD=4096: watch: at-sp words 001007c0 00000000 00000002 00018630 00000004 00000830 0000a390 00000830 00000840 00001330 00000090 00001c00 00002398 00004870 00000004 00012370
+BOTH returning 0x12340 PAD=4096: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 PAD=4096: watch: interrupt-mask 00030805
+BOTH returning 0x12340 PAD=4096: watch: interrupt-control 00000000
+BOTH returning 0x12340 PAD=4096: watch: dma-control 0777f777
+BOTH returning 0x12340 PAD=4096: watch: dma-interrupts 00000000
+BOTH returning 0x12340 PAD=4096: watch: dma-control-2 07bb7777
+BOTH returning 0x12340 PAD=4096: watch: dma-interrupts-2 00000000
+BOTH returning 0x12340 PAD=4096: watch: link-ee-flag 00010000
+BOTH returning 0x12340 PAD=4096: watch: link-iop-flag 00000000
+BOTH returning 0x12340 PAD=4096: watch: link-ee-word 00000000
+BOTH returning 0x12340 PAD=4096: watch: link-iop-word 00019600
+BOTH returning 0x12340 PAD=4096: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0x12340 PAD=4096: watch: first-page-in-use 1001110011111111
+BOTH returning 0x12340 PAD=4096: watch: returns 00012340
+BOTH returning 0x12340 PAD=4096: watch: the IOP isn't back
+BOTH returning 0x12340 CLEARED=4096: watch: asks for BOTH
+BOTH returning 0x12340 CLEARED=4096: watch: started at 00000830 status 00000401
+BOTH returning 0x12340 CLEARED=4096: watch: v0 00000830
+BOTH returning 0x12340 CLEARED=4096: watch: v1 00001398
+BOTH returning 0x12340 CLEARED=4096: watch: a0 00200000
+BOTH returning 0x12340 CLEARED=4096: watch: a1 00000800
+BOTH returning 0x12340 CLEARED=4096: watch: a2 00001398
+BOTH returning 0x12340 CLEARED=4096: watch: a3 00000001
+BOTH returning 0x12340 CLEARED=4096: watch: t0 00000401
+BOTH returning 0x12340 CLEARED=4096: watch: t1 00000c04
+BOTH returning 0x12340 CLEARED=4096: watch: t2 00001000
+BOTH returning 0x12340 CLEARED=4096: watch: t3 00000f80
+BOTH returning 0x12340 CLEARED=4096: watch: t4 00010000
+BOTH returning 0x12340 CLEARED=4096: watch: t5 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: t6 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: t7 00000001
+BOTH returning 0x12340 CLEARED=4096: watch: s0 00101920
+BOTH returning 0x12340 CLEARED=4096: watch: s1 00000800
+BOTH returning 0x12340 CLEARED=4096: watch: s2 00101900
+BOTH returning 0x12340 CLEARED=4096: watch: s3 00200000
+BOTH returning 0x12340 CLEARED=4096: watch: s4 fffffff0
+BOTH returning 0x12340 CLEARED=4096: watch: s5 00000003
+BOTH returning 0x12340 CLEARED=4096: watch: s6 00002c90
+BOTH returning 0x12340 CLEARED=4096: watch: s7 001ffca8
+BOTH returning 0x12340 CLEARED=4096: watch: t8 00101860
+BOTH returning 0x12340 CLEARED=4096: watch: t9 00000009
+BOTH returning 0x12340 CLEARED=4096: watch: k0 001013d8
+BOTH returning 0x12340 CLEARED=4096: watch: k1 00030805
+BOTH returning 0x12340 CLEARED=4096: watch: gp 00109880
+BOTH returning 0x12340 CLEARED=4096: watch: sp 001ffc20
+BOTH returning 0x12340 CLEARED=4096: watch: fp 001ffcf8
+BOTH returning 0x12340 CLEARED=4096: watch: ra 00100aa0
+BOTH returning 0x12340 CLEARED=4096: watch: at-a1 words 00000000 0000136c 00000101 00000000 00000830 00009390 00000830 00000840 00000330 00001090 00000000 00000000 - - - -
+BOTH returning 0x12340 CLEARED=4096: watch: a1 word-05 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-05 words 00000000 - - - - - - 00031600
+BOTH returning 0x12340 CLEARED=4096: watch: a1 word-08 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: at-a2 words 0000136c 00000101 00000000 00000000 00000830 00001398 - 00000800 00001398 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: a2 word-14 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-14 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: at-sp words 001007c0 00000000 00000006 00018630 00000004 00000830 00009390 00000830 00000840 00000330 00001090 00001c00 00001398 00002870 00101900 00000002
+BOTH returning 0x12340 CLEARED=4096: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: interrupt-mask 00030805
+BOTH returning 0x12340 CLEARED=4096: watch: interrupt-control 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: dma-control 0777f777
+BOTH returning 0x12340 CLEARED=4096: watch: dma-interrupts 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: dma-control-2 07bb7777
+BOTH returning 0x12340 CLEARED=4096: watch: dma-interrupts-2 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: link-ee-flag 00010000
+BOTH returning 0x12340 CLEARED=4096: watch: link-iop-flag 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: link-ee-word 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: link-iop-word 00019600
+BOTH returning 0x12340 CLEARED=4096: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0x12340 CLEARED=4096: watch: first-page-in-use 1001110011111111
+BOTH returning 0x12340 CLEARED=4096: watch: returns 00012340
+BOTH returning 0x12340 CLEARED=4096: watch: started at 00012370 status 00000401
+BOTH returning 0x12340 CLEARED=4096: watch: v0 00012370
+BOTH returning 0x12340 CLEARED=4096: watch: v1 00012ed8
+BOTH returning 0x12340 CLEARED=4096: watch: a0 00101900
+BOTH returning 0x12340 CLEARED=4096: watch: a1 00012340
+BOTH returning 0x12340 CLEARED=4096: watch: a2 00012ed8
+BOTH returning 0x12340 CLEARED=4096: watch: a3 00000001
+BOTH returning 0x12340 CLEARED=4096: watch: t0 00000401
+BOTH returning 0x12340 CLEARED=4096: watch: t1 00000c04
+BOTH returning 0x12340 CLEARED=4096: watch: t2 00001000
+BOTH returning 0x12340 CLEARED=4096: watch: t3 00000f80
+BOTH returning 0x12340 CLEARED=4096: watch: t4 00010000
+BOTH returning 0x12340 CLEARED=4096: watch: t5 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: t6 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: t7 00000001
+BOTH returning 0x12340 CLEARED=4096: watch: s0 00101920
+BOTH returning 0x12340 CLEARED=4096: watch: s1 00012340
+BOTH returning 0x12340 CLEARED=4096: watch: s2 00101900
+BOTH returning 0x12340 CLEARED=4096: watch: s3 00200000
+BOTH returning 0x12340 CLEARED=4096: watch: s4 fffffff0
+BOTH returning 0x12340 CLEARED=4096: watch: s5 00000003
+BOTH returning 0x12340 CLEARED=4096: watch: s6 00002c90
+BOTH returning 0x12340 CLEARED=4096: watch: s7 001ffca8
+BOTH returning 0x12340 CLEARED=4096: watch: t8 00101860
+BOTH returning 0x12340 CLEARED=4096: watch: t9 00000009
+BOTH returning 0x12340 CLEARED=4096: watch: k0 001013d8
+BOTH returning 0x12340 CLEARED=4096: watch: k1 00030805
+BOTH returning 0x12340 CLEARED=4096: watch: gp 00109880
+BOTH returning 0x12340 CLEARED=4096: watch: sp 001ffc20
+BOTH returning 0x12340 CLEARED=4096: watch: fp 001ffcf8
+BOTH returning 0x12340 CLEARED=4096: watch: ra 00100b24
+BOTH returning 0x12340 CLEARED=4096: watch: at-a0 words 00000002 00000003 00000000 00000830 00101d00 00002990 0000001d 00101920 00101d90 00103190 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-03 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-03 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-04 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-04 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-05 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-05 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-07 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-07 words 00101d90 00103190 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-08 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-08 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-09 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-09 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-10 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-10 is the ROM's
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-11 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-11 is the ROM's
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-12 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-12 is the ROM's
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-13 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-13 is the ROM's
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-14 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-14 is the ROM's
+BOTH returning 0x12340 CLEARED=4096: watch: a0 word-15 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-15 is the ROM's
+BOTH returning 0x12340 CLEARED=4096: watch: at-a1 words 00000000 00012eac 00000101 - 00012370 0001aed0 00012370 00000840 00000330 00001090 - - - - - -
+BOTH returning 0x12340 CLEARED=4096: watch: a1 word-05 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-05 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a1 word-07 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-07 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a1 word-08 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: a1 word-09 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-09 words 0000128c - 0000129c - 000012b0 - 000012c0 -
+BOTH returning 0x12340 CLEARED=4096: watch: at-a2 words 00012eac 00000101 00000000 00000000 00012370 00012ed8 00101900 00012340 00012ed8 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: a2 word-06 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-06 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a2 word-11 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-11 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a2 word-12 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-12 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a2 word-13 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-13 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: a2 word-14 points
+BOTH returning 0x12340 CLEARED=4096: watch: at-word-14 holds other things
+BOTH returning 0x12340 CLEARED=4096: watch: the-list memory-file memory-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: at-sp words 001007c0 00000000 00000006 00018630 00000004 00000830 00009390 00000830 00000840 00000330 00001090 00001c00 00001398 00002870 00000004 00012370
+BOTH returning 0x12340 CLEARED=4096: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: interrupt-mask 00030805
+BOTH returning 0x12340 CLEARED=4096: watch: interrupt-control 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: dma-control 0777f777
+BOTH returning 0x12340 CLEARED=4096: watch: dma-interrupts 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: dma-control-2 07bb7777
+BOTH returning 0x12340 CLEARED=4096: watch: dma-interrupts-2 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: link-ee-flag 00010000
+BOTH returning 0x12340 CLEARED=4096: watch: link-iop-flag 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: link-ee-word 00000000
+BOTH returning 0x12340 CLEARED=4096: watch: link-iop-word 00019600
+BOTH returning 0x12340 CLEARED=4096: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0x12340 CLEARED=4096: watch: first-page-in-use 1001110011111111
+BOTH returning 0x12340 CLEARED=4096: watch: returns 00012340
+BOTH returning 0x12340 CLEARED=4096: watch: the IOP isn't back
 THREADMAN returning 0: watch: asks for THREADMAN
 THREADMAN returning 0: watch: in THREADMAN's place
 THREADMAN returning 0: watch: status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000
-THREADMAN returning 0: watch: invoked with 00000001 00000002 00000003 status 00000000 in-interrupt 00000000
+THREADMAN returning 0: watch: invoked with 00000001 00000002 00000003 status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000034
 THREADMAN returning 0: watch: invoke-in-kernel-mode answered 00001234 status after 00000000
 THREADMAN returning 0: watch: register-handler 00000000 enable 00000000 interrupts-on 00000000
 THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
@@ -501,22 +793,26 @@ THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the
 THREADMAN returning 0: watch: waited with neither function given: the wait answered 00000000 should-switch asked 00000000
 THREADMAN returning 0: watch: both functions given
 THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
-THREADMAN returning 0: watch: should-switch asked with 001ffd00 00000404 in-interrupt 00000001 status 00000000 answers 0
+THREADMAN returning 0: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
 THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
-THREADMAN returning 0: watch: should-switch asked with 001ffd00 00000404 in-interrupt 00000001 status 00000000 answers 0
+THREADMAN returning 0: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
 THREADMAN returning 0: watch: waited answering not to switch: the wait answered 00000000 should-switch asked 00000002
+THREADMAN returning 0: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
 THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
-THREADMAN returning 0: watch: should-switch asked with 001ffd18 00000404 in-interrupt 00000001 status 00000000 answers 1
-THREADMAN returning 0: watch: new-context asked with 001ffd18 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
+THREADMAN returning 0: watch: should-switch asked with 001ffd08 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 1
+THREADMAN returning 0: watch: new-context asked with 001ffd08 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
 THREADMAN returning 0: watch: kept-word-00 fffffffe
 THREADMAN returning 0: watch: kept-word-01 00010000
 THREADMAN returning 0: watch: kept-word-02 00000000
 THREADMAN returning 0: watch: kept-word-03 mark 00000003
-THREADMAN returning 0: watch: kept-word-04 0000b80c
-THREADMAN returning 0: watch: kept-word-05 00000002
+THREADMAN returning 0: watch: kept-word-04 0000bb74
+THREADMAN returning 0: watch: kept-word-05 00000000
 THREADMAN returning 0: watch: kept-word-06 bf800000
-THREADMAN returning 0: watch: kept-word-07 0000b400
-THREADMAN returning 0: watch: kept-word-08 0000b820
+THREADMAN returning 0: watch: kept-word-07 0000b650
+THREADMAN returning 0: watch: kept-word-08 0000bb80
 THREADMAN returning 0: watch: kept-word-09 mark 00000009
 THREADMAN returning 0: watch: kept-word-10 00001000
 THREADMAN returning 0: watch: kept-word-11 00000f80
@@ -535,30 +831,30 @@ THREADMAN returning 0: watch: kept-word-23 mark 00000017
 THREADMAN returning 0: watch: kept-word-24 00003270
 THREADMAN returning 0: watch: kept-word-25 00000009
 THREADMAN returning 0: watch: kept-word-26 00000000
-THREADMAN returning 0: watch: kept-word-27 00000001
-THREADMAN returning 0: watch: kept-word-28 000136f0
-THREADMAN returning 0: watch: kept-word-29 001ffdb0
+THREADMAN returning 0: watch: kept-word-27 0000b5d8
+THREADMAN returning 0: watch: kept-word-28 00013a50
+THREADMAN returning 0: watch: kept-word-29 001ffda0
 THREADMAN returning 0: watch: kept-word-30 001fff40
-THREADMAN returning 0: watch: kept-word-31 0000b264
+THREADMAN returning 0: watch: kept-word-31 0000b404
 THREADMAN returning 0: watch: kept-word-32 00000000
 THREADMAN returning 0: watch: kept-word-33 00000001
 THREADMAN returning 0: watch: kept-word-34 00000404
 THREADMAN returning 0: watch: kept-word-35 where it waited
 THREADMAN returning 0: watch: kept-word-36 00000001
-THREADMAN returning 0: watch: kept-word-37 0000b22c
-THREADMAN returning 0: watch: kept-word-38 0000b65c
-THREADMAN returning 0: watch: kept-word-39 00000b50
-THREADMAN returning 0: watch: kept-word-40 001ffef8
-THREADMAN returning 0: watch: kept-word-41 00000000
-THREADMAN returning 0: watch: kept-word-42 001ffde0
-THREADMAN returning 0: watch: kept-word-43 001ffef8
-THREADMAN returning 0: watch: kept-word-44 00000000
-THREADMAN returning 0: watch: kept-word-45 00001a8c
-THREADMAN returning 0: watch: kept-word-46 11111111
-THREADMAN returning 0: watch: kept-word-47 11111111
+THREADMAN returning 0: watch: kept-word-37 0000b4b4
+THREADMAN returning 0: watch: kept-word-38 0000b990
+THREADMAN returning 0: watch: kept-word-39 00000001
+THREADMAN returning 0: watch: kept-word-40 fffffff0
+THREADMAN returning 0: watch: kept-word-41 00000003
+THREADMAN returning 0: watch: kept-word-42 0000ad8c
+THREADMAN returning 0: watch: kept-word-43 0000b9a8
+THREADMAN returning 0: watch: kept-word-44 0000b768
+THREADMAN returning 0: watch: kept-word-45 0000b9d4
+THREADMAN returning 0: watch: kept-word-46 001ffde0
+THREADMAN returning 0: watch: kept-word-47 001ffef8
 THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
-THREADMAN returning 0: watch: should-switch asked with 001ffd18 00000404 in-interrupt 00000001 status 00000000 answers 1
-THREADMAN returning 0: watch: new-context asked with 001ffd18 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
+THREADMAN returning 0: watch: should-switch asked with 001ffd08 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 1
+THREADMAN returning 0: watch: new-context asked with 001ffd08 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
 THREADMAN returning 0: watch: new-context answers a copy with words changed 00000002
 THREADMAN returning 0: watch: waited answering to switch: the wait answered 7e5700aa new-context asked 00000002
 THREADMAN returning 0: watch: finished

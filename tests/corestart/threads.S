@@ -56,6 +56,24 @@ elsewhere:                      # Resumed here, the wait answers what $s0 then h
     move    $v0, $s0
     .end    wait_marked
 
+# invoke_marked(a function): CpuInvokeInKmode of it with 1, 2 and 3, with a mark in $s0.
+    .globl  invoke_marked
+    .ent    invoke_marked
+invoke_marked:
+    addiu   $sp, $sp, -32
+    sw      $ra, 24($sp)
+    sw      $s0, 20($sp)
+    li      $s0, 0x7E5700B0
+    li      $a1, 1
+    li      $a2, 2
+    jal     CpuInvokeInKmode
+    li      $a3, 3
+    lw      $ra, 24($sp)
+    lw      $s0, 20($sp)
+    jr      $ra
+    addiu   $sp, $sp, 32
+    .end    invoke_marked
+
     .bss
     .align  4
 wait_kept:

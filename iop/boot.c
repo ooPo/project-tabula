@@ -298,6 +298,20 @@ void restart_with(const char* text) {
             stop("a restart's image that ended early");
         }
         *NOTE = (struct Note){NOTED, at, (u32)size};
+        // An image with its own SYSMEM and LOADCORE takes the core's place altogether: the
+        // starter starts those two, and they the rest (starter/starter.c)
+        image = (const u8*)at;
+        image_size = (u32)size;
+        u32 file_size, sysmem = 0, loadcore = 0;
+        if (in_image("SYSMEM", &file_size, &sysmem) && in_image("LOADCORE", &file_size, &loadcore) &&
+            sysmem >= pieces[0].version && loadcore >= pieces[1].version) {
+            extern const u8 starter_program[], starter_program_end[];
+            interrupts_off();
+            NOTE->magic = 0;
+            say("tabula: the image has its own SYSMEM and LOADCORE: the starter starts them\n");
+            copy((void*)0x80100000, starter_program, (u32)(starter_program_end - starter_program));
+            ((void (*)(u32, u32))0x00100000)(at, (u32)size);
+        }
     }
     restart();
 }
