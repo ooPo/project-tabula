@@ -21,10 +21,11 @@ one program, the one packed into the image.
    and starts it as thread 1, in user mode. Thread 0 is the kernel's own, which runs when
    nothing else can.
 
-ExecPS2 starts another program that's already in memory ([exec.md](exec.md)). There's no
-LoadExecPS2 yet, no IOP, and so no files: a probe built for it prints
-by the EE's serial port (`build/probes/serial`), and leaves out PS2SDK's file and clock
-set-up, which would wait for ever on an IOP that never answers.
+ExecPS2 starts another program that's already in memory ([exec.md](exec.md)), and
+LoadExecPS2 one from a file, through the image's `EELOAD` and the IOP
+([loadexec.md](loadexec.md)). `make test`'s probes are built to print by the EE's serial
+port (`build/probes/serial`), and leave out PS2SDK's file and clock set-up, so that they ask
+the kernel alone; `make whole` runs them as they're built for a console.
 
 ## The way in and out
 
@@ -109,6 +110,6 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 - **An interrupt's way in and out is the long one still:** [speed.md](speed.md) has what the
   kernel's calls take against Sony's, and what was done about it.
 
-LoadExecPS2, the SIF calls, SetGsCrt and the rest of the display's calls,
+SetGsCrt and the rest of the display's calls,
 RotateThreadReadyQueue and ReleaseWaitThread, the TLB's calls, and everything a
 console needs that an emulator doesn't: the caches, the memory controller, and the IOP.

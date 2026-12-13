@@ -45,6 +45,9 @@ IPU, the FPU and the scratchpad, "without memory clear".
 **Removing the old handler afterwards, by its old number, never came back** under BIOS
 1.60. The probe doesn't do it.
 
+LoadExecPS2, which starts a program from a file, is [loadexec.md](loadexec.md)'s. It does
+clear memory, and restarts the IOP.
+
 ## What Tabula does
 
 All of the above but the hardware's initializing, in `ee/thread.c`, with BIOS 1.10's Status:
@@ -64,4 +67,3 @@ in the emulator, so that's what Tabula's returns.
 - What each of the hardware's initializings leaves, register by register.
 - What becomes of functions given with SetSyscall.
 - More arguments or longer ones than the kernel keeps, and how many that is.
-- LoadExecPS2, which reads the program from a file and so waits for the IOP.

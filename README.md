@@ -19,7 +19,7 @@ console and written down, and then a BIOS that does what the pages say.
 **The EE's kernel runs its first programs.** The image builds, in the format Sony's ROMs
 use, and Project Emotion's emulator boots it with nothing of Sony's: the reset loads the
 EE's kernel, and the kernel loads the image's `OSDSYS` and runs it in user
-mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2 and the calls of the link to the IOP. Seventeen probes that
+mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2, LoadExecPS2 and the calls of the link to the IOP. Seventeen probes that
 a console's kernel answered get the same answers from Tabula's.
 The IOP has a first core of Tabula's own, which a program's start and its printing go
 through: eighteen probes run as they're built for a console (`make whole`), one of them reading
@@ -27,7 +27,8 @@ the ROM's files. It loads a module, gives it threads, and has the few libraries 
 ([docs/iop/modules.md](docs/iop/modules.md), [docs/iop/threads.md](docs/iop/threads.md),
 [docs/iop/sifcmd.md](docs/iop/sifcmd.md)), and two drivers of its own, for the port the pads are on
 ([docs/iop/sio2man.md](docs/iop/sio2man.md)) and for reading a disc ([docs/iop/cdvdman.md](docs/iop/cdvdman.md)); and it says what's on a memory card
-([docs/iop/card.md](docs/iop/card.md)).
+([docs/iop/card.md](docs/iop/card.md)). A program starts another from a file, with the IOP
+started again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)).
 It has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
@@ -40,6 +41,7 @@ It has run on no console.
   [semaphores](docs/ee-kernel/semaphores.md), [threads](docs/ee-kernel/threads.md),
   [interrupt and DMA handlers](docs/ee-kernel/interrupts.md),
   [SetSyscall](docs/ee-kernel/setsyscall.md), [ExecPS2](docs/ee-kernel/exec.md),
+  [LoadExecPS2](docs/ee-kernel/loadexec.md),
   [alarms](docs/ee-kernel/alarms.md), [the display's calls](docs/ee-kernel/display.md),
   [the SIF calls](docs/ee-kernel/sif.md),
   [what it leaves the hardware as](docs/ee-kernel/hardware.md),
@@ -67,6 +69,7 @@ answers are the console's (`scripts/probe <name> --tabula` for one).
 |---|---|
 | `rom/` | The reset: the first instructions either processor runs, and the loading of the kernel |
 | `ee/` | The EE's kernel ([docs/ee-kernel/kernel.md](docs/ee-kernel/kernel.md)) |
+| `eeload/` | EELOAD, the program the kernel runs to start another from a file ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)) |
 | `probes/` | Programs that ask a kernel what its calls do: the specification (`make probes`) |
 | `tests/results/` | What a console's kernel answered each probe: the record |
 | `tools/` | `mkrom`, which packs a ROM image and lists one |

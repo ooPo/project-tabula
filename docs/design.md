@@ -185,11 +185,14 @@ written is a question of its own.
 vector, both on a console, and the IOP's restart, seen in the emulator and not yet watched
 on a console. Milestone 0 is done but for that.
 
-**Milestone 1 is under way** (2026-12-07): `make` builds the image, and Project Emotion's
-emulator boots it with no ROM of Sony's to a kernel that runs the program packed into the
-image, and gives seven probes the answers a console's kernel gave them
-([ee-kernel/kernel.md](ee-kernel/kernel.md), `make test`). The image is the emulator's form
-alone so far: its reset takes memory and the caches as fit to use, which an emulator's are.
+**Milestone 1's proof is made** (2026-12-12): Project Emotion's hardware suites give under
+Tabula's image, with no ROM of Sony's, what they give under Sony's BIOS 1.60, 260 of 299 as
+the console and the same ones ([sif-and-iop.md](sif-and-iop.md) has the table and what it
+took). The kernel gives seventeen probes the answers a console's kernel gave them
+([ee-kernel/kernel.md](ee-kernel/kernel.md), `make test`), and the three stages of the IOP's
+side are built, LoadExecPS2 the last. The image is the emulator's form alone: its reset
+takes memory and the caches as fit to use, which an emulator's are. Milestone 2 is next,
+and isn't designed.
 
 The specification has its first pages (2026-12-07):
 [semaphores](ee-kernel/semaphores.md), [threads](ee-kernel/threads.md),

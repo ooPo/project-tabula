@@ -57,6 +57,23 @@ int same_text(const char* a, const char* b) {
     return *a == *b;
 }
 
+// The EE asks for the IOP to start again (a command, sif.c): everything that could interrupt
+// or move memory is stopped, and the core goes to the ROM's reset, which copies it in afresh.
+// So nothing of what was loaded or started is left, and the next module's number is the
+// first's again, as Sony's IOP was watched to leave it (docs/ee-kernel/loadexec.md). What the
+// request says to start with, a list of the ROM's files, isn't read.
+void restart(void) {
+    interrupts_off();
+    I_MASK = 0;
+    REGISTER(0xBF8010B8) = 0; // The drive's channel
+    REGISTER(0xBF801528) = 0; // The link's two
+    REGISTER(0xBF801538) = 0;
+    say("tabula: the IOP starts again\n");
+    ((void (*)(void))0xBFC00000)();
+    for (;;) {
+    }
+}
+
 u32* interrupt(u32 cause, u32* frame) {
     const u32 kind = (cause >> 2) & 31;
     if (kind == 8) { // A thread giving way: it comes back after its system call

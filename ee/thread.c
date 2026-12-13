@@ -335,12 +335,15 @@ static void give_arguments(struct Arguments* to) {
 // count of its arguments, the arguments). The thread that asks goes on as the new program's
 // first, its registers as they were but for where it runs and its gp; every other thread,
 // every semaphore and every handler goes. docs/ee-kernel/exec.md has what was seen of Sony's.
-static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
-    const u32* given = (const u32*)(u32)arguments;
+// Keeps a program's arguments, with the one that comes before them when there is one.
+static void keep_arguments(const char* first, u32 count, const u32* given) {
     u32 at = 0;
     argument_count = 0;
-    for (u32 i = 0; i < (u32)count && i < ARGUMENTS && given; ++i) {
-        const char* text = (const char*)given[i];
+    for (u32 i = first ? 0 : 1; i <= count && argument_count < ARGUMENTS; ++i) {
+        if (i > 0 && !given) {
+            break;
+        }
+        const char* text = i == 0 ? first : (const char*)given[i - 1];
         u32 length = 0;
         while (text[length] != 0) {
             ++length;
@@ -353,7 +356,10 @@ static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
         }
         ++argument_count;
     }
+}
 
+// The asking thread goes on alone, as a program's first, at `entry`.
+static void start_over(u32 entry, u32 gp) {
     free_first = free_count = 0;
     live[0] = 0;
     live[1] = (u8)current;
@@ -378,6 +384,40 @@ static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
     thread->context.status = STATUS_THREAD; // BIOS 1.10's; 1.60 starts it with EIE clear
     root = SHARED_THREAD_RETURN;
     heap_end = 0;
+}
+
+static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
+    keep_arguments(0, (u32)count, (const u32*)(u32)arguments);
+    start_over((u32)entry, (u32)gp);
+    return (s64)calling->gpr[2].lo;
+}
+
+// Starts a program from a file in place of the one that asks: LoadExecPS2(the file's name, the
+// count of its arguments, the arguments). The new program's first argument is the name, and
+// the ones given follow. Everything of the old program goes, its memory too, and the asking
+// thread goes on in EELOAD, the ROM's program that has the IOP restarted and the file loaded
+// (eeload/eeload.c), with the arguments in the page under it.
+// docs/ee-kernel/loadexec.md has what was seen of Sony's.
+enum { LOADER_ARGUMENTS = 0x0009F000, SCRATCHPAD = 0x70000000, SCRATCHPAD_SIZE = 0x4000 };
+
+static s64 load_exec(u64 name, u64 count, u64 arguments) {
+    keep_arguments((const char*)(u32)name, (u32)count, (const u32*)(u32)arguments);
+    for (u64* at = (u64*)(0x80000000 | USER_MEMORY); at < (u64*)(0x80000000 | MEMORY_SIZE); ++at) {
+        *at = 0;
+    }
+    for (u64* at = (u64*)SCRATCHPAD; at < (u64*)(SCRATCHPAD + SCRATCHPAD_SIZE); ++at) {
+        *at = 0;
+    }
+    set_shared(); // What the kernel keeps in programs' memory was cleared with it
+    const u32 entry = load_from_rom("EELOAD");
+    if (!entry) {
+        stop("the ROM has no EELOAD to load a program with");
+    }
+    give_arguments((struct Arguments*)LOADER_ARGUMENTS);
+    start_over(entry, 0);
+    reset_sif();
+    threads[current].context.gpr[4].lo = LOADER_ARGUMENTS;
+    threads[current].context.gpr[4].hi = 0;
     return (s64)calling->gpr[2].lo;
 }
 
@@ -409,6 +449,7 @@ static s64 end_of_heap(void) {
 }
 
 void set_thread_calls(void) {
+    system_calls[0x06] = CALL(load_exec);
     system_calls[0x07] = CALL(exec);
     system_calls[0x20] = CALL(create_thread);
     system_calls[0x21] = CALL(delete_thread);
@@ -455,4 +496,6 @@ void set_threads(u32 entry) {
     live_count = 2;
     current = 1;
     current_context = &first->context;
+    // The first program is the ROM's, and is told so, as Sony's kernels were watched to tell it
+    keep_arguments("rom0:OSDSYS", 0, 0);
 }

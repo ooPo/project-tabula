@@ -289,6 +289,83 @@ struct Load {
 static u32 load_buffer[(sizeof(struct Load) + 3) / 4];
 static s32 load_answer[2];
 
+// --- Call 1 of the same service puts a program for the EE in the EE's memory: it's given
+// eight bytes it answers in, the file's name in 252 bytes and which of its parts in 252 more,
+// "all" from every asker seen, and answers where the program starts and its gp, with 0 for a
+// start when it couldn't (PS2SDK's loadfile-common.h). The file is an ELF's: each part that's
+// to be loaded is read a piece at a time and sent where it says it goes, and what it wants
+// cleared after is sent as nothing. A part goes by whole quadwords, so one has to start on a
+// sixteenth byte, and up to fifteen bytes after its end are cleared with it.
+
+enum { PIECE = 2048, EE_FIRST = 0x00080000, EE_END = 0x02000000 };
+static u8 piece[PIECE] __attribute__((aligned(16)));
+
+static u32 word_in(const u8* at) {
+    return (u32)at[0] | (u32)at[1] << 8 | (u32)at[2] << 16 | (u32)at[3] << 24;
+}
+
+static u32 load_program(const char* name) {
+    u8 header[52], part[32];
+    const s32 file = ioman_open(name, 1);
+    if (file < 0) {
+        return 0;
+    }
+    u32 entry = 0;
+    if (ioman_read(file, header, sizeof header) == (s32)sizeof header
+        && word_in(header) == 0x464C457F) {
+        entry = word_in(header + 0x18);
+        const u32 parts = word_in(header + 0x1C), part_size = header[0x2A] | (u32)header[0x2B] << 8;
+        const u32 count = header[0x2C] | (u32)header[0x2D] << 8;
+        for (u32 i = 0; i < count && entry; ++i) {
+            ioman_lseek(file, (s32)(parts + i * part_size), 0);
+            if (ioman_read(file, part, sizeof part) != (s32)sizeof part) {
+                entry = 0;
+                break;
+            }
+            if (word_in(part) != 1) { // Only the parts that are loaded
+                continue;
+            }
+            const u32 offset = word_in(part + 4), address = word_in(part + 8);
+            const u32 in_file = word_in(part + 16), in_memory = word_in(part + 20);
+            if ((address & 15) || address < EE_FIRST || in_memory > EE_END - address
+                || in_file > in_memory) {
+                entry = 0;
+                break;
+            }
+            ioman_lseek(file, (s32)offset, 0);
+            u32 done = 0;
+            while (done < in_file) {
+                const u32 now = in_file - done < PIECE ? in_file - done : PIECE;
+                if (ioman_read(file, piece, (s32)now) != (s32)now) {
+                    entry = 0;
+                    break;
+                }
+                for (u32 at = now; at & 15; ++at) {
+                    piece[at] = 0;
+                }
+                send_to_ee(piece, address + done, now);
+                done += now;
+            }
+            done = (done + 15) & ~15u;
+            for (u32 at = 0; at < PIECE; ++at) {
+                piece[at] = 0;
+            }
+            while (entry && done < in_memory) {
+                const u32 now = in_memory - done < PIECE ? in_memory - done : PIECE;
+                send_to_ee(piece, address + done, now);
+                done += now;
+            }
+        }
+    }
+    ioman_close(file);
+    return entry;
+}
+
+struct ProgramAsked {
+    u32 entry, gp;
+    char name[252], part[252];
+};
+
 static void* load_service(u32 number, void* buffer, u32 size) {
     const struct Load* load = buffer;
     (void)size;
@@ -296,6 +373,8 @@ static void* load_service(u32 number, void* buffer, u32 size) {
     load_answer[1] = 0;
     if (number == 0) {
         load_answer[0] = load_module(load->name, load->arguments, load->size, &load_answer[1]);
+    } else if (number == 1) {
+        load_answer[0] = (s32)load_program(((const struct ProgramAsked*)buffer)->name);
     } else {
         say("tabula: the loading service was asked for a call not written, ");
         say_hex(number);

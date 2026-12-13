@@ -98,7 +98,7 @@ static void set_tlb(void) {
 // --- What user mode reaches of the kernel's (kernel.h): a handler's way back, system call -5,
 // and a thread's function's, which ends the thread as ExitThread does.
 
-static void set_shared(void) {
+void set_shared(void) {
     static const u32 code[8] = {
         0x2403FFFB, 0x0000000C, 0, 0, // addiu $v1, $zero, -5; syscall
         0x24030023, 0x0000000C, 0, 0, // addiu $v1, $zero, 0x23; syscall
@@ -169,7 +169,7 @@ static u32 word_at(const u8* at) {
 
 static u32 load_program(const u8* file, u32 size) {
     if (size < 52 || word_at(file) != 0x464C457F) {
-        stop("OSDSYS isn't an ELF file");
+        stop("a program of the ROM's isn't an ELF file");
     }
     const u32 headers = word_at(file + 0x1C);
     const u32 header_size = file[0x2A] | (u32)file[0x2B] << 8;
@@ -181,8 +181,8 @@ static u32 load_program(const u8* file, u32 size) {
         }
         const u32 offset = word_at(header + 4), address = word_at(header + 8);
         const u32 in_file = word_at(header + 16), in_memory = word_at(header + 20);
-        if (address < 0x00100000 || address + in_memory > MEMORY_SIZE || offset + in_file > size) {
-            stop("OSDSYS has a part that doesn't fit");
+        if (address < USER_MEMORY || address + in_memory > MEMORY_SIZE || offset + in_file > size) {
+            stop("a program of the ROM's has a part that doesn't fit");
         }
         u8* to = (u8*)(0x80000000 | address);
         for (u32 at = 0; at < in_file; ++at) {
@@ -195,6 +195,13 @@ static u32 load_program(const u8* file, u32 size) {
     return word_at(file + 0x18);
 }
 
+// Puts a program of the ROM's in memory. Where it starts, or 0 when the ROM hasn't got it.
+u32 load_from_rom(const char* name) {
+    u32 size = 0;
+    const u8* program = rom_file(name, &size);
+    return program ? load_program(program, size) : 0;
+}
+
 void kernel_main(void) {
     say("tabula: the EE's kernel is up\n");
     set_tlb();
@@ -202,13 +209,12 @@ void kernel_main(void) {
     set_shared();
     set_system_calls();
 
-    u32 size = 0;
-    const u8* program = rom_file("OSDSYS", &size);
-    if (!program) {
+    const u32 entry = load_from_rom("OSDSYS");
+    if (!entry) {
         say("tabula: the ROM has no OSDSYS to run\n");
         for (;;) {
         }
     }
-    set_threads(load_program(program, size));
+    set_threads(entry);
     start_first_thread(&threads[current].context);
 }

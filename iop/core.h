@@ -42,6 +42,7 @@ struct Server {
     struct Server* next;
 };
 
+void restart(void) __attribute__((noreturn)); // main.c: the core goes back to the reset
 void set_sif(void);
 void sif_interrupt(void);
 void start_service(void);                              // The thread for the core's servers

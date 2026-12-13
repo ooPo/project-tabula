@@ -124,6 +124,12 @@ Two things the emulator does today by knowing Sony's ROM:
   OSDSYS starts, which it now reads from the image, so Project Emotion's probes start on
   Tabula's image as they do on Sony's.
 
+- **LoadExecPS2 and the IOP's restart** (2026-12-12), stage 3: a program starts another
+  from `rom0:` or `host:`, through an `EELOAD` of Tabula's own in the image, the core's
+  restart and its call that loads a program ([ee-kernel/loadexec.md](ee-kernel/loadexec.md)).
+  `scripts/loadexec-test` gets the 37 lines Sony's BIOS was watched to give. The three
+  stages are built.
+
 ## The proof, as it stands
 
 Milestone 1's proof is Project Emotion's hardware suites giving the same results with no
@@ -262,7 +268,6 @@ the link's registers to bring the link up, by the emulator's log of device write
   probe, and it may be FILEIO's own thread alone.
 - What the ROM's IOP does at its start that a program can see: the numbers SifGetReg
   returns before anything is asked.
-- LoadExecPS2's own steps, of which only this is known: BIOS 1.10 restarts the IOP first.
 - Deci2Call (0x7C), which every game makes and no retail console can do much with.
 
 ## Decisions, agreed 2026-12-12

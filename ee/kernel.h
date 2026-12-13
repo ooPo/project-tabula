@@ -165,5 +165,10 @@ void set_sema_calls(void);
 void leave_sema(struct Thread* thread); // A waiting thread is taken out of its line
 
 #define MEMORY_SIZE 0x02000000u
+#define USER_MEMORY 0x00080000u // Where what programs may use begins
+
+// --- main.c
+u32 load_from_rom(const char* name);
+void set_shared(void);
 
 #endif

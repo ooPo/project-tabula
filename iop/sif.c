@@ -46,6 +46,7 @@ enum {
     CHANGE_ADDRESS = 0x80000000, // The EE's buffer for commands is elsewhere now
     SET_NUMBER = 0x80000001,
     START = 0x80000002,
+    RESTART = 0x80000003, // The IOP is to start again, as it does at the reset
     CALL_END = 0x80000008,
     BIND = 0x80000009,
     CALL = 0x8000000A,
@@ -233,6 +234,7 @@ static void handle(u32* packet) {
             command(SET_NUMBER, 0, words, 2, 0, 0, 0);
         }
         break;
+    case RESTART: restart(); break;
     case CALL_END:
         if (packet[8] == FETCH) {
             fetched = 1;
