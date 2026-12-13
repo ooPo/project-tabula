@@ -74,7 +74,8 @@ program's library uses, so it doesn't know whose IOP it's talking to.
 The IOP's part is in the core: **the restart** (`iop/main.c`) stops what could interrupt or
 move memory and jumps to the ROM's reset, which copies the core in afresh, so nothing loaded
 or started is left. **Call 1 of the loading service** (`iop/module.c`) reads the ELF file by
-the file calls a module has, `rom0:` or `host:`, and sends each part to the EE's memory 2 KB
+the file calls a module has, `rom0:`, `host:` or `cdrom0:` ([iop/cdrom.md](../iop/cdrom.md)),
+and sends each part to the EE's memory 2 KB
 at a time, and what a part wants cleared as nothing.
 
 The kernel also gives the first program its name, `rom0:OSDSYS`.
@@ -100,7 +101,6 @@ The kernel also gives the first program its name, `rom0:OSDSYS`.
 - A console's own answer. A program on the card can't be started this way on BIOS 1.10, and
   one in the ROM is the browser. What's left to ask is narrow and costs the console's
   button each time, so it waits for a reason.
-- `cdrom0:`, which is every game's case: the drive's file system, for milestone 3.
 - The restart's text, and an image of modules it names.
 - What a second LoadExecPS2 finds of the first's files left open on the IOP.
 - More arguments or longer ones than the kernel keeps: sixteen, in 256 bytes.

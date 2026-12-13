@@ -1,0 +1,4 @@
+boot: arguments 1
+boot: argument-0 cdrom0:\TEST_000.01;1
+boot: thread 1
+boot: read-own-disc 31 Hello from a disc of nobody's.

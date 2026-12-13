@@ -40,13 +40,13 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/core.ld
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
 
-# The program the kernel starts, which has nothing to start yet.
-build/osdsys.elf: osdsys/start.S osdsys/osdsys.ld
+# The program the kernel starts, which starts a disc's program (docs/osdsys.md).
+build/osdsys.elf: osdsys/start.S osdsys/osdsys.c osdsys/osdsys.ld eeload/link.h
 	@mkdir -p build
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S -o $@"
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
 
 # EELOAD, which the kernel runs to start a program from a file (docs/ee-kernel/loadexec.md).
-build/eeload.elf: eeload/start.S eeload/eeload.c eeload/eeload.ld
+build/eeload.elf: eeload/start.S eeload/eeload.c eeload/eeload.ld eeload/link.h
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T eeload/eeload.ld eeload/start.S eeload/eeload.c -o $@"
 
@@ -85,7 +85,7 @@ whole: build/tabula.bin
 	    scripts/module-test calls || exit 1; scripts/module-test threads || exit 1; \
 	    scripts/module-test sifcmd || exit 1; scripts/module-test sio2 || exit 1; \
 	    scripts/module-test cdvd || exit 1; scripts/card-test || exit 1; \
-	    scripts/disc-test || exit 1; \
+	    scripts/disc-test || exit 1; scripts/boot-test || exit 1; \
 	    scripts/loadexec-test || exit 1; echo "whole: passed"
 
 # --- The console's form (docs/console.md): a program that carries the image's files and puts

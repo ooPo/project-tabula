@@ -289,9 +289,9 @@ run under Sony's kernel: built with `MARKS` less 32, it can.
 *Counted, 2026-12-13,* from the ten games' discs and their runs in the emulator
 (`scripts/asked-of-iop`): nine restart the IOP with an image from the disc that holds new
 copies of fifteen or sixteen of the ROM's modules, the module loader, the threads, the file
-layer, the SIF's two layers and the drive's among them, and from 2003's images on the memory
+layer, the SIF's two layers and the drive's among them, and in the later images the memory
 manager too. No image has a boot list: the ROM's is used, each name taken from the image if
-it's there. The tenth, a demo of 2000, replaces four. What a game leaves of the ROM's on the
+it's there. The tenth, with the earliest image, replaces four. What a game leaves of the ROM's on the
 IOP is its lowest modules and the restart itself ([milestone-3.md](milestone-3.md)).
 
 The census counted two modules of that game's own where it has ten: it tells a module by a
@@ -312,3 +312,14 @@ Tabula's does all four ([iop/cdrom.md](iop/cdrom.md)).
 600,000 sectors long so the emulator's drive takes it for a DVD, gave -1 for every name,
 and at its own length, a CD's, gave every file. Not looked into: it's either what the BIOS
 asks of a DVD beyond its length or the emulator's drive, and games on DVDs start there.
+
+## A disc's program started by Sony's BIOS 1.60 can't print through the file service as PS2SDK's library asks
+
+*Watched, 2026-12-13,* in the emulator: a program built with PS2SDK and started from a disc
+by BIOS 1.60, as a game is, wrote twelve bytes to the console through the file service, and
+the first eight came out and 0 was answered; lines printed that way were cut short or lost.
+The same program started in OSDSYS's place prints whole lines. Opens and reads of the disc
+worked both ways. Not looked into: the modules the BIOS starts for a disc's program aren't
+the ones it starts for its own (`rom0:EELOADCNF` names others for two of them), and games
+restart the IOP with their own before they print. `tests/boot/program.c` prints on the EE's
+serial port for that reason.

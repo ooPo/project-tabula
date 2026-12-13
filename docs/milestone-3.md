@@ -3,8 +3,9 @@
 **State, 2026-12-13: proposed, not agreed.** [design.md](design.md) left milestones 3 to 5
 as a sketch to look at again after 2, with the census in hand. This is that look for
 milestone 3: what the ten games of the census bring and ask for, which should be first, the
-steps to it, and the decisions that are Naomi's. One step that every version of the plan
-needs is built already: a disc's files by name ([iop/cdrom.md](iop/cdrom.md)).
+steps to it, and the decisions that are Naomi's. Two steps that every version of the plan
+needs are built already: a disc's files by name ([iop/cdrom.md](iop/cdrom.md)) and a disc's
+program started from the reset ([osdsys.md](osdsys.md)).
 
 Everything here is from Project Emotion's emulator under Sony's BIOS 1.60, counted by its
 `scripts/usage` and read by `scripts/asked-of-iop`, new with this review. Nothing was run on
@@ -23,7 +24,7 @@ place of the ROM's:
 | disgaea | `IOPRP270.IMG` | LOADCORE, SIFCMD, SIFMAN, THREADMAN, IOMAN, MODLOAD, FILEIO, CDVDMAN, CDVDFSV, LOADFILE, TIMEMANI, ROMDRV, EESYNC, SYSCLIB, STDIO | in archives: none as files |
 | ffx | `IOPRP234.IMG` | the same fifteen | 6 |
 | katamari, okami, tekken5, gt4, sotc | `IOPRP300.IMG` | those and SYSMEM | none as files, but gt4 24 and sotc 9 |
-| jak | `IOPRP310.IMG` | the same sixteen | 6 |
+| jak | `IOPRP310.IMG` | the same sixteen | 7 |
 | sonic | `0APRP310.IMG` | the same sixteen | none as files |
 
 No image has a boot list of its own: the ROM's list says what's started and in what order,
@@ -33,9 +34,11 @@ So under Tabula, with a game of the nine, **what's left of Tabula's on the IOP i
 image replaces:** the restart itself, which reads the image from the disc and joins the two;
 the start of the first modules; and the ROM's modules below the image's, which the image's
 modules call by their public numbers and by whatever else passes between them at the start.
-By the ROM's list those are the exception and interrupt managers, the bus's and the DMA
-controller's, the timers', the heap library and the vertical blank's, and the pad's and
-card's port where a game brings none.
+The ROM's list has 29 names. The ones no image of the ten replaces: EXCEPMAN, INTRMANP and
+INTRMANI, SSBUSC, DMACMAN, TIMEMANP, HEAPLIB, EECONF, VBLANK, IGREETING, REBOOT, SIFINIT and
+SECRMAN, and SYSMEM for the two earlier images. The exception and interrupt managers, the
+bus's and the DMA controller's, the timers', the heap library and the vertical blank's are
+libraries the image's modules call; SECRMAN is decision 3 below.
 
 **That boundary is not the public one.** A module's imports are public and counted. What the
 ROM's start hands SYSMEM and LOADCORE, and what LOADCORE expects of the modules started
@@ -43,7 +46,7 @@ before and after it, isn't in the census: it's Sony's own modules talking to eac
 Tabula's rule is that it's learned by watching what crosses, in the emulator, and never from
 the modules' code.
 
-**ttt is different, and is the first game.** Its image is from 2000 and replaces four
+**ttt is different, and is the first game.** Its image is the earliest of the ten and replaces four
 modules, all above the core: the command layer, the file service's server, the drive's
 driver and its server. Everything below stays the ROM's, which under Tabula is Tabula's own
 core. Its ten modules ask 122 exports of 19 libraries, of which the core has 34:
@@ -80,8 +83,8 @@ From the emulator's log of its start under BIOS 1.60, the BIOS's own screens lef
 1. `OSDSYS` opens `cdrom0:\SYSTEM.CNF;1` and reads the program's name. *Tabula's can: built.*
 2. It starts the logo program from the ROM, which shows the logo and goes on. *Tabula
    shows no logo and has none to show: skipped.*
-3. The IOP is restarted, and `cdrom0:\SCED_500.41;1` is loaded and started: LoadExecPS2,
-   which Tabula has for `rom0:` and `host:`. *With `cdrom0:` it reaches a disc: to be tried.*
+3. The IOP is restarted, and `cdrom0:\SCED_500.41;1` is loaded and started: LoadExecPS2.
+   *Tabula's does: built.*
 4. **The game restarts the IOP with its image.** New: the restart reads the image from the
    disc, starts Tabula's core, and starts the image's four modules in place of Tabula's.
 5. It loads six modules from `cdrom:\IRX\`, through the image's CDVDMAN, which has added
@@ -97,8 +100,9 @@ Each is its own piece of work, checked in the emulator against Sony's BIOS runni
 thing, and none needs a console.
 
 1. **A disc's files by name.** *Done* ([iop/cdrom.md](iop/cdrom.md)).
-2. **A program started from a disc.** `OSDSYS` reads `SYSTEM.CNF` and starts what it names;
-   LoadExecPS2 takes `cdrom0:`. Checked with a disc of nobody's carrying a probe.
+2. **A program started from a disc.** *Done* ([osdsys.md](osdsys.md)): `OSDSYS` reads
+   `SYSTEM.CNF` and starts what it names, and LoadExecPS2 takes `cdrom0:`. ttt's own program
+   is loaded and started this way already, and stops where step 5 begins.
 3. **What crosses at the cut, watched.** A module of ours loaded under Sony's BIOS in the
    emulator, in place of SIFCMD, then FILEIO, then CDVDMAN, through an image of nobody's
    that Tabula's own tool makes: what each is handed, what it must add, and what the ROM's
@@ -133,7 +137,8 @@ question, not this one's.
    brings no image, and by the BIOS's own programs. *Proposed: finish what ttt and the
    probes ask and no more,* and put the effort where no game brings a replacement.
 3. **`secrman`.** ttt's own MCMAN imports three calls of it, and so do ffx's, jak's, gt4's
-   and sotc's: the card's authentication. Tabula writes no cryptography. In the emulator a
+   and sotc's: the card's authentication. It's also a name in the ROM's list that no image
+   replaces, so every restart starts the ROM's. Tabula writes no cryptography. In the emulator a
    library under that name could answer that every card is authenticated, with nothing
    computed, which an emulated card accepts; on a console Sony's own stays. The other choice
    is a library that says no card passes, and a game that sees no card. *Proposed: the

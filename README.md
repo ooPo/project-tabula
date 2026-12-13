@@ -28,7 +28,7 @@ the ROM's files. It loads a module, gives it threads, and has the few libraries 
 [docs/iop/sifcmd.md](docs/iop/sifcmd.md)), and two drivers of its own, for the port the pads are on
 ([docs/iop/sio2man.md](docs/iop/sio2man.md)) and for reading a disc ([docs/iop/cdvdman.md](docs/iop/cdvdman.md)), whose files it finds by name ([docs/iop/cdrom.md](docs/iop/cdrom.md)); and it says what's on a memory card
 ([docs/iop/card.md](docs/iop/card.md)). A program starts another from a file, with the IOP
-started again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)).
+started again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)), and from the reset a disc's program is started ([docs/osdsys.md](docs/osdsys.md)).
 Its EE kernel has run on one console, an SCPH-30001, started from the host with that console's
 own IOP kept, and there the seventeen probes of `make test` get that console's own answers ([docs/console.md](docs/console.md)).
 Its IOP's side has run on none.
