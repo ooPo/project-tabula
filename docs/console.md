@@ -277,7 +277,16 @@ second and third:
   the IOP left as it was, the ROM's start waited on it for ever. **What a console's ROM
   does from there, and whether ps2mcp comes back by itself, isn't known.**
 
-Neither has run on a console.
+The watch's first two tries on the console, 2026-12-13, showed nothing of the watch. With
+`PLAIN.ELF` the `exec` and `sema` probes brought no lines; with `TABULA.ELF` ps2mcp said
+the EE wasn't answering while the trace had the kernel answering each request. Two causes,
+neither the watch's: the kernel copied the loader's answers through the cache
+([discoveries.md](discoveries.md)), which the build's new layout brought out, and a script
+of the tries opened a second connection to a module that serves one. The trace now has
+the watch's looks that find a bit set (0xEE) and its restarts (0xEEEE). One fault of the
+watch's own, read from ps2mcp's module: its "start again" means the loader started cold,
+with the IOP, and the kernel can only start it warm, so `stop` is what the watch can
+answer and `reset` isn't. `BACK.ELF` hasn't run on a console.
 
 ## What the proof is, and isn't
 

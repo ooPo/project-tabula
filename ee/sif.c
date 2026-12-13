@@ -149,10 +149,12 @@ static s64 set_dma(u64 transfers, u64 count) {
         if (transfer->attributes & ATTRIBUTE_END) {
             iop |= IOP_TAG_END;
         }
-        // The data as the program sees it, its cache included, for what's copied
+        // What's copied is read as the channel would read it, from memory and not the cache:
+        // a program that writes its data around the cache would be given an older copy the
+        // cache still held (docs/discoveries.md)
         const struct Quadword* data = (const struct Quadword*)(
             transfer->attributes & ATTRIBUTE_SCRATCHPAD ? 0x70000000 | (transfer->from & 0x3FFF)
-                                                        : transfer->from);
+                                                        : (transfer->from & 0x1FFFFFFF) | 0xA0000000);
         struct Quadword* head = (struct Quadword*)((u32)heads[i] | 0x20000000);
         head[0] = (struct Quadword){{iop, quadwords * 4, 0, 0}};
         for (u32 q = 0; q < with_tag; ++q) {

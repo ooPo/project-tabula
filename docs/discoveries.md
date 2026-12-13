@@ -246,6 +246,24 @@ Both buffers now start a line and fill whole lines (`ee/sif.c`). The first fault
 link on the console, the tag and the data sent apart, may have been this one too: the
 change made for it moved the buffers.
 
+## What the kernel copies for the link is to be read from memory, not the cache
+
+Found 2026-12-13, on the console. The kernel copies a transfer's first quadwords into a
+buffer of its own (above), and read them at the program's address, through the cache. ps2mcp's
+loader writes its answers to the IOP around the cache, as a program may: the channel reads
+memory. The kernel's read put that line in the cache, the next answer was written to memory
+beside it, and the kernel copied the older one. ps2mcp's module, given an answer with the
+last request's number, waited a second and said the EE wasn't answering.
+
+Whether it happened turned on which lines the cache had dropped in between, so on where the
+kernel's own data lay: seventeen probes had passed over one build, and with a few words
+added to the kernel (the watch, [console.md](console.md)) requests one after another
+failed. The trace showed the kernel sending every answer with the right number in memory.
+The copy is now read around the cache, as the channel reads the rest. A program that leaves
+its data in the cache gets what it would from Sony's kernel: what memory has. Read from the
+code; the build with the change hasn't run on the console yet. Nothing shows in an emulator
+with no cache.
+
 ## An interrupt let through with no handler stops Sony's kernel
 
 *Measured, 2026-12-13,* on the SCPH-30001 under ps2mcp, twice: a program that calls

@@ -57,7 +57,7 @@ In `ee/sif.c`: the numbers as above, with register 3 set to 0x10000 at the kerne
 SifSetDChain and SifStopDma as watched; and transfers by a chain of the kernel's own tags on
 channel 6, with ids that count the pieces given. Each piece goes as Sony's kernel was
 watched to send it: the IOP's tag and up to seven quadwords of the data, copied into a
-buffer of the kernel's, in one run of the channel, and the rest of a longer piece by a
+buffer of the kernel's from memory and not through the cache, in one run of the channel, and the rest of a longer piece by a
 second tag from where it is. The first form, the IOP's tag by one tag and the data by the
 next, worked in the emulator and not on the console
 ([discoveries.md](../discoveries.md)). `scripts/probe sif --tabula` gets the

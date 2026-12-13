@@ -39,6 +39,9 @@ void watch_look(void) {
         return;
     }
     const u32 now = pretend && ++looks >= pretend ? watch_bits : SMFLG & watch_bits;
+    if (now) {
+        trace(0xEE000000 | now | seen >> 8); // The trace: bits seen at a look, and the look before
+    }
     if (now & seen) {
         restart_wanted = 1;
         pretend = looks = 0;
@@ -50,6 +53,7 @@ void watch_look(void) {
 
 void watch_restart(void) {
     restart_wanted = 0;
+    trace(0xEEEE0000 | (u32)current);
     say("tabula: nothing answered the link's flags: the first program again\n");
     restart_program(first_entry, first_gp, first_name);
 }
