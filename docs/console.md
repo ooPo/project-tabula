@@ -216,6 +216,13 @@ most ended with the console's button.
   for one that was. The renewing of the instruction cache now empties that memory as well
   (`ee/cache.S`), which a kernel that replaces code has to do anyway. Not shown to be the
   cause.
+- **Try 8,** with that, came up, and the ten probes left ran under it: `alarm` 22 of 26,
+  `sysregs` 91 of 91, `intc` 23 of 23, `dmac` 27 of 27, `vsync` 6 of 6, `sif` 24 of 25,
+  `tlb` 197 of 197, `display` 25 of 29, `vparam` 36 of 39, `modes` 44 of 44. With the seven
+  before, that's all seventeen of `make test` on the console under Tabula's kernel, every
+  answer the console's own kernel's but those the records list as the loader's. That's
+  step 5, the proof, with the coloured build: every system call the long way, and the
+  kernel's own thread playing the trace. The plain build hasn't been on the console.
 
 ## What the proof is, and isn't
 
