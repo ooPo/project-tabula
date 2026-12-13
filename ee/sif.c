@@ -59,8 +59,15 @@ struct Quadword {
 // of the console's kernel, and on the console it's needed: with the IOP's tag sent by one
 // of the channel's tags and the data by the next, the IOP took what the link last held for
 // the data (docs/console.md).
-static struct Quadword chain[PIECES * 2];
-static struct Quadword heads[PIECES][1 + HEAD];
+//
+// Both are written around the cache, since the channel reads memory, and so neither may
+// share a line of the cache, 64 bytes, with anything written through it: a line that holds
+// the kernel's own variable beside a tag is written back whole, tag and all, as the cache
+// had it, over what was put in memory since (docs/discoveries.md). Each starts a line and
+// fills whole lines.
+static struct Quadword chain[PIECES * 2] __attribute__((aligned(64)));
+static struct Quadword heads[PIECES][1 + HEAD] __attribute__((aligned(64)));
+_Static_assert(sizeof chain % 64 == 0 && sizeof heads % 64 == 0, "whole lines of the cache");
 static u32 sent;    // How many pieces have been taken, since the start
 static s32 last_id; // The id of the chain last started
 

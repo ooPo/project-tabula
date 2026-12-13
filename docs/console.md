@@ -244,6 +244,10 @@ most ended with the console's button.
   last, with the counts of the coloured build but for `sif`, 25 of 25. So all seventeen of
   `make test` give the console's own kernel's answers under Tabula's kernel as it stands,
   with nothing of the diagnostics in the way.
+- **The start state on the console** ([start-state.md](start-state.md)) found one more fault
+  of the link's, of the cache: the kernel's buffers for a transfer shared a line of the
+  cache with two of its counters, and the line's writing back put an old transfer's first
+  quadwords over a new one's ([discoveries.md](discoveries.md)).
 
 ## What the proof is, and isn't
 

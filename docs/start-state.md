@@ -77,6 +77,26 @@ under BIOS 1.10, and holds all four to the table: 96 of 96 each. With `--sony` i
 what BIOS 1.10 leaves, and with `--console` it runs both on a console under ps2mcp,
 whatever kernel is there, `leftover` last.
 
+## On the console
+
+*Measured, 2026-12-13,* on the SCPH-30001 under ps2mcp with Tabula's kernel handed the EE
+(`build/PLAIN.ELF`):
+
+- **`hardware`, a program as it starts: 92 of 96 as the table.** The resets work on
+  hardware at every start. The four: the vertical blank's interrupt is let through, which
+  is ps2mcp's; channel 2's control reads 1, as it did in the first record; and VIF0's ITOP
+  reads 8 and VIF1's TOP 514, which a reset of a VIF doesn't clear on the console and does
+  in the emulator.
+- **`leftover`** found a fault of the kernel's link to the IOP before it could be read
+  ([discoveries.md](discoveries.md)): its lines came garbled. Of the lines that did come,
+  every one was the table's but VIF1's TOP.
+- **Under Sony's kernel** `leftover` is stopped by the kernel, for its interrupts let
+  through with no handler ([discoveries.md](discoveries.md)); what Sony's kernel leaves is
+  still only watched.
+
+`leftover` can be built with some of its marks and without its restart (`MARKS`,
+`NO_RESTART`), which is how both were found.
+
 ## Open
 
 - **The console.** Every program start will reset the GIF, the IPU and both VIFs and write

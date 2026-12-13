@@ -26,6 +26,13 @@ static void give(u32 fifo, const u32* quadword) {
     __asm__ volatile("lq $8, 0(%0)\nsq $8, 0(%1)" : : "r"(quadword), "r"(fifo) : "$8", "memory");
 }
 
+// Built with MARKS as a sum of these, it leaves only those, and with NO_RESTART it doesn't
+// start itself again: for finding which mark does what.
+enum { TIMERS = 1, CHANNELS = 2, CONTROLLER = 4, VIFS = 8, GIF = 16, MASKS = 32, FPU = 64 };
+#ifndef MARKS
+#define MARKS 127
+#endif
+
 static void leave_marks(void) {
     static const u32 channels[] = {0x10008000, 0x10009000, 0x1000A000, 0x1000B000,
                                    0x1000B400, 0x1000D000, 0x1000D400};
@@ -41,32 +48,42 @@ static void leave_marks(void) {
     unsigned i;
     u32 fcr31;
 
-    for (i = 0; i < 2; ++i) { // The first two timers: a program can't write the others
+    for (i = 0; i < 2 && (MARKS & TIMERS); ++i) { // The first two: a program can't write the others
         REGISTER(0x10000020 + i * 0x800) = 0x1234 + i;
         REGISTER(0x10000010 + i * 0x800) = 0x083; // Counting lines, no interrupt
     }
-    for (i = 0; i < sizeof channels / sizeof channels[0]; ++i) {
+    for (i = 0; i < sizeof channels / sizeof channels[0] && (MARKS & CHANNELS); ++i) {
         REGISTER(channels[i] + 0x10) = 0x00100000 + i * 0x1000;
         REGISTER(channels[i] + 0x20) = 0x1230 + i;
         REGISTER(channels[i] + 0x30) = 0x00180000 + i * 0x1000;
     }
-    REGISTER(0x1000E020) = 0x00030003;
-    REGISTER(0x1000E030) = 0x00040004;
-    REGISTER(0x1000E040) = 0x00000FF0;
-    REGISTER(0x1000E050) = 0x00100000;
-    REGISTER(0x1000E060) = 0x00200000;
-    for (i = 0; i < 16; i += 4) {
+    if (MARKS & CONTROLLER) {
+        REGISTER(0x1000E020) = 0x00030003;
+        REGISTER(0x1000E030) = 0x00040004;
+        REGISTER(0x1000E040) = 0x00000FF0;
+        REGISTER(0x1000E050) = 0x00100000;
+        REGISTER(0x1000E060) = 0x00200000;
+    }
+    for (i = 0; i < 16 && (MARKS & VIFS); i += 4) {
         give(0x10004000, vif + i);
         give(0x10005000, vif + i);
     }
-    give(0x10005000, vif1_more);
-    give(0x10006000, gif);
-    give(0x10006000, gif + 4);
-    SYS1(K_EnableIntc, 3);
-    SYS1(K_EnableDmac, 2);
-    __asm__ volatile("cfc1 %0, $31" : "=r"(fcr31));
-    fcr31 |= 0x78; // The four flags that stay
-    __asm__ volatile("ctc1 %0, $31" : : "r"(fcr31));
+    if (MARKS & VIFS) {
+        give(0x10005000, vif1_more);
+    }
+    if (MARKS & GIF) {
+        give(0x10006000, gif);
+        give(0x10006000, gif + 4);
+    }
+    if (MARKS & MASKS) {
+        SYS1(K_EnableIntc, 3);
+        SYS1(K_EnableDmac, 2);
+    }
+    if (MARKS & FPU) {
+        __asm__ volatile("cfc1 %0, $31" : "=r"(fcr31));
+        fcr31 |= 0x78; // The four flags that stay
+        __asm__ volatile("ctc1 %0, $31" : : "r"(fcr31));
+    }
 }
 
 int main(void) {
@@ -77,8 +94,10 @@ int main(void) {
     if (run == 1) {
         run = 2;
         leave_marks();
+#ifndef NO_RESTART
         sys(K_ExecPS2, (u32)__start, (u32)&_gp, 1, (u32)arguments);
         run = 3; // ExecPS2 came back
+#endif
     }
     for (i = 0; i < sizeof registers / sizeof registers[0]; ++i) {
         values[i] = (s32)REGISTER(registers[i].address);

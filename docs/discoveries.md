@@ -223,3 +223,35 @@ thread of ordinary code in its place, and after the loop was made eight instruct
 do nothing and a branch, both were right. The same change put two instructions that do
 nothing at the start of each vector, as PS2SDK's own handlers have, so it isn't known which
 of the two mattered ([console.md](console.md)).
+
+## A buffer written around the cache can't share a cache line with one written through it
+
+*Found, 2026-12-13,* on the SCPH-30001, and the emulator can't show it: it has no cache. The
+kernel builds what it sends to the IOP in buffers of its own, written by their uncached
+addresses, since the DMA channel reads memory. The first of those buffers began 16 bytes
+into a line of the cache, 64 bytes, whose first words were two of the kernel's counters,
+written through the cache after every transfer. So the cache held a copy of the whole line,
+the buffer's first three quadwords included, as they were when the line was last read in;
+and when the line was written back, it put that old copy over what had been written to
+memory since. The IOP then got the IOP's tag and the first two quadwords of the transfer
+before, in place of this one's.
+
+How it showed: a program that left marks in the hardware, started itself again and printed
+104 lines had every second line arrive as the line before, on the console, every time,
+and never without the marks or under Sony's kernel. The marks only changed what else was
+in the cache. It took eleven runs to find, by taking marks away, and was seen in the end
+in the kernel's own list of symbols.
+
+Both buffers now start a line and fill whole lines (`ee/sif.c`). The first fault of the
+link on the console, the tag and the data sent apart, may have been this one too: the
+change made for it moved the buffers.
+
+## An interrupt let through with no handler stops Sony's kernel
+
+*Measured, 2026-12-13,* on the SCPH-30001 under ps2mcp, twice: a program that calls
+EnableIntc for the end of the vertical blank and EnableDmac for channel 2, with no handler
+added for either, is stopped by a breakpoint exception inside the kernel within a frame,
+which ps2mcp reports as a crash. BIOS 1.10 in the emulator stops the same way. Tabula's
+kernel takes the interrupt, finds no handler and goes on, on the console too. That's a
+difference kept on purpose, and it means `probes/leftover.c` with all its marks can't be
+run under Sony's kernel: built with `MARKS` less 32, it can.

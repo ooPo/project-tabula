@@ -61,7 +61,7 @@ static s32 sys(s32 number, u32 a, u32 b, u32 c, u32 d) {
 
 static u32 out[WORDS] __attribute__((aligned(64)));
 static u32 in[WORDS] __attribute__((aligned(64)));
-static u32 got[WORDS];
+static u32 got[WORDS] __attribute__((aligned(64))); // Not on a line with `in`, which is read around the cache
 static struct Program program __attribute__((aligned(64)));
 static u32 answer[16] __attribute__((aligned(64)));
 
