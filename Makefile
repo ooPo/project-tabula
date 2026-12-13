@@ -25,7 +25,7 @@ build/reset.bin: rom/reset.S rom/reset.c rom/reset.ld
 	    -o build/reset.elf && $(OBJCOPY) -O binary build/reset.elf $@"
 
 KERNEL := ee/start.S ee/exception.S $(wildcard ee/*.c)
-build/kernel.bin: $(KERNEL) ee/kernel.h ee/kernel.ld
+build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld $(KERNEL) \
 	    -o build/kernel.elf && $(OBJCOPY) -O binary build/kernel.elf $@"
@@ -87,10 +87,25 @@ whole: build/tabula.bin
 	    scripts/module-test cdvd || exit 1; scripts/card-test || exit 1; \
 	    scripts/loadexec-test || exit 1; echo "whole: passed"
 
+# --- The console's form (docs/console.md): a program that carries the image's files and puts
+# the kernel in place of the one running. With a probe inside it as the first program, it's
+# what's tried in the emulator under Sony's BIOS: scripts/probe <name> --handover.
+build/console/image.bin: build/tabula.bin
+	@mkdir -p build/console
+	python3 -c "import sys; d = open('$<', 'rb').read().rstrip(b'\0'); open('$@', 'wb').write(d + bytes(-len(d) % 16))"
+HANDOVER := console/start.S console/takeover.c console/console.ld ee/handover.h build/console/image.bin
+build/console/tabula-%.elf: $(HANDOVER) build/probes/%.elf
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/probes/$*.elf\"' \
+	    -DFIRST_NAME='\"host:$*.elf\"' console/start.S console/takeover.c -o $@"
+
+handover:
+	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --handover || exit 1; done; \
+	    echo "handover: passed"
+
 clean:
 	rm -rf build
 
-.PHONY: all check test whole clean
+.PHONY: all check test whole handover clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.

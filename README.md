@@ -32,7 +32,7 @@ started again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.m
 It has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
-- [docs/console.md](docs/console.md): milestone 2, Tabula's kernel on a console: a design, not yet agreed.
+- [docs/console.md](docs/console.md): milestone 2, Tabula's kernel on a console: a design, agreed 2026-12-12.
 - [docs/romver.md](docs/romver.md): what the image says of its version and region.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of
   Sony's BIOS, which is the extent of what Tabula has to answer.
@@ -70,6 +70,7 @@ answers are the console's (`scripts/probe <name> --tabula` for one).
 |---|---|
 | `rom/` | The reset: the first instructions either processor runs, and the loading of the kernel |
 | `ee/` | The EE's kernel ([docs/ee-kernel/kernel.md](docs/ee-kernel/kernel.md)) |
+| `console/` | The program that puts the kernel in place of Sony's on a console ([docs/console.md](docs/console.md)): tried in the emulator only so far |
 | `eeload/` | EELOAD, the program the kernel runs to start another from a file ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)) |
 | `probes/` | Programs that ask a kernel what its calls do: the specification (`make probes`) |
 | `tests/results/` | What a console's kernel answered each probe: the record |

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Runs a kernel probe and holds its answers to the record.
 
-usage: probe <name> [--tabula [--whole] | --console <address> [--record]] [--emotion <folder>]
+usage: probe <name> [--tabula [--whole] | --handover | --console <address> [--record]]
+             [--emotion <folder>]
              [--ps2mcp <folder>]
 
 A probe is a program in probes/ that asks the kernel what its calls do and prints each answer
@@ -20,6 +21,10 @@ is the test of the kernel: its answers are to be the console's.
 With --whole as well, the probe is the one built for a console, which starts and prints
 through the IOP: so it's Tabula's IOP's core that's asked too, with its lines taken from the
 IOP's console port.
+
+With --handover it's Tabula's kernel put in place of Sony's while Sony's BIOS runs, as on a
+console (docs/console.md): a program that carries the kernel and the probe is run under the
+console's own BIOS in the emulator, takes the EE over, and the probe prints through Sony's IOP.
 
 Numbers that depend on what ran before the probe, a first semaphore's or how many more can be
 made, differ between loaders and are expected to: the cases named `-id` and `-made` are listed
@@ -63,6 +68,29 @@ def in_emulator(name, emotion):
     lines = [line.split(tag, 1)[1] for line in (run.stdout + run.stderr).splitlines()
              if f"{tag}{name}: " in line]
     return f"Project Emotion's emulator, {images[0].name}", lines
+
+
+def handed_over(name, emotion):
+    """Runs the program that carries the probe and puts Tabula's kernel in place of Sony's,
+    under the console's own BIOS in the emulator: Sony's IOP goes on, as on a console."""
+    program = ROOT / f"build/console/tabula-{name}.elf"
+    built = subprocess.run(["make", "-s", "-C", ROOT, f"build/probes/{name}.elf",
+                            str(program.relative_to(ROOT))], capture_output=True, text=True)
+    images = sorted((emotion / "bios").glob("*110*.BIN")) + sorted((emotion / "bios").glob("*.BIN"))
+    emulator = emotion / "build/release/src/ps2emu"
+    if built.returncode != 0 or not emulator.exists() or not images:
+        sys.exit(f"probe: no program, no emulator or no BIOS: {built.stderr[-400:]}")
+    run = subprocess.run([emulator, "--bios", images[0], "--software-gs", "--elf", program,
+                          str(SECONDS * 294_912_000)],
+                         capture_output=True, text=True, errors="replace", cwd=emotion)
+    log = (run.stdout + run.stderr).splitlines()
+    lines = [line.split("iop console: ", 1)[1] for line in log if f"iop console: {name}: " in line]
+    ours = [line.split("] console: ", 1)[1] for line in log if "] console: tabula: " in line]
+    if not any("kernel is up" in line for line in ours):
+        sys.exit("probe: Tabula's kernel never said it was up")
+    if len(ours) > 1 or not lines or "finished" not in lines[-1]:
+        print("\n".join(ours), file=sys.stderr)
+    return f"Tabula's kernel handed the EE under {images[0].name} in Project Emotion's emulator", lines
 
 
 def on_tabula(name, emotion, whole):
@@ -115,6 +143,7 @@ def main():
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--tabula", action="store_true")
     parser.add_argument("--whole", action="store_true")
+    parser.add_argument("--handover", action="store_true")
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp")
     options = parser.parse_args()
@@ -129,6 +158,7 @@ def main():
         sys.exit("probe: Tabula's answers are held to the record, never made it")
 
     where, lines = (on_console(options.name, options.console, options.ps2mcp) if options.console
+                    else handed_over(options.name, options.emotion) if options.handover
                     else on_tabula(options.name, options.emotion, options.whole) if options.tabula
                     else in_emulator(options.name, options.emotion))
     if not lines or "finished" not in lines[-1]:
@@ -153,7 +183,7 @@ def main():
         [case for case in got if case not in wanted]
     expected = [case for case in differ if case.endswith(LOADER_DEPENDENT)]
     own = {}
-    if options.tabula and OWN.exists():
+    if (options.tabula or options.handover) and OWN.exists():
         listed = answers(line for line in OWN.read_text().splitlines()
                          if line.startswith(f"{options.name}: "))
         own = {case: value for case, value in listed.items()

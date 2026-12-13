@@ -142,10 +142,13 @@ static int same_name(const char* name, const char* wanted) {
     return 1;
 }
 
+// Where the files are: the ROM, or the kernel's own memory when it was handed them.
+static const u8* rom = (const u8*)0xBFC00000;
+static u32 rom_size = 0x400000;
+
 static const u8* rom_file(const char* wanted, u32* size) {
-    const u8* const rom = (const u8*)0xBFC00000;
     const struct Entry* directory = 0;
-    for (u32 at = 0; at < 0x400000 && !directory; at += 16) {
+    for (u32 at = 0; at < rom_size && !directory; at += 16) {
         if (same_name((const char*)rom + at, "RESET")) {
             directory = (const struct Entry*)(rom + at);
         }
@@ -202,19 +205,33 @@ u32 load_from_rom(const char* name) {
     return program ? load_program(program, size) : 0;
 }
 
-void kernel_main(void) {
+// At the reset `given` is nothing. On a console it's what TABULA.ELF hands over
+// (handover.h): the kernel was copied into place over another, memory and the caches are fit
+// to use already, the IOP is running and stays as it is, and the first program is in memory.
+void kernel_main(const struct Handover* given) {
+    static struct Handover handed;
+    if (given && given->magic == HANDOVER) {
+        handed = *given; // It's kept before anything is touched: it lies in a program's memory
+    }
     say("tabula: the EE's kernel is up\n");
     set_tlb();
     set_vectors();
     set_shared();
     set_system_calls();
 
-    const u32 entry = load_from_rom("OSDSYS");
-    if (!entry) {
-        say("tabula: the ROM has no OSDSYS to run\n");
-        for (;;) {
+    if (handed.magic == HANDOVER) {
+        rom = (const u8*)handed.files;
+        rom_size = handed.files_size;
+        keep_numbers(handed.numbers);
+        set_threads(handed.entry, handed.gp, handed.name);
+    } else {
+        const u32 entry = load_from_rom("OSDSYS");
+        if (!entry) {
+            say("tabula: the ROM has no OSDSYS to run\n");
+            for (;;) {
+            }
         }
+        set_threads(entry, 0, "rom0:OSDSYS");
     }
-    set_threads(entry);
     start_first_thread(&threads[current].context);
 }

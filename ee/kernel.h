@@ -41,6 +41,7 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef int s32;
+#include "handover.h"
 typedef unsigned long long u64;
 typedef long long s64;
 
@@ -136,7 +137,7 @@ extern s32 current;
 extern u32 turns;
 extern int reschedule; // Set by a call after which another thread may be the one to run
 
-void set_threads(u32 entry);
+void set_threads(u32 entry, u32 gp, const char* name);
 void schedule(void);
 void make_ready(struct Thread* thread);
 void set_thread_calls(void);
@@ -154,6 +155,7 @@ void set_hardware(void);
 
 // --- sif.c
 void reset_sif(void);
+void keep_numbers(const u32* kept);
 void set_sif_calls(void);
 
 // --- What ExecPS2 puts back as it was at the start

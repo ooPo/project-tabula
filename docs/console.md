@@ -1,6 +1,6 @@
 # The console's form: milestone 2
 
-**A design, written 2026-12-12, and not agreed.** Nothing here is built. It says what
+**A design, written 2026-12-12 and agreed by Naomi the same day,** its six decisions as listed. Nothing here is built yet. It says what
 milestone 2 is, what's already known that bears on it, a way to do it in steps that each
 show something, what every step risks on the console, and the decisions that are Naomi's.
 
@@ -126,6 +126,27 @@ touched. Step 2 is run until the emulator shows every colour in order.
 
 Every try from step 3 on is a hang risk and is asked for before it's run.
 
+## Built so far
+
+- **Step 1, the loader's calls** (2026-12-12). ps2mcp's loader holds 56 system call numbers
+  in its file, its libraries' included. Run under BIOS 1.10 in the emulator to where it waits
+  for a program, it makes 36 of them, and Tabula's kernel has every one. Of the 56 the kernel
+  hasn't got four: Exit, RotateThreadReadyQueue, the handlers' form of ReleaseWaitThread and
+  GetOsdConfigParam2, none in the loader's own source, all in what's linked with it; and a
+  fifth, 130, that nothing has named. The emulator has no network adapter, so the loader's
+  paths for a program given, stopped or crashed weren't run there.
+- **Step 2, the hand-over** (2026-12-12): `console/`, a program of 2 KB and the files it
+  carries, and the kernel's start for being handed a console (`ee/handover.h`,
+  `ee/main.c`). It makes itself a system call to get into kernel mode, which needs nothing
+  of PS2SDK's. `scripts/probe <name> --handover` runs it with a probe inside under the
+  console's BIOS 1.10 in the emulator: Tabula's kernel takes the EE, Sony's IOP goes on,
+  and the probe prints through it. All nineteen probes get the console's answers, each with
+  the count it has on Tabula's own image (`make handover`).
+- **Step 4's rehearsal** (2026-12-12): with ps2mcp's loader inside as the first program,
+  started cold, it restarts Sony's IOP, loads its modules and says it's listening, over
+  Tabula's kernel, in the emulator. Started warm, by its entry with its module already
+  there, is the console's case and can't be rehearsed without a network adapter.
+
 ## What the proof is, and isn't
 
 *Suites recorded under Tabula match the record.* Tabula's own seventeen probes are that
@@ -136,7 +157,7 @@ card under Tabula's kernel is possible in the same way and is a step after 5, no
 What a pass won't show: the IOP's core, the drivers, LoadExecPS2, or anything of milestone
 3's. They stay proven in the emulator only.
 
-## Decisions
+## Decisions, agreed 2026-12-12
 
 1. **How it gets there:** run from the host by ps2mcp, nothing written to the card.
    Putting `TABULA.ELF` on the card comes later and is Naomi's to do.

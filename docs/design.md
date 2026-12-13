@@ -192,7 +192,7 @@ took). The kernel gives seventeen probes the answers a console's kernel gave the
 ([ee-kernel/kernel.md](ee-kernel/kernel.md), `make test`), and the three stages of the IOP's
 side are built, LoadExecPS2 the last. The image is the emulator's form alone: its reset
 takes memory and the caches as fit to use, which an emulator's are. Milestone 2 is next:
-[console.md](console.md) is its design, not yet agreed.
+[console.md](console.md) is its design, agreed 2026-12-12.
 
 The specification has its first pages (2026-12-07):
 [semaphores](ee-kernel/semaphores.md), [threads](ee-kernel/threads.md),

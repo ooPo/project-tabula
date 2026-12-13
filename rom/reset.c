@@ -81,6 +81,6 @@ void reset_main(void) {
     while (to < end) {
         *to++ = 0;
     }
-    ((void (*)(void))kernel->entry)();
+    ((void (*)(u32))kernel->entry)(0); // With nothing handed over (ee/handover.h)
     stop("the kernel came back");
 }

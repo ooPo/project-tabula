@@ -472,7 +472,7 @@ void set_thread_calls(void) {
 
 // Thread 0 is the kernel's own, which runs when no other can. The program is thread 1, at
 // priority 1 from a first priority of 0, as a console's kernel has a program's first thread.
-void set_threads(u32 entry) {
+void set_threads(u32 entry, u32 gp, const char* name) {
     struct Thread* nothing = &threads[0];
     nothing->status = READY;
     nothing->priority = nothing->initial_priority = PRIORITIES;
@@ -496,6 +496,8 @@ void set_threads(u32 entry) {
     live_count = 2;
     current = 1;
     current_context = &first->context;
-    // The first program is the ROM's, and is told so, as Sony's kernels were watched to tell it
-    keep_arguments("rom0:OSDSYS", 0, 0);
+    first->gp = gp;
+    first->context.gpr[28].lo = gp;
+    // The first program is told its name, as Sony's kernels were watched to tell the ROM's
+    keep_arguments(name, 0, 0);
 }

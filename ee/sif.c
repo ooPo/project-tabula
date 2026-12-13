@@ -151,6 +151,13 @@ static s64 stop_dma(void) {
     return 0;
 }
 
+// The numbers the kernel before this one kept, on a console (handover.h).
+void keep_numbers(const u32* kept) {
+    for (u32 i = 0; i < 32; ++i) {
+        numbers[i] = kept[i];
+    }
+}
+
 void reset_sif(void) {
     MSFLG = SIF_STARTED;
 }
