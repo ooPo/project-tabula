@@ -64,6 +64,14 @@ s32 lib_start_thread(s32 number, u32 argument);
 s32 lib_sleep_thread(void);
 s32 lib_thread_id(void);
 s32 lib_wakeup_thread(s32 number);
+void core_wait(void);        // A wait that isn't sleep, for the core's drivers
+void core_wake(s32 number);
+void start_sio2(void);
+void sio2_interrupt(void);
+#define I_STAT REGISTER(0xBF801070)
+#define I_MASK REGISTER(0xBF801074)
+#define I_CTRL REGISTER(0xBF801078)
+enum { LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
 extern int in_interrupt; // An interrupt is being answered: nothing gives way until its end
 s32 lib_delete_thread(s32 number);
 int thread_is_dormant(s32 number);

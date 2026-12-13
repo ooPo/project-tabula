@@ -17,6 +17,7 @@ enum {
     DORMANT = 16,
     SLEEPING = 1, // What a waiting thread waits for
     DELAYED = 2,
+    FOR_THE_CORE = 4,
     FRAME = 160 / 4, // The frame's words (start.S)
     F_ARGUMENT = (16 + 4 * 3) / 4,
     F_FUNCTION = (16 + 4 * 7) / 4,
@@ -40,6 +41,7 @@ struct Thread {
     u32 stack_size;
     u32 function, gp, attribute, option;
     u32 wakeups;     // Wakeups that came while it wasn't asleep
+    u32 passes;      // The same for the core's own waits
     u32 until[2];    // When a delay ends, low word first
     u32 tell;        // A thread to wake when this one ends, for the core's own use
 };
@@ -371,6 +373,37 @@ s32 lib_wakeup_thread(s32 number) {
     }
     settle(status);
     return 0;
+}
+
+// A wait of the core's own, for a driver built into it: apart from sleeping, so that the
+// wakeups a module sends its threads are never used up by it. It reads as a wait of kind 4,
+// an event flag's, which is how a thread waiting in Sony's SIO2MAN was seen.
+void core_wait(void) {
+    const u32 status = interrupts_off();
+    if (current->passes) {
+        --current->passes;
+        interrupts_back(status);
+        return;
+    }
+    current->state = WAITING;
+    current->waits_for = FOR_THE_CORE;
+    interrupts_back(status);
+    give_way();
+}
+
+void core_wake(s32 number) {
+    const u32 status = interrupts_off();
+    struct Thread* thread = number ? thread_numbered(number) : 0;
+    if (!thread) {
+        interrupts_back(status);
+        return;
+    }
+    if (thread->state == WAITING && thread->waits_for == FOR_THE_CORE) {
+        make_ready(thread);
+    } else {
+        ++thread->passes;
+    }
+    settle(status);
 }
 
 s32 lib_system_time(u32* time) {

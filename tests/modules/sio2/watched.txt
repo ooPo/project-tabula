@@ -1,0 +1,35 @@
+watch: loading
+watch: loading the ROM's SIO2MAN returned-a-number 1
+watch: loading it again returned-a-number 1
+watch: before any: control 000003bc, port 0's settings 00000000 00000000, port 1's 00000000 00000000
+watch: before any: commands 00000000 00000000 00000000, status 00000000 0000000f 00000000, interrupt's 00000000
+watch: five bytes to port 0: returned 1, status 00001100 0000000f 00050000
+watch: five bytes to port 0: back ff 41 5a ff ff ee ee
+watch: after one: control 000003bc, port 0's settings ffc00505 00020014, port 1's ffc00505 00020014
+watch: after one: commands 00140540 00000000 00000000, status 00001100 0000000f 00050000, interrupt's 00000000
+watch: five bytes to port 1, where nothing is: returned 1, status 0001d100 0000000f 00050000
+watch: five bytes to port 1, where nothing is: back ff ff ff ff ff ee ee
+watch: twenty-one bytes to port 0: returned 1, status 0001d100 0000000f 00150000
+watch: twenty-one bytes to port 0: back ff 41 5a ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ee ee
+watch: both ports in one: returned 1, status 0002d100 0000000f 00050000
+watch: both ports in one: back ff 41 5a ff ff ff ff ff ff ff ee ee
+watch: after both: control 000003bc, port 0's settings ffc00505 00020014, port 1's ffc00505 00020014
+watch: after both: commands 00140540 00140541 00000000, status 0002d100 0000000f 00050000, interrupt's 00000000
+watch: three bytes to port 0: returned 1, status 00001100 0000000f 00030000
+watch: three bytes to port 0: back ff 41 5a ee ee
+watch: the first thread has the port
+watch: the second thread asks for the port
+watch: the first thread goes on; the second is in state 4
+watch: the first thread's transfer is done
+watch: the second thread has the port
+watch: the second thread's transfer is done, back ff 41 5a
+watch: the first thread goes on again
+watch: at priority 9, the thread went on before the one above it had the port: 1
+watch: at priority 10, the thread went on before the one above it had the port: 0
+watch: at priority 11, the thread went on before the one above it had the port: 0
+watch: at priority 12, the thread went on before the one above it had the port: 0
+watch: at priority 40, the thread went on before the one above it had the port: 0
+watch: at priority 120, the thread went on before the one above it had the port: 0
+watch: start returns
+watch: load-returned-a-number 1
+watch: all finished

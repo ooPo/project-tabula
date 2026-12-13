@@ -62,6 +62,27 @@ timrman_exports:
     .word   lib_timer_count                         # 10
     .word   0
 
+    .globl sio2man_exports
+sio2man_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "sio2man\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, lib_sio2_control           # 4, 5
+    .word   lib_sio2_status_1                       # 6
+    .word   not_written, lib_sio2_setting_1         # 7, 8
+    .word   not_written, lib_sio2_setting_2         # 9, 10
+    .word   lib_sio2_status_2                       # 11
+    .word   not_written, lib_sio2_command           # 12, 13
+    .word   lib_sio2_status_3                       # 14
+    .word   not_written, not_written                # 15, 16
+    .word   not_written, not_written                # 17, 18
+    .word   not_written, not_written                # 19, 20
+    .word   not_written, lib_sio2_interrupt         # 21, 22
+    .word   lib_sio2_take                           # 23
+    .word   not_written                             # 24
+    .word   lib_sio2_transfer                       # 25
+    .word   0
+
     .globl thbase_exports
 thbase_exports:
     .word   0x41C00000, 0, 0x0101

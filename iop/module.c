@@ -21,10 +21,10 @@ s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv);
 void not_written(void);
 
 extern const u32 stdio_exports[], sysclib_exports[], intrman_exports[], timrman_exports[],
-    ioman_exports[], thbase_exports[], sifcmd_exports[];
+    ioman_exports[], thbase_exports[], sifcmd_exports[], sio2man_exports[];
 static const u32* const libraries[] = {stdio_exports,   sysclib_exports, intrman_exports,
                                        timrman_exports, ioman_exports,   thbase_exports,
-                                       sifcmd_exports};
+                                       sifcmd_exports,  sio2man_exports};
 
 // --- The file's parts.
 
@@ -163,7 +163,23 @@ static void run_start(void) {
     starting.answer = enter_module(starting.entry, starting.gp, starting.count, pointers);
 }
 
+// The modules of the ROM that the core has its own of, built in: asking for one to be loaded
+// starts it if it wasn't, and is answered with a module's number, as a load is.
+static const struct BuiltIn {
+    const char* name;
+    void (*start)(void);
+} built_in[] = {{"rom0:SIO2MAN", start_sio2}};
+
 s32 load_module(const char* name, const char* arguments, u32 size, s32* result) {
+    for (u32 i = 0; i < sizeof built_in / sizeof built_in[0]; ++i) {
+        if (same_text(name, built_in[i].name)) {
+            built_in[i].start();
+            if (result) {
+                *result = 0;
+            }
+            return (s32)++loaded;
+        }
+    }
     const s32 number = ioman_open(name, 1);
     if (number < 0) {
         return KE_NOFILE;

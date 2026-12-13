@@ -10,6 +10,7 @@ loader.c, with the libraries it imports and the record.
     calls    what a module is given at its start, and a few calls of four libraries
     threads  a module's threads: their order, their sleeping and their ends
     sifcmd   a module's commands and servers, with the EE's half sending and calling
+    sio2     SIO2MAN's transfers to the pads' port, and who waits for whom
 
 A record, watched.txt, is of the console's own BIOS 1.10, read out and run in Project
 Emotion's emulator: watched, not measured (docs/design.md).

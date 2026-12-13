@@ -25,7 +25,8 @@ The IOP has a first core of Tabula's own, which a program's start and its printi
 through: eighteen probes run as they're built for a console (`make whole`), one of them reading
 the ROM's files. It loads a module, gives it threads, and has the few libraries one calls
 ([docs/iop/modules.md](docs/iop/modules.md), [docs/iop/threads.md](docs/iop/threads.md),
-[docs/iop/sifcmd.md](docs/iop/sifcmd.md)).
+[docs/iop/sifcmd.md](docs/iop/sifcmd.md)), and a first driver of its own, for the port the pads are on
+([docs/iop/sio2man.md](docs/iop/sio2man.md)).
 It has run on no console.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.

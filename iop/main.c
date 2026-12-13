@@ -7,10 +7,6 @@
 #include "core.h"
 
 #define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port (docs/sif-and-iop.md)
-#define I_STAT REGISTER(0xBF801070)
-#define I_MASK REGISTER(0xBF801074)
-#define I_CTRL REGISTER(0xBF801078)
-enum { LINE_DMA = 1 << 3 };
 
 void say_byte(char byte) {
     CONSOLE = (u8)byte;
@@ -82,6 +78,12 @@ u32* interrupt(u32 cause, u32* frame) {
         I_STAT = ~(u32)LINE_DMA;
         in_interrupt = 1;
         sif_interrupt();
+        in_interrupt = 0;
+    }
+    if (lines & LINE_SIO2) {
+        I_STAT = ~(u32)LINE_SIO2;
+        in_interrupt = 1;
+        sio2_interrupt();
         in_interrupt = 0;
     }
     return scheduled(frame);
