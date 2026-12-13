@@ -4,7 +4,7 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-12:** the sixteen probes in `make test` (semaphores, threads three times, interrupt
+**State, 2026-12-12:** the seventeen probes in `make test` (semaphores, threads three times, interrupt
 handlers, DMA handlers, SetSyscall, what a started program finds, ExecPS2, the TLB, alarms,
 the display's four, and [the SIF calls](sif.md) as far as they go with nothing sent) get from Tabula's kernel
 every answer the SCPH-30001's kernel gave, but the numbers that depend on what ran before

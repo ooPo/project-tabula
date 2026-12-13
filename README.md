@@ -19,7 +19,7 @@ console and written down, and then a BIOS that does what the pages say.
 **The EE's kernel runs its first programs.** The image builds, in the format Sony's ROMs
 use, and Project Emotion's emulator boots it with nothing of Sony's: the reset loads the
 EE's kernel, and the kernel loads the image's `OSDSYS` and runs it in user
-mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2 and the calls of the link to the IOP. Sixteen probes that
+mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2 and the calls of the link to the IOP. Seventeen probes that
 a console's kernel answered get the same answers from Tabula's.
 The IOP has a first core of Tabula's own, which a program's start and its printing go
 through: eighteen probes run as they're built for a console (`make whole`), one of them reading

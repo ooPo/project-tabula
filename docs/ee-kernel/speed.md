@@ -19,9 +19,9 @@ EE's Count (`experiments/2026-12-12/calltime`).
 
 **What comes back from a call.** `probes/sysregs.c` gives every register a pattern in both
 its halves, makes a call, and looks: one call that only answers, one that changes something,
-and one that lets another thread run before it returns. *Watched* under the console's own
-BIOS 1.10 and under 1.60, which agree in all 91 answers
-(`experiments/2026-12-12/sysregs/watched-1.10.txt`):
+and one that lets another thread run before it returns. *Measured,* 2026-12-12: the console
+answered it, under ps2mcp (`tests/results/sysregs.txt`), and its 91 answers are the ones
+BIOS 1.10 and 1.60 give in the emulator. It's part of `make test`:
 
 - **Every register comes back as it went in, in both halves:** the arguments' but the
   first, the temporaries, the kept ones and `fp`; HI, LO and their second halves; the shift
@@ -32,9 +32,6 @@ BIOS 1.10 and under 1.60, which agree in all 91 answers
 
 So a program may count on more than its compiler does, and Sony's kernel is quick all the
 same: what it keeps, it keeps by not touching.
-
-**Not measured on a console yet.** The probe's calls are ordinary ones with ordinary
-arguments; it waits for Naomi's word like any other.
 
 ## Where the time went, and what Tabula does now
 
@@ -88,4 +85,3 @@ put in to make it wait.
   reported with the call's own address and not the instruction's.
 - Whether Sony's kernel also gives back everything across an interrupt handler of a
   program's, which may use the FPU: not asked.
-- The console's own answers to `probes/sysregs.c`.
