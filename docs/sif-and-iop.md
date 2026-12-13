@@ -138,6 +138,9 @@ answers, under BIOS 1.60 and under Tabula's image
 | IOP | 15 | 12 | 0 | 0 |
 | CPUs | 13 | 7 | 6 | 7 |
 
+The last column was run again at the day's end, with the EE kernel's quicker calls and the
+watch of `sifcmd` in: 248 still, the same suites.
+
 The GS's, the VUs' and the IPU's suites, and the rest, give the same under both. What the
 others stopped at, each a thing the kernel has yet to do:
 
@@ -156,9 +159,11 @@ others stopped at, each a thing the kernel has yet to do:
   the link, bring one. *Begun the same day:* [iop/modules.md](iop/modules.md). A module
   loads and runs, with threads of its own ([iop/threads.md](iop/threads.md)), and the suite
   that times the IOP gives what it gives under Sony's. The one that times the link runs
-  to its end: its mailbox's round trip takes what it takes under Sony's, a command's 6,890
-  cycles for a console's 5,738, and a remote call's 17,621 for 18,330, once the EE kernel's
-  own slowness was seen to ([ee-kernel/speed.md](ee-kernel/speed.md)). The fifteen want
+  to its end: its mailbox's round trip takes what it takes under Sony's, a command's 6,118
+  cycles for a console's 5,738, and a remote call's 14,311 for 18,330, once the EE kernel's
+  own slowness was seen to ([ee-kernel/speed.md](ee-kernel/speed.md)). The remote call is
+  quicker than Sony's now, so that suite still counts it as not the console's: Tabula does
+  less on the way, and nothing is put in to make it wait. The fifteen want
   the pad's, the card's and the drive's drivers.
 - A few results of the two timing suites. *Looked into the same day:* one test times a load
   from a cache just emptied, and Tabula's FlushCache emptied nothing; it does now

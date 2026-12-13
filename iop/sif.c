@@ -71,7 +71,7 @@ static void let_in(void) {
     IN_CHCR = IN_GO;
 }
 
-static void handle(const u32* packet);
+static void handle(u32* packet);
 
 void sif_interrupt(void) {
     if (!(DICR2 & IN_FLAG)) {
@@ -217,7 +217,7 @@ void add_server(struct Server* server) {
     servers = server;
 }
 
-static void handle(const u32* packet) {
+static void handle(u32* packet) {
     switch (packet[2]) {
     case CHANGE_ADDRESS: ee_buffer = packet[4]; break;
     case SET_NUMBER:
@@ -293,10 +293,8 @@ static void handle(const u32* packet) {
         if (packet[2] < handlers_count && handlers[packet[2]].function) { // A module's own
             // Its handler is given the packet with its own size put to nothing, as Sony's
             // was watched to give it; the size of what came ahead of it is left.
-            u32 given[PACKET_WORDS];
-            copy(given, packet, sizeof given);
-            given[0] &= ~0xFFu;
-            handlers[packet[2]].function(given, handlers[packet[2]].given);
+            packet[0] &= ~0xFFu;
+            handlers[packet[2]].function(packet, handlers[packet[2]].given);
             break;
         }
         say("tabula: the IOP has no answer to command ");

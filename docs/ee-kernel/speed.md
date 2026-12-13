@@ -11,11 +11,11 @@ EE's Count (`experiments/2026-12-12/calltime`).
 
 | | Sony's 1.60 | Tabula's, before | Tabula's, after |
 |---|---|---|---|
-| GetThreadId | 78 | 279 | 94 |
-| SignalSema and PollSema | 402 | 2,396 | 276 |
-| CreateSema and DeleteSema | 435 | 2,521 | 401 |
-| SifGetReg | 131 | 294 | 109 |
-| FlushCache(0) | 527 | 665 | 480 |
+| GetThreadId | 78 | 279 | 110 |
+| SignalSema and PollSema | 402 | 2,396 | 308 |
+| CreateSema and DeleteSema | 435 | 2,521 | 433 |
+| SifGetReg | 131 | 294 | 125 |
+| FlushCache(0) | 527 | 665 | 496 |
 
 **What comes back from a call.** `probes/sysregs.c` gives every register a pattern in both
 its halves, makes a call, and looks: one call that only answers, one that changes something,
@@ -58,17 +58,32 @@ Two things, found one after the other.
   registers, call nothing of a program's and don't mind the exception level staying set:
   the threads' but for those that end one or start a program, the semaphores', the link's,
   the interrupts' enables, and a few that only answer. A number a program takes with
-  SetSyscall leaves the list. A call made in a branch's delay slot, by a negative number,
-  or while another exception is being answered goes the long way.
+  SetSyscall leaves the list. A call made in a branch's delay slot goes the long way.
 
-The link's remote call now takes 17,621 cycles for the console's 18,330, and
-`probes/sysregs.c` gives on Tabula what it gave under Sony's, all 91.
+  **A handler's calls go the short way too:** one made from inside a program's handler,
+  on that handler's stack, and one in a handler's form, by a negative number. Neither
+  changes threads at its end, as neither did the long way: from a handler that waits for
+  the interrupt's end, and after a handler's form from a thread, what was made ready
+  waits for the next call that makes something ready (`probes/thread3.c` holds that).
+
+`probes/sysregs.c` gives on Tabula what it gave under Sony's, all 91. Project Emotion's
+suite of the link's round trips, on a console, under Sony's 1.60 in the emulator, and
+under Tabula's image:
+
+| | Console | Sony's 1.60 | Tabula's, before | Tabula's, after |
+|---|---|---|---|---|
+| A command and its answer | 5,738 | 6,006 | 7,201 | 6,118 |
+| A remote call | 18,330 | 19,024 | 56,024 | 14,311 |
+
+The remote call is quicker than Sony's: Tabula's two cores do less on the way. Nothing is
+put in to make it wait.
 
 ## Open
 
-- **An interrupt still goes the long way,** in and out. The link's command round trip, which
-  is two interrupts and no call, takes 6,890 cycles for the console's 5,738 and 6,006 under
-  Sony's BIOS in the emulator.
+- **An interrupt still goes the long way,** in and out, with every register kept and put
+  back.
+- Whether a program anywhere leans on a remote call taking as long as Sony's: none is
+  known to.
 - An exception inside a call made the short way, a bad address given to the kernel, is
   reported with the call's own address and not the instruction's.
 - Whether Sony's kernel also gives back everything across an interrupt handler of a

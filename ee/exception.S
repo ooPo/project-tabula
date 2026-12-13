@@ -57,24 +57,30 @@ exception_entry:
     # function doesn't change is never touched. If the call has made another thread the one
     # to run, everything is put back and the long way is taken with `call_done` set, to keep
     # the whole of the thread's registers and change threads without making the call again.
+    # A call from a handler, or in a handler's form, never changes threads: that waits for
+    # the interrupt's end or the next call that does, as on the long way.
     mfc0    $26, $13
     bltz    $26, 9f                 # In a branch's delay slot: the long way
     andi    $27, $26, 0x7C
     addiu   $27, $27, -32
     bnez    $27, 9f                 # Not a system call
+    sra     $27, $3, 31
+    xor     $26, $3, $27            # A negative number, a handler's form of a call, is
+    subu    $26, $26, $27           # the same function
+    sltiu   $27, $26, 512           # SYSTEM_CALLS
+    beqz    $27, 9f
+    sll     $26, $26, 2
+    lui     $27, %hi(fast_calls)
+    addu    $27, $27, $26
+    lw      $26, %lo(fast_calls)($27)
     lui     $27, %hi(nesting)
-    lw      $27, %lo(nesting)($27)
-    sltiu   $26, $3, 512            # SYSTEM_CALLS: a negative number isn't under it
-    bnez    $27, 9f                 # While answering another exception
-    sll     $27, $3, 2
-    beqz    $26, 9f
-    lui     $26, %hi(fast_calls)
-    addu    $26, $26, $27
-    lw      $26, %lo(fast_calls)($26)
-    lui     $27, %hi(_stack_top - 320)
     beqz    $26, 9f                 # Not on the list
-    addiu   $27, $27, %lo(_stack_top - 320)
-    sq      $29, 288($27)
+    lw      $27, %lo(nesting)($27)
+    bnez    $27, 1f                 # From a handler: under where its stack is
+    addiu   $27, $29, -336
+    lui     $27, %hi(_stack_top - 336)
+    addiu   $27, $27, %lo(_stack_top - 336)
+1:  sq      $29, 288($27)
     move    $29, $27
     sq      $1, 0($29)
     sq      $2, 16($29)
@@ -99,14 +105,29 @@ exception_entry:
     sd      $24, 304($29)
     sd      $25, 312($29)
     lui     $24, %hi(nesting)
-    addiu   $25, $0, 1
+    lw      $25, %lo(nesting)($24)
+    srl     $1, $3, 31              # A handler's form, or from inside a handler: no other
+    or      $1, $1, $25             # thread takes over at this call's end
+    sw      $1, 320($29)
+    addiu   $25, $25, 1
     jalr    $26
     sw      $25, %lo(nesting)($24)
     sd      $2, 16($29)             # The answer, where $v0 is put back from
     lui     $24, %hi(nesting)
-    sw      $0, %lo(nesting)($24)
+    lw      $25, %lo(nesting)($24)
+    lw      $26, 320($29)
+    addiu   $25, $25, -1
+    sw      $25, %lo(nesting)($24)
     lui     $24, %hi(reschedule)
-    lw      $26, %lo(reschedule)($24)
+    lw      $27, %lo(reschedule)($24)
+    sltiu   $26, $26, 1
+    sltu    $27, $0, $27
+    and     $26, $26, $27           # Another thread may be the one to run now
+    or      $27, $25, $26           # A handler's form from a thread: what it made ready
+    bnez    $27, 2f                 # waits for the next call that makes something ready,
+    nop                             # as on the long way
+    sw      $0, %lo(reschedule)($24)
+2:
     ld      $24, 304($29)
     ld      $25, 312($29)
     mthi    $24
