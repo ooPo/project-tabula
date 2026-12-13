@@ -3,7 +3,9 @@
 **State, 2026-12-13: agreed,** the steps and the five proposals under "Decisions" as written, by Naomi the same day. Steps 1 to 3 are done, step 5 for the pieces the core can do
 without, step 4 for SIFCMD, CDVDMAN and FILEIO, and step 6 as far as ttt asks: **the game
 runs on Tabula in the emulator,** and step 7 finds it the same as under Sony's BIOS as far
-as its character select. Step 8, the census, is next, and then the next game. [design.md](design.md) left milestones 3 to 5
+as its character select. Step 8, the census, is done too. **Next is the second game,** which is a decision: most of
+the census's games bring an image that replaces the core's own pieces, LOADCORE and the
+threads among them (`scripts/asked-of-iop` lists each one's), which ttt's doesn't. [design.md](design.md) left milestones 3 to 5
 as a sketch to look at again after 2, with the census in hand. This is that look for
 milestone 3: what the ten games of the census bring and ask for, which should be first, the
 steps to it, and the decisions that are Naomi's. Two steps that every version of the plan
@@ -143,6 +145,11 @@ thing, and none needs a console.
    Tabula's none), and anything past the character select.
 8. **The census, refined:** a game's count begun where its own program starts, so the
    browser's opens aren't in it; and a module told by its file as well as its imports.
+   *Done:* Project Emotion's emulator notes what's asked before the game's program is
+   opened apart, and `scripts/census` reads each game's disc for its modules. The ROM's
+   files a game's run opens went from 21 to 8 and the ROM's modules at work from 45 to 34.
+   `scripts/asked-of-iop` leaves out the libraries a disc's own modules have, and by it
+   ttt asks nothing of the core that isn't written.
    Small, and can be done any time before step 7.
 
 After ttt, the next is a game with an image that replaces the core, and that's a second

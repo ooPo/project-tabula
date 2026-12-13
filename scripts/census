@@ -30,8 +30,10 @@ import argparse
 import collections
 import datetime
 import pathlib
+import re
 import struct
 import sys
+import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -67,6 +69,7 @@ SYSCALLS = {
 }
 CALLERS = {"program": "a program", "low": "the kernel's code under 1 MB", "kernel": "the kernel"}
 MASK = (1 << 64) - 1
+SECTOR = 2048
 MAGIC = struct.pack("<II", 0x41E00000, 0)
 
 
@@ -119,6 +122,70 @@ def import_hashes(data):
     return hashes
 
 
+def disc_files(image):
+    """Every file of an ISO 9660 image: its path, and a function that reads it. An image
+    named .bin has raw sectors of 2,352 bytes, the data 24 in."""
+    raw = str(image).endswith(".bin")
+    disc = open(image, "rb")
+
+    def sectors(first, count):
+        out = b""
+        for sector in range(first, first + count):
+            disc.seek(sector * 2352 + 24 if raw else sector * SECTOR)
+            out += disc.read(SECTOR)
+        return out
+
+    def walk(first, size, path):
+        data, at = sectors(first, -(-size // SECTOR)), 0
+        while at < len(data):
+            length = data[at]
+            if not length:
+                at = (at // SECTOR + 1) * SECTOR
+                continue
+            start, size = struct.unpack_from("<I", data, at + 2)[0], struct.unpack_from("<I", data, at + 10)[0]
+            name = data[at + 33:at + 33 + data[at + 32]]
+            if name not in (b"\0", b"\1"):
+                here = path + "\\" + name.decode("latin1")
+                if data[at + 25] & 2:
+                    yield from walk(start, size, here)
+                else:
+                    yield here, (lambda start=start, size=size: sectors(start, -(-size // SECTOR))[:size])
+            at += length
+
+    volume = sectors(16, 1)
+    yield from walk(struct.unpack_from("<I", volume, 158)[0], struct.unpack_from("<I", volume, 166)[0], "")
+
+
+def image_entries(data):
+    """A module image's directory: (name, offset, size) for each entry."""
+    at, offset, entries = data.find(b"RESET\0"), 0, []
+    while at >= 0 and data[at]:
+        size = struct.unpack_from("<I", data, at + 12)[0]
+        entries.append((data[at:at + 10].split(b"\0")[0].decode("latin1"), offset, size))
+        offset += (size + 15) & ~15
+        at += 16
+    return entries
+
+
+def disc_modules(image):
+    """A hash to a name for each module in a disc's files: its *.IRX files and the entries
+    of its module images."""
+    if image.suffix == ".cue":
+        image = image.parent / re.search(r'FILE "(.*)"', image.read_text()).group(1)
+    names = {}
+    for path, contents in disc_files(image):
+        name = path.split("\\")[-1].split(";")[0].upper()
+        if name.endswith(".IRX"):
+            for value in import_hashes(contents()):
+                names.setdefault(value, name)
+        elif name.endswith(".IMG"):
+            data = contents()
+            for entry, offset, size in (image_entries(data) if data[:6] == b"RESET\0" else []):
+                for value in import_hashes(data[offset:offset + size]):
+                    names.setdefault(value, f"{entry} of {name}")
+    return names
+
+
 def read(paths):
     """Adds up census files: family to name to count."""
     total = collections.defaultdict(collections.Counter)
@@ -156,6 +223,19 @@ def main():
     for name, offset, size in files:
         for value in import_hashes(rom[offset:offset + size]):
             in_rom[value].append(name)
+    # A module is a game's own if its imports aren't those of a module in the ROM, or if a
+    # file on the game's disc has them: the ROM's module with the same imports is the one
+    # the game replaces. A game's calls are parted that way here, into two families.
+    recipes = tomllib.loads((options.emotion / "scripts/games.toml").read_text())
+    on_disc = {}
+    for game in games:
+        disc = options.emotion / "roms/discs" / recipes.get(game, {}).get("disc", "none")
+        on_disc[game] = disc_modules(disc) if disc.exists() else {}
+    for run, census in list(games.items()) + list(probes.items()):
+        for name, calls in census.pop("bios.import", {}).items():
+            value = name.split()[3]
+            own = value not in in_rom or value in on_disc.get(run, {})
+            census["bios.import.own" if own else "bios.import.rom"][name] += calls
     version = next((rom[offset:offset + size].split(b"\0")[0].decode("latin1").strip()
                     for name, offset, size in files if name == "ROMVER"), "unknown")
 
@@ -186,10 +266,11 @@ def main():
         f"through the scenes Project Emotion's recipes reach, and {len(probes)} of its probe "
         "programs, each from when it starts. It's the extent of what Tabula has to answer, as "
         "far as these programs show it, and nothing here says what any call does.", "",
-        "A game's count begins at the reset, so it holds what the BIOS's own programs ask on "
-        "the way to the game, the browser and the logo among them, and those count here as "
-        "programs: what all ten games show and no probe does may be theirs and not a game's. "
-        "A game not run here may ask for more, and so may a part of these games that wasn't "
+        "A game's count begins when the BIOS's loader opens the game's program on the disc, "
+        "the first file opened there after `SYSTEM.CNF`: what the BIOS's own programs ask on "
+        "the way, the browser and the logo among them, is left out, and summed at the end. "
+        "The loader's own calls after that open, and the ROM's modules still running, are in "
+        "the count. A game not run here may ask for more, and so may a part of these games that wasn't "
         "reached. The probes are counted as the emulator starts them, with no loader: on a "
         "console they start under ps2link, which asks for more of its own.", "",
     ]
@@ -242,19 +323,22 @@ def main():
     lines.append("")
 
     # --- Imports
-    imports = [name.split() for name in every("bios.import")]  # library, version, number, hash
-    brought = [i for i in imports if i[3] not in in_rom]
-    roms = [i for i in imports if i[3] in in_rom]
+    brought = [name.split() for name in every("bios.import.own")]  # library, version, number, hash
+    roms = [name.split() for name in every("bios.import.rom")]
 
     def runs_of(entries, runs):
         return sorted({run for entry in entries
-                       for run in users("bios.import", " ".join(entry), runs)})
+                       for run in users("bios.import.own", " ".join(entry), runs)})
 
     lines += [
         "## The IOP's exports that programs' own modules call", "",
-        "Calls through an import by a module that isn't one of the ROM's: these are the "
-        "exports a game's modules are linked against, which Tabula's core has to have for "
-        "them. By library and version, each export by its number, with how many of the games "
+        "Calls through an import by a module that isn't one of the ROM's, or that is a file "
+        "on the game's disc: these are the exports a game's modules are linked against, "
+        "which Tabula's core has to have for them. A module on a disc with the same imports "
+        "as one of the ROM's can't be told from it by its calls, and counts as the game's "
+        "from the start of its program, a little before the game has loaded it. A module "
+        "kept inside another file of a disc isn't found there, and is told by its imports "
+        "alone. By library and version, each export by its number, with how many of the games "
         "call it in brackets: (0) is one that only probes call.", "",
     ]
     libraries = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -271,7 +355,7 @@ def main():
                          f"{by(runs_of(everything, probes), probes)} | {exports} |")
         modules = collections.defaultdict(set)
         for entry in brought:
-            for run in users("bios.import", " ".join(entry), games):
+            for run in users("bios.import.own", " ".join(entry), games):
                 modules[run].add(entry[3])
         lines += ["", f"{sum(len(numbers) for numbers in libraries.values())} exports of "
                   f"{len(libraries)} libraries, counting each version. Modules of their own that made a call, by game: "
@@ -292,6 +376,10 @@ def main():
     ran = collections.defaultdict(list)
     for entry in roms:
         ran[" or ".join(f"`{name}`" for name in in_rom[entry[3]])].append(entry)
+
+    def runs_of(entries, runs):  # From here on, of the ROM's modules
+        return sorted({run for entry in entries
+                       for run in users("bios.import.rom", " ".join(entry), runs)})
     order = {name: index for index, (name, _, _) in enumerate(files)}
     for module, entries in sorted(ran.items(), key=lambda m: order.get(m[0].split("`")[1], 0)):
         lines.append(f"| {module} | {by(runs_of(entries, games), games)} | "
@@ -341,6 +429,28 @@ def main():
     if not jumps:
         lines.append("| none | | | | |")
     lines.append("")
+
+    # --- Before the game's program
+    before = {game: census for game, census in games.items()
+              if any(family.startswith("bios.before.") for family in census)}
+    same = sorted({name for census in before.values() for name in census["bios.before.open"]
+                   if name.startswith("rom")})
+    as_the_roms = {game: sorted({name for value, name in found.items() if value in in_rom})
+                   for game, found in on_disc.items()}
+    alike = [f"{game}: {', '.join(names)}" for game, names in sorted(as_the_roms.items()) if names]
+    lines += [
+        "## Left out: before a game's program", "",
+        f"What the BIOS's own programs asked on the way to each game's program, in "
+        f"{len(before)} of the games' runs, is counted apart and isn't in the tables above: "
+        f"{len({n.split()[0] for c in before.values() for n in c['bios.before.syscall']})} "
+        "system call numbers, calls by "
+        f"{len({n.split()[3] for c in before.values() for n in c['bios.before.import']})} "
+        "modules, and these files of the ROM opened: "
+        + (", ".join(f"`{name}`" for name in same) or "none") + ". Tabula has its own "
+        "programs in their place, so these are Sony's programs' needs and not a game's.", "",
+        "Modules on a game's disc with the same imports as one of the ROM's, which count as "
+        "the game's: " + ("; ".join(alike) or "none") + ".", "",
+    ]
 
     options.output.parent.mkdir(parents=True, exist_ok=True)
     options.output.write_text("\n".join(lines))

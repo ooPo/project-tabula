@@ -8,10 +8,11 @@ scripts/usage, as for scripts/census). The disc's module files (`*.IRX`) and mod
 (`*.IMG` with a ROM's directory in them) are read only to hash their import tables, the way
 scripts/census hashes the ROM's, so that a counted call can be given to the file it came
 from; nothing of the disc is kept. A module image's names and its boot list, if it has one,
-are printed too.
+are printed too. A library that one of the disc's own modules has is left out: its calls are
+answered there once the game has loaded it, and not by the core.
 
 A module on the disc with the same imports as one of the ROM's can't be told from it by the
-hash: here it counts as the disc's, in scripts/census as the ROM's.
+hash: it counts as the disc's, here and in scripts/census.
 """
 import collections
 import pathlib
@@ -21,45 +22,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EMOTION = ROOT.parent / "project-emotion"
-SECTOR = 2048
 
 census = {"__name__": "census", "__file__": str(ROOT / "scripts/census")}
 exec(compile((ROOT / "scripts/census").read_text().replace("\nmain()\n", "\n"), "census", "exec"),
      census)
-
-
-def disc_files(image):
-    """Every file of an ISO 9660 image: its path, and a function that reads it. An image
-    named .bin has raw sectors of 2,352 bytes, the data 24 in."""
-    raw = str(image).endswith(".bin")
-    disc = open(image, "rb")
-
-    def sectors(first, count):
-        out = b""
-        for sector in range(first, first + count):
-            disc.seek(sector * 2352 + 24 if raw else sector * SECTOR)
-            out += disc.read(SECTOR)
-        return out
-
-    def walk(first, size, path):
-        data, at = sectors(first, -(-size // SECTOR)), 0
-        while at < len(data):
-            length = data[at]
-            if not length:
-                at = (at // SECTOR + 1) * SECTOR
-                continue
-            start, size = struct.unpack_from("<I", data, at + 2)[0], struct.unpack_from("<I", data, at + 10)[0]
-            name = data[at + 33:at + 33 + data[at + 32]]
-            if name not in (b"\0", b"\1"):
-                here = path + "\\" + name.decode("latin1")
-                if data[at + 25] & 2:
-                    yield from walk(start, size, here)
-                else:
-                    yield here, (lambda start=start, size=size: sectors(start, -(-size // SECTOR))[:size])
-            at += length
-
-    volume = sectors(16, 1)
-    yield from walk(struct.unpack_from("<I", volume, 158)[0], struct.unpack_from("<I", volume, 166)[0], "")
 
 
 def written_exports():
@@ -75,21 +41,27 @@ def written_exports():
                 library = None
                 continue
             for word in words:
-                if word not in ("not_written", "nothing"):
+                if word != "not_written":  # `nothing` is an answer: a call that has nothing to do
                     written[library].add(number)
                 number += 1
+    # A table written in C: its name in a comment after the name's two words.
+    for source in sorted((ROOT / "iop").glob("*.c")):
+        for table in re.finditer(r"_exports\[\] = \{(.*?)\};", source.read_text(), re.S):
+            name = re.search(r'// "([a-z0-9]+)"', table.group(1))
+            if name:
+                entries = re.findall(r"\(u32\)\w+", table.group(1))
+                written[name.group(1)].update(range(len(entries)))
     return written
 
 
-def image_entries(data):
-    """A module image's directory: (name, offset, size) for each entry."""
-    at, offset, entries = data.find(b"RESET\0"), 0, []
-    while at >= 0 and data[at]:
-        size = struct.unpack_from("<I", data, at + 12)[0]
-        entries.append((data[at:at + 10].split(b"\0")[0].decode("latin1"), offset, size))
-        offset += (size + 15) & ~15
-        at += 16
-    return entries
+def exported(data):
+    """The names of the libraries a module's file has export tables for."""
+    names, at = set(), data.find(struct.pack("<II", 0x41C00000, 0))
+    while at >= 0:
+        if at % 4 == 0:
+            names.add(data[at + 12:at + 20].split(b"\0")[0].decode("latin1"))
+        at = data.find(struct.pack("<II", 0x41C00000, 0), at + 4)
+    return names
 
 
 def main():
@@ -98,19 +70,23 @@ def main():
     game, image, brief = sys.argv[1], sys.argv[2], "--brief" in sys.argv
     written = written_exports()
     names = {}  # A module's hash to where it is on the disc
-    for path, read in disc_files(image):
+    own = set()  # The libraries the disc's modules have themselves
+    for path, read in census["disc_files"](image):
         name = path.split("\\")[-1].split(";")[0].upper()
         if name.endswith(".IRX"):
-            for value in census["import_hashes"](read()):
+            data = read()
+            own |= exported(data)
+            for value in census["import_hashes"](data):
                 names.setdefault(value, name)
         elif name.endswith(".IMG"):
             data = read()
-            entries = image_entries(data) if data[:6] == b"RESET\0" else []
+            entries = census["image_entries"](data) if data[:6] == b"RESET\0" else []
             if entries:
                 print(f"{name}: " + " ".join(entry[0] for entry in entries[3:]))
             for entry, offset, size in entries:
                 if entry == "IOPBTCONF":
                     print("  its boot list: " + " ".join(data[offset:offset + size].decode("latin1").split()))
+                own |= exported(data[offset:offset + size])
                 for value in census["import_hashes"](data[offset:offset + size]):
                     names.setdefault(value, f"{entry} of {name}")
     asked, callers = collections.defaultdict(set), set()
@@ -134,7 +110,10 @@ def main():
                     for n in sorted(by_module[module][library])))
         return
     total = lacking = 0
-    for library in sorted(asked):
+    theirs = sorted(library for library in asked if library in own)
+    if theirs:
+        print("  left out, as libraries the disc's own modules have: " + ", ".join(theirs))
+    for library in sorted(set(asked) - own):
         numbers = sorted(asked[library])
         lack = [number for number in numbers if number not in written.get(library, ())]
         total += len(numbers)
@@ -143,7 +122,7 @@ def main():
             print(f"  {library:10} {len(numbers):3} asked, {len(lack):3} not written: "
                   + ("the library isn't there: " if library not in written else "")
                   + " ".join(map(str, lack)))
-    print(f"  {total} exports of {len(asked)} libraries asked, {lacking} not written")
+    print(f"  {total} exports of {len(set(asked) - own)} libraries of the core's asked, {lacking} not written")
 
 
 main()
