@@ -141,7 +141,10 @@ answers, under BIOS 1.60 and under Tabula's image
 
 **With the drivers, the count under Tabula's image is the count under Sony's: 260,** and
 suite for suite the same ones. The three IOP suites left read a disc of a game's, which
-the run isn't given under either. Three suites that match the console under neither differ
+the run isn't given under either. *Run by hand the same day,* with the image of the disc
+their console answers were recorded with: timed reads through CDVDMAN, 110 of 110 the same
+under both; reads by the drive's own command, 114 of 114 under both; the table of contents
+and the drive's commands, 23 of 25 under both, the same two apart. Three suites that match the console under neither differ
 in how far off they are: the VUs' status (29 tests of 41 differ, for 30 under Sony's), the
 performance counters (18 of 221 for 15) and the link's round trips (3 of 4 for 1: Tabula's
 remote call is quicker than a console's).
