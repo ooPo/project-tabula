@@ -260,9 +260,9 @@ kernel's own data lay: seventeen probes had passed over one build, and with a fe
 added to the kernel (the watch, [console.md](console.md)) requests one after another
 failed. The trace showed the kernel sending every answer with the right number in memory.
 The copy is now read around the cache, as the channel reads the rest. A program that leaves
-its data in the cache gets what it would from Sony's kernel: what memory has. Read from the
-code; the build with the change hasn't run on the console yet. Nothing shows in an emulator
-with no cache.
+its data in the cache gets what it would from Sony's kernel: what memory has. The build
+with the change ran on the console the same day, and the requests that had failed were
+answered. Nothing shows in an emulator with no cache.
 
 ## Removing a file through the ROM's file service leaves a folder of its name
 

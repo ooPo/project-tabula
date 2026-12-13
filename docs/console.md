@@ -287,12 +287,27 @@ the watch's looks that find a bit set (0xEE) and its restarts (0xEEEE). One faul
 watch's own, read from ps2mcp's module: its "start again" means the loader started cold,
 with the IOP, and the kernel can only start it warm, so `stop` is what the watch can
 answer and `reset` isn't. ps2mcp's loader was changed that day to look at the flag itself
-when it starts, and start cold if it's set, which lets the watch answer both; that loader
-hasn't run on the console yet, and the hand-over files are built against it. 
+when it starts, and start cold if it's set, which lets the watch answer both; the
+hand-over files are built against that loader. 
 `BACK.ELF` ran on the console that day, under Sony's kernel: the ROM started again and the
 console came up as after its button, into the launcher on the memory card that ps2mcp is
 started from. So the way back works from Sony's kernel, with ps2mcp to be started by hand
-after it. From under Tabula's kernel it hasn't run on a console.
+after it.
+
+**Both ran on the console later that day**, with ps2mcp 1.2.1 on it and `PLAIN.ELF` handed
+the EE:
+
+- `exec` gave 27 of 27 answers and `sema` 70 of 70, by `scripts/probe` one after the other,
+  where the tries before the copy was read from memory had brought no lines.
+- `exec` run and then `stop`: answered in 0.7 s, with Tabula's kernel still there after.
+  The program had left no resident, so it was the watch that brought the loader back.
+- `exec` run and then `reset`: ps2mcp was back in 7 s, started cold with the IOP, still
+  under Tabula's kernel, and `sema` then gave its 70 answers.
+- `BACK.ELF` from under Tabula's kernel: the console came up in the launcher on the
+  memory card, as it had from Sony's, and ps2mcp was started from there by hand.
+
+So a probe that starts itself again no longer costs the console's button, and neither does
+going back to Sony's kernel. A kernel that stops with interrupts off still does.
 
 ## What the proof is, and isn't
 
