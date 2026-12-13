@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Runs one of Project Emotion's games on Tabula's image and under Sony's BIOS, side by
+side in its emulator, and compares what the game does: milestone 3's step 7.
+
+    scripts/game-test ttt
+
+The game's disc and the steps of input that take it somewhere are Project Emotion's
+(its scripts/games.toml and roms/discs). Each step waits for something the game does, so
+the same steps mean the same thing under either BIOS, whatever time each takes to start.
+Compared:
+
+  - whether every step came, and the time from each to the next;
+  - what the game's own modules print on the IOP's console: every line of Tabula's run
+    that isn't Tabula's own has to be one Sony's run printed too;
+  - the picture a while after the last step, by how many pixels differ and in which rows.
+    A picture that moves needn't be the same; one that doesn't should be.
+
+Nothing of the game is kept: the pictures are made in a folder that's deleted, and only
+counts are printed. Sony's BIOS goes to a disc only with a console's settings, so it's
+given a copy of the ones Project Emotion's checks use (build/checks/console.cfg), which
+are BIOS 1.60's. Watched in the emulator, not measured; never run on a console.
+"""
+import argparse
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SECOND = 294_912_000
+
+
+def run(emulator, emotion, arguments, steps, picture, after, cycles):
+    step_arguments = [part for step in steps for part in ("--step", step)]
+    return subprocess.Popen(
+        [emulator, *arguments, "--software-gs", *step_arguments, "--milestone-frame",
+         f"step {len(steps)}", str(after), picture, str(cycles)],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
+        cwd=emotion)
+
+
+def stepped(log):
+    return [int(match.group(1)) for match in re.finditer(r"^step \d+ at (\d+) cycles", log, re.M)]
+
+
+def printed(log):
+    return [line.split("iop console: ", 1)[1].rstrip() for line in log.splitlines()
+            if "iop console: " in line]
+
+
+def pixels(path):
+    data = path.read_bytes()
+    header, rest = data.split(b"\n", 1)
+    _, width, height, _ = header.split()
+    width, height = int(width), int(height)
+    return width, height, rest[-width * height * 3:]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("game")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--bios", type=pathlib.Path, help="Sony's, to compare with: 1.60 by default")
+    parser.add_argument("--after", type=float, default=10, help="seconds from the last step to the picture")
+    parser.add_argument("--seconds", type=float, default=60, help="how long each run may take, in its own time")
+    options = parser.parse_args()
+
+    games = tomllib.loads((options.emotion / "scripts/games.toml").read_text())
+    if options.game not in games or "steps" not in games[options.game]:
+        sys.exit(f"game-test: {options.game} isn't a game with steps in Project Emotion's games.toml")
+    game = games[options.game]
+    disc = options.emotion / "roms/discs" / game["disc"]
+    sony = options.bios or options.emotion / "bios/SCPH-39001_BIOS_V7_USA_160.BIN"
+    emulator = options.emotion / "build/release/src/ps2emu"
+    for needed in (disc, sony, emulator, ROOT / "build/tabula.bin"):
+        if not needed.exists():
+            sys.exit(f"game-test: {needed} isn't there")
+
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console.cfg")
+        after, cycles = int(options.after * SECOND), int(options.seconds * SECOND)
+        runs = {
+            "Tabula": run(emulator, options.emotion,
+                          ["--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--disc", disc],
+                          game["steps"], scratch / "tabula.ppm", after, cycles),
+            "Sony's": run(emulator, options.emotion,
+                          ["--bios", sony.resolve(), "--config", scratch / "console.cfg",
+                           "--memcard", scratch / "card.ps2", "--disc", disc],
+                          game["steps"], scratch / "sony.ppm", after, cycles),
+        }
+        logs = {name: process.communicate()[0] for name, process in runs.items()}
+        failed = False
+
+        steps = {name: stepped(log) for name, log in logs.items()}
+        for name, times in steps.items():
+            took = ", ".join(f"{(b - a) / SECOND:.3f}" for a, b in zip(times, times[1:]))
+            print(f"game-test: {name}: {len(times)} of {len(game['steps'])} steps came; "
+                  f"seconds from each to the next: {took or 'none'}")
+            failed |= len(times) != len(game["steps"])
+
+        stops = [line for line in printed(logs["Tabula"]) if "stops" in line]
+        own = [line for line in printed(logs["Tabula"]) if line and not line.startswith("tabula:")]
+        theirs = set(printed(logs["Sony's"]))
+        missing = [line for line in own if line not in theirs]
+        print(f"game-test: the game's modules printed {len(own)} lines on Tabula, "
+              f"{len(own) - len(missing)} of them as under Sony's")
+        for line in stops + missing[:8]:
+            print(f"  on Tabula only: {line}")
+        failed |= bool(stops or missing)
+
+        if all((scratch / name).exists() for name in ("tabula.ppm", "sony.ppm")):
+            width, height, ours = pixels(scratch / "tabula.ppm")
+            _, _, sonys = pixels(scratch / "sony.ppm")
+            rows = [y for y in range(height)
+                    if ours[y * width * 3:(y + 1) * width * 3] != sonys[y * width * 3:(y + 1) * width * 3]]
+            differ = sum(ours[i:i + 3] != sonys[i:i + 3] for i in range(0, len(ours), 3))
+            where = f", in rows {rows[0]} to {rows[-1]}" if rows else ""
+            print(f"game-test: the picture {options.after:g} s after the last step: {width}x{height}, "
+                  f"{differ} of {width * height} pixels differ{where}")
+        else:
+            print("game-test: no picture after the last step from one of the runs")
+            failed = True
+    print(f"game-test {options.game}: {'differs' if failed else 'the same by steps and modules'}")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

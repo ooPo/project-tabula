@@ -2,7 +2,8 @@
 
 **State, 2026-12-13: agreed,** the steps and the five proposals under "Decisions" as written, by Naomi the same day. Steps 1 to 3 are done, step 5 for the pieces the core can do
 without, step 4 for SIFCMD, CDVDMAN and FILEIO, and step 6 as far as ttt asks: **the game
-runs on Tabula in the emulator, to its demonstration's fight.** Step 7, the comparison, is next. [design.md](design.md) left milestones 3 to 5
+runs on Tabula in the emulator,** and step 7 finds it the same as under Sony's BIOS as far
+as its character select. Step 8, the census, is next, and then the next game. [design.md](design.md) left milestones 3 to 5
 as a sketch to look at again after 2, with the census in hand. This is that look for
 milestone 3: what the ten games of the census bring and ask for, which should be first, the
 steps to it, and the decisions that are Naomi's. Two steps that every version of the plan
@@ -129,9 +130,17 @@ thing, and none needs a console.
    load and start, and the game runs:** it polls the pads, drives its sound driver, and
    plays the fight of its demonstration, as it does under Sony's BIOS.
 7. **ttt, run and compared** with its run under Sony's BIOS by what it does: the files it
-   opens, the modules it loads, and the pictures at the emulator's checkpoints. *Seen so
-   far, by eye:* forty guest seconds in, both are in the demonstration's fight. The
-   comparison itself, by files, modules and checkpoints, isn't made yet.
+   opens, the modules it loads, and the pictures at the emulator's checkpoints. *Done,* by
+   `scripts/game-test ttt`, which runs the game both ways in the emulator with Project
+   Emotion's steps of input for it (start at the title, ARCADE, then the character
+   select). On Tabula and under Sony's BIOS 1.60 all three steps come; the second comes
+   1.520 s after the first on Tabula and 1.532 s under Sony's, and the third 16.483 s after
+   the second under both, to the cycle. The six lines the game's own modules print are
+   the same. Ten seconds after the last step both show the character select, with the same
+   character chosen and the same count on its clock; the rows above the moving background
+   are the same pixel for pixel, and the background's lightning is at another moment.
+   **Not compared:** sound, the memory card's use (Sony's run has an empty card file, and
+   Tabula's none), and anything past the character select.
 8. **The census, refined:** a game's count begun where its own program starts, so the
    browser's opens aren't in it; and a module told by its file as well as its imports.
    Small, and can be done any time before step 7.
