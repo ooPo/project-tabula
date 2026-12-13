@@ -801,6 +801,7 @@ THREADMAN returning 0: watch: invoked with 00000001 00000002 00000003 status 000
 THREADMAN returning 0: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
 THREADMAN returning 0: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
 THREADMAN returning 0: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0: watch: a plain system call: came back with 00000000 should-switch asked 00000000 new-context asked 00000000
 THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
 THREADMAN returning 0: watch: should-switch asked with 001ffd08 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 1
 THREADMAN returning 0: watch: new-context asked with 001ffd08 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
@@ -808,11 +809,11 @@ THREADMAN returning 0: watch: kept-word-00 fffffffe
 THREADMAN returning 0: watch: kept-word-01 00010000
 THREADMAN returning 0: watch: kept-word-02 00000000
 THREADMAN returning 0: watch: kept-word-03 mark 00000003
-THREADMAN returning 0: watch: kept-word-04 0000bb74
+THREADMAN returning 0: watch: kept-word-04 0000bdb4
 THREADMAN returning 0: watch: kept-word-05 00000000
 THREADMAN returning 0: watch: kept-word-06 bf800000
-THREADMAN returning 0: watch: kept-word-07 0000b650
-THREADMAN returning 0: watch: kept-word-08 0000bb80
+THREADMAN returning 0: watch: kept-word-07 0000b7b0
+THREADMAN returning 0: watch: kept-word-08 0000bdd0
 THREADMAN returning 0: watch: kept-word-09 mark 00000009
 THREADMAN returning 0: watch: kept-word-10 00001000
 THREADMAN returning 0: watch: kept-word-11 00000f80
@@ -831,25 +832,25 @@ THREADMAN returning 0: watch: kept-word-23 mark 00000017
 THREADMAN returning 0: watch: kept-word-24 00003270
 THREADMAN returning 0: watch: kept-word-25 00000009
 THREADMAN returning 0: watch: kept-word-26 00000000
-THREADMAN returning 0: watch: kept-word-27 0000b5d8
-THREADMAN returning 0: watch: kept-word-28 00013a50
+THREADMAN returning 0: watch: kept-word-27 0000b6f8
+THREADMAN returning 0: watch: kept-word-28 00013c90
 THREADMAN returning 0: watch: kept-word-29 001ffda0
 THREADMAN returning 0: watch: kept-word-30 001fff40
-THREADMAN returning 0: watch: kept-word-31 0000b404
+THREADMAN returning 0: watch: kept-word-31 0000b528
 THREADMAN returning 0: watch: kept-word-32 00000000
 THREADMAN returning 0: watch: kept-word-33 00000001
 THREADMAN returning 0: watch: kept-word-34 00000404
 THREADMAN returning 0: watch: kept-word-35 where it waited
 THREADMAN returning 0: watch: kept-word-36 00000001
-THREADMAN returning 0: watch: kept-word-37 0000b4b4
-THREADMAN returning 0: watch: kept-word-38 0000b990
+THREADMAN returning 0: watch: kept-word-37 0000b4cc
+THREADMAN returning 0: watch: kept-word-38 0000bba8
 THREADMAN returning 0: watch: kept-word-39 00000001
 THREADMAN returning 0: watch: kept-word-40 fffffff0
 THREADMAN returning 0: watch: kept-word-41 00000003
 THREADMAN returning 0: watch: kept-word-42 0000ad8c
-THREADMAN returning 0: watch: kept-word-43 0000b9a8
-THREADMAN returning 0: watch: kept-word-44 0000b768
-THREADMAN returning 0: watch: kept-word-45 0000b9d4
+THREADMAN returning 0: watch: kept-word-43 0000bbc0
+THREADMAN returning 0: watch: kept-word-44 0000b8c8
+THREADMAN returning 0: watch: kept-word-45 0000bbec
 THREADMAN returning 0: watch: kept-word-46 001ffde0
 THREADMAN returning 0: watch: kept-word-47 001ffef8
 THREADMAN returning 0: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
@@ -859,3 +860,146 @@ THREADMAN returning 0: watch: new-context answers a copy with words changed 0000
 THREADMAN returning 0: watch: waited answering to switch: the wait answered 7e5700aa new-context asked 00000002
 THREADMAN returning 0: watch: finished
 THREADMAN returning 0: watch: the IOP is back
+THREADMAN returning 0 NUMBER=4: watch: asks for THREADMAN
+THREADMAN returning 0 NUMBER=4: watch: in THREADMAN's place
+THREADMAN returning 0 NUMBER=4: watch: status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=4: watch: invoked with 00000001 00000002 00000003 status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000034
+THREADMAN returning 0 NUMBER=4: watch: invoke-in-kernel-mode answered 00001234 status after 00000000
+THREADMAN returning 0 NUMBER=4: watch: register-handler 00000000 enable 00000000 interrupts-on 00000000
+THREADMAN returning 0 NUMBER=4: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=4: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=4: watch: waited with neither function given: the wait answered 00000000 should-switch asked 00000000
+THREADMAN returning 0 NUMBER=4: watch: both functions given
+THREADMAN returning 0 NUMBER=4: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=4: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=4: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=4: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=4: watch: waited answering not to switch: the wait answered 00000000 should-switch asked 00000002
+THREADMAN returning 0 NUMBER=4: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=4: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=4: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=4: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=4: watch: a plain system call: came back with 00000404 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=4: watch: the IOP isn't back
+THREADMAN returning 0 NUMBER=8: watch: asks for THREADMAN
+THREADMAN returning 0 NUMBER=8: watch: in THREADMAN's place
+THREADMAN returning 0 NUMBER=8: watch: status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=8: watch: invoked with 00000001 00000002 00000003 status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000034
+THREADMAN returning 0 NUMBER=8: watch: invoke-in-kernel-mode answered 00001234 status after 00000000
+THREADMAN returning 0 NUMBER=8: watch: register-handler 00000000 enable 00000000 interrupts-on 00000000
+THREADMAN returning 0 NUMBER=8: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=8: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=8: watch: waited with neither function given: the wait answered 00000000 should-switch asked 00000000
+THREADMAN returning 0 NUMBER=8: watch: both functions given
+THREADMAN returning 0 NUMBER=8: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=8: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=8: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=8: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=8: watch: waited answering not to switch: the wait answered 00000000 should-switch asked 00000002
+THREADMAN returning 0 NUMBER=8: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=8: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=8: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=8: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=8: watch: a plain system call: came back with 00000008 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=8: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=8: watch: should-switch asked with 001ffd08 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 1
+THREADMAN returning 0 NUMBER=8: watch: new-context asked with 001ffd08 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-00 fffffffe
+THREADMAN returning 0 NUMBER=8: watch: kept-word-01 00010000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-02 00000000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-03 mark 00000003
+THREADMAN returning 0 NUMBER=8: watch: kept-word-04 0000bdb4
+THREADMAN returning 0 NUMBER=8: watch: kept-word-05 00000000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-06 bf800000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-07 0000b7b0
+THREADMAN returning 0 NUMBER=8: watch: kept-word-08 0000bdd0
+THREADMAN returning 0 NUMBER=8: watch: kept-word-09 mark 00000009
+THREADMAN returning 0 NUMBER=8: watch: kept-word-10 00001000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-11 00000f80
+THREADMAN returning 0 NUMBER=8: watch: kept-word-12 00010000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-13 00000000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-14 00000000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-15 00000001
+THREADMAN returning 0 NUMBER=8: watch: kept-word-16 mark 00000010
+THREADMAN returning 0 NUMBER=8: watch: kept-word-17 mark 00000011
+THREADMAN returning 0 NUMBER=8: watch: kept-word-18 mark 00000012
+THREADMAN returning 0 NUMBER=8: watch: kept-word-19 mark 00000013
+THREADMAN returning 0 NUMBER=8: watch: kept-word-20 mark 00000014
+THREADMAN returning 0 NUMBER=8: watch: kept-word-21 mark 00000015
+THREADMAN returning 0 NUMBER=8: watch: kept-word-22 mark 00000016
+THREADMAN returning 0 NUMBER=8: watch: kept-word-23 mark 00000017
+THREADMAN returning 0 NUMBER=8: watch: kept-word-24 00003270
+THREADMAN returning 0 NUMBER=8: watch: kept-word-25 00000009
+THREADMAN returning 0 NUMBER=8: watch: kept-word-26 00000000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-27 0000b6f8
+THREADMAN returning 0 NUMBER=8: watch: kept-word-28 00013c90
+THREADMAN returning 0 NUMBER=8: watch: kept-word-29 001ffda0
+THREADMAN returning 0 NUMBER=8: watch: kept-word-30 001fff40
+THREADMAN returning 0 NUMBER=8: watch: kept-word-31 0000b528
+THREADMAN returning 0 NUMBER=8: watch: kept-word-32 00000000
+THREADMAN returning 0 NUMBER=8: watch: kept-word-33 00000001
+THREADMAN returning 0 NUMBER=8: watch: kept-word-34 00000404
+THREADMAN returning 0 NUMBER=8: watch: kept-word-35 where it waited
+THREADMAN returning 0 NUMBER=8: watch: kept-word-36 00000001
+THREADMAN returning 0 NUMBER=8: watch: kept-word-37 0000b4cc
+THREADMAN returning 0 NUMBER=8: watch: kept-word-38 0000bba8
+THREADMAN returning 0 NUMBER=8: watch: kept-word-39 00000001
+THREADMAN returning 0 NUMBER=8: watch: kept-word-40 fffffff0
+THREADMAN returning 0 NUMBER=8: watch: kept-word-41 00000003
+THREADMAN returning 0 NUMBER=8: watch: kept-word-42 0000ad8c
+THREADMAN returning 0 NUMBER=8: watch: kept-word-43 0000bbc0
+THREADMAN returning 0 NUMBER=8: watch: kept-word-44 0000b8c8
+THREADMAN returning 0 NUMBER=8: watch: kept-word-45 0000bbec
+THREADMAN returning 0 NUMBER=8: watch: kept-word-46 001ffde0
+THREADMAN returning 0 NUMBER=8: watch: kept-word-47 001ffef8
+THREADMAN returning 0 NUMBER=8: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=8: watch: should-switch asked with 001ffd08 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 1
+THREADMAN returning 0 NUMBER=8: watch: new-context asked with 001ffd08 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=8: watch: new-context answers a copy with words changed 00000002
+THREADMAN returning 0 NUMBER=8: watch: waited answering to switch: the wait answered 7e5700aa new-context asked 00000002
+THREADMAN returning 0 NUMBER=8: watch: finished
+THREADMAN returning 0 NUMBER=8: watch: the IOP is back
+THREADMAN returning 0 NUMBER=0x10: watch: asks for THREADMAN
+THREADMAN returning 0 NUMBER=0x10: watch: in THREADMAN's place
+THREADMAN returning 0 NUMBER=0x10: watch: status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x10: watch: invoked with 00000001 00000002 00000003 status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000034
+THREADMAN returning 0 NUMBER=0x10: watch: invoke-in-kernel-mode answered 00001234 status after 00000000
+THREADMAN returning 0 NUMBER=0x10: watch: register-handler 00000000 enable 00000000 interrupts-on 00000000
+THREADMAN returning 0 NUMBER=0x10: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x10: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x10: watch: waited with neither function given: the wait answered 00000000 should-switch asked 00000000
+THREADMAN returning 0 NUMBER=0x10: watch: both functions given
+THREADMAN returning 0 NUMBER=0x10: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x10: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=0x10: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x10: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=0x10: watch: waited answering not to switch: the wait answered 00000000 should-switch asked 00000002
+THREADMAN returning 0 NUMBER=0x10: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=0x10: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=0x10: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=0x10: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=0x10: watch: a plain system call: came back with 00000404 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=0x10: watch: the IOP isn't back
+THREADMAN returning 0 NUMBER=0x20: watch: asks for THREADMAN
+THREADMAN returning 0 NUMBER=0x20: watch: in THREADMAN's place
+THREADMAN returning 0 NUMBER=0x20: watch: status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with 00000001 00000002 00000003 status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000034
+THREADMAN returning 0 NUMBER=0x20: watch: invoke-in-kernel-mode answered 00001234 status after 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: register-handler 00000000 enable 00000000 interrupts-on 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: waited with neither function given: the wait answered 00000000 should-switch asked 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: both functions given
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: should-switch asked with 001ffcf0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=0x20: watch: waited answering not to switch: the wait answered 00000000 should-switch asked 00000002
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: new-context asked with 001ffce8 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept by the system call: first-word f0ff000c status 00000404 on-the-interrupts-stack 00000000 below-the-caller's-stack-by 00000098 register-16's mark is there goes-back-to the instruction after
+THREADMAN returning 0 NUMBER=0x20: watch: a plain system call: came back with fffffffc should-switch asked 00000000 new-context asked 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: the IOP isn't back

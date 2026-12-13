@@ -74,7 +74,34 @@ invoke_marked:
     addiu   $sp, $sp, 32
     .end    invoke_marked
 
+# plain_syscall(): a system call instruction, with a mark in $s0; answers what $v0 holds after.
+    .globl  plain_syscall
+    .globl  syscall_at
+    .ent    plain_syscall
+plain_syscall:
+    addiu   $sp, $sp, -32
+    sw      $ra, 24($sp)
+    sw      $s0, 20($sp)
+    la      $t0, syscall_stack
+    sw      $sp, 0($t0)
+    li      $s0, 0x7E5700C0
+#ifndef NUMBER
+#define NUMBER 0
+#endif
+    li      $v0, NUMBER             # What $v0 holds may say what's asked: scripts/core-watch --define NUMBER=n
+syscall_at:
+    syscall
+    nop
+    lw      $ra, 24($sp)
+    lw      $s0, 20($sp)
+    jr      $ra
+    addiu   $sp, $sp, 32
+    .end    plain_syscall
+
     .bss
+    .globl  syscall_stack
+syscall_stack:
+    .space  4
     .align  4
 wait_kept:
     .space  40

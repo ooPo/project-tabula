@@ -89,6 +89,22 @@ register, so that what an interrupt keeps can be read. The same under 1.10 and 1
   without registers 16 to 23, the ones a called function keeps: taken to be what's kept
   when no switch is asked, not looked at further.
 
+- **A system call instruction is how a switch is asked for with no interrupt.** What
+  register 2 holds says what's asked (`--define NUMBER=n`):
+
+  | Register 2 | What happened |
+  |---|---|
+  | 0 | nothing: it came back as it was |
+  | 4, 0x10 | came back with the status, 0x404 |
+  | 8 | came back as it was |
+  | 0x20 | **the second function was asked,** with the address of what was kept, and what it answered was resumed |
+  | 0x0C, and every other multiple of 4 tried up to 0x30, 0x40, 0x80, 0x100, and 1, 2, 3 | the IOP didn't go on: 0x0C is taken to be the call in kernel mode, which had no function to call here |
+
+  For 0x20 what's kept is 0x98 bytes below the caller's stack, as an interrupt's is, with
+  the first word 0xF0FF000C: registers 2 and 3, 16 to 23 and 28 to 31, the ones a called
+  function must keep, and its two answers. The place to go back to is the instruction
+  after. The first function isn't asked. Register 2 read 0xFFFFFFFC on coming back.
+
 **Games' modules call nothing of `excepman` or `ssbusc`** in the census: those two are the
 ROM's own modules' business.
 

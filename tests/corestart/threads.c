@@ -14,6 +14,9 @@ IRX_ID("Tabula_threads_watch", 1, 1);
 
 extern unsigned wait_marked(volatile int* until);
 extern unsigned invoke_marked(void* function);
+extern unsigned plain_syscall(void);
+extern char syscall_at[];
+extern unsigned syscall_stack;
 extern char wait_loop[], wait_loop_end[], elsewhere[];
 
 static void put(char c) { *(volatile unsigned char*)0xBF802023 = (unsigned char)c; }
@@ -90,6 +93,16 @@ static unsigned* context(unsigned* kept, unsigned a1, unsigned a2, unsigned a3) 
     value(" in-interrupt ", QueryIntrContext());
     value(" on-the-interrupts-stack ", QueryIntrStack(kept));
     put('\n');
+    if (invoking == 3) { // Asked by a plain system call: what's kept then
+        value("watch: kept by the system call: first-word ", kept[0]);
+        value(" status ", kept[34]);
+        value(" on-the-interrupts-stack ", QueryIntrStack(kept));
+        value(" below-the-caller's-stack-by ", syscall_stack - (unsigned)kept);
+        say(kept[16] == 0x7E5700C0 ? " register-16's mark is there" : " register-16's mark isn't there");
+        say(kept[35] == (unsigned)syscall_at ? " goes-back-to the instruction itself\n"
+            : kept[35] == (unsigned)syscall_at + 4 ? " goes-back-to the instruction after\n" : " goes-back-to elsewhere\n");
+        return kept;
+    }
     if (invoking) { // Asked as a call in kernel mode ends: what's kept then
         value("watch: kept by the call: first-word ", kept[0]);
         value(" status ", kept[34]);
@@ -204,6 +217,15 @@ int _start(int argc, char* argv[]) {
         value(" new-context asked ", switched);
         put('\n');
     }
+    // A plain system call instruction, with a mark in register 16: is a switch asked then?
+    invoking = 3;
+    asked = 0;
+    switched = 0;
+    const unsigned back = plain_syscall();
+    value("watch: a plain system call: came back with ", back);
+    value(" should-switch asked ", asked);
+    value(" new-context asked ", switched);
+    put('\n');
     invoking = 0;
     timer();
     phase = 2;

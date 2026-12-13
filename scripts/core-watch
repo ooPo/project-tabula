@@ -30,7 +30,7 @@ mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/module.elf $out/e
 mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/module.stripped.elf $out/module.elf
 iopfixup -o $out/module.irx $out/module.stripped.elf
 mipsel-none-elf-gcc $flags -c $src/threads.c -o $out/threads.o
-mipsel-none-elf-gcc $flags -c $src/threads.S -o $out/threads-wait.o
+mipsel-none-elf-gcc $flags $defines -c $src/threads.S -o $out/threads-wait.o
 { echo "#include \"irx_imports.h\""; cat $src/threads-imports.lst; } > $out/build-imports.c
 mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports.c -o $out/imports.o
 mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/threads.elf $out/threads.o $out/threads-wait.o $out/imports.o -nostdlib -dc -r
