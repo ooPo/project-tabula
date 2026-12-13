@@ -286,7 +286,11 @@ of the tries opened a second connection to a module that serves one. The trace n
 the watch's looks that find a bit set (0xEE) and its restarts (0xEEEE). One fault of the
 watch's own, read from ps2mcp's module: its "start again" means the loader started cold,
 with the IOP, and the kernel can only start it warm, so `stop` is what the watch can
-answer and `reset` isn't. `BACK.ELF` hasn't run on a console.
+answer and `reset` isn't. 
+`BACK.ELF` ran on the console that day, under Sony's kernel: the ROM started again and the
+console came up as after its button, into the launcher on the memory card that ps2mcp is
+started from. So the way back works from Sony's kernel, with ps2mcp to be started by hand
+after it. From under Tabula's kernel it hasn't run on a console.
 
 ## What the proof is, and isn't
 
