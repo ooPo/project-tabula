@@ -45,6 +45,9 @@ intrman_exports:
     .word   not_written                             # 16
     .word   lib_suspend_interrupts                  # 17
     .word   lib_resume_interrupts                   # 18
+    .word   not_written, not_written                # 19, 20
+    .word   not_written, not_written                # 21, 22
+    .word   lib_in_interrupt                        # 23
     .word   0
 
     .globl timrman_exports
@@ -88,17 +91,18 @@ sifcmd_exports:
     .word   0x41C00000, 0, 0x0101
     .ascii  "sifcmd\0\0"
     .word   nothing, nothing, nothing, nothing
-    .word   not_written, not_written, not_written, not_written        # 4 to 7
+    .word   not_written, not_written                                  # 4, 5
+    .word   lib_get_number, lib_set_number                            # 6, 7
     .word   lib_set_handlers                                          # 8
     .word   not_written                                               # 9
-    .word   lib_add_handler                                           # 10
-    .word   not_written, not_written                                  # 11, 12
-    .word   lib_send_command                                          # 13
-    .word   not_written, not_written, not_written                     # 14 to 16
+    .word   lib_add_handler, lib_remove_handler                       # 10, 11
+    .word   lib_send_command, lib_send_command                        # 12, 13
+    .word   nothing                                                   # 14: the link is up already
+    .word   not_written, not_written                                  # 15, 16
     .word   lib_register_server                                       # 17
     .word   not_written                                               # 18
     .word   lib_set_queue                                             # 19
-    .word   not_written, not_written                                  # 20, 21
+    .word   lib_next_request, lib_make_request                        # 20, 21
     .word   lib_serve_queue                                           # 22
     .word   0
 

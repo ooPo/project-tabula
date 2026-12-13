@@ -193,6 +193,11 @@ s32 lib_suspend_interrupts(s32* state) {
     return were ? 0 : KE_CPUDI;
 }
 
+// Whether an interrupt is being answered.
+s32 lib_in_interrupt(void) {
+    return in_interrupt;
+}
+
 s32 lib_resume_interrupts(s32 state) {
     I_CTRL = (u32)state;
     return 0;

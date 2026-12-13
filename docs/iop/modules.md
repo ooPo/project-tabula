@@ -101,9 +101,7 @@ what it gives under Sony's.
 
 ## Open
 
-- `sifcmd` is there for the module that times the link, its command handlers run in the
-  interrupt and its servers on threads ([threads.md](threads.md)), but it's written from
-  the public headers and not watched yet.
+- A module that calls the EE, and the rest of `sifcmd` that [sifcmd.md](sifcmd.md) lists.
 - A module that's kept and has its own export table to register, and one that's started
   from memory the program sent.
 - What a timer's widths and prescales really are on Sony's: only what the watch asked is

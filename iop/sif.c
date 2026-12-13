@@ -291,7 +291,12 @@ static void handle(const u32* packet) {
     }
     default:
         if (packet[2] < handlers_count && handlers[packet[2]].function) { // A module's own
-            handlers[packet[2]].function((void*)packet, handlers[packet[2]].given);
+            // Its handler is given the packet with its own size put to nothing, as Sony's
+            // was watched to give it; the size of what came ahead of it is left.
+            u32 given[PACKET_WORDS];
+            copy(given, packet, sizeof given);
+            given[0] &= ~0xFFu;
+            handlers[packet[2]].function(given, handlers[packet[2]].given);
             break;
         }
         say("tabula: the IOP has no answer to command ");
@@ -412,27 +417,56 @@ void lib_register_server(struct Served* server, u32 id, void* (*function)(s32, v
     interrupts_back(status);
 }
 
-// A queue's thread lives here: it makes each call that has come for a server on the queue,
-// answers it, and sleeps when there's none.
+// The next server on a queue with a call waiting, or none.
+struct Served* lib_next_request(struct Queue* queue) {
+    const u32 status = interrupts_off();
+    struct Served* server = queue->first;
+    if (server) {
+        queue->first = server->next;
+        if (!queue->first) {
+            queue->last = 0;
+        }
+    }
+    interrupts_back(status);
+    return server;
+}
+
+// Makes the call that waits for a server, and answers it: from where the function says, which
+// needn't be the server's buffer, and with nothing when it says nowhere.
+void lib_make_request(struct Served* server) {
+    const void* answer = server->function(server->number, server->buffer, server->size);
+    const u32 words[12] = {0, 0, 0, server->client, CALL};
+    command(CALL_END, 0, words, 12, answer, server->answer_to,
+            answer ? (u32)server->answer_size : 0);
+}
+
+// A queue's thread may live here: each call that has come for a server on the queue is made,
+// and the thread sleeps when there's none.
 void lib_serve_queue(struct Queue* queue) {
     for (;;) {
-        const u32 status = interrupts_off();
-        struct Served* server = queue->first;
+        struct Served* server = lib_next_request(queue);
         if (server) {
-            queue->first = server->next;
-            if (!queue->first) {
-                queue->last = 0;
-            }
-        }
-        interrupts_back(status);
-        if (!server) {
+            lib_make_request(server);
+        } else {
             lib_sleep_thread();
-            continue;
         }
-        const void* answer = server->function(server->number, server->buffer, server->size);
-        const u32 words[12] = {0, 0, 0, server->client, CALL};
-        command(CALL_END, 0, words, 12, answer, server->answer_to,
-                answer ? (u32)server->answer_size : 0);
+    }
+}
+
+void lib_remove_handler(s32 id) {
+    if ((u32)id < handlers_count) {
+        handlers[id].function = 0;
+    }
+}
+
+// The 32 numbers a module may keep words in.
+u32 lib_get_number(s32 which) {
+    return (u32)which < 32 ? numbers[which] : 0;
+}
+
+void lib_set_number(s32 which, u32 value) {
+    if ((u32)which < 32) {
+        numbers[which] = value;
     }
 }
 

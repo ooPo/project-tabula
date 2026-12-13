@@ -1,0 +1,51 @@
+watch: loading
+watch: table's entry is the handler 1 with what it's given 00061fe2
+watch: start returns
+watch: load-returned-a-number 1
+watch: answer came 1
+watch: answer size 0 data-size 0 to 00000000 command 00000011 first 101, given 00ee61fe
+watch: the IOP's landing place has an address 1, and held 00000000
+watch: answer came 1
+watch: answer first 201, and the landing place held da7a0000 to da7a000f
+watch: answer came 1
+watch: bind found the server 1
+watch: server called with number 1 size 0, its own buffer 1, in-interrupt 0, words 00000000 00000000
+watch: handler saw size 0 data-size 0 to-landing 0 command 00000010 option 0000f710 words 00000064 aaaa0001 aaaa0002 aaaa0003
+watch: handler given 00061fe2 in-interrupt 1 landed 00000000 send-returned-nonzero 1
+watch: handler saw size 0 data-size 64 to-landing 1 command 00000010 option 0000f710 words 000000c8 aaaa0001 aaaa0002 aaaa0003
+watch: handler given 00061fe2 in-interrupt 1 landed da7a0000 send-returned-nonzero 1
+watch: handler saw size 0 data-size 64 to-landing 0 command 00000010 option 0000f711 words 00000000 00000000 00000000 00000000
+watch: handler given 00061fe2 in-interrupt 1 landed da7a0000 send-returned-nonzero 1
+watch: call 1 sending 0 for 0 returned 0 with 55555555 55555555 55555555
+watch: server called with number 2 size 16, its own buffer 1, in-interrupt 0, words 00000011 00000022
+watch: call 2 sending 16 for 16 returned 0 with 00001011 00002022 00000000
+watch: server called with number 2 size 64, its own buffer 1, in-interrupt 0, words 00000011 00000022
+watch: call 2 sending 64 for 8 returned 0 with 00001011 00002022 00000000
+watch: server called with number 3 size 16, its own buffer 1, in-interrupt 0, words 00000011 00000022
+watch: call 3 sending 16 for 16 returned 0 with 00a207e4 00000011 00000000
+watch: server called with number 4 size 16, its own buffer 1, in-interrupt 0, words 00000011 00000022
+watch: call 4 sending 16 for 16 returned 0 with 55555555 55555555 55555555
+watch: server called with number 2 size 0, its own buffer 1, in-interrupt 0, words 00000011 00000022
+watch: call 2 sending 0 for 16 returned 0 with 00001011 00002022 00000000
+watch: server called with number 7 size 0, its own buffer 1, in-interrupt 0, words 00001011 00002022
+watch: sreg 0 is 00000000, 1 is 00000000
+watch: sreg 1 set and read 000005e6, 31 reads 00000000
+watch: call 7 sending 0 for 0 returned 0 with 55555555 55555555 55555555
+watch: bind found the second server 1
+watch: next request is the second server 1
+watch: second server called with number 9 size 16
+watch: no more requests
+watch: call 9 sending 16 for 16 returned 0 with 005ec02d 00000022 00000000
+watch: bind for a server nobody has returned -2
+watch: server called with number 6 size 16, its own buffer 1, in-interrupt 0, words 00125c00 00000022
+watch: a thread's send returned-nonzero 1, and its packet's header after is size 32 data-size 64 command 00000011
+watch: call 6 sending 16 for 0 returned 0 with 55555555 55555555 55555555
+watch: the thread's command came 1
+watch: it's size 0 data-size 64 to-landing 1 command 00000011 first 00007ead, and landed e0000000 to e000000f
+watch: server called with number 5 size 0, its own buffer 1, in-interrupt 0, words 00125c00 00000022
+watch: handler removed
+watch: call 5 sending 0 for 0 returned 0 with 55555555 55555555 55555555
+watch: answer came with no handler 0
+watch: server called with number 1 size 0, its own buffer 1, in-interrupt 0, words 00125c00 00000022
+watch: call 1 sending 0 for 0 returned 0 with 55555555 55555555 55555555
+watch: all finished

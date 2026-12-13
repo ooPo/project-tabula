@@ -100,8 +100,3 @@ One scheduler in the core, of the core's own, with Sony's calls as a layer over 
   least that's taken.
 - What interrupts a module may make its own (`intrman`'s other calls), and what state an
   interrupt handler of a module's runs in.
-- **`sifcmd`'s calls aren't watched yet.** The six the link's timing module makes are
-  written from PS2SDK's public headers and structures alone: setting a table of handlers
-  for a module's own commands and adding one, sending a command from a handler, and a
-  queue, a server on it and the loop that serves it. What they return isn't known, and
-  Tabula's return 0 or a count.
