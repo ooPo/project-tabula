@@ -120,10 +120,6 @@ build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) t
 	    -DFIRST_ENTRY=$(LOADER_ENTRY) -DFIRST_GP=$(LOADER_GP) \
 	    -DFIRST_NAME='\"ps2mcp\"' console/start.S console/takeover.c ee/cache.S -o $@"
 
-# The way back from Tabula's kernel to the ROM's, on a console, without its button.
-build/BACK.ELF: console/back.S console/back.c console/back.ld
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/back.ld console/back.S console/back.c -o $@"
-
 # The start state: what a program finds, and what it finds after one that left its marks
 # (docs/start-state.md), on Tabula's image and handed over.
 startstate: build/tabula.bin

@@ -1,8 +1,9 @@
 # Reboot: the machine started again from its ROM
 
 **State, 2026-12-13:** in the kernel (`ee/reboot.c`), tried in the emulator three ways
-(`make reboot`). Not run on a console as the kernel's own yet; the same steps as a program,
-`build/BACK.ELF`, were ([console.md](../console.md)).
+(`make reboot`), and run on the console by the watch, handed the EE under the SCPH-30001's
+BIOS 1.10: the console's ROM started and its own kernel was there after
+([console.md](../console.md)). The call itself hasn't been made on a console.
 
 No console's kernel was found to have such a call: a program that wants the console's start
 again has no way but the reset button. This one is Tabula's own, agreed 2026-12-13, and

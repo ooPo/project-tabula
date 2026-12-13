@@ -308,8 +308,12 @@ the EE:
 
 **The way back is now the kernel's own**, a reboot ([ee-kernel/reboot.md](ee-kernel/reboot.md)):
 the steps of `BACK.ELF` in the kernel, asked for by a call or, through the watch, by a
-third bit of the link's flags that ps2mcp sets for its `reboot`. `BACK.ELF` stays until
-the kernel's own has run on the console.
+third bit of the link's flags that ps2mcp sets for its `reboot`. It ran on the console that day, with ps2mcp
+1.2.2: `PLAIN.ELF` handed the EE, `exec` run so that no resident of ps2mcp's was left, and
+ps2mcp's `reboot` asked. The kernel's watch took the bit, the console's ROM started, and
+23 seconds later ps2mcp answered again under the console's own kernel, started by the
+memory card's launcher with nobody at the console. `BACK.ELF`, which had shown the steps
+work, is gone: `git show 31a8bdf:console/back.c` has it.
 
 So a probe that starts itself again no longer costs the console's button, and neither does
 going back to Sony's kernel. A kernel that stops with interrupts off still does.
