@@ -177,8 +177,8 @@ Every try from step 3 on is a hang risk and is asked for before it's run.
 
 ## On the console
 
-Six tries of `build/TABULA.ELF` on the SCPH-30001, 2026-12-12 and 13, each asked for and
-each but the last ended with the console's button.
+Tries of `build/TABULA.ELF` on the SCPH-30001, 2026-12-12 and 13, each asked for, and
+most ended with the console's button.
 
 - **Tries 1 to 3** showed by colour alone that Tabula's kernel runs on the console: it wrote
   the TLB and the vectors, started ps2mcp's loader, took its system calls and took
@@ -199,7 +199,23 @@ each but the last ended with the console's button.
   reads its data when the tag has come, whether the data has or not.
 - **Try 6,** with that: the loader came up under Tabula's kernel. ps2mcp answers, and reads
   the EE's memory again, and what it reads at the kernel's address is Tabula's. That's step
-  4. The probes under it, step 5, haven't been run.
+  4.
+- **The probes under it,** step 5, the same day: `sema` 70 of 70 answers as the console's
+  own kernel gave them, `thread` 58 of 59, `thread2` 35 of 35, `thread3` 36 of 36,
+  `setsyscall` 22 of 22, `start` 18 of 19, `exec` 27 of 27, the answers not counted being
+  the loader's in the records too. `exec` ends the loader's part on the EE under any kernel
+  ([exec.md](ee-kernel/exec.md)) and should be run last; it was run seventh, and that ended
+  the batch. Ten are left.
+- **Try 7** stopped with the screen dark green: the kernel in place, and not yet its first
+  colour, with nothing sent to the IOP and no trace. Nothing between the two depends on
+  the moment: interrupts are off, as the emulator shows Sony's kernel leaves them in a system
+  call (Status 0x70020C00), and the hand-over now turns them off itself too. What had
+  changed since try 6 was where the kernel's code lies, by a few instructions. The guess
+  acted on: the processor remembers where branches went, by address, and the new kernel
+  lies at the old one's addresses, so an instruction that isn't a branch could be taken
+  for one that was. The renewing of the instruction cache now empties that memory as well
+  (`ee/cache.S`), which a kernel that replaces code has to do anyway. Not shown to be the
+  cause.
 
 ## What the proof is, and isn't
 

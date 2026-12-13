@@ -1,6 +1,6 @@
 # Renewing the EE's caches, by the processor's own operations on every line, by index, on
 # both ways: 64 lines of 64 bytes a way for data, each written back and emptied, and 128 for
-# instructions, each emptied.
+# instructions, each emptied, and then the processor's memory of where branches went.
 #
 # Both are leaves with no address of their own in them, and are called by their addresses in
 # KSEG1 (kernel.h's AROUND_THE_CACHE), so that the instructions doing it aren't fetched
@@ -36,5 +36,8 @@ renew_instruction_cache:
     addiu   $8, $8, 64
     bne     $8, $9, 1b
     nop
+    sync.p
+    cache   0x0C, 0($0)             # And the branch targets the processor remembers: new
+    sync.p                          # code at an old branch's address mustn't be taken for it
     jr      $31
     nop

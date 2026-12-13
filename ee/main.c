@@ -226,6 +226,11 @@ void kernel_main(const struct Handover* given) {
         handed = *given; // It's kept before anything is touched: it lies in a program's memory
     }
     say("tabula: the EE's kernel is up\n");
+    if (handed.magic == HANDOVER) {
+        say("tabula: handed over with Status ");
+        say_hex(handed.status);
+        say("\n");
+    }
     set_tlb();
     set_vectors();
     set_shared();

@@ -127,6 +127,12 @@ static void stop(u32 colour) {
 
 // In kernel mode, interrupts off, on this program's own stack.
 void take_over(void) {
+    // Nothing of the old kernel's may run from here: its interrupts are turned off outright,
+    // whatever its system call left them as. Its handlers are about to be written over.
+    u32 status;
+    __asm__ volatile("mfc0 %0, $12" : "=r"(status));
+    __asm__ volatile("mtc0 %0, $12\nsync.p" : : "r"(status & ~0x00010001u)); // IE and EIE
+    handover.status = status;
     stage(0x800000); // Blue: it got into kernel mode
     while (D6_CHCR & 0x100) { // What's on its way to the IOP goes first
     }

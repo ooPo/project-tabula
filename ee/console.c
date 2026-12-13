@@ -77,8 +77,8 @@ static u32 log_words[LOG];
 static volatile u32 logged;
 
 void trace(u32 word) {
-    if (colours && logged < LOG) {
-        log_words[logged++] = word;
+    if (colours) { // The last LOG words are kept
+        log_words[logged++ % LOG] = word;
     }
 }
 
@@ -101,10 +101,10 @@ void trace_idle(void) {
         0xB000F210, 0xB000F220, 0xB000F230,             // SMCOM, MSFLG, SMFLG
     };
     for (;;) {
-        const u32 count = logged;
-        for (u32 i = 0; i < count; ++i) {
+        const u32 end = logged, count = end < LOG ? end : LOG;
+        for (u32 i = 0; i < count; ++i) { // Oldest first
             hold(0xA5000000 | i);
-            hold(log_words[i]);
+            hold(log_words[(end - count + i) % LOG]);
         }
         for (u32 i = 0; i < sizeof live / sizeof live[0]; ++i) {
             hold(0xA6000000 | i);
