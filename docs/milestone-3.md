@@ -1,6 +1,6 @@
 # Milestone 3: a first game, reviewed
 
-**State, 2026-12-13: proposed, not agreed.** [design.md](design.md) left milestones 3 to 5
+**State, 2026-12-13: agreed,** the steps and the five proposals under "Decisions" as written, by Naomi the same day. Steps 1 to 3 are done. [design.md](design.md) left milestones 3 to 5
 as a sketch to look at again after 2, with the census in hand. This is that look for
 milestone 3: what the ten games of the census bring and ask for, which should be first, the
 steps to it, and the decisions that are Naomi's. Two steps that every version of the plan
@@ -103,10 +103,11 @@ thing, and none needs a console.
 2. **A program started from a disc.** *Done* ([osdsys.md](osdsys.md)): `OSDSYS` reads
    `SYSTEM.CNF` and starts what it names, and LoadExecPS2 takes `cdrom0:`. ttt's own program
    is loaded and started this way already, and stops where step 5 begins.
-3. **What crosses at the cut, watched.** A module of ours loaded under Sony's BIOS in the
-   emulator, in place of SIFCMD, then FILEIO, then CDVDMAN, through an image of nobody's
-   that Tabula's own tool makes: what each is handed, what it must add, and what the ROM's
-   modules then ask of it. This is the specification for step 4.
+3. **What crosses at the cut, watched.** *Done* ([iop/restart.md](iop/restart.md)): a
+   module of ours started by Sony's restart from an image of nobody's. It's handed nothing:
+   no arguments, a thread, and the libraries of the list's modules before it. An image's
+   file is taken only at a version no lower than the ROM's. What the image's modules then
+   ask is by their imports, which `scripts/asked-of-iop` counts.
 4. **The core in pieces:** `sifman` under the command layer, an `ioman` that takes devices,
    and SIFCMD, FILEIO and CDVDMAN as pieces an image can replace. The suites of milestone 1
    and 2 hold it: nothing they see should change.
@@ -126,7 +127,9 @@ After ttt, the next is a game with an image that replaces the core, and that's a
 piece of watching: the start's handing-over to SYSMEM and LOADCORE. It's milestone 4's first
 question, not this one's.
 
-## Decisions that are Naomi's
+## Decisions that were Naomi's
+
+All five were agreed as proposed, 2026-12-13.
 
 1. **ttt first?** It's the only one of the ten whose image leaves the core alone. The cost is
    that it proves less: a game that boots on Tabula's own threads and modules, which eight

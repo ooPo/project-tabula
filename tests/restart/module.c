@@ -1,0 +1,48 @@
+// What a module finds when the IOP is restarted with an image that has it in place of one of
+// the ROM's (docs/iop/restart.md): what it's started with, on which thread, how much memory
+// is free, and which libraries are there already, asked by name as a module may ask. The
+// same module goes in under several names, and is told nothing of which it is: what it
+// finds there says.
+
+#include <intrman.h>
+#include <irx.h>
+#include <loadcore.h>
+#include <stdio.h>
+#include <sysclib.h>
+#include <sysmem.h>
+#include <thbase.h>
+
+IRX_ID("Tabula_restart_watch", 1, 1);
+
+static const char* const names[] = {
+    "sysmem",  "loadcore", "excepman", "intrman", "ssbusc",  "dmacman", "timrman", "sysclib",
+    "heaplib", "thbase",   "thevent",  "thsemap", "thmsgbx", "thfpool", "thvpool", "vblank",
+    "ioman",   "modload",  "stdio",    "sifman",  "sifcmd",
+    "cdvdman", "secrman",
+};
+
+// On the emulator's port for the IOP's console, which needs nothing of the IOP's to be there
+static void mark(const char* text) {
+    while (*text) {
+        *(volatile unsigned char*)0xBF802023 = (unsigned char)*text++;
+    }
+}
+
+int _start(int argc, char* argv[]) {
+    mark("watch: a module of the image's is started\n");
+    printf("watch: arguments %d\n", argc);
+    for (int i = 0; i < argc; ++i) {
+        printf("watch: argument-%d %s\n", i, argv[i]);
+    }
+    printf("watch: on-a-thread %d in-interrupt %d\n", GetThreadId() > 0, QueryIntrContext());
+    printf("watch: memory %u free-over-a-megabyte %d\n", (unsigned)QueryMemSize(),
+           QueryTotalFreeMemSize() > 0x100000);
+    for (unsigned i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        iop_library_t asked;
+        memset(&asked, 0, sizeof asked);
+        strncpy(asked.name, names[i], 8);
+        asked.version = 0x0101;
+        printf("watch: finds %s %s\n", names[i], QueryLibraryEntryTable(&asked) ? "yes" : "no");
+    }
+    return MODULE_NO_RESIDENT_END;
+}

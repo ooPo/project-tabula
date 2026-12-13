@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Restarts the IOP with an image of modules from a disc, as a game does, on Tabula's image,
+and holds what's printed to what Sony's BIOS was watched to give: tests/restart, with a disc
+and images of nobody's made here (docs/iop/restart.md).
+
+    scripts/restart-test                  on Tabula's image
+    scripts/restart-test --bios <image>   under another BIOS, to watch it
+    scripts/restart-test --record         with --bios: keeps what's printed as the record
+
+The record, tests/restart/watched.txt, is of the console's own BIOS 1.10, read out and run
+in Project Emotion's emulator: watched, not measured (docs/design.md). Never run on a console.
+"""
+import argparse
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CASES = (1, 2, 3, 4, 5)
+BUILD = r'''
+set -e
+out=build/restart
+src=tests/restart
+flags="-D_IOP -fno-builtin -G0 -Os -Wall -msoft-float -mno-explicit-relocs -I$PS2SDK/iop/include -I$PS2SDK/common/include -I$src"
+mipsel-none-elf-gcc $flags -c $src/module.c -o $out/module.o
+{ echo "#include \"irx_imports.h\""; cat $src/imports.lst; } > $out/build-imports.c
+mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports.c -o $out/imports.o
+mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/module.elf $out/module.o $out/imports.o -nostdlib -dc -r
+mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/module.stripped.elf $out/module.elf
+iopfixup -o $out/module.irx $out/module.stripped.elf
+for case in 1 2 3 4 5; do
+mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -DCASE=$case -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 $src/loader.c -o $out/loader$case.elf -lkernel
+done
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
+    parser.add_argument("--record", action="store_true")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--show", action="store_true", help="print every console line")
+    parser.add_argument("--case", type=int, action="append")
+    options = parser.parse_args()
+
+    out, source = ROOT / "build/restart", ROOT / "tests/restart"
+    (out / "files").mkdir(parents=True, exist_ok=True)
+    products = [out / "module.irx"] + [out / f"loader{case}.elf" for case in CASES]
+    if not all(p.exists() for p in products) or min(p.stat().st_mtime for p in products) < max(
+            s.stat().st_mtime for s in source.glob("*.[ch]")):
+        subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD], cwd=ROOT, check=True)
+    module, files = out / "module.irx", out / "files"
+    mkrom = [ROOT / "tools/mkrom", "--modules", "-o"]
+    subprocess.run([*mkrom, files / "LISTED.IMG", f"IGREETING={module}", f"SECRMAN={module}@0x103"],
+                   check=True, capture_output=True)
+    subprocess.run([*mkrom, files / "UNLISTED.IMG", f"WATCHER={module}@0x7fff"], check=True,
+                   capture_output=True)
+    subprocess.run([*mkrom, files / "OLDER.IMG", f"SECRMAN={module}@0x102"], check=True,
+                   capture_output=True)
+    (files / "HELLO.TXT").write_bytes(b"Hello from a disc of nobody's.\n")
+    subprocess.run([ROOT / "tools/mkiso", files, out / "disc.iso"], check=True)
+
+    lines = []
+    for case in options.case or CASES:
+        run = subprocess.run(
+            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+             "--software-gs", "--iop-console-port", "--disc", out / "disc.iso",
+             "--stop-on", "all finished", "--elf", out / f"loader{case}.elf", "6000000000"],
+            capture_output=True, text=True, errors="replace", cwd=options.emotion)
+        log = (run.stdout + run.stderr).splitlines()
+        if options.show:
+            print("\n".join(line for line in log if "console: " in line))
+        lines += [f"{case}: " + line.split("console: watch: ", 1)[1] for line in log
+                  if "console: watch: " in line and "all finished" not in line]
+    record = source / "watched.txt"
+    if options.record:
+        if options.bios == ROOT / "build/tabula.bin":
+            sys.exit("restart-test: the record is Sony's: --record goes with --bios")
+        record.write_text("\n".join(lines) + "\n")
+        print(f"restart-test: {len(lines)} lines kept from {options.bios.name}")
+        return
+    wanted = record.read_text().splitlines() if record.exists() else []
+    if options.case:
+        wanted = [line for line in wanted if int(line.split(":")[0]) in options.case]
+    different = [(a, b) for a, b in zip(wanted, lines) if a != b]
+    for a, b in different[:16]:
+        print(f"  watched: {a}\n      got: {b}")
+    same = len(wanted) - len(different) - max(0, len(wanted) - len(lines))
+    print(f"restart-test: {same} of {len(wanted)} lines as watched"
+          + ("" if len(lines) == len(wanted) else f", and {len(lines)} lines came"))
+    sys.exit(0 if wanted and lines == wanted else 1)
+
+
+main()

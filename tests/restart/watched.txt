@@ -1,0 +1,76 @@
+1: case 1 asks
+1: reset-returned 1
+1: a module of the image's is started
+1: arguments 0
+1: on-a-thread 1 in-interrupt 0
+1: memory 2097152 free-over-a-megabyte 1
+1: finds sysmem yes
+1: finds loadcore yes
+1: finds excepman yes
+1: finds intrman yes
+1: finds ssbusc yes
+1: finds dmacman yes
+1: finds timrman yes
+1: finds sysclib yes
+1: finds heaplib yes
+1: finds thbase yes
+1: finds thevent yes
+1: finds thsemap yes
+1: finds thmsgbx yes
+1: finds thfpool yes
+1: finds thvpool yes
+1: finds vblank yes
+1: finds ioman yes
+1: finds modload yes
+1: finds stdio yes
+1: finds sifman yes
+1: finds sifcmd no
+1: finds cdvdman no
+1: finds secrman no
+1: a module of the image's is started
+1: arguments 0
+1: on-a-thread 1 in-interrupt 0
+1: memory 2097152 free-over-a-megabyte 1
+1: finds sysmem yes
+1: finds loadcore yes
+1: finds excepman yes
+1: finds intrman yes
+1: finds ssbusc yes
+1: finds dmacman yes
+1: finds timrman yes
+1: finds sysclib yes
+1: finds heaplib yes
+1: finds thbase yes
+1: finds thevent yes
+1: finds thsemap yes
+1: finds thmsgbx yes
+1: finds thfpool yes
+1: finds thvpool yes
+1: finds vblank yes
+1: finds ioman yes
+1: finds modload yes
+1: finds stdio yes
+1: finds sifman yes
+1: finds sifcmd yes
+1: finds cdvdman yes
+1: finds secrman no
+1: the IOP is back
+1: read-the-disc-after 31
+1: load-a-rom-module-after 1
+2: case 2 asks
+2: reset-returned 1
+2: the IOP is back
+2: read-the-disc-after 31
+2: load-a-rom-module-after 1
+3: case 3 asks
+3: reset-returned 1
+4: case 4 asks
+4: reset-returned 1
+4: the IOP is back
+4: read-the-disc-after 31
+4: load-a-rom-module-after 1
+5: case 5 asks
+5: reset-returned 1
+5: the IOP is back
+5: read-the-disc-after 31
+5: load-a-rom-module-after 1

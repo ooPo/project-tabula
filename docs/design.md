@@ -217,7 +217,7 @@ designed before something runs.
 The IOP's threads and modules must be right before anything boots, and how much that is
 isn't known yet. **Milestone 3 has been looked at** (2026-12-13):
 [milestone-3.md](milestone-3.md) has what the ten games bring, a first game, steps, and the
-decisions to make. It's proposed, not agreed. Its largest finding is that nine games of the
+decisions made. It's agreed, the same day. Its largest finding is that nine games of the
 ten restart the IOP with new copies of most of the core's modules from their own discs, so
 "games' modules linked against it" holds for one game, ttt, and for the rest the core is
 what's under theirs.

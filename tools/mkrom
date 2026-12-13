@@ -2,6 +2,7 @@
 """Packs files into a ROM image, or lists the files in one.
 
 usage: mkrom -o <image> RESET=<file> [<NAME>=<file> ...]
+       mkrom --modules -o <image> <NAME>=<file>[@<version>] [...]
        mkrom --list <image>
 
 The image is in the format Sony's ROMs use, which games see through `rom0:` and so is part of
@@ -15,10 +16,17 @@ the interface (docs/design.md):
   first.
 - The first file is RESET, the code a processor starts in, at the image's first byte. The
   directory is found by looking for that name at each 16 bytes.
-- EXTINFO holds more about each file, dates and versions. Tabula's is empty.
+- EXTINFO holds more about each file, dates and versions, in the files' order, as much for
+  each as its entry in the directory says. Tabula's ROM's is empty; a file given with
+  `@<version>` has its version there.
 
 RESET comes first, ROMDIR and EXTINFO next, then the files as given. The image is filled out
 with zeros to 4 MB, the size of the ROM.
+
+With --modules it makes the image a program names when it restarts the IOP, of modules to
+start in place of the ROM's of the same names: the same format, with a RESET of no bytes
+and nothing after the last file. Sony's restart was watched to take a module from an image
+only if the image gives it a version no lower than the ROM's own (docs/iop/restart.md).
 """
 
 import argparse
@@ -49,6 +57,7 @@ def main():
     parser = argparse.ArgumentParser(description="pack a ROM image, or list one")
     parser.add_argument("-o", "--output", type=pathlib.Path)
     parser.add_argument("--list", type=pathlib.Path, metavar="IMAGE")
+    parser.add_argument("--modules", action="store_true")
     parser.add_argument("files", nargs="*", metavar="NAME=FILE")
     options = parser.parse_args()
 
@@ -59,20 +68,28 @@ def main():
     if not options.output or not options.files:
         parser.error("give -o and the files, or --list")
 
-    given = []
+    given, about = [], {}
     for item in options.files:
         name, _, path = item.partition("=")
+        path, _, version = path.partition("@")
         if not path or not 0 < len(name) <= 10:
             sys.exit(f"mkrom: {item}: wanted NAME=FILE, the name of ten letters at most")
         given.append((name, pathlib.Path(path).read_bytes()))
+        if version:  # Kind 2 is a version, in the value
+            about[name] = struct.pack("<HBB", int(version, 0), 0, 2)
+    if options.modules:
+        given.insert(0, ("RESET", b""))
     if given[0][0] != "RESET":
         sys.exit("mkrom: the first file must be RESET")
     if len({name for name, _ in given}) != len(given):
         sys.exit("mkrom: a name is given twice")
 
+    # What EXTINFO says of a file is a run of entries of four bytes: a value in two, the
+    # length of what follows the entry, and a kind.
     directory = bytes(16 * (len(given) + 3))  # Every file, itself, EXTINFO and the end
-    files = [given[0], ("ROMDIR", directory), ("EXTINFO", b""), *given[1:]]
-    listing = b"".join(name.encode("latin1").ljust(10, b"\0") + struct.pack("<HI", 0, len(data))
+    files = [given[0], ("ROMDIR", directory), ("EXTINFO", b"".join(about.get(name, b"") for name, _ in given)), *given[1:]]
+    listing = b"".join(name.encode("latin1").ljust(10, b"\0")
+                       + struct.pack("<HI", len(about.get(name, b"")), len(data))
                        for name, data in files) + bytes(16)
     files[1] = ("ROMDIR", listing)
 
@@ -81,7 +98,8 @@ def main():
         image += data + bytes(-len(data) % 16)
     if len(image) > SIZE:
         sys.exit(f"mkrom: the files come to {len(image):,} bytes, and the ROM holds {SIZE:,}")
-    image += bytes(SIZE - len(image))
+    if not options.modules:
+        image += bytes(SIZE - len(image))
     if [(name, size) for name, _, size in entries(image)] != [(n, len(d)) for n, d in files]:
         sys.exit("mkrom: the image's directory doesn't read back as written")
     options.output.write_bytes(image)
