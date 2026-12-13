@@ -1,0 +1,126 @@
+none: starting
+none: SIO2MAN 1
+none: MCMAN 1
+none: MCSERV 1
+none: mcInit returned 0
+none: asked
+none: slot 0: asked 0, sync 1, result -11, type 0, free 0, format 0
+none: asked
+none: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+none: asked
+none: slot 0: asked 0, sync 1, result -11, type 0, free 0, format 0
+none: asked
+none: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+none: all finished
+formatted: starting
+formatted: SIO2MAN 1
+formatted: MCMAN 1
+formatted: MCSERV 1
+formatted: mcInit returned 0
+formatted: asked
+formatted: slot 0: asked 0, sync 1, result -1, type 2, free 8000, format 1
+formatted: asked
+formatted: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+formatted: asked
+formatted: slot 0: asked 0, sync 1, result 0, type 2, free 8000, format 1
+formatted: asked
+formatted: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+formatted: all finished
+used1: starting
+used1: SIO2MAN 1
+used1: MCMAN 1
+used1: MCSERV 1
+used1: mcInit returned 0
+used1: asked
+used1: slot 0: asked 0, sync 1, result -1, type 2, free 7999, format 1
+used1: asked
+used1: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+used1: asked
+used1: slot 0: asked 0, sync 1, result 0, type 2, free 7999, format 1
+used1: asked
+used1: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+used1: all finished
+used100: starting
+used100: SIO2MAN 1
+used100: MCMAN 1
+used100: MCSERV 1
+used100: mcInit returned 0
+used100: asked
+used100: slot 0: asked 0, sync 1, result -1, type 2, free 7900, format 1
+used100: asked
+used100: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+used100: asked
+used100: slot 0: asked 0, sync 1, result 0, type 2, free 7900, format 1
+used100: asked
+used100: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+used100: all finished
+used5000: starting
+used5000: SIO2MAN 1
+used5000: MCMAN 1
+used5000: MCSERV 1
+used5000: mcInit returned 0
+used5000: asked
+used5000: slot 0: asked 0, sync 1, result -1, type 2, free 3000, format 1
+used5000: asked
+used5000: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+used5000: asked
+used5000: slot 0: asked 0, sync 1, result 0, type 2, free 3000, format 1
+used5000: asked
+used5000: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+used5000: all finished
+top132: starting
+top132: SIO2MAN 1
+top132: MCMAN 1
+top132: MCSERV 1
+top132: mcInit returned 0
+top132: asked
+top132: slot 0: asked 0, sync 1, result -1, type 2, free 8000, format 1
+top132: asked
+top132: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+top132: asked
+top132: slot 0: asked 0, sync 1, result 0, type 2, free 8000, format 1
+top132: asked
+top132: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+top132: all finished
+e8001: starting
+e8001: SIO2MAN 1
+e8001: MCMAN 1
+e8001: MCSERV 1
+e8001: mcInit returned 0
+e8001: asked
+e8001: slot 0: asked 0, sync 1, result -1, type 2, free 8000, format 1
+e8001: asked
+e8001: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+e8001: asked
+e8001: slot 0: asked 0, sync 1, result 0, type 2, free 8000, format 1
+e8001: asked
+e8001: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+e8001: all finished
+e7990: starting
+e7990: SIO2MAN 1
+e7990: MCMAN 1
+e7990: MCSERV 1
+e7990: mcInit returned 0
+e7990: asked
+e7990: slot 0: asked 0, sync 1, result -1, type 2, free 7999, format 1
+e7990: asked
+e7990: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+e7990: asked
+e7990: slot 0: asked 0, sync 1, result 0, type 2, free 7999, format 1
+e7990: asked
+e7990: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+e7990: all finished
+blank: starting
+blank: SIO2MAN 1
+blank: MCMAN 1
+blank: MCSERV 1
+blank: mcInit returned 0
+blank: asked
+blank: slot 0: asked 0, sync 1, result -2, type 2, free 0, format 0
+blank: asked
+blank: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+blank: asked
+blank: slot 0: asked 0, sync 1, result -2, type 2, free 0, format 0
+blank: asked
+blank: slot 1: asked 0, sync 1, result -11, type 0, free 0, format 0
+blank: all finished

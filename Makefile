@@ -79,7 +79,7 @@ whole: build/tabula.bin
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
 	    scripts/module-test calls || exit 1; scripts/module-test threads || exit 1; \
 	    scripts/module-test sifcmd || exit 1; scripts/module-test sio2 || exit 1; \
-	    scripts/module-test cdvd || exit 1; echo "whole: passed"
+	    scripts/module-test cdvd || exit 1; scripts/card-test || exit 1; echo "whole: passed"
 
 clean:
 	rm -rf build

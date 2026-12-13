@@ -67,6 +67,22 @@ s32 lib_wakeup_thread(s32 number);
 void core_wait(void);        // A wait that isn't sleep, for the core's drivers
 void core_wake(s32 number);
 void start_sio2(void);
+void start_card(void);
+
+// A transfer through SIO2, in the layout of PS2SDK's public sio2_transfer_data_t.
+struct Transfer {
+    u32 status_1;
+    u32 setting_1[4], setting_2[4];
+    u32 status_2;
+    u32 commands[16];
+    u32 status_3;
+    u32 out_size, in_size; // Out to the device, and in from it
+    const u8* out;
+    u8* in;
+    u32 out_block[3], in_block[3]; // For the DMA's channels: not used yet
+};
+void lib_sio2_take(void);
+s32 lib_sio2_transfer(struct Transfer* transfer);
 void sio2_interrupt(void);
 #define I_STAT REGISTER(0xBF801070)
 #define I_MASK REGISTER(0xBF801074)

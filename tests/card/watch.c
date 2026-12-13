@@ -1,10 +1,8 @@
-// What a program's first questions about the memory cards come to under Sony's modules: the
-// ROM's SIO2MAN, MCMAN and MCSERV loaded, then PS2SDK's libmc asked to start and to say
-// what's in each slot. Run in Project Emotion's emulator with its log of the link
-// (--watch-sif) and of the registers (--trace-io), with a card in and with none.
-//
-// Build: scripts/ps2dev mips64r5900el-ps2-elf-gcc ... -lmc -lkernel (see the Makefile's
-// probes); it's an experiment, not a probe, and never for a console's card.
+// What a program's first questions about the memory cards come to: the ROM's SIO2MAN, MCMAN
+// and MCSERV asked for, then PS2SDK's libmc asked to start and to say what's in each slot,
+// twice. scripts/card-test runs it in Project Emotion's emulator, under Sony's BIOS to make
+// the record and on Tabula's image to hold it to that, with each of tests/card/cards.py's
+// cards in the first slot. Never for a console's card.
 
 #include <kernel.h>
 #include <libmc.h>

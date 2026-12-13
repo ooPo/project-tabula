@@ -169,7 +169,7 @@ static void run_start(void) {
 static const struct BuiltIn {
     const char* name;
     void (*start)(void);
-} built_in[] = {{"rom0:SIO2MAN", start_sio2}};
+} built_in[] = {{"rom0:SIO2MAN", start_sio2}, {"rom0:MCMAN", start_card}, {"rom0:MCSERV", start_card}};
 
 s32 load_module(const char* name, const char* arguments, u32 size, s32* result) {
     for (u32 i = 0; i < sizeof built_in / sizeof built_in[0]; ++i) {

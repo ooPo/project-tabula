@@ -26,7 +26,7 @@ through: eighteen probes run as they're built for a console (`make whole`), one 
 the ROM's files. It loads a module, gives it threads, and has the few libraries one calls
 ([docs/iop/modules.md](docs/iop/modules.md), [docs/iop/threads.md](docs/iop/threads.md),
 [docs/iop/sifcmd.md](docs/iop/sifcmd.md)), and two drivers of its own, for the port the pads are on
-([docs/iop/sio2man.md](docs/iop/sio2man.md)) and for reading a disc ([docs/iop/cdvdman.md](docs/iop/cdvdman.md)); the memory card's is a design
+([docs/iop/sio2man.md](docs/iop/sio2man.md)) and for reading a disc ([docs/iop/cdvdman.md](docs/iop/cdvdman.md)); and it says what's on a memory card
 ([docs/iop/card.md](docs/iop/card.md)).
 It has run on no console.
 

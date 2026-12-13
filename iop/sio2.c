@@ -32,19 +32,6 @@ enum {
     PRIORITY = 10,
 };
 
-// PS2SDK's public sio2_transfer_data_t.
-struct Transfer {
-    u32 status_1;
-    u32 setting_1[4], setting_2[4];
-    u32 status_2;
-    u32 commands[16];
-    u32 status_3;
-    u32 out_size, in_size; // Out to the device, and in from it
-    const u8* out;
-    u8* in;
-    u32 out_block[3], in_block[3]; // For the DMA's channels: not used yet
-};
-
 static s32 driver;   // The thread that makes transfers
 static s32 started;
 static volatile s32 taken; // The port is somebody's
