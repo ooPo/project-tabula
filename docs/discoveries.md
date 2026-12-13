@@ -283,3 +283,32 @@ which ps2mcp reports as a crash. BIOS 1.10 in the emulator stops the same way. T
 kernel takes the interrupt, finds no handler and goes on, on the console too. That's a
 difference kept on purpose, and it means `probes/leftover.c` with all its marks can't be
 run under Sony's kernel: built with `MARKS` less 32, it can.
+
+## Games bring most of the IOP's core with them
+
+*Counted, 2026-12-13,* from the ten games' discs and their runs in the emulator
+(`scripts/asked-of-iop`): nine restart the IOP with an image from the disc that holds new
+copies of fifteen or sixteen of the ROM's modules, the module loader, the threads, the file
+layer, the SIF's two layers and the drive's among them, and from 2003's images on the memory
+manager too. No image has a boot list: the ROM's is used, each name taken from the image if
+it's there. The tenth, a demo of 2000, replaces four. What a game leaves of the ROM's on the
+IOP is its lowest modules and the restart itself ([milestone-3.md](milestone-3.md)).
+
+The census counted two modules of that game's own where it has ten: it tells a module by a
+hash of its imports, and a copy on a disc that imports what the ROM's does counts as the
+ROM's.
+
+## Sony's disc files: a seek from the end goes the wrong way, and a write is printed
+
+*Watched, 2026-12-13,* in the emulator under BIOS 1.10 and 1.60 (`scripts/disc-test`): on an
+open file of `cdrom0:`, a seek of -4 from the end of a file of 31 bytes answers 35, and a
+read there gets nothing; a write's bytes come out on the IOP's console and the write answers
+their count; a file opens whatever it's opened for; and the device's number isn't looked at.
+Tabula's does all four ([iop/cdrom.md](iop/cdrom.md)).
+
+## A test disc as long as a DVD had no files under Sony's BIOS
+
+*Watched, 2026-12-13,* in the emulator under BIOS 1.10: the same ISO 9660 image, made
+600,000 sectors long so the emulator's drive takes it for a DVD, gave -1 for every name,
+and at its own length, a CD's, gave every file. Not looked into: it's either what the BIOS
+asks of a DVD beyond its length or the emulator's drive, and games on DVDs start there.

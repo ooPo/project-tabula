@@ -25,6 +25,17 @@ void copy(void* to, const void* from, u32 bytes);
 int same_text(const char* a, const char* b);
 u32* interrupt(u32 cause, u32* frame); // Answers the frame to come back by
 
+// --- cdvd.c: the drive, and disc.c: its disc's files
+struct ReadMode {
+    u8 tries, speed, pattern, pad;
+};
+s32 lib_cd_read(u32 sector, u32 count, void* to, const struct ReadMode* mode);
+s32 lib_cd_sync(s32 at_once);
+s32 lib_cd_disk_ready(s32 at_once);
+s32 lib_cd_error(void);
+int disc_file(const char* path, u32* first, u32* size);
+int disc_read(u32 first, u32 at, void* to, u32 size);
+
 // --- heap.c: the memory the core lends
 void set_heap(void);
 void* lend(u32 bytes); // 0 when there isn't that much

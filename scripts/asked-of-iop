@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Says what a game's own IOP modules ask of the IOP's core, against what Tabula's core has.
+
+    scripts/asked-of-iop <game> <disc image> [--brief]
+
+`game` is one of Project Emotion's (its counts are in build/usage/games there, made by its
+scripts/usage, as for scripts/census). The disc's module files (`*.IRX`) and module images
+(`*.IMG` with a ROM's directory in them) are read only to hash their import tables, the way
+scripts/census hashes the ROM's, so that a counted call can be given to the file it came
+from; nothing of the disc is kept. A module image's names and its boot list, if it has one,
+are printed too.
+
+A module on the disc with the same imports as one of the ROM's can't be told from it by the
+hash: here it counts as the disc's, in scripts/census as the ROM's.
+"""
+import collections
+import pathlib
+import re
+import struct
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EMOTION = ROOT.parent / "project-emotion"
+SECTOR = 2048
+
+census = {"__name__": "census", "__file__": str(ROOT / "scripts/census")}
+exec(compile((ROOT / "scripts/census").read_text().replace("\nmain()\n", "\n"), "census", "exec"),
+     census)
+
+
+def disc_files(image):
+    """Every file of an ISO 9660 image: its path, and a function that reads it. An image
+    named .bin has raw sectors of 2,352 bytes, the data 24 in."""
+    raw = str(image).endswith(".bin")
+    disc = open(image, "rb")
+
+    def sectors(first, count):
+        out = b""
+        for sector in range(first, first + count):
+            disc.seek(sector * 2352 + 24 if raw else sector * SECTOR)
+            out += disc.read(SECTOR)
+        return out
+
+    def walk(first, size, path):
+        data, at = sectors(first, -(-size // SECTOR)), 0
+        while at < len(data):
+            length = data[at]
+            if not length:
+                at = (at // SECTOR + 1) * SECTOR
+                continue
+            start, size = struct.unpack_from("<I", data, at + 2)[0], struct.unpack_from("<I", data, at + 10)[0]
+            name = data[at + 33:at + 33 + data[at + 32]]
+            if name not in (b"\0", b"\1"):
+                here = path + "\\" + name.decode("latin1")
+                if data[at + 25] & 2:
+                    yield from walk(start, size, here)
+                else:
+                    yield here, (lambda start=start, size=size: sectors(start, -(-size // SECTOR))[:size])
+            at += length
+
+    volume = sectors(16, 1)
+    yield from walk(struct.unpack_from("<I", volume, 158)[0], struct.unpack_from("<I", volume, 166)[0], "")
+
+
+def written_exports():
+    """Library to the numbers iop/exports.S has a function for."""
+    written, library, number = collections.defaultdict(set), None, 0
+    for line in (ROOT / "iop/exports.S").read_text().splitlines():
+        name = re.search(r'\.ascii\s+"([a-z0-9]+)', line)
+        if name:
+            library, number = name.group(1), 0
+        elif library and ".word" in line and "0x41C00000" not in line:
+            words = [word.strip() for word in line.split("#")[0].split(".word")[1].split(",")]
+            if words == ["0"]:
+                library = None
+                continue
+            for word in words:
+                if word not in ("not_written", "nothing"):
+                    written[library].add(number)
+                number += 1
+    return written
+
+
+def image_entries(data):
+    """A module image's directory: (name, offset, size) for each entry."""
+    at, offset, entries = data.find(b"RESET\0"), 0, []
+    while at >= 0 and data[at]:
+        size = struct.unpack_from("<I", data, at + 12)[0]
+        entries.append((data[at:at + 10].split(b"\0")[0].decode("latin1"), offset, size))
+        offset += (size + 15) & ~15
+        at += 16
+    return entries
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    game, image, brief = sys.argv[1], sys.argv[2], "--brief" in sys.argv
+    written = written_exports()
+    names = {}  # A module's hash to where it is on the disc
+    for path, read in disc_files(image):
+        name = path.split("\\")[-1].split(";")[0].upper()
+        if name.endswith(".IRX"):
+            for value in census["import_hashes"](read()):
+                names.setdefault(value, name)
+        elif name.endswith(".IMG"):
+            data = read()
+            entries = image_entries(data) if data[:6] == b"RESET\0" else []
+            if entries:
+                print(f"{name}: " + " ".join(entry[0] for entry in entries[3:]))
+            for entry, offset, size in entries:
+                if entry == "IOPBTCONF":
+                    print("  its boot list: " + " ".join(data[offset:offset + size].decode("latin1").split()))
+                for value in census["import_hashes"](data[offset:offset + size]):
+                    names.setdefault(value, f"{entry} of {name}")
+    asked, callers = collections.defaultdict(set), set()
+    for span in (EMOTION / "build/usage/games" / game).glob("*.tsv"):
+        for row in span.read_text().splitlines():
+            fields = row.split("\t")
+            if fields[0] == "bios.import":
+                library, _, number, value = fields[1].split()
+                if value in names:
+                    asked[library].add(int(number))
+                    callers.add(names[value])
+    print(f"{game}: {len(callers)} of the disc's modules made a call: " + ", ".join(sorted(callers)))
+    total = lacking = 0
+    for library in sorted(asked):
+        numbers = sorted(asked[library])
+        lack = [number for number in numbers if number not in written.get(library, ())]
+        total += len(numbers)
+        lacking += len(lack)
+        if not brief:
+            print(f"  {library:10} {len(numbers):3} asked, {len(lack):3} not written: "
+                  + ("the library isn't there: " if library not in written else "")
+                  + " ".join(map(str, lack)))
+    print(f"  {total} exports of {len(asked)} libraries asked, {lacking} not written")
+
+
+main()

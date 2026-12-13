@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Asks for a disc's files by name, `cdrom0:`, through the file service, and holds what
+Tabula's image answers to what Sony's BIOS was watched to: tests/disc/watch.c, with a disc
+of nobody's that tools/mkiso makes here.
+
+    scripts/disc-test                  on Tabula's image
+    scripts/disc-test --bios <image>   under another BIOS, to watch it
+    scripts/disc-test --record         with --bios: keeps what's printed as the record
+
+The record, tests/disc/watched.txt, is of the console's own BIOS 1.10, read out and run in
+Project Emotion's emulator: watched, not measured (docs/design.md). Never run on a console.
+"""
+import argparse
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BUILD = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
+         "-I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib "
+         "-Wl,-zmax-page-size=128 tests/disc/watch.c -o build/disc/watch.elf -lkernel")
+
+
+def make_disc(out):
+    """The files tests/disc/watch.c knows, and the image."""
+    files = out / "files"
+    (files / "DIR/IN").mkdir(parents=True, exist_ok=True)
+    (files / "HELLO.TXT").write_bytes(b"Hello from a disc of nobody's.\n")
+    (files / "BIG.BIN").write_bytes(bytes((n * 7 + n // 251) & 0xFF for n in range(100000)))
+    (files / "DIR/DEEP.BIN").write_bytes(bytes((n * 3 + 1) & 0xFF for n in range(5000)))
+    (files / "DIR/IN/LAST.BIN").write_bytes(bytes(range(10)))
+    # As long as its files and no longer, so that the drive takes it for a CD: a longer
+    # one it takes for a DVD, and Sony's BIOS 1.10 found no file on that
+    subprocess.run([ROOT / "tools/mkiso", files, out / "disc.iso"], check=True)
+    return out / "disc.iso"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
+    parser.add_argument("--record", action="store_true")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--show", action="store_true", help="print every console line")
+    options = parser.parse_args()
+
+    out = ROOT / "build/disc"
+    out.mkdir(parents=True, exist_ok=True)
+    program, source = out / "watch.elf", ROOT / "tests/disc/watch.c"
+    if not program.exists() or program.stat().st_mtime < source.stat().st_mtime:
+        subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD], cwd=ROOT, check=True)
+    disc = make_disc(out)
+    run = subprocess.run(
+        [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+         "--software-gs", "--iop-console-port", "--console-takes-writes", "--disc", disc, "--stop-on", "all finished",
+         "--elf", program, "30000000000"], capture_output=True, text=True, errors="replace",
+        cwd=options.emotion)
+    log = (run.stdout + run.stderr).splitlines()
+    if options.show:
+        print("\n".join(line for line in log if "console: " in line))
+    # A line may begin with what a write to the disc put on the console
+    lines = [line.split("console: ", 1)[1] for line in log if "console: " in line and "disc: " in line]
+    record = ROOT / "tests/disc/watched.txt"
+    if options.record:
+        if options.bios == ROOT / "build/tabula.bin":
+            sys.exit("disc-test: the record is Sony's: --record goes with --bios")
+        record.write_text("\n".join(lines) + "\n")
+        print(f"disc-test: {len(lines)} lines kept from {options.bios.name}")
+        return
+    wanted = record.read_text().splitlines() if record.exists() else []
+    different = [(a, b) for a, b in zip(wanted, lines) if a != b]
+    for a, b in different:
+        print(f"  watched: {a}\n      got: {b}")
+    same = len(wanted) - len(different) - max(0, len(wanted) - len(lines))
+    print(f"disc: {same} of {len(wanted)} lines as watched"
+          + ("" if len(lines) == len(wanted) else f", and {len(lines)} lines came"))
+    sys.exit(0 if wanted and lines == wanted else 1)
+
+
+main()

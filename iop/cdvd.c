@@ -103,10 +103,6 @@ static u8 speed_byte(u8 asked) {
     }
 }
 
-struct ReadMode {
-    u8 tries, speed, pattern, pad;
-};
-
 // Sectors of 2,048 bytes: the DMA moves each as 16 blocks of 32 words.
 s32 lib_cd_read(u32 sector, u32 count, void* to, const struct ReadMode* mode) {
     if (on_its_way) { // Sony's set the DMA up again here, and the read on its way never ended

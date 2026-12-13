@@ -85,6 +85,7 @@ whole: build/tabula.bin
 	    scripts/module-test calls || exit 1; scripts/module-test threads || exit 1; \
 	    scripts/module-test sifcmd || exit 1; scripts/module-test sio2 || exit 1; \
 	    scripts/module-test cdvd || exit 1; scripts/card-test || exit 1; \
+	    scripts/disc-test || exit 1; \
 	    scripts/loadexec-test || exit 1; echo "whole: passed"
 
 # --- The console's form (docs/console.md): a program that carries the image's files and puts

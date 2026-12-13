@@ -3,7 +3,8 @@
 // what's passed are PS2SDK's public ones (fileio-common.h, iopheap.h).
 //
 // Files so far: the console, for writing, as 0, 1 and 2; `rom0:`, the image's own files, for
-// reading; and in the emulator `host:`, which is the emulator's own (imports.S).
+// reading; `cdrom0:`, the disc's (disc.c); and in the emulator `host:`, which is the
+// emulator's own (imports.S).
 
 #include "core.h"
 
@@ -89,9 +90,12 @@ static void* heap_service(u32 number, void* buffer, u32 size) {
 // while no file has that number, which isn't a console's way: programs print errors there.
 
 struct Open {
-    const u8* file; // 0 when the number's free
+    const u8* file; // 0 when the number's free; ON_DISC for a disc's file
     u32 size, at;
+    u32 sector; // A disc's file: where it starts, and `at` may then be anywhere, as an s32
 };
+#define ON_DISC ((const u8*)1)
+enum { NO_FILE_ON_DISC = -1 }; // What Sony's answered for every name it didn't find (tests/disc)
 enum { FIRST = 2, OPENS = 16, CHUNK = 1024 };
 static struct Open opens[OPENS];
 
@@ -99,22 +103,36 @@ static struct Open* opened(s32 number) {
     return number >= FIRST && number < OPENS && opens[number].file ? &opens[number] : 0;
 }
 
+// What follows the device in a path that names the disc: `cdrom`, any digits, a colon. The
+// digits weren't looked at by Sony's: `cdrom:` and `cdrom1:` found the same files.
+static const char* on_disc(const char* path) {
+    const char* rest = after(path, "cdrom");
+    while (rest && *rest >= '0' && *rest <= '9') {
+        ++rest;
+    }
+    return rest && *rest == ':' ? rest + 1 : 0;
+}
+
 s32 core_open(const char* name, s32 flags) {
-    u32 size;
+    u32 size, sector = 0;
     const char* named = in_rom(name);
+    const char* disc = on_disc(name);
     const u8* file = named ? rom_file(named, &size) : 0;
-    if (!named) {
+    if (disc) { // How it's opened isn't looked at: for writing too, as Sony's
+        if (!disc_file(disc, &sector, &size)) {
+            return NO_FILE_ON_DISC;
+        }
+        file = ON_DISC;
+    } else if (!named) {
         return NO_SUCH_DEVICE;
-    }
-    if (!file) {
+    } else if (!file) {
         return NO_SUCH_FILE;
-    }
-    if (flags & FOR_WRITING) {
+    } else if (flags & FOR_WRITING) {
         return NOT_ALLOWED;
     }
     for (int number = FIRST; number < OPENS; ++number) {
         if (!opens[number].file) {
-            opens[number] = (struct Open){file, size, 0};
+            opens[number] = (struct Open){file, size, 0, sector};
             return number;
         }
     }
@@ -133,7 +151,21 @@ s32 core_close(s32 number) {
 s32 core_read(s32 number, void* to, s32 size) {
     struct Open* open = opened(number);
     if (!open) {
-        return NOT_OPEN;
+        // The console gives nothing to read: watched of 2 only (tests/disc)
+        return number >= 0 && number <= 2 ? 0 : NOT_OPEN;
+    }
+    if (open->file == ON_DISC) { // Its place can be before the start or past the end: nothing's there
+        if ((s32)open->at < 0 || open->at >= open->size || size <= 0) {
+            return 0;
+        }
+        if ((u32)size > open->size - open->at) {
+            size = (s32)(open->size - open->at);
+        }
+        if (!disc_read(open->sector, open->at, to, (u32)size)) {
+            return 0;
+        }
+        open->at += (u32)size;
+        return size;
     }
     if ((u32)size > open->size - open->at) {
         size = (s32)(open->size - open->at);
@@ -144,8 +176,14 @@ s32 core_read(s32 number, void* to, s32 size) {
 }
 
 s32 core_write(s32 number, const void* from, s32 size) {
-    if (opened(number)) {
+    if (opened(number) && opened(number)->file != ON_DISC) {
         return 0; // The ROM takes nothing
+    }
+    if (opened(number)) { // A disc's file: Sony's put the bytes on the console and said they were taken
+        for (s32 i = 0; i < size; ++i) {
+            CONSOLE = ((const u8*)from)[i];
+        }
+        return size;
     }
     if (number < 0 || number > 2) {
         return NOT_OPEN;
@@ -163,6 +201,13 @@ s32 core_lseek(s32 number, s32 offset, s32 whence) {
     }
     if (whence < 0 || whence > 2) {
         return NOT_A_WAY_TO_SEEK;
+    }
+    if (open->file == ON_DISC) {
+        // As watched of Sony's: any place is taken, and one from the end is the size less
+        // what was asked, so that a negative number lands past the end
+        open->at = (u32)(whence == 0 ? offset : whence == 1 ? (s32)open->at + offset
+                                                            : (s32)open->size - offset);
+        return (s32)open->at;
     }
     const s32 at = whence == 0 ? offset : whence == 1 ? (s32)open->at + offset
                                                       : (s32)open->size + offset;

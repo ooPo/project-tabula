@@ -1,0 +1,63 @@
+disc: open-as-written 1
+disc: first-of-as-written 16 e8746887
+disc: open-no-version 1
+disc: first-of-no-version 16 e8746887
+disc: open-lower-case -1
+disc: open-forward-slash -1
+disc: open-no-slash -1
+disc: open-no-unit 1
+disc: first-of-no-unit 16 e8746887
+disc: open-unit-one 1
+disc: first-of-unit-one 16 e8746887
+disc: open-version-two -1
+disc: open-in-a-folder 1
+disc: first-of-in-a-folder 16 7dd67118
+disc: open-in-a-folder-forward -1
+disc: open-two-deep 1
+disc: first-of-two-deep 10 09d62805
+disc: open-two-slashes 1
+disc: first-of-two-slashes 16 e8746887
+disc: open-missing -1
+disc: open-missing-in-a-folder -1
+disc: open-missing-folder -1
+disc: open-a-folder -1
+disc: open-the-root -1
+disc: open-nothing -1
+disc: open-to-write 1
+disc: read-what-was-opened-to-write 5 042628b2
+disc: open-to-create -1
+disc: read-five 5 042628b2
+disc: read-the-rest 26 8bdce87e
+disc: read-at-the-end 0
+disc: seek-to-start 0
+disc: seek-to-seven 7
+disc: read-from-seven 4 00358050
+disc: seek-on-by-two 13
+disc: seek-back-by-three 10
+disc: seek-to-end 31
+disc: seek-before-end 35
+disc: read-before-end 0 00000000
+disc: seek-past-end 100
+disc: read-past-end 0
+disc: seek-before-start -5
+disc: seek-a-bad-way -22
+disc: read-nothing 0
+WXYZdisc: write 4
+disc: close 1
+disc: read-after-close 0
+disc: close-again -1
+disc: big-whole 100000 602be997
+disc: big-size 100000
+disc: big-across-sectors 3000 aba67a0a
+disc: big-over-an-edge 2 00000027
+disc: big-one-sector 2048 e033a884
+disc: big-over-the-end 10 ed0f0123
+disc: big-after-the-end 0
+disc: big-unaligned 4099 74f8c72d
+disc: second-open 1
+disc: second-whole 5000 d58b06cc
+disc: first-kept-its-place 10 f59b63e3
+disc: opens-at-once 14
+disc: one-too-many -24
+disc: open-after-closing-them 1
+disc: all finished

@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Makes a disc image with an ISO 9660 file system from a folder: tools/mkiso <folder> <image>
+[sectors]. For tests, so that a disc of nobody's has files a BIOS can find by name.
+
+It writes what the standard (ECMA-119) asks of a plain disc and nothing more: a primary
+volume descriptor at sector 16 and the set's terminator at 17, both path tables, a sector
+for each folder, and the files after them in the order of their names. Names are upper case
+with `;1` after a file's. `sectors`, if given, is how long the image is made, with nothing in
+the rest: 600,000 is more than a CD holds, so a drive takes it for a DVD.
+"""
+import pathlib
+import struct
+import sys
+
+SECTOR = 2048
+
+
+def both(value, size=4):
+    return value.to_bytes(size, "little") + value.to_bytes(size, "big")
+
+
+def record(name, extent, size, is_folder):
+    body = (bytes([0]) + both(extent) + both(size) + bytes([100, 1, 1, 0, 0, 0, 0])
+            + bytes([2 if is_folder else 0, 0, 0]) + both(1, 2) + bytes([len(name)]) + name)
+    body += b"\0" * ((len(body) + 1) % 2)
+    return bytes([len(body) + 1]) + body
+
+
+def main():
+    source, image = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+    folders = [source] + sorted(p for p in source.rglob("*") if p.is_dir())
+    number = {folder: i + 1 for i, folder in enumerate(folders)}
+    first_folder = 20
+    files = sorted(p for p in source.rglob("*") if p.is_file())
+    at, where = first_folder + len(folders), {}
+    for file in files:
+        where[file] = at
+        at += max(1, -(-file.stat().st_size // SECTOR))
+    used = at
+    for i, folder in enumerate(folders):
+        where[folder] = first_folder + i
+
+    def name_of(path):
+        return path.name.upper().encode() + (b";1" if path.is_file() else b"")
+
+    sectors = {}
+    for folder in folders:
+        parent = folder.parent if folder != source else folder
+        data = record(b"\0", where[folder], SECTOR, True) + record(b"\1", where[parent], SECTOR, True)
+        for entry in sorted(folder.iterdir(), key=name_of):
+            data += record(name_of(entry), where[entry],
+                           SECTOR if entry.is_dir() else entry.stat().st_size, entry.is_dir())
+        if len(data) > SECTOR:
+            sys.exit(f"mkiso: {folder} has more entries than a sector holds")
+        sectors[where[folder]] = data
+
+    def table(order):
+        out = b""
+        for folder in folders:
+            name = b"\0" if folder == source else folder.name.upper().encode()
+            parent = number[folder.parent] if folder != source else 1
+            out += (bytes([len(name), 0]) + where[folder].to_bytes(4, order)
+                    + parent.to_bytes(2, order) + name + b"\0" * (len(name) % 2))
+        return out
+
+    little, big = table("little"), table("big")
+    text = lambda value, size: value.encode().ljust(size, b" ")
+    volume = (bytes([1]) + b"CD001" + bytes([1, 0]) + text("", 32) + text("TABULA_TEST", 32)
+              + bytes(8) + both(used) + bytes(32) + both(1, 2) + both(1, 2) + both(SECTOR, 2)
+              + both(len(little)) + (18).to_bytes(4, "little") + bytes(4)
+              + (19).to_bytes(4, "big") + bytes(4)
+              + record(b"\0", where[source], SECTOR, True)
+              + text("", 128) * 4 + text("", 37) * 3 + (b"0" * 16 + b"\0") * 4 + bytes([1, 0]))
+    sectors[16] = volume
+    sectors[17] = bytes([255]) + b"CD001" + bytes([1])
+    sectors[18], sectors[19] = little, big
+
+    with open(image, "wb") as out:
+        out.truncate(max(used, int(sys.argv[3]) if len(sys.argv) > 3 else 0) * SECTOR)
+        for sector, data in sectors.items():
+            out.seek(sector * SECTOR)
+            out.write(data)
+        for file in files:
+            out.seek(where[file] * SECTOR)
+            out.write(file.read_bytes())
+
+
+main()
