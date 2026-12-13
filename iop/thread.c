@@ -19,6 +19,7 @@ enum {
     DELAYED = 2,
     FOR_THE_CORE = 4,
     FOR_AN_EVENT = 8,
+    FOR_A_SEMAPHORE = 16,
     FRAME = 160 / 4, // The frame's words (start.S)
     F_ARGUMENT = (16 + 4 * 3) / 4,
     F_FUNCTION = (16 + 4 * 7) / 4,
@@ -66,6 +67,7 @@ void give_way(void);
 
 #define TIMER_COUNT REGISTER(0xBF8014A0)
 #define TIMER_MODE REGISTER(0xBF8014A4)
+#define TIMER_TARGET REGISTER(0xBF8014A8)
 static u32 rounds, last_count;
 
 static void time_now(u32* time) {
@@ -156,7 +158,8 @@ void set_threads(void) {
     threads[0].number = 1;
     threads[0].state = RUNNING;
     threads[0].priority = threads[0].first_priority = 127;
-    TIMER_MODE = 0; // Counting the IOP's clock, and no interrupt of its own
+    TIMER_TARGET = 0;
+    TIMER_MODE = 0x50; // Counting the IOP's clock all the way round, its line raised at the target
 }
 
 // --- Sony's calls (thbase).
@@ -627,4 +630,223 @@ s32 lib_system_flag(void) {
         flag = lib_create_flag(asked);
     }
     return flag;
+}
+
+// --- Semaphores (thsemap): a count that threads take from and give to, as Sony's were
+// watched to behave (docs/iop/semaphores.md). Waiters go on in the order they asked.
+
+enum {
+    SEMAPHORES = 32,
+    NOT_A_SEMAPHORE = -408, NOTHING_TO_TAKE = -419, AT_ITS_MOST = -420,
+};
+
+static struct Semaphore {
+    u32 number; // 0 when the place is free
+    s32 count, most;
+} semaphores[SEMAPHORES];
+static u32 semaphores_made;
+
+static struct Semaphore* semaphore_numbered(s32 number) {
+    struct Semaphore* semaphore = &semaphores[(u32)number % SEMAPHORES];
+    return number > 0 && semaphore->number == (u32)number ? semaphore : 0;
+}
+
+static struct Thread* first_waiter(const struct Semaphore* semaphore) {
+    struct Thread* first = 0;
+    for (u32 i = 1; i < places; ++i) {
+        struct Thread* thread = &threads[i];
+        if (thread->number && thread->state == WAITING && thread->waits_for == FOR_A_SEMAPHORE &&
+            thread->flag == semaphore->number && (!first || thread->asked < first->asked)) {
+            first = thread;
+        }
+    }
+    return first;
+}
+
+s32 lib_create_semaphore(const s32* asked) { // Its attribute, an option, its count and its most
+    if (asked[0] != 0 && asked[0] != 1) {
+        return ILLEGAL_ATTRIBUTE;
+    }
+    const u32 status = interrupts_off();
+    s32 number = NO_ROOM;
+    for (u32 i = 0; i < SEMAPHORES; ++i) {
+        if (!semaphores[i].number) {
+            number = (s32)(++semaphores_made * SEMAPHORES + i);
+            semaphores[i] = (struct Semaphore){(u32)number, asked[2], asked[3]};
+            break;
+        }
+    }
+    interrupts_back(status);
+    return number;
+}
+
+s32 lib_signal_semaphore(s32 number) {
+    const u32 status = interrupts_off();
+    struct Semaphore* semaphore = semaphore_numbered(number);
+    if (!semaphore) {
+        interrupts_back(status);
+        return NOT_A_SEMAPHORE;
+    }
+    struct Thread* waiter = first_waiter(semaphore);
+    if (waiter) { // What's given goes straight to who has waited longest
+        waiter->answer = 0;
+        make_ready(waiter);
+        settle(status);
+        return 0;
+    }
+    const int full = semaphore->count >= semaphore->most;
+    if (!full) {
+        ++semaphore->count;
+    }
+    interrupts_back(status);
+    return full ? AT_ITS_MOST : 0;
+}
+
+static s32 take_semaphore(s32 number, int wait) {
+    const u32 status = interrupts_off();
+    struct Semaphore* semaphore = semaphore_numbered(number);
+    if (!semaphore) {
+        interrupts_back(status);
+        return NOT_A_SEMAPHORE;
+    }
+    if (semaphore->count > 0) {
+        --semaphore->count;
+        interrupts_back(status);
+        return 0;
+    }
+    if (!wait) {
+        interrupts_back(status);
+        return NOTHING_TO_TAKE;
+    }
+    current->flag = semaphore->number;
+    current->asked = ++order;
+    current->state = WAITING;
+    current->waits_for = FOR_A_SEMAPHORE;
+    interrupts_back(status);
+    give_way();
+    return current->answer;
+}
+
+s32 lib_wait_semaphore(s32 number) { return take_semaphore(number, 1); }
+s32 lib_poll_semaphore(s32 number) { return take_semaphore(number, 0); }
+
+s32 lib_delete_semaphore(s32 number) { // Its waiters go on, told it's gone
+    const u32 status = interrupts_off();
+    struct Semaphore* semaphore = semaphore_numbered(number);
+    if (!semaphore) {
+        interrupts_back(status);
+        return NOT_A_SEMAPHORE;
+    }
+    for (struct Thread* waiter; (waiter = first_waiter(semaphore)) != 0;) {
+        waiter->answer = DELETED;
+        make_ready(waiter);
+    }
+    semaphore->number = 0;
+    settle(status);
+    return 0;
+}
+
+// --- Alarms (thbase): a function called from an interrupt after a time, and again after
+// the time it answers, until it answers 0. The core's timer raises its line at a target,
+// which is kept at the soonest alarm's time.
+
+enum { ALARMS = 16, TIMER_LINE = 16, HAS_ONE = -104, HAS_NONE = -105, SOON = 400 };
+
+static struct Alarm {
+    u32 (*function)(void*);
+    void* given;
+    u32 at[2];
+} alarms[ALARMS];
+
+static void aim(void) {
+    const struct Alarm* soonest = 0;
+    for (u32 i = 0; i < ALARMS; ++i) {
+        if (alarms[i].function && (!soonest || reached(soonest->at, alarms[i].at))) {
+            soonest = &alarms[i];
+        }
+    }
+    if (!soonest) {
+        return;
+    }
+    u32 time[2];
+    TIMER_TARGET = soonest->at[0];
+    time_now(time);
+    if (reached(time, soonest->at)) { // Its time came meanwhile: the line is raised a little on
+        TIMER_TARGET = time[0] + SOON;
+    }
+}
+
+static s32 alarms_ring(void* given) {
+    (void)given;
+    u32 time[2];
+    time_now(time);
+    for (u32 i = 0; i < ALARMS; ++i) {
+        struct Alarm* alarm = &alarms[i];
+        if (alarm->function && reached(time, alarm->at)) {
+            const u32 again = alarm->function(alarm->given);
+            if (!again) {
+                alarm->function = 0;
+            } else {
+                const u32 low = alarm->at[0] + again;
+                alarm->at[1] += low < again;
+                alarm->at[0] = low;
+            }
+        }
+    }
+    aim();
+    return 1;
+}
+
+s32 lib_set_alarm(const u32* after, u32 (*function)(void*), void* given) {
+    static int listening;
+    const u32 status = interrupts_off();
+    struct Alarm* place = 0;
+    for (u32 i = 0; i < ALARMS; ++i) {
+        if (alarms[i].function == function && alarms[i].given == given) {
+            interrupts_back(status);
+            return HAS_ONE;
+        }
+        if (!alarms[i].function && !place) {
+            place = &alarms[i];
+        }
+    }
+    if (!place) {
+        interrupts_back(status);
+        return NO_ROOM;
+    }
+    if (!listening) {
+        listening = 1;
+        lib_register_handler(TIMER_LINE, 1, alarms_ring, 0);
+        lib_enable_line(TIMER_LINE);
+    }
+    u32 time[2];
+    time_now(time);
+    place->at[0] = time[0] + after[0];
+    place->at[1] = time[1] + after[1] + (place->at[0] < time[0]);
+    place->given = given;
+    place->function = function;
+    aim();
+    interrupts_back(status);
+    return 0;
+}
+
+s32 lib_cancel_alarm(u32 (*function)(void*), void* given) {
+    const u32 status = interrupts_off();
+    s32 result = HAS_NONE;
+    for (u32 i = 0; i < ALARMS; ++i) {
+        if (alarms[i].function == function && alarms[i].given == given) {
+            alarms[i].function = 0;
+            result = 0;
+        }
+    }
+    interrupts_back(status);
+    return result;
+}
+
+// A time in millionths of a second as the clock's counts, 36,864,000 a second, and back.
+void lib_to_clock(u32 microseconds, u32* time) {
+    const u32 whole = microseconds / 1000000, rest = microseconds % 1000000;
+    const u32 low = whole * 36864000u, part = rest * 4608u / 125u;
+    time[1] = (u32)(((unsigned long long)whole * 36864000u) >> 32) + (low + part < low);
+    time[0] = low + part;
 }

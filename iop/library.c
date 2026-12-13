@@ -269,3 +269,31 @@ void lib_timer_mode(s32 id, s32 mode) {
         REGISTER(0xBF800000 + timer->offset + 4) = (u32)mode;
     }
 }
+
+u32 lib_strlen(const char* text) {
+    u32 length = 0;
+    while (text[length]) {
+        ++length;
+    }
+    return length;
+}
+
+char* lib_strcat(char* to, const char* from) {
+    char* at = to + lib_strlen(to);
+    while ((*at++ = *from++) != 0) {
+    }
+    return to;
+}
+
+s32 lib_strncmp(const char* a, const char* b, u32 most) {
+    for (; most; --most, ++a, ++b) {
+        if (*a != *b || !*a) {
+            return (s32)(u8)*a - (s32)(u8)*b;
+        }
+    }
+    return 0;
+}
+
+s32 lib_strcmp(const char* a, const char* b) {
+    return lib_strncmp(a, b, ~0u);
+}

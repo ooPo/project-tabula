@@ -95,9 +95,101 @@ struct Open {
     u32 sector; // A disc's file: where it starts, and `at` may then be anywhere, as an s32
 };
 #define ON_DISC ((const u8*)1)
+#define ON_A_DEVICE ((const u8*)2) // A module's: its own functions do everything
 enum { NO_FILE_ON_DISC = -1 }; // What Sony's answered for every name it didn't find (tests/disc)
 enum { FIRST = 2, OPENS = 16, CHUNK = 1024 };
 static struct Open opens[OPENS];
+static u8 closed_disc[OPENS]; // The number was last a disc's file, closed since
+
+// --- Devices a module adds (ioman's AddDrv), as Sony's were watched to be treated
+// (docs/iop/devices.md). The structures are the module's and ioman's, in PS2SDK's public
+// layouts (ioman.h): a device is a name and its functions, and each open file of it has a
+// note the functions are given, with how it was opened, the number after the device's name,
+// and a word that's the device's to keep.
+
+struct Device;
+struct File {
+    s32 mode, unit;
+    struct Device* device;
+    void* kept;
+};
+struct Functions {
+    s32 (*init)(struct Device*);
+    s32 (*deinit)(struct Device*);
+    void* format;
+    s32 (*open)(struct File*, const char* name, s32 flags);
+    s32 (*close)(struct File*);
+    s32 (*read)(struct File*, void* to, s32 size);
+    s32 (*write)(struct File*, const void* from, s32 size);
+    s32 (*lseek)(struct File*, s32 offset, s32 whence);
+};
+struct Device {
+    const char* name;
+    u32 type, version;
+    const char* description;
+    const struct Functions* functions;
+};
+enum { DEVICES = 16 };
+static struct Device* devices[DEVICES];
+static struct File files[OPENS];
+
+// Added whether it's there already or not, once its own start has answered 0 or more.
+s32 lib_add_device(struct Device* device) {
+    if (device->functions->init(device) < 0) {
+        return -1;
+    }
+    for (u32 i = 0; i < DEVICES; ++i) {
+        if (!devices[i]) {
+            devices[i] = device;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+// By its name: its end is called and it's taken off. Files open on it stay open.
+s32 lib_delete_device(const char* name) {
+    for (u32 i = DEVICES; i-- > 0;) {
+        if (devices[i] && same_text(devices[i]->name, name)) {
+            devices[i]->functions->deinit(devices[i]);
+            devices[i] = 0;
+            return 0;
+        }
+    }
+    return -1;
+}
+
+// The device a path names, with the number after its name and what follows the colon: a
+// path is the name, digits or none, and a colon. The last added of a name is found.
+static struct Device* device_of(const char* path, s32* unit, const char** rest) {
+    u32 colon = 0;
+    while (path[colon] && path[colon] != ':') {
+        ++colon;
+    }
+    if (!path[colon]) {
+        return 0;
+    }
+    u32 length = colon;
+    while (length && path[length - 1] >= '0' && path[length - 1] <= '9') {
+        --length;
+    }
+    for (u32 i = DEVICES; i-- > 0;) {
+        const char* name = devices[i] ? devices[i]->name : 0;
+        u32 same = 0;
+        while (name && same < length && name[same] == path[same]) {
+            ++same;
+        }
+        if (name && same == length && !name[length]) {
+            *unit = 0;
+            for (u32 at = length; at < colon; ++at) {
+                *unit = *unit * 10 + (path[at] - '0');
+            }
+            *rest = path + colon + 1;
+            return devices[i];
+        }
+    }
+    return 0;
+}
 
 static struct Open* opened(s32 number) {
     return number >= FIRST && number < OPENS && opens[number].file ? &opens[number] : 0;
@@ -115,6 +207,26 @@ static const char* on_disc(const char* path) {
 
 s32 core_open(const char* name, s32 flags) {
     u32 size, sector = 0;
+    s32 unit;
+    const char* rest;
+    struct Device* device = device_of(name, &unit, &rest);
+    if (device) { // A module's device comes before the core's own of the same name
+        for (int number = FIRST; number < OPENS; ++number) {
+            if (!opens[number].file) {
+                struct File* file = &files[number];
+                file->mode = flags;
+                file->unit = unit;
+                file->device = device; // What the device kept there last is left
+                const s32 result = device->functions->open(file, rest, flags);
+                if (result < 0) {
+                    return result;
+                }
+                opens[number] = (struct Open){ON_A_DEVICE, 0, 0, 0};
+                return number;
+            }
+        }
+        return TOO_MANY_OPEN;
+    }
     const char* named = in_rom(name);
     const char* disc = on_disc(name);
     const u8* file = named ? rom_file(named, &size) : 0;
@@ -144,6 +256,10 @@ s32 core_close(s32 number) {
     if (!open) {
         return NOT_OPEN;
     }
+    if (open->file == ON_A_DEVICE) { // What its close answers isn't passed on
+        files[number].device->functions->close(&files[number]);
+    }
+    closed_disc[number] = open->file == ON_DISC;
     open->file = 0;
     return number; // As a console's does
 }
@@ -151,8 +267,12 @@ s32 core_close(s32 number) {
 s32 core_read(s32 number, void* to, s32 size) {
     struct Open* open = opened(number);
     if (!open) {
-        // The console gives nothing to read: watched of 2 only (tests/disc)
-        return number >= 0 && number <= 2 ? 0 : NOT_OPEN;
+        // A disc's file that was closed gave nothing, where a module's device's said it
+        // wasn't open (tests/disc, tests/modules/device): why they differ isn't known
+        return number >= 0 && number < OPENS && closed_disc[number] ? 0 : NOT_OPEN;
+    }
+    if (open->file == ON_A_DEVICE) {
+        return files[number].device->functions->read(&files[number], to, size);
     }
     if (open->file == ON_DISC) { // Its place can be before the start or past the end: nothing's there
         if ((s32)open->at < 0 || open->at >= open->size || size <= 0) {
@@ -176,6 +296,9 @@ s32 core_read(s32 number, void* to, s32 size) {
 }
 
 s32 core_write(s32 number, const void* from, s32 size) {
+    if (opened(number) && opened(number)->file == ON_A_DEVICE) {
+        return files[number].device->functions->write(&files[number], from, size);
+    }
     if (opened(number) && opened(number)->file != ON_DISC) {
         return 0; // The ROM takes nothing
     }
@@ -198,6 +321,9 @@ s32 core_lseek(s32 number, s32 offset, s32 whence) {
     struct Open* open = opened(number);
     if (!open) {
         return NOT_OPEN;
+    }
+    if (open->file == ON_A_DEVICE) {
+        return files[number].device->functions->lseek(&files[number], offset, whence);
     }
     if (whence < 0 || whence > 2) {
         return NOT_A_WAY_TO_SEEK;

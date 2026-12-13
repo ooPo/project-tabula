@@ -31,10 +31,10 @@ sysclib_exports:
     .word   not_written, not_written, not_written   # 15 to 17
     .word   not_written                             # 18
     .word   lib_sprintf                             # 19
-    .word   not_written, not_written, not_written   # 20 to 22
+    .word   lib_strcat, not_written, lib_strcmp     # 20 to 22
     .word   not_written, not_written, not_written   # 23 to 25
-    .word   not_written, not_written, not_written   # 26 to 28
-    .word   not_written                             # 29
+    .word   not_written, lib_strlen, not_written    # 26 to 28
+    .word   lib_strncmp                             # 29
     .word   lib_strncpy                             # 30
     .word   0
 
@@ -134,8 +134,10 @@ thbase_exports:
     .word   not_written, not_written, not_written                     # 27 to 29
     .word   not_written, not_written, not_written                     # 30 to 32
     .word   lib_delay_thread, lib_system_time                         # 33, 34
-    .word   not_written, not_written, not_written                     # 35 to 37
-    .word   not_written, not_written, not_written                     # 38 to 40
+    .word   lib_set_alarm, lib_set_alarm                              # 35, 36: and from a handler
+    .word   lib_cancel_alarm, lib_cancel_alarm                        # 37, 38
+    .word   lib_to_clock                                              # 39
+    .word   not_written                                               # 40
     .word   lib_system_flag                                           # 41
     .word   0
 
@@ -166,6 +168,11 @@ ioman_exports:
     .ascii  "ioman\0\0\0"
     .word   nothing, nothing, nothing, nothing
     .word   core_open, core_close, core_read, core_write, core_lseek   # 4 to 8
+    .word   not_written, not_written, not_written   # 9 to 11
+    .word   not_written, not_written, not_written   # 12 to 14
+    .word   not_written, not_written, not_written   # 15 to 17
+    .word   not_written, not_written                # 18, 19
+    .word   lib_add_device, lib_delete_device       # 20, 21
     .word   0
 
     .globl sysmem_exports
@@ -224,6 +231,16 @@ sifman_exports:
     .word   lib_sif_is_up                           # 29
     .word   0
 
+    .globl thsemap_exports
+thsemap_exports:
+    .word   0x41C00000, 0, 0x0102
+    .ascii  "thsemap\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_create_semaphore, lib_delete_semaphore    # 4, 5
+    .word   lib_signal_semaphore, lib_signal_semaphore    # 6, 7: and from a handler
+    .word   lib_wait_semaphore, lib_poll_semaphore        # 8, 9
+    .word   0
+
 # Libraries that are there by name, as a module finds when it asks, with no function written
 # yet: each comes with the piece of the boot list that Sony's comes with (boot.c).
     .macro  library_to_come label, name
@@ -240,7 +257,6 @@ sifman_exports:
     library_to_come ssbusc_exports, ssbusc
     library_to_come dmacman_exports, dmacman
     library_to_come heaplib_exports, heaplib
-    library_to_come thsemap_exports, thsemap
     library_to_come thmsgbx_exports, thmsgbx
     library_to_come thfpool_exports, thfpool
     library_to_come thvpool_exports, thvpool

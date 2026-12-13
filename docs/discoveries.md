@@ -357,3 +357,13 @@ them, not the bit asked for. ClearEventFlag keeps the bits it's given and drops 
 so its argument is the opposite of what its name suggests. Two more of the same kind:
 DisableIntr of a line that wasn't let through writes its error, -103, where the line's
 number would go; and the IOP puts one of the EE's flags down by "setting" it.
+
+## The emulator takes every write on the IOP for the console's
+
+*Seen, 2026-12-13,* watching a module's device under BIOS 1.10
+([iop/devices.md](iop/devices.md)): a write of ten bytes to a file of the module's own
+device showed up on the emulator's console, ten zero bytes, and the next line the module
+printed was joined to them and lost to the test. Project Emotion's console capture takes
+what any `write` on the IOP is given, whichever file it's for. The watch writes no bytes
+because of it, and a line printed from inside a device's write was lost the same way. It's
+the emulator's, not Sony's: recorded there too.

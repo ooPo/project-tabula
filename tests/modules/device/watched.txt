@@ -1,0 +1,42 @@
+watch: loading
+watch: open-before-it's-added -19
+watch:   init given-the-device 1
+watch: add-with-an-init-that-fails -1
+watch: open-after-that -19
+watch:   init given-the-device 1
+watch: add 0
+watch:   init given-the-device 1
+watch: add-again 0
+watch:   open name 'FOLDER\NAME.EXT;1' flags 1 mode 1 unit 3 its-device 1 private 0
+watch: open-returns-a-number-of-2-or-more 1
+watch:   read the-same-file 1 to-the-caller's 1 size 20
+watch: read 1234
+watch:   lseek offset -5 mode 2
+watch: lseek 4321
+watch:   open name 'plain' flags 202 mode 202 unit 0 its-device 1 private 0
+watch: a-second-open-is-the-next-number 1
+watch: write -55
+watch:   close the-same-file 1 private 5150
+watch: close-the-second 3
+watch:   close the-same-file 0 private 5150
+watch: close 2
+watch: read-after-close -9
+watch:   open name 'x' flags 1 mode 1 unit 12 its-device 1 private 5150
+watch: open-with-a-long-unit 1
+watch: open-in-capitals -19
+watch: open-with-no-colon -19
+watch:   open name 'refused' flags 1 mode 1 unit 0 its-device 1 private 5150
+watch: open-that-the-device-refuses -7
+watch:   open name 'again' flags 1 mode 1 unit 0 its-device 1 private 5150
+watch: the-refused-open's-number-is-given-again 1
+watch: delete-a-name-not-there -1
+watch:   deinit given-the-device 1
+watch: delete 0
+watch:   read the-same-file 1 to-the-caller's 1 size 20
+watch: read-a-file-of-the-deleted-device 1234
+watch:   open name 'file' flags 1 mode 1 unit 0 its-device 1 private 0
+watch: open-after-delete 4
+watch:   deinit given-the-device 1
+watch: delete-again 0
+watch: load-returned-a-number 1
+watch: all finished

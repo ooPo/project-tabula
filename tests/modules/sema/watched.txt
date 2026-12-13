@@ -1,0 +1,26 @@
+watch: loading
+watch: create-a-number-above-0 1, and another 1
+watch: create-with-attributes-not-known 0
+watch: create-with-more-than-its-most 1
+watch: poll 0 poll 0 poll-at-nothing -419
+watch: signal 0 signal 0 signal 0 signal-at-its-most -420
+watch: wait-with-some 0
+watch: waiter-1 goes on, wait-returned 0
+watch: signal-for-the-two 0
+watch: waiter-2 goes on, wait-returned 0
+watch: signal-again 0
+watch: two-thousandths-in-the-clock's-counts 73728
+watch: set-alarm 0
+watch: set-the-same-again -104
+watch: rang with 1234, after-over-1.9-ms 1 under-3-ms 1
+watch: rings-after-answering-0 1
+watch: cancel-one-that-rang -105
+watch: cancel-one-going 0 with-another-word -105
+watch: rings-answering-its-time, 4-to-6 1
+watch: wait-for-the-alarm's-signal 0, which returned 0
+watch: signal-not-a-semaphore -408 wait -408 poll -408
+watch: waiter-3 goes on, wait-returned -425
+watch: delete-under-a-waiter 0
+watch: delete-again -408
+watch: load-returned-a-number 1
+watch: all finished
