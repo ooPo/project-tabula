@@ -212,3 +212,14 @@ last held if the EE hasn't sent it yet; that part wasn't measured.
 
 It was found by a trace the kernel plays out through a register the IOP can read
 ([console.md](console.md)), and by reading the IOP's side while the EE's stood still.
+
+## An idle loop of one branch went wrong on the console
+
+*Found, 2026-12-13,* on the SCPH-30001, and not explained. The kernel's own thread, which
+runs when no other can, was a branch to itself with nothing in its delay slot. In the
+emulator that's all it needs to be. On the console, with that thread, ReferThreadStatus
+ended a program and ReleaseAlarm answered 0 and did nothing, three times of three; with a
+thread of ordinary code in its place, and after the loop was made eight instructions that
+do nothing and a branch, both were right. The same change put two instructions that do
+nothing at the start of each vector, as PS2SDK's own handlers have, so it isn't known which
+of the two mattered ([console.md](console.md)).

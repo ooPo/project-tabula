@@ -15,6 +15,8 @@
     .globl  vector_stub
     .align  2
 vector_stub:
+    nop                             # Two that do nothing first, as PS2SDK's own handlers
+    nop                             # begin: the processor is said to pass over them at times
     lui     $26, %hi(vector_entry)
     ori     $26, $26, %lo(vector_entry)
     jr      $26
@@ -326,6 +328,9 @@ finish_handler:
 # What runs when no thread can: nothing, with interrupts on.
     .globl  idle
 idle:
+    .rept   8                       # A loop of more than a branch to itself (docs/console.md)
+    nop
+    .endr
     b       idle
     nop
 

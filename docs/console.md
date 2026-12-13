@@ -232,6 +232,14 @@ most ended with the console's button.
   and for -1, and released nothing. **Open.** The plain build differs from the coloured in
   two things, the short way for system calls and the kernel's own thread, and
   `build/SHORT.ELF`, coloured with the short way left on, is there to tell which.
+- **`SHORT.ELF`** gave `thread` 58 of 59 and `alarm` 22 of 26: the short way isn't it. That
+  left the kernel's own thread, which the coloured builds replace and which was one
+  instruction, a branch to itself. It's now eight that do nothing and a branch, and each of
+  the processor's vectors begins with two that do nothing, as PS2SDK's handlers do. With
+  both, the plain build gave `thread` 58 of 59 and `alarm` 22 of 26, twice each. Which of
+  the two it was, and how a branch to itself that takes interrupts goes wrong on the
+  console and not in the emulator, **isn't known**: one failure and two passes aren't a
+  measurement, and a build with one change and not the other would say.
 
 ## What the proof is, and isn't
 

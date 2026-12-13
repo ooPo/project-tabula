@@ -123,7 +123,7 @@ static void set_vectors(void) {
     static const u32 vectors[] = {0x80000000, 0x80000080, 0x80000100, 0x80000180, 0x80000200};
     for (u32 i = 0; i < sizeof vectors / sizeof vectors[0]; ++i) {
         u32* at = (u32*)vectors[i];
-        for (u32 word = 0; word < 4; ++word) {
+        for (u32 word = 0; word < 6; ++word) {
             at[word] = vector_stub[word];
         }
     }
