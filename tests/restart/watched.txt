@@ -3,6 +3,7 @@
 1: a module of the image's is started
 1: arguments 0
 1: on-a-thread 1 in-interrupt 0
+1: boot-modes 4:00040003
 1: memory 2097152 free-over-a-megabyte 1
 1: finds sysmem yes
 1: finds loadcore yes
@@ -35,6 +36,7 @@
 1: a module of the image's is started
 1: arguments 0
 1: on-a-thread 1 in-interrupt 0
+1: boot-modes 4:00040003
 1: memory 2097152 free-over-a-megabyte 1
 1: finds sysmem yes
 1: finds loadcore yes

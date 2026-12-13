@@ -371,7 +371,7 @@ static void* load_service(u32 number, void* buffer, u32 size) {
     return load_answer;
 }
 
-static struct Server load_server = {LOAD_SERVICE, load_service, load_buffer, 0};
+static struct Server load_server = {LOAD_SERVICE, load_service, load_buffer, {0}};
 
 void set_modules(void) {
     add_server(&load_server);

@@ -617,3 +617,14 @@ s32 lib_delete_flag(s32 number) { // Its waiters go on, told it's gone
     settle(status);
     return 0;
 }
+
+// The system's flag (thbase's GetSystemStatusFlag): an event flag of the kernel's own, which
+// Sony's was watched to have 0xB01 set in. What the bits say isn't known.
+s32 lib_system_flag(void) {
+    static s32 flag;
+    if (!flag) {
+        const u32 asked[3] = {FOR_MANY, 0, 0xB01};
+        flag = lib_create_flag(asked);
+    }
+    return flag;
+}

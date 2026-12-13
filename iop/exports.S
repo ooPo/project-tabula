@@ -134,6 +134,9 @@ thbase_exports:
     .word   not_written, not_written, not_written                     # 27 to 29
     .word   not_written, not_written, not_written                     # 30 to 32
     .word   lib_delay_thread, lib_system_time                         # 33, 34
+    .word   not_written, not_written, not_written                     # 35 to 37
+    .word   not_written, not_written, not_written                     # 38 to 40
+    .word   lib_system_flag                                           # 41
     .word   0
 
     .globl sifcmd_exports
@@ -154,6 +157,7 @@ sifcmd_exports:
     .word   lib_set_queue                                             # 19
     .word   lib_next_request, lib_make_request                        # 20, 21
     .word   lib_serve_queue                                           # 22
+    .word   lib_fetch                                                 # 23
     .word   0
 
     .globl ioman_exports
@@ -185,6 +189,7 @@ loadcore_exports:
     .word   not_written, not_written, not_written   # 7 to 9
     .word   not_written                             # 10
     .word   lib_query_library                       # 11
+    .word   lib_boot_mode                           # 12
     .word   0
 
     .globl thevent_exports

@@ -3,8 +3,8 @@
 **State, 2026-12-13: built, for the pieces the core has nothing of.** What Sony's BIOS does
 when a program restarts the IOP and names an image of modules on its disc, as nine games of
 the census's ten do ([milestone-3.md](../milestone-3.md)), and what Tabula's core does.
-`scripts/restart-test` has the record, 86 lines, the same under BIOS 1.10 and 1.60 in
-Project Emotion's emulator, and Tabula's image gives all 86: it's one of `make whole`'s.
+`scripts/restart-test` has the record, 88 lines, the same under BIOS 1.10 and 1.60 in
+Project Emotion's emulator, and Tabula's image gives all 88: it's one of `make whole`'s.
 **An image with a module for a piece the core can't yet leave out stops the core,** with a
 line that names it: the census's first game's image gets as far as its SIFCMD.
 
@@ -76,8 +76,25 @@ a module finds what it found under Sony's at the same place in the list.
   it earlier, before its later modules have started; here every server is there by then.
 
 **Pieces an image can take the place of so far:** IGREETING, CDVDFSV, SIFINIT and SECRMAN,
-the ones the core does nothing for or can do without. For any other the core says which and
-stops. Lifting that, piece by piece, is [milestone-3.md](../milestone-3.md)'s step 4.
+the ones the core does nothing for or can do without, and **SIFCMD.** For any other the
+core says which and stops. Lifting that, piece by piece, is
+[milestone-3.md](../milestone-3.md)'s step 4.
+
+**SIFCMD, the first real cut.** The core's own servers (loading, memory, files, the card,
+the drive's two) and its answer to the restart's request no longer touch the link: they're
+clients of `sifcmd`'s library, by whichever SIFCMD is registered (`iop/servers.c`). Under
+it are the handlers of interrupt lines and event flags
+([interrupts.md](interrupts.md)) and the link's lower layer ([sifman.md](sifman.md)). The
+census's first game's image brings Sony's SIFCMD; it starts on Tabula's core, the core's
+servers register with it, and the list goes on to the image's CDVDMAN, where the core
+stops. Whether the game's calls are then answered through it hasn't been seen yet: the
+list doesn't get to its end.
+
+**What kind of start this was** (loadcore's QueryBootMode): Sony's has one boot mode, the
+fourth. A module loaded by a program after the reset finds the word 0x00040000 there
+(`tests/modules/state`), and one started from an image's list finds 0x00040003. Tabula
+answers those two; what the low bits say, and what a restart with no image gives, isn't
+known. The system's flag (thbase's GetSystemStatusFlag) is an event flag with 0xB01 set.
 
 **Libraries that are there by name alone:** a module finds `excepman`, `ssbusc`, `dmacman`,
 `heaplib`, `thevent`, `thsemap`, `thmsgbx`, `thfpool`, `thvpool`, `vblank`, `modload` and

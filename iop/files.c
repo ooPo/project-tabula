@@ -329,8 +329,8 @@ static void* file_service(u32 number, void* buffer, u32 size) {
     return file_answer;
 }
 
-static struct Server heap_server = {HEAP_SERVICE, heap_service, heap_buffer, 0};
-static struct Server file_server = {FILE_SERVICE, file_service, file_buffer, 0};
+static struct Server heap_server = {HEAP_SERVICE, heap_service, heap_buffer, {0}};
+static struct Server file_server = {FILE_SERVICE, file_service, file_buffer, {0}};
 
 void set_files(void) {
     add_server(&heap_server);

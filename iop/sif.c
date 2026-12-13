@@ -45,25 +45,18 @@ enum {
     CHANGE_ADDRESS = 0x80000000, // The EE's buffer for commands is elsewhere now
     SET_NUMBER = 0x80000001,
     START = 0x80000002,
-    RESTART = 0x80000003, // The IOP is to start again, as it does at the reset
     CALL_END = 0x80000008,
     BIND = 0x80000009,
     CALL = 0x8000000A,
     FETCH = 0x8000000C, // Memory is asked for from the other side
-    LINE = 16,
+    SYSTEM = 0x80000000, SYSTEM_HANDLERS = 32,
 };
 
 static u32 incoming[PACKET_WORDS] __attribute__((aligned(16)));
-static u32 line[LINE][PACKET_WORDS];
-static volatile u32 arrived, taken;
 
 static u32 ee_buffer;   // Where the EE takes commands
 static u32 numbers[32]; // What SET_NUMBER sets
-static struct Server* servers;
-static s32 service; // The thread that makes calls for the core's own servers
 static volatile u32 fetched;
-static char restart_text[96];
-static volatile u32 restart_asked;
 
 // --- In
 
@@ -154,7 +147,11 @@ static void command(u32 id, u32 option, const u32* words, u32 count, const void*
     interrupts_back(status);
 }
 
-void fetch_from_ee(u32 from, void* to, u32 bytes) {
+// Memory from the EE's: asks, and waits for it. `about` is the caller's, for Sony's own use
+// of it, and `mode` whether to wait, which this always does.
+s32 lib_fetch(void* about, u32 from, void* to, u32 bytes, s32 mode) {
+    (void)about;
+    (void)mode;
     static u32 asked;
     const u32 words[12] = {2, (u32)out_packet & 0x00FFFFFF, ++asked, (u32)&fetched & 0x00FFFFFF,
                            from, (u32)to & 0x00FFFFFF, bytes};
@@ -162,6 +159,7 @@ void fetch_from_ee(u32 from, void* to, u32 bytes) {
     command(FETCH, 0, words, 12, 0, 0, 0);
     while (!fetched) { // The interrupt sees its end come
     }
+    return 0;
 }
 
 // --- What a module has given the core: its handlers for commands of its own, and its
@@ -173,31 +171,9 @@ struct Handler {
     void* given;
 };
 struct Queue;
-struct Served {
-    u32 id;
-    void* (*function)(s32 number, void* buffer, s32 size);
-    void* buffer;
-    s32 size;
-    void* end_function;
-    void* end_buffer;
-    s32 end_size;
-    u32 client, packet;
-    s32 number;
-    u32 answer_to;
-    s32 answer_size, mode, answer_id;
-    struct Served* link; // The next server on its queue
-    struct Served* next; // The next with a call waiting
-    struct Queue* queue;
-};
-struct Queue {
-    s32 thread, active;
-    struct Served* servers;
-    struct Served* first; // Of the calls waiting
-    struct Served* last;
-    struct Queue* next;
-};
 
 static struct Handler* handlers;
+static struct Handler system_handlers[SYSTEM_HANDLERS]; // For commands with the top bit set
 static u32 handlers_count;
 static struct Queue* queues;
 
@@ -213,11 +189,6 @@ static struct Served* served(u32 id, u32 token) { // By its id, or by what a bin
 }
 
 // --- What comes in
-
-void add_server(struct Server* server) {
-    server->next = servers;
-    servers = server;
-}
 
 static void handle(u32* packet) {
     switch (packet[2]) {
@@ -235,59 +206,43 @@ static void handle(u32* packet) {
             command(SET_NUMBER, 0, words, 2, 0, 0, 0);
         }
         break;
-    case RESTART: // Its text may name a file to read, which a thread does (boot.c)
-        copy(restart_text, &packet[6], packet[4] < sizeof restart_text ? packet[4] : sizeof restart_text - 1);
-        restart_asked = 1;
-        lib_wakeup_thread(service);
-        break;
     case CALL_END:
         if (packet[8] == FETCH) {
             fetched = 1;
         }
         break;
     case BIND: {
-        struct Server* server = servers;
-        while (server && server->id != packet[8]) {
-            server = server->next;
-        }
-        const struct Served* module = server ? 0 : served(packet[8], 0);
-        const u32 token = (u32)(server ? (void*)server : (void*)module) & 0x00FFFFFF;
-        const u32 buffer = (u32)(server ? server->buffer : module ? module->buffer : 0);
-        if (!token) {
+        const struct Served* server = served(packet[8], 0);
+        if (!server) {
             say("tabula: the IOP has no server ");
             say_hex(packet[8]);
             say("\n");
         }
-        const u32 words[12] = {0, packet[5], 0, packet[7], BIND, token, buffer & 0x00FFFFFF};
+        const u32 words[12] = {0, packet[5], 0, packet[7], BIND, (u32)server & 0x00FFFFFF,
+                               server ? (u32)server->buffer & 0x00FFFFFF : 0};
         command(CALL_END, 0, words, 12, 0, 0, 0);
         break;
     }
-    case CALL: {
-        struct Served* module = served(0, packet[13]);
-        if (module) { // A module's: its queue's thread makes the call
-            module->client = packet[7];
-            module->number = (s32)packet[8];
-            module->size = (s32)packet[9];
-            module->answer_to = packet[10];
-            module->answer_size = (s32)packet[11];
-            module->next = 0;
-            struct Queue* queue = module->queue;
-            if (queue->last) {
-                queue->last->next = module;
-            } else {
-                queue->first = module;
-            }
-            queue->last = module;
-            lib_wakeup_thread(queue->thread);
+    case CALL: { // Its queue's thread makes the call
+        struct Served* server = served(0, packet[13]);
+        if (!server) {
+            say("tabula: a call to a server the IOP hasn't got\n");
             break;
         }
-        // The core's own: its serving thread makes it
-        if (arrived - taken == LINE) {
-            stop("more calls than the line holds");
+        server->client = packet[7];
+        server->number = (s32)packet[8];
+        server->size = (s32)packet[9];
+        server->answer_to = packet[10];
+        server->answer_size = (s32)packet[11];
+        server->next = 0;
+        struct Queue* queue = server->queue;
+        if (queue->last) {
+            queue->last->next = server;
+        } else {
+            queue->first = server;
         }
-        copy(line[arrived % LINE], packet, sizeof line[0]);
-        ++arrived;
-        lib_wakeup_thread(service);
+        queue->last = server;
+        lib_wakeup_thread(queue->thread);
         break;
     }
     case FETCH: {
@@ -297,6 +252,11 @@ static void handle(u32* packet) {
         break;
     }
     default:
+        if (packet[2] - SYSTEM < SYSTEM_HANDLERS && system_handlers[packet[2] - SYSTEM].function) {
+            const struct Handler* handler = &system_handlers[packet[2] - SYSTEM];
+            handler->function(packet, handler->given);
+            break;
+        }
         if (packet[2] < handlers_count && handlers[packet[2]].function) { // A module's own
             // Its handler is given the packet with its own size put to nothing, as Sony's
             // was watched to give it; the size of what came ahead of it is left.
@@ -308,53 +268,6 @@ static void handle(u32* packet) {
         say_hex(packet[2]);
         say("\n");
     }
-}
-
-// A call for one of the core's servers, made on the serving thread.
-static void call(const u32* packet) {
-    struct Server* server = servers;
-    while (server && ((u32)server & 0x00FFFFFF) != packet[13]) {
-        server = server->next;
-    }
-    if (!server) {
-        stop("a call to a server it hasn't got");
-    }
-    const void* answer = server->function(packet[8], server->buffer, packet[9]);
-    const u32 words[12] = {0, 0, 0, packet[7], CALL};
-    command(CALL_END, 0, words, 12, answer, packet[10], answer ? packet[11] : 0);
-}
-
-// The thread that makes the calls for the core's own servers: files, memory and loading. Its
-// priority is the one Sony's was seen to start a module at, so a module's threads that only
-// poll don't keep a program's calls from being answered.
-static void serve(void) {
-    for (;;) {
-        u32 packet[PACKET_WORDS];
-        if (restart_asked) {
-            restart_with(restart_text);
-        }
-        const u32 status = interrupts_off();
-        const int any = arrived != taken;
-        if (any) {
-            copy(packet, line[taken % LINE], sizeof packet);
-            ++taken;
-        }
-        interrupts_back(status);
-        if (any) {
-            call(packet);
-        } else {
-            lib_sleep_thread();
-        }
-    }
-}
-
-void start_service(void) {
-    const struct Asked asked = {0x02000000, 0, (u32)serve, 0x1000, 8};
-    service = make_thread(&asked, 0);
-    if (service < 0) {
-        stop("no thread for the core's servers");
-    }
-    lib_start_thread(service, 0);
 }
 
 // --- The lower layer for modules (sifman), as Sony's was watched to answer
@@ -422,7 +335,10 @@ u32 lib_set_handlers(struct Handler* table, s32 count) {
 }
 
 void lib_add_handler(s32 id, void (*function)(void*, void*), void* given) {
-    if ((u32)id < handlers_count) {
+    if ((u32)id - SYSTEM < SYSTEM_HANDLERS) {
+        system_handlers[(u32)id - SYSTEM].given = given;
+        system_handlers[(u32)id - SYSTEM].function = function;
+    } else if ((u32)id < handlers_count) {
         handlers[id].given = given;
         handlers[id].function = function;
     }
@@ -512,7 +428,9 @@ void lib_serve_queue(struct Queue* queue) {
 }
 
 void lib_remove_handler(s32 id) {
-    if ((u32)id < handlers_count) {
+    if ((u32)id - SYSTEM < SYSTEM_HANDLERS) {
+        system_handlers[(u32)id - SYSTEM].function = 0;
+    } else if ((u32)id < handlers_count) {
         handlers[id].function = 0;
     }
 }

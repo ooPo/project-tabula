@@ -41,8 +41,8 @@ static void* s_service_call(u32 number, void* buffer, u32 size) {
     return answer;
 }
 
-static struct Server start_server = {START_SERVER, start_service_call, start_buffer, 0};
-static struct Server s_server = {S_SERVER, s_service_call, s_buffer, 0};
+static struct Server start_server = {START_SERVER, start_service_call, start_buffer, {0}};
+static struct Server s_server = {S_SERVER, s_service_call, s_buffer, {0}};
 
 void set_cdvdfsv(void) {
     add_server(&start_server);

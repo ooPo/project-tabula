@@ -35,6 +35,17 @@ int _start(int argc, char* argv[]) {
         printf("watch: argument-%d %s\n", i, argv[i]);
     }
     printf("watch: on-a-thread %d in-interrupt %d\n", GetThreadId() > 0, QueryIntrContext());
+    printf("watch: boot-modes");
+    for (int mode = 0; mode <= 7; ++mode) { // What kind of start this was, as a module asks
+        const unsigned* found = (const unsigned*)QueryBootMode(mode);
+        if (found) {
+            printf(" %d:%08x", mode, found[0]);
+            for (unsigned i = 1; i <= ((found[0] >> 24) & 0xFF) && i <= 2; ++i) {
+                printf(",%08x", found[i]);
+            }
+        }
+    }
+    printf("\n");
     printf("watch: memory %u free-over-a-megabyte %d\n", (unsigned)QueryMemSize(),
            QueryTotalFreeMemSize() > 0x100000);
     for (unsigned i = 0; i < sizeof names / sizeof names[0]; ++i) {

@@ -1,0 +1,15 @@
+stdio_IMPORTS_start
+I_printf
+stdio_IMPORTS_end
+
+loadcore_IMPORTS_start
+I_QueryBootMode
+loadcore_IMPORTS_end
+
+thbase_IMPORTS_start
+I_GetSystemStatusFlag
+thbase_IMPORTS_end
+
+thevent_IMPORTS_start
+I_PollEventFlag
+thevent_IMPORTS_end

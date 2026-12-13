@@ -54,23 +54,51 @@ int take_back(void* memory);
 // --- sif.c: the link to the EE
 enum { PACKET_WORDS = 28 }; // A command is at most 112 bytes
 
-// A server of remote calls: `function` gets the call's number and what was sent, in `buffer`,
-// and returns where its answer is.
+// A server of remote calls and the queue it's on, in PS2SDK's public layouts
+// (sifrpc-common.h): the memory is whose server it is, and SIFCMD's to keep its place in.
+struct Queue;
+struct Served {
+    u32 id;
+    void* (*function)(s32 number, void* buffer, s32 size);
+    void* buffer;
+    s32 size;
+    void* end_function;
+    void* end_buffer;
+    s32 end_size;
+    u32 client, packet;
+    s32 number;
+    u32 answer_to;
+    s32 answer_size, mode, answer_id;
+    struct Served* link; // The next server on its queue
+    struct Served* next; // The next with a call waiting
+    struct Queue* queue;
+};
+struct Queue {
+    s32 thread, active;
+    struct Served* servers;
+    struct Served* first; // Of the calls waiting
+    struct Served* last;
+    struct Queue* next;
+};
+
+// One of the core's own servers: `function` gets the call's number and what was sent, in
+// `buffer`, and returns where its answer is.
 struct Server {
     u32 id;
     void* (*function)(u32 number, void* buffer, u32 size);
     void* buffer;
-    struct Server* next;
+    struct Served served;
 };
 
 void restart(void) __attribute__((noreturn)); // main.c: the core goes back to the reset
 void set_sif(void);
 void set_commands(void);
 void sif_started(void); // Tells the EE the IOP is up
-void start_service(void);                              // The thread for the core's servers
-void add_server(struct Server* server);
 void send_to_ee(const void* from, u32 to, u32 bytes);  // Memory to the EE's memory
-void fetch_from_ee(u32 from, void* to, u32 bytes);     // And the other way: asks, and waits
+// --- servers.c: the core's servers, on whichever SIFCMD there is
+void start_servers(void);
+void add_server(struct Server* server);
+void fetch_from_ee(u32 from, void* to, u32 bytes);     // Memory from the EE's: asks, and waits
 
 // --- files.c: the file service and the heap's
 void set_files(void);

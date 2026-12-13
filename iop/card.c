@@ -222,7 +222,7 @@ static void* card_service(u32 number, void* buffer, u32 size) {
     return card_answer;
 }
 
-static struct Server card_server = {CARD_SERVICE, card_service, card_buffer, 0};
+static struct Server card_server = {CARD_SERVICE, card_service, card_buffer, {0}};
 
 // What loading the ROM's MCMAN or MCSERV comes to: the server is there, once.
 void start_card(void) {

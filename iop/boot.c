@@ -143,7 +143,6 @@ static void start_sifman(void) {
 }
 static void start_sifcmd(void) {
     set_commands();
-    start_service();
     add_library(sifcmd_exports);
 }
 static void start_cdvdman(void) {
@@ -170,7 +169,7 @@ static const struct Piece {
     {"IOMAN", 0x102, 1, 0, start_ioman},       {"MODLOAD", 0x101, 1, 0, start_modload},
     {"ROMDRV", 0x103, 1, 0, 0},                {"STDIO", 0x101, 1, 0, start_stdio},
     {"SIFMAN", 0x101, 1, 0, start_sifman},     {"IGREETING", 0, 0, 1, 0},
-    {"SIFCMD", 0x101, 0, 0, start_sifcmd},     {"REBOOT", 0x101, 0, 0, 0},
+    {"SIFCMD", 0x101, 0, 1, start_sifcmd},     {"REBOOT", 0x101, 0, 0, start_servers},
     {"LOADFILE", 0x101, 0, 0, set_modules},    {"CDVDMAN", 0x104, 0, 0, start_cdvdman},
     {"CDVDFSV", 0x104, 0, 1, set_cdvdfsv},               {"SIFINIT", 0, 0, 1, 0},
     {"FILEIO", 0x101, 0, 0, set_files},        {"SECRMAN", 0x103, 0, 1, 0},
@@ -215,8 +214,18 @@ static void rest(void) {
     lib_exit_thread();
 }
 
+// What kind of start this was, as a module asks (loadcore's QueryBootMode). Sony's was
+// watched to have one, the fourth: a word of 0x00040000 after the reset, and 0x00040003
+// while a restart with an image went through its list (docs/iop/restart.md).
+static u32 boot_mode = 0x00040000;
+
+const u32* lib_boot_mode(s32 mode) {
+    return mode == 4 ? &boot_mode : 0;
+}
+
 void boot_first(void) {
     if (NOTE->magic == NOTED) {
+        boot_mode = 0x00040003;
         image = (const u8*)NOTE->at;
         image_size = NOTE->size;
     }

@@ -1,0 +1,14 @@
+watch: loading
+watch: boot-mode-0 none
+watch: boot-mode-1 none
+watch: boot-mode-2 none
+watch: boot-mode-3 none
+watch: boot-mode-4 00040000
+watch: boot-mode-5 none
+watch: boot-mode-6 none
+watch: boot-mode-7 none
+watch: boot-mode-8 none
+watch: the system's flag is a number above 0 1, and the same asked again 1
+watch: polled-for-any-bit 0 with b01
+watch: load-returned-a-number 1
+watch: all finished

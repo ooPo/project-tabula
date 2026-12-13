@@ -22,4 +22,5 @@ sysmem_IMPORTS_end
 
 loadcore_IMPORTS_start
 I_QueryLibraryEntryTable
+I_QueryBootMode
 loadcore_IMPORTS_end
