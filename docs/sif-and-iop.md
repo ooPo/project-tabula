@@ -83,8 +83,9 @@ it's the only one of the three where the second stage builds on the first.
 | 3 | LoadExecPS2 and the IOP's restart | A program starts another from `rom0:` or `host:`. Games want `cdrom0:` too, which is milestone 3's |
 
 Not in any stage here: the pad's and the card's drivers. The card's is where MagicGate
-lives, which Tabula doesn't write ([design.md](design.md)), so the 15 probes that ask for
-`rom0:MCMAN` wait for that question, not for this one.
+lives, which Tabula doesn't write ([design.md](design.md)). *Since, 2026-12-12:* the 15
+probes that ask for `rom0:MCMAN` are answered by a card module of Tabula's own that reads a
+card and sends nothing of MagicGate's ([iop/card.md](iop/card.md)).
 
 ## What the emulator's form needs of Project Emotion
 
@@ -130,16 +131,20 @@ ROM of Sony's. *First run, 2026-12-12:* every saved suite, offline against the c
 answers, under BIOS 1.60 and under Tabula's image
 (`PS2EMU_BIOS=<image> scripts/accuracy-status --output <file>` in Project Emotion):
 
-| | Suites | As the console, under 1.60 | Under Tabula's image, first run | And after the day's fixes |
-|---|---|---|---|---|
-| All | 299 | 260 | 227 | 248 |
-| GIF | 12 | 12 | 1 | 12 |
-| VIF | 23 | 18 | 9 | 18 |
-| IOP | 15 | 12 | 0 | 0 |
-| CPUs | 13 | 7 | 6 | 7 |
+| | Suites | As the console, under 1.60 | Under Tabula's image, first run | After the day's fixes | With the drivers |
+|---|---|---|---|---|---|
+| All | 299 | 260 | 227 | 248 | 260 |
+| GIF | 12 | 12 | 1 | 12 | 12 |
+| VIF | 23 | 18 | 9 | 18 | 18 |
+| IOP | 15 | 12 | 0 | 0 | 12 |
+| CPUs | 13 | 7 | 6 | 7 | 7 |
 
-The last column was run again at the day's end, with the EE kernel's quicker calls and the
-watch of `sifcmd` in: 248 still, the same suites.
+**With the drivers, the count under Tabula's image is the count under Sony's: 260,** and
+suite for suite the same ones. The three IOP suites left read a disc of a game's, which
+the run isn't given under either. Three suites that match the console under neither differ
+in how far off they are: the VUs' status (29 tests of 41 differ, for 30 under Sony's), the
+performance counters (18 of 221 for 15) and the link's round trips (3 of 4 for 1: Tabula's
+remote call is quicker than a console's).
 
 The GS's, the VUs' and the IPU's suites, and the rest, give the same under both. What the
 others stopped at, each a thing the kernel has yet to do:
@@ -163,8 +168,11 @@ others stopped at, each a thing the kernel has yet to do:
   cycles for a console's 5,738, and a remote call's 14,311 for 18,330, once the EE kernel's
   own slowness was seen to ([ee-kernel/speed.md](ee-kernel/speed.md)). The remote call is
   quicker than Sony's now, so that suite still counts it as not the console's: Tabula does
-  less on the way, and nothing is put in to make it wait. The fifteen want
-  the pad's, the card's and the drive's drivers.
+  less on the way, and nothing is put in to make it wait. *Done the same day:* the fifteen
+  load a module that calls SIO2MAN and CDVDMAN, after a loader that asks about the memory
+  cards; with drivers of Tabula's own for the three ([iop/sio2man.md](iop/sio2man.md),
+  [iop/cdvdman.md](iop/cdvdman.md), [iop/card.md](iop/card.md)), the twelve that need no
+  game's disc give the console's answers: the pad's, the card's, the drive's and the SPU2's.
 - A few results of the two timing suites. *Looked into the same day:* one test times a load
   from a cache just emptied, and Tabula's FlushCache emptied nothing; it does now
   ([ee-kernel/start.md](ee-kernel/start.md)), and that suite gives what it gives under
