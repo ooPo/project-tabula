@@ -159,6 +159,13 @@ design mustn't rule it out.
 
 ## Later
 
+### A file to start after a reboot
+
+The kernel can start the machine again from its ROM ([ee-kernel/reboot.md](ee-kernel/reboot.md)).
+A note that names a file for Tabula's own start to load after it, so that a hang ends in a
+loader and not in the first program, is written up as a possible plan and put off
+(2026-12-13) until Tabula is nearer complete: [ee-kernel/recovery.md](ee-kernel/recovery.md).
+
 ### A console that tests itself
 
 The image could carry the hardware suites and run them with no computer attached, so that

@@ -1,6 +1,9 @@
 # The recovery note: what to start after the machine starts again
 
-**State, 2026-12-13:** a design, for Naomi to agree or change. Nothing of it is built.
+**State, 2026-12-13:** a possible plan, kept and put off. Nothing of it is built, and none
+of what's under "To agree" is agreed. Naomi's word that day: wait until Tabula does more of
+what a BIOS does, which may show a better way, and don't go after loading the IOP's modules
+for it until it's sure that's the way.
 
 A machine that has hung, or been rebooted ([reboot.md](reboot.md)), comes up in whatever its
 BIOS starts first. For someone working on the machine from another computer that's the
