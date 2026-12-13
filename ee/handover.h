@@ -14,4 +14,5 @@ struct Handover {
     u32 entry, gp;         // The first program, already in memory
     u32 numbers[32];
     char name[64];         // Its one argument
+    u32 colours;           // The kernel shows how far it got, as TABULA.ELF does
 };

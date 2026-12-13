@@ -169,6 +169,12 @@ void leave_sema(struct Thread* thread); // A waiting thread is taken out of its 
 #define MEMORY_SIZE 0x02000000u
 #define USER_MEMORY 0x00080000u // Where what programs may use begins
 
+// --- cache.S: each is to be called through AROUND_THE_CACHE
+void renew_data_cache(void);
+void renew_instruction_cache(void);
+#define AROUND_THE_CACHE(function) ((void (*)(void))(((u32)(function) & 0x1FFFFFFF) | 0xA0000000))
+void renew_caches(void); // main.c: both, after the kernel has written instructions to memory
+
 // --- main.c
 u32 load_from_rom(const char* name);
 void set_shared(void);

@@ -107,20 +107,14 @@ static s64 set_syscall(u64 number, u64 function) {
 
 // FlushCache: 0 writes back and empties the data cache, 2 empties the instruction cache, by
 // PS2SDK's names for them, and 2 is what a console's kernel returned for both. Each is done
-// with the processor's own operations by index, on both ways of every line: 64 lines of 64
-// bytes a way for data, 128 for instructions. 1 stopped the console, and nothing is done
+// with the processor's own operations by index, on both ways of every line (cache.S), run
+// from addresses that go around the cache. 1 stopped the console, and nothing is done
 // for it here (docs/ee-kernel/start.md).
 static s64 flush_cache(u64 mode) {
     if ((u32)mode == 0) {
-        for (u32 at = 0x80000000; at < 0x80000000 + 64 * 64; at += 64) {
-            __asm__ volatile("sync.l\ncache 0x14, 0(%0)\nsync.l\ncache 0x14, 1(%0)\nsync.l"
-                             : : "r"(at));
-        }
+        AROUND_THE_CACHE(renew_data_cache)();
     } else if ((u32)mode == 2) {
-        for (u32 at = 0x80000000; at < 0x80000000 + 128 * 64; at += 64) {
-            __asm__ volatile("sync.p\ncache 0x07, 0(%0)\nsync.p\ncache 0x07, 1(%0)\nsync.p"
-                             : : "r"(at));
-        }
+        AROUND_THE_CACHE(renew_instruction_cache)();
     }
     return 2;
 }

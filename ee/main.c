@@ -109,6 +109,14 @@ void set_shared(void) {
     }
 }
 
+// What the kernel writes as instructions, the vectors, the code it shares and a program of
+// the ROM's, is in memory when this returns and nowhere staler: a console's caches hold what
+// was there before. An emulator's hold nothing.
+void renew_caches(void) {
+    AROUND_THE_CACHE(renew_data_cache)();
+    AROUND_THE_CACHE(renew_instruction_cache)();
+}
+
 // --- The vectors: all five come to the one way in.
 
 static void set_vectors(void) {
@@ -202,8 +210,12 @@ static u32 load_program(const u8* file, u32 size) {
 u32 load_from_rom(const char* name) {
     u32 size = 0;
     const u8* program = rom_file(name, &size);
-    return program ? load_program(program, size) : 0;
+    const u32 entry = program ? load_program(program, size) : 0;
+    renew_caches();
+    return entry;
 }
+
+#define GS_BGCOLOR (*(volatile u64*)0xB20000E0)
 
 // At the reset `given` is nothing. On a console it's what TABULA.ELF hands over
 // (handover.h): the kernel was copied into place over another, memory and the caches are fit
@@ -217,6 +229,10 @@ void kernel_main(const struct Handover* given) {
     set_tlb();
     set_vectors();
     set_shared();
+    renew_caches();
+    if (handed.colours) { // Yellow: the vectors are Tabula's (console/takeover.c has the rest)
+        GS_BGCOLOR = 0x00FFFF;
+    }
     set_system_calls();
 
     if (handed.magic == HANDOVER) {
@@ -224,6 +240,9 @@ void kernel_main(const struct Handover* given) {
         rom_size = handed.files_size;
         keep_numbers(handed.numbers);
         set_threads(handed.entry, handed.gp, handed.name);
+        if (handed.colours) { // White: the first program is about to start
+            GS_BGCOLOR = 0xFFFFFF;
+        }
     } else {
         const u32 entry = load_from_rom("OSDSYS");
         if (!entry) {

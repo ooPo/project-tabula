@@ -24,7 +24,7 @@ build/reset.bin: rom/reset.S rom/reset.c rom/reset.ld
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T rom/reset.ld rom/reset.S rom/reset.c \
 	    -o build/reset.elf && $(OBJCOPY) -O binary build/reset.elf $@"
 
-KERNEL := ee/start.S ee/exception.S $(wildcard ee/*.c)
+KERNEL := ee/start.S ee/exception.S ee/cache.S $(wildcard ee/*.c)
 build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld $(KERNEL) \
@@ -93,10 +93,25 @@ whole: build/tabula.bin
 build/console/image.bin: build/tabula.bin
 	@mkdir -p build/console
 	python3 -c "import sys; d = open('$<', 'rb').read().rstrip(b'\0'); open('$@', 'wb').write(d + bytes(-len(d) % 16))"
-HANDOVER := console/start.S console/takeover.c console/console.ld ee/handover.h build/console/image.bin
+HANDOVER := console/start.S console/takeover.c console/console.ld ee/handover.h ee/cache.S build/console/image.bin
 build/console/tabula-%.elf: $(HANDOVER) build/probes/%.elf
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/probes/$*.elf\"' \
-	    -DFIRST_NAME='\"host:$*.elf\"' console/start.S console/takeover.c -o $@"
+	    -DFIRST_NAME='\"host:$*.elf\"' console/start.S console/takeover.c ee/cache.S -o $@"
+
+# For the console itself, where a stop is silent: the same with a colour on the screen at each
+# stage passed, and TABULA.ELF, whose first program is ps2mcp's loader as it lies in memory
+# there, started by its entry as it starts itself again. Its addresses are read from
+# ps2mcp's own build, which has to be the one the console is running.
+build/console/coloured-%.elf: $(HANDOVER) build/probes/%.elf
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DCOLOURS -DFIRST='\"build/probes/$*.elf\"' \
+	    -DFIRST_NAME='\"host:$*.elf\"' console/start.S console/takeover.c ee/cache.S -o $@"
+PS2MCP_LOADER ?= ../ps2mcp/build/console/ps2mcp.elf
+LOADER_ENTRY = $(shell tools/elfsym $(PS2MCP_LOADER))
+LOADER_GP = $(shell tools/elfsym $(PS2MCP_LOADER) _gp)
+build/TABULA.ELF: $(HANDOVER) $(PS2MCP_LOADER) tools/elfsym
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DCOLOURS \
+	    -DFIRST_ENTRY=$(LOADER_ENTRY) -DFIRST_GP=$(LOADER_GP) \
+	    -DFIRST_NAME='\"ps2mcp\"' console/start.S console/takeover.c ee/cache.S -o $@"
 
 handover:
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --handover || exit 1; done; \

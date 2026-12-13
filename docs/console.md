@@ -147,6 +147,18 @@ Every try from step 3 on is a hang risk and is asked for before it's run.
   Tabula's kernel, in the emulator. Started warm, by its entry with its module already
   there, is the console's case and can't be rehearsed without a network adapter.
 
+- **For the console's own caches** (2026-12-12): the kernel renews them after writing its
+  vectors, the code it shares and a program of the ROM's, which an emulator never needed,
+  and the renewing (`ee/cache.S`) runs from KSEG1, so it isn't fetched through the cache it
+  empties. The console's FlushCache goes the same way. Not tried on a console.
+- **The console's builds** (2026-12-12): `build/console/coloured-<probe>.elf`, step 3's,
+  shows a colour at each stage: blue in kernel mode, teal with the first program in
+  memory, green with the kernel in place, yellow with its vectors in, white as the first
+  program starts, red for a stop. `build/TABULA.ELF`, step 4's, starts ps2mcp's loader at
+  its entry and `gp`, read from ps2mcp's build (`tools/elfsym`), with its one argument.
+  A probe carried so isn't given back to ps2mcp when it ends: the loader's part on the EE
+  is gone with Sony's kernel, so step 3 ends with the console's button every time.
+
 ## What the proof is, and isn't
 
 *Suites recorded under Tabula match the record.* Tabula's own seventeen probes are that

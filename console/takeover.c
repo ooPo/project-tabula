@@ -20,6 +20,9 @@ void enter(u32 where, const struct Handover* given) __attribute__((noreturn));
 #ifndef FIRST_ENTRY
 #define FIRST_ENTRY 0
 #endif
+#ifndef FIRST_GP
+#define FIRST_GP 0
+#endif
 #ifndef FIRST_NAME
 #define FIRST_NAME "host:first.elf"
 #endif
@@ -43,6 +46,9 @@ static struct Handover handover;
 
 // A stage passed, as a colour filling the screen: the GS's background, with both of its
 // pictures off. Only when it's built to (COLOURS): a console that stops shows how far it got.
+// In order: blue, in kernel mode; teal, the first program is there; green, the kernel is in
+// place; then the kernel's own (ee/main.c), yellow with its vectors in, white as it starts
+// the first program. Red is a stop here.
 static void stage(u32 colour) {
 #ifdef COLOURS
     GS_PMODE = 0;
@@ -101,16 +107,16 @@ static u32 load(const u8* file, u32 size) {
     return word_at(file + 0x18);
 }
 
-// The data cache is written back and the instruction cache emptied, a line at a time by
-// index on both ways, with the processor's own operations: FlushCache is a call through the
-// kernel that's being replaced.
+// The data cache is written back and the instruction cache emptied with the processor's own
+// operations (ee/cache.S), run from addresses that go around the cache: FlushCache is a
+// call through the kernel that's being replaced.
+void renew_data_cache(void);
+void renew_instruction_cache(void);
+#define AROUND_THE_CACHE(function) ((void (*)(void))(((u32)(function) & 0x1FFFFFFF) | 0xA0000000))
+
 static void renew_caches(void) {
-    for (u32 at = 0x80000000; at < 0x80000000 + 64 * 64; at += 64) {
-        __asm__ volatile("sync.l\ncache 0x14, 0(%0)\nsync.l\ncache 0x14, 1(%0)\nsync.l" : : "r"(at));
-    }
-    for (u32 at = 0x80000000; at < 0x80000000 + 128 * 64; at += 64) {
-        __asm__ volatile("sync.p\ncache 0x07, 0(%0)\nsync.p\ncache 0x07, 1(%0)\nsync.p" : : "r"(at));
-    }
+    AROUND_THE_CACHE(renew_data_cache)();
+    AROUND_THE_CACHE(renew_instruction_cache)();
 }
 
 static void stop(u32 colour) {
@@ -148,7 +154,10 @@ void take_over(void) {
     handover.magic = HANDOVER;
     const u32 carried = (u32)first_end - (u32)first;
     handover.entry = carried ? load(first, carried) : FIRST_ENTRY;
-    handover.gp = 0;
+    handover.gp = FIRST_GP;
+#ifdef COLOURS
+    handover.colours = 1;
+#endif
     copy((u8*)handover.name, (const u8*)FIRST_NAME, sizeof FIRST_NAME);
     if (!handover.entry) {
         stop(0x0000FF);

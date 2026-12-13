@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Prints where an ELF file starts, or the value of a symbol in it, as a hexadecimal number.
+
+usage: elfsym <file> [<symbol>]
+"""
+import struct
+import sys
+
+data = open(sys.argv[1], "rb").read()
+if len(sys.argv) < 3:
+    print(hex(struct.unpack_from("<I", data, 0x18)[0]))
+    sys.exit(0)
+offset, = struct.unpack_from("<I", data, 0x20)
+size, count = struct.unpack_from("<2H", data, 0x2E)
+sections = [struct.unpack_from("<10I", data, offset + i * size) for i in range(count)]
+for section in sections:
+    if section[1] != 2:  # The symbols' table
+        continue
+    names = sections[section[6]][4]
+    for i in range(section[5] // 16):
+        name, value = struct.unpack_from("<II", data, section[4] + i * 16)
+        if data[names + name:data.index(b"\0", names + name)].decode() == sys.argv[2]:
+            print(hex(value))
+            sys.exit(0)
+sys.exit(f"elfsym: no {sys.argv[2]} in {sys.argv[1]}")
