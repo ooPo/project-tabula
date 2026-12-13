@@ -88,27 +88,7 @@ u32* interrupt(u32 cause, u32* frame) {
         say("\n");
         stop("an exception it has no answer to");
     }
-    const u32 lines = I_STAT & I_MASK;
-    if (lines & LINE_DMA) {
-        // The line is put down, by writing 0 to it, before what raised it is seen to: letting
-        // the next command in can raise it again at once
-        I_STAT = ~(u32)LINE_DMA;
-        in_interrupt = 1;
-        sif_interrupt();
-        in_interrupt = 0;
-    }
-    if (lines & LINE_CDVD) {
-        I_STAT = ~(u32)LINE_CDVD;
-        in_interrupt = 1;
-        cdvd_interrupt();
-        in_interrupt = 0;
-    }
-    if (lines & LINE_SIO2) {
-        I_STAT = ~(u32)LINE_SIO2;
-        in_interrupt = 1;
-        sio2_interrupt();
-        in_interrupt = 0;
-    }
+    run_interrupts();
     return scheduled(frame);
 }
 
@@ -117,7 +97,6 @@ int main(void) {
     I_MASK = 0;
     I_STAT = 0;
     boot_first();
-    I_MASK = LINE_DMA | LINE_CDVD;
     I_CTRL = 1;
     interrupts_on();
     boot_rest();

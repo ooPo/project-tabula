@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Says what a game's own IOP modules ask of the IOP's core, against what Tabula's core has.
 
-    scripts/asked-of-iop <game> <disc image> [--brief]
+    scripts/asked-of-iop <game> <disc image> [--brief | --by-module]
 
 `game` is one of Project Emotion's (its counts are in build/usage/games there, made by its
 scripts/usage, as for scripts/census). The disc's module files (`*.IRX`) and module images
@@ -114,6 +114,7 @@ def main():
                 for value in census["import_hashes"](data[offset:offset + size]):
                     names.setdefault(value, f"{entry} of {name}")
     asked, callers = collections.defaultdict(set), set()
+    by_module = collections.defaultdict(lambda: collections.defaultdict(set))
     for span in (EMOTION / "build/usage/games" / game).glob("*.tsv"):
         for row in span.read_text().splitlines():
             fields = row.split("\t")
@@ -122,7 +123,16 @@ def main():
                 if value in names:
                     asked[library].add(int(number))
                     callers.add(names[value])
+                    by_module[names[value]][library].add(int(number))
     print(f"{game}: {len(callers)} of the disc's modules made a call: " + ", ".join(sorted(callers)))
+    if "--by-module" in sys.argv:  # Each module's own calls, those not written in brackets
+        for module in sorted(by_module):
+            print(f"  {module}:")
+            for library in sorted(by_module[module]):
+                print(f"    {library:9} " + " ".join(
+                    str(n) if n in written.get(library, ()) else f"[{n}]"
+                    for n in sorted(by_module[module][library])))
+        return
     total = lacking = 0
     for library in sorted(asked):
         numbers = sorted(asked[library])

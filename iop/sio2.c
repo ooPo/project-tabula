@@ -131,6 +131,12 @@ u32 lib_sio2_command(s32 which) { return SIO2(COMMAND + ((u32)which & 15) * 4); 
 
 // What loading the ROM's SIO2MAN comes to: the driver starts, once. Its calls are there
 // whether it was loaded or not, and the first that needs it starts it.
+static s32 handler(void* given) {
+    (void)given;
+    sio2_interrupt();
+    return 1;
+}
+
 void start_sio2(void) {
     if (started) {
         return;
@@ -145,5 +151,6 @@ void start_sio2(void) {
         stop("no thread for SIO2");
     }
     lib_start_thread(driver, 0);
-    I_MASK = I_MASK | LINE_SIO2;
+    lib_register_handler(17, 1, handler, 0);
+    lib_enable_line(17);
 }

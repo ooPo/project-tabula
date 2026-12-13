@@ -1,0 +1,44 @@
+watch: loading
+watch: register-a-line-there-isn't -101
+watch: register 0
+watch: register-again -104
+watch: calls-before-the-line-is-let-through 0
+watch: enable 0
+watch: calls-in-a-while-over-50 1
+watch: handler-given 1234 in-interrupt 1
+watch: in-interrupt-outside 0
+watch: calls-in-a-while-after-answering-0 0
+watch: enable-after-answering-0 0
+watch: calls-in-a-while-after-that 0
+watch: enable-with-answer-1 0
+watch: calls-in-a-while-over-50 1
+watch: disable 0 was 6
+watch: calls-in-a-while-disabled 0
+watch: disable-again -103 was -103
+watch: disable-a-line-with-no-handler -103 was -103
+watch: disable-a-line-there-isn't -101
+watch: enable-a-line-there-isn't -101
+watch: a-thread-woken-from-the-handler-over-50-times 1 wakeup-returned 0
+watch: release 0
+watch: release-again -105
+watch: release-a-line-there-isn't -101
+watch: enable-with-no-handler-and-the-timer-stopped 0
+watch: register-with-mode-0 0 release 0
+watch: register-with-mode-1 0 release 0
+watch: register-with-mode-2 0 release 0
+watch: register-with-mode-3 0 release 0
+watch: register-line--1 -101
+watch: register-line-26 0
+watch: register-line-31 0
+watch: register-line-43 -104
+watch: register-line-44 0
+watch: register-line-45 0
+watch: register-line-46 -101
+watch: register-line-47 -101
+watch: register-line-48 -101
+watch: register-line-62 0
+watch: register-line-63 0
+watch: register-line-64 -101
+watch: all-interrupts-off 0 off-again -102 on 0 on-again 0
+watch: load-returned-a-number 1
+watch: all finished

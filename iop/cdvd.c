@@ -157,6 +157,14 @@ s32 lib_cd_disk_ready(s32 at_once) {
     return ready() ? COMPLETE : NOT_READY;
 }
 
+static s32 handler(void* given) {
+    (void)given;
+    cdvd_interrupt();
+    return 1;
+}
+
 void set_cdvd(void) {
+    lib_register_handler(2, 1, handler, 0);
+    lib_enable_line(2);
     DMA_CHANNELS = DMA_CHANNELS | DMA_CHANNEL_ON;
 }

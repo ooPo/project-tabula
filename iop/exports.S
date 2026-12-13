@@ -43,8 +43,9 @@ intrman_exports:
     .word   0x41C00000, 0, 0x0102
     .ascii  "intrman\0"
     .word   nothing, nothing, nothing, nothing
-    .word   not_written, not_written, not_written   # 4 to 6
-    .word   not_written, not_written, not_written   # 7 to 9
+    .word   lib_register_handler, lib_release_handler   # 4, 5
+    .word   lib_enable_line, lib_disable_line       # 6, 7
+    .word   lib_interrupts_off, lib_interrupts_on   # 8, 9
     .word   not_written, not_written, not_written   # 10 to 12
     .word   not_written, not_written, not_written   # 13 to 15
     .word   not_written                             # 16
@@ -129,7 +130,8 @@ thbase_exports:
     .word   lib_thread_status                                         # 22
     .word   not_written                                               # 23
     .word   lib_sleep_thread, lib_wakeup_thread                       # 24, 25
-    .word   not_written, not_written, not_written, not_written        # 26 to 29
+    .word   lib_wakeup_thread                                         # 26: from a handler
+    .word   not_written, not_written, not_written                     # 27 to 29
     .word   not_written, not_written, not_written                     # 30 to 32
     .word   lib_delay_thread, lib_system_time                         # 33, 34
     .word   0

@@ -142,6 +142,7 @@ static void start_sifman(void) {
     add_library(sifman_exports);
 }
 static void start_sifcmd(void) {
+    set_commands();
     start_service();
     add_library(sifcmd_exports);
 }

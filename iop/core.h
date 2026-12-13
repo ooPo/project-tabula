@@ -65,8 +65,8 @@ struct Server {
 
 void restart(void) __attribute__((noreturn)); // main.c: the core goes back to the reset
 void set_sif(void);
+void set_commands(void);
 void sif_started(void); // Tells the EE the IOP is up
-void sif_interrupt(void);
 void start_service(void);                              // The thread for the core's servers
 void add_server(struct Server* server);
 void send_to_ee(const void* from, u32 to, u32 bytes);  // Memory to the EE's memory
@@ -114,6 +114,10 @@ void sio2_interrupt(void);
 #define I_MASK REGISTER(0xBF801074)
 #define I_CTRL REGISTER(0xBF801078)
 enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
+// --- intr.c: the lines' handlers
+void run_interrupts(void);
+s32 lib_register_handler(s32 line, s32 mode, s32 (*function)(void*), void* given);
+s32 lib_enable_line(s32 line);
 void set_cdvd(void);
 void set_cdvdfsv(void);
 void cdvd_interrupt(void);

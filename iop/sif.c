@@ -30,8 +30,7 @@ enum {
     // The registers' values are as Sony's IOP was watched writing them (docs/sif-and-iop.md)
     CHANNELS_ON = 0x00008800,      // DPCR2: the link's two channels
     INTERRUPTS_ON = 0x00800000,    // DICR: the DMA controller's interrupts at all
-    IN_INTERRUPT = 0x00080400,     // DICR2: the way in's, when a tag asks for one
-    IN_FLAG = 1u << 27,            // DICR2: it has happened, and writing the bit puts it down
+    TAG_INTERRUPT = 0x00000400,    // DICR2: the way in interrupts when a tag asks for it
     IN_GO = 0x41000300,            // The tags come with the data
     OUT_GO = 0x01000701,           // The tags are in memory, each with the EE's tag after it
     GOING = 0x01000000,
@@ -76,11 +75,9 @@ static void let_in(void) {
 
 static void handle(u32* packet);
 
-void sif_interrupt(void) {
-    if (!(DICR2 & IN_FLAG)) {
-        return;
-    }
-    DICR2 = (DICR2 & 0x00FFFFFF) | IN_FLAG;
+// A command has come in: the handler of the link's way in, the DMA's eleventh channel.
+static s32 sif_interrupt(void* given) {
+    (void)given;
     u32 packet[PACKET_WORDS];
     u32 size = ((incoming[0] & 0xFF) + 3) & ~3u; // A packet says how long it is
     if (size < 16 || size > sizeof packet) {
@@ -89,6 +86,7 @@ void sif_interrupt(void) {
     copy(packet, incoming, size);
     let_in();
     handle(packet);
+    return 1;
 }
 
 // --- Out: a chain of at most one piece of memory and a command, each an IOP's tag (where it
@@ -479,11 +477,19 @@ void lib_set_number(s32 which, u32 value) {
     }
 }
 
+// The link's lower layer, SIFMAN's: its two channels are on.
 void set_sif(void) {
     DPCR2 = DPCR2 | CHANNELS_ON;
     DMACEN = 1;
     DICR = INTERRUPTS_ON;
-    DICR2 = IN_INTERRUPT;
+}
+
+// Its layer of commands, SIFCMD's: the way in has a handler, the EE is told where commands
+// go, and the first is let in.
+void set_commands(void) {
+    DICR2 = (DICR2 & 0x00FFFFFF) | TAG_INTERRUPT;
+    lib_register_handler(43, 1, sif_interrupt, 0);
+    lib_enable_line(43);
     SMCOM = (u32)incoming & 0x00FFFFFF;
     let_in();
     SMFLG = LINK_UP | COMMANDS_UP;
