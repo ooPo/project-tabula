@@ -40,5 +40,5 @@ interrupt. A kernel stopped with interrupts off can't be asked.
 
 ## What isn't there
 
-A note of what to start after the reboot, a file's path for Tabula's own start to load in
-place of its first program, is the next piece and isn't written.
+A note of what to start after the reboot, a file's name for Tabula's own start to load in
+place of its first program, is designed and not built: [recovery.md](recovery.md).
