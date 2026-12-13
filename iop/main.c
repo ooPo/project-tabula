@@ -80,6 +80,12 @@ u32* interrupt(u32 cause, u32* frame) {
         sif_interrupt();
         in_interrupt = 0;
     }
+    if (lines & LINE_CDVD) {
+        I_STAT = ~(u32)LINE_CDVD;
+        in_interrupt = 1;
+        cdvd_interrupt();
+        in_interrupt = 0;
+    }
     if (lines & LINE_SIO2) {
         I_STAT = ~(u32)LINE_SIO2;
         in_interrupt = 1;
@@ -98,7 +104,8 @@ int main(void) {
     set_files();
     set_modules();
     set_sif();
-    I_MASK = LINE_DMA;
+    set_cdvd();
+    I_MASK = LINE_DMA | LINE_CDVD;
     I_CTRL = 1;
     interrupts_on();
     start_service();

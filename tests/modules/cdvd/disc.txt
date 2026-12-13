@@ -1,0 +1,5 @@
+600000        # Sectors: more than a CD holds, so the drive takes it for a DVD
+0 64
+1000 64
+300000 32
+599984 16     # The last sixteen

@@ -75,7 +75,7 @@ An ELF of the IOP's own type, 0xFF80, as PS2SDK's `iopfixup` makes it:
   two bits set.
 - **The libraries are export tables of Sony's form,** 0x41C00000, a word for the loader,
   the version, the name, and the functions by number: `stdio`, `sysclib`, `intrman`,
-  `timrman`, `ioman`, `thbase`, `sifcmd` and `sio2man`. The names, versions and numbers are PS2SDK's public ones. What's
+  `timrman`, `ioman`, `thbase`, `sifcmd`, `sio2man` and `cdvdman`. The names, versions and numbers are PS2SDK's public ones. What's
   written is what the modules so far call: `printf`; `sprintf`, `memcmp`, `memcpy` and
   `memset`; CpuSuspendIntr and CpuResumeIntr; AllocHardTimer, SetTimerMode and
   GetTimerCounter; and `ioman`'s open, close, read, write and lseek. A function that

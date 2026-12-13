@@ -83,6 +83,28 @@ sio2man_exports:
     .word   lib_sio2_transfer                       # 25
     .word   0
 
+    .globl cdvdman_exports
+cdvdman_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "cdvdman\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, lib_cd_standby             # 4, 5
+    .word   lib_cd_read, lib_cd_seek                # 6, 7
+    .word   lib_cd_error, lib_cd_contents           # 8, 9
+    .word   not_written, lib_cd_sync                # 10, 11
+    .word   lib_cd_disc_type, lib_cd_disk_ready     # 12, 13
+    .word   not_written, lib_cd_stop                # 14, 15
+    .word   not_written, not_written, not_written   # 16 to 18
+    .word   not_written, not_written, not_written   # 19 to 21
+    .word   not_written, not_written, not_written   # 22 to 24
+    .word   not_written, not_written, not_written   # 25 to 27
+    .word   lib_cd_status                           # 28
+    .word   not_written, not_written, not_written   # 29 to 31
+    .word   not_written, not_written, not_written   # 32 to 34
+    .word   not_written, not_written, not_written   # 35 to 37
+    .word   lib_cd_pause                            # 38
+    .word   0
+
     .globl thbase_exports
 thbase_exports:
     .word   0x41C00000, 0, 0x0101

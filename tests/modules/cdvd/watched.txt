@@ -1,0 +1,37 @@
+watch: loading
+watch: at the start: disc type 14, status 0a, error 00, ready 2, sync 1
+watch: ready, waiting: 2
+watch: standby: returned 1, sync at once 1, sync that waits 0, then error 00 status 0a
+watch: after standby: disc type 14, status 0a, error 00, ready 2, sync 0
+watch: seek to 1000: returned 1, sync at once 1, sync that waits 0, then error 00 status 0a
+watch: 16 sectors at 1000: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: the same again: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: 1 sector at 0: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: 32 sectors far off: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: the disc's last 16: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: no sectors: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: 16 past the disc's end: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 0
+watch: after reading past the end: disc type 14, status 0a, error 00, ready 2, sync 0
+watch: 16 at 1016 after that: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: a read returned 1, a seek at once 0, sync that waits 0, error 00, the read's sectors as on the disc 1
+watch: a thread below ran before the wait 0, and by its end 0
+watch: a read at speed 0 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 1 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 2 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 3 with 5 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 4 with 255 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 5 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 10 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 11 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 20 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 6 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: a read at speed 255 with 0 tries: returned 1, sync 0, error 00, as on the disc 1
+watch: pause: returned 1, sync at once 1, sync that waits 0, then error 00 status 0a
+watch: stop: returned 1, sync at once 1, sync that waits 0, then error 00 status 0a
+watch: after stop: disc type 14, status 0a, error 00, ready 2, sync 0
+watch: 16 at 1000 from stopped: returned 1, sync at once 1 with error 00, sync that waits 0, then error 00 status 0a, as on the disc 1
+watch: the table of contents: returned 1, error 00, sum 60add475, starts 04 02 f2 00, and past its 2064 bytes ee
+watch: at the end: disc type 14, status 0a, error 00, ready 2, sync 0
+watch: start returns
+watch: load-returned-a-number 1
+watch: all finished

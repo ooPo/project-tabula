@@ -21,10 +21,11 @@ s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv);
 void not_written(void);
 
 extern const u32 stdio_exports[], sysclib_exports[], intrman_exports[], timrman_exports[],
-    ioman_exports[], thbase_exports[], sifcmd_exports[], sio2man_exports[];
+    ioman_exports[], thbase_exports[], sifcmd_exports[], sio2man_exports[],
+    cdvdman_exports[];
 static const u32* const libraries[] = {stdio_exports,   sysclib_exports, intrman_exports,
                                        timrman_exports, ioman_exports,   thbase_exports,
-                                       sifcmd_exports,  sio2man_exports};
+                                       sifcmd_exports,  sio2man_exports, cdvdman_exports};
 
 // --- The file's parts.
 

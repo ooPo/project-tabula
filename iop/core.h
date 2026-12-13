@@ -71,7 +71,9 @@ void sio2_interrupt(void);
 #define I_STAT REGISTER(0xBF801070)
 #define I_MASK REGISTER(0xBF801074)
 #define I_CTRL REGISTER(0xBF801078)
-enum { LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
+enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
+void set_cdvd(void);
+void cdvd_interrupt(void);
 extern int in_interrupt; // An interrupt is being answered: nothing gives way until its end
 s32 lib_delete_thread(s32 number);
 int thread_is_dormant(s32 number);

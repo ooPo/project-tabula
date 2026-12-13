@@ -11,6 +11,7 @@ loader.c, with the libraries it imports and the record.
     threads  a module's threads: their order, their sleeping and their ends
     sifcmd   a module's commands and servers, with the EE's half sending and calling
     sio2     SIO2MAN's transfers to the pads' port, and who waits for whom
+    cdvd     CDVDMAN's calls that read, with a disc of nobody's in the drive (disc.txt)
 
 A record, watched.txt, is of the console's own BIOS 1.10, read out and run in Project
 Emotion's emulator: watched, not measured (docs/design.md).
@@ -50,6 +51,21 @@ def comparable(line):
     return line
 
 
+def make_disc(listing, image):
+    """A disc of nobody's: every sector named in the listing holds 512 words that say which
+    sector it is and where in it they are, and the rest is nothing. The listing's first line
+    is how many sectors the disc has, and each line after a first sector and a count."""
+    lines = [line.split("#")[0].split() for line in listing.read_text().splitlines()]
+    lines = [line for line in lines if line]
+    with open(image, "wb") as out:
+        out.truncate(int(lines[0][0]) * 2048)  # Sparse: only what's written takes room
+        for first, count in lines[1:]:
+            for sector in range(int(first), int(first) + int(count)):
+                out.seek(sector * 2048)
+                out.write(b"".join(((sector * 0x9E3779B1 + i) & 0xFFFFFFFF).to_bytes(4, "little")
+                                   for i in range(512)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("name")
@@ -62,16 +78,22 @@ def main():
     OUT = ROOT / "build/modules" / options.name
     RECORD = source / "watched.txt"
     OUT.mkdir(parents=True, exist_ok=True)
-    sources = list(source.glob("*.[ch]")) + [source / "imports.lst"]
+    sources = list(source.glob("*.[ch]")) + [source / "imports.lst"]  # disc.txt has its own check
     products = [OUT / "module.irx", OUT / "loader.elf"]
     if not all(p.exists() for p in products) or min(p.stat().st_mtime for p in products) < max(
             s.stat().st_mtime for s in sources):
         subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD.replace("NAME", options.name)],
                        cwd=ROOT, check=True)
 
+    disc = []
+    if (source / "disc.txt").exists():
+        image = OUT / "disc.iso"
+        if not image.exists() or image.stat().st_mtime < (source / "disc.txt").stat().st_mtime:
+            make_disc(source / "disc.txt", image)
+        disc = ["--disc", image]
     run = subprocess.run(
         [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
-         "--iop-console-port", "--host", OUT, "--stop-on", "all finished", "--elf",
+         "--iop-console-port", "--host", OUT, *disc, "--stop-on", "all finished", "--elf",
          OUT / "loader.elf", "8000000000"], capture_output=True, text=True, errors="replace")
     lines = [line.split("console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines()
              if "console: watch:" in line]
