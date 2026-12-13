@@ -1,0 +1,18 @@
+watch: loading
+watch: the link is up 1
+watch: the EE's buffer has an address 0, and the IOP's 1
+watch: the EE's flag is found 1
+watch: and after the IOP sets it 0
+watch: the IOP's flag before 0
+watch: and after the IOP sets it 1
+watch: send-of-1 returned-a-number 1, asked-at-once-not-ended 0
+watch: asked-after-a-while -1
+watch: send-of-2 returned-a-number 1, asked-at-once-not-ended 0
+watch: asked-after-a-while -1
+watch: the second send's number is another 1
+watch: asked-of-a-number-never-given -1
+watch: load-returned-a-number 1
+watch: arrived first 959fc460 second 28c77bec after-it 00 third 7dd67118
+watch: the IOP's flag as the EE reads it 1
+watch: the EE's flag after 0
+watch: all finished

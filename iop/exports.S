@@ -187,6 +187,38 @@ loadcore_exports:
     .word   lib_query_library                       # 11
     .word   0
 
+    .globl thevent_exports
+thevent_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "thevent\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_create_flag, lib_delete_flag        # 4, 5
+    .word   lib_set_flag, lib_set_flag              # 6, 7: and from a handler
+    .word   lib_clear_flag, lib_clear_flag          # 8, 9
+    .word   lib_wait_flag, lib_poll_flag            # 10, 11
+    .word   0
+
+    .globl sifman_exports
+sifman_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "sifman\0\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written                             # 4
+    .word   nothing                                 # 5: the link is up already
+    .word   lib_sif_let_in                          # 6
+    .word   lib_sif_send, lib_sif_sent              # 7, 8
+    .word   not_written, not_written, not_written   # 9 to 11
+    .word   not_written, not_written, not_written   # 12 to 14
+    .word   not_written, not_written, not_written   # 15 to 17
+    .word   not_written, not_written, not_written   # 18 to 20
+    .word   lib_sif_ee_flags, lib_sif_put_down_ee_flags   # 21, 22
+    .word   lib_sif_flags, lib_sif_set_flags        # 23, 24
+    .word   lib_sif_ee_buffer                       # 25
+    .word   lib_sif_buffer, lib_sif_set_buffer      # 26, 27
+    .word   not_written                             # 28
+    .word   lib_sif_is_up                           # 29
+    .word   0
+
 # Libraries that are there by name, as a module finds when it asks, with no function written
 # yet: each comes with the piece of the boot list that Sony's comes with (boot.c).
     .macro  library_to_come label, name
@@ -203,14 +235,12 @@ loadcore_exports:
     library_to_come ssbusc_exports, ssbusc
     library_to_come dmacman_exports, dmacman
     library_to_come heaplib_exports, heaplib
-    library_to_come thevent_exports, thevent
     library_to_come thsemap_exports, thsemap
     library_to_come thmsgbx_exports, thmsgbx
     library_to_come thfpool_exports, thfpool
     library_to_come thvpool_exports, thvpool
     library_to_come vblank_exports, vblank
     library_to_come modload_exports, modload
-    library_to_come sifman_exports, sifman
 
 # Enters a module: s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv). The module
 # gets its own `gp`, and the core's comes back after. The return address is loaded an

@@ -18,6 +18,7 @@ enum {
     SLEEPING = 1, // What a waiting thread waits for
     DELAYED = 2,
     FOR_THE_CORE = 4,
+    FOR_AN_EVENT = 8,
     FRAME = 160 / 4, // The frame's words (start.S)
     F_ARGUMENT = (16 + 4 * 3) / 4,
     F_FUNCTION = (16 + 4 * 7) / 4,
@@ -44,6 +45,10 @@ struct Thread {
     u32 passes;      // The same for the core's own waits
     u32 until[2];    // When a delay ends, low word first
     u32 tell;        // A thread to wake when this one ends, for the core's own use
+    u32 flag, bits;  // The event flag it waits on, and for which bits
+    u32 mode, asked; // All of them or any, and to clear; and when it began, by `order`
+    u32* got;        // Where what was set goes
+    s32 answer;      // What its wait returns
 };
 
 int in_interrupt;
@@ -449,4 +454,166 @@ void thread_tells_at_end(s32 number, s32 whom) {
     if (thread) {
         thread->tell = (u32)whom;
     }
+}
+
+// --- Event flags (thevent): 32 bits that threads set, clear and wait on, as Sony's were
+// watched to behave (docs/iop/interrupts.md). A wait is answered with all that's set; a
+// wait that clears, clears all of it; waiters are seen to in the order they asked.
+
+enum {
+    FLAGS = 32,
+    FOR_MANY = 2, ANY = 1, CLEAR = 0x10,
+    NOT_A_FLAG = -409, ILLEGAL_ATTRIBUTE = -401, NOT_SET = -421, ONE_WAITER = -422,
+    NO_BITS = -423, DELETED = -425, NO_ROOM = -400,
+};
+
+static struct Flag {
+    u32 number; // 0 when the place is free
+    u32 bits, attribute;
+} flags[FLAGS];
+static u32 flags_made;
+
+static struct Flag* flag_numbered(s32 number) {
+    struct Flag* flag = &flags[(u32)number % FLAGS];
+    return number > 0 && flag->number == (u32)number ? flag : 0;
+}
+
+static int has(const struct Flag* flag, u32 bits, u32 mode) {
+    return mode & ANY ? (flag->bits & bits) != 0 : (flag->bits & bits) == bits;
+}
+
+s32 lib_create_flag(const u32* asked) { // Its attribute, an option, and the bits it starts with
+    if (asked[0] != 0 && asked[0] != FOR_MANY) {
+        return ILLEGAL_ATTRIBUTE;
+    }
+    const u32 status = interrupts_off();
+    s32 number = NO_ROOM;
+    for (u32 i = 0; i < FLAGS; ++i) {
+        if (!flags[i].number) {
+            number = (s32)(++flags_made * FLAGS + i);
+            flags[i] = (struct Flag){(u32)number, asked[2], asked[0]};
+            break;
+        }
+    }
+    interrupts_back(status);
+    return number;
+}
+
+// Lets on every waiter whose bits are there, the first to have asked first.
+static void see_to_waiters(struct Flag* flag) {
+    for (;;) {
+        struct Thread* next = 0;
+        for (u32 i = 1; i < places; ++i) {
+            struct Thread* thread = &threads[i];
+            if (thread->number && thread->state == WAITING && thread->waits_for == FOR_AN_EVENT &&
+                thread->flag == flag->number && has(flag, thread->bits, thread->mode) &&
+                (!next || thread->asked < next->asked)) {
+                next = thread;
+            }
+        }
+        if (!next) {
+            return;
+        }
+        if (next->got) {
+            *next->got = flag->bits;
+        }
+        if (next->mode & CLEAR) {
+            flag->bits = 0;
+        }
+        next->answer = 0;
+        make_ready(next);
+    }
+}
+
+s32 lib_set_flag(s32 number, u32 bits) {
+    const u32 status = interrupts_off();
+    struct Flag* flag = flag_numbered(number);
+    if (!flag) {
+        interrupts_back(status);
+        return NOT_A_FLAG;
+    }
+    flag->bits |= bits;
+    see_to_waiters(flag);
+    settle(status);
+    return 0;
+}
+
+s32 lib_clear_flag(s32 number, u32 bits) { // Keeps only the bits given
+    const u32 status = interrupts_off();
+    struct Flag* flag = flag_numbered(number);
+    if (flag) {
+        flag->bits &= bits;
+    }
+    interrupts_back(status);
+    return flag ? 0 : NOT_A_FLAG;
+}
+
+static s32 ask_flag(s32 number, u32 bits, u32 mode, u32* got, int wait) {
+    const u32 status = interrupts_off();
+    struct Flag* flag = flag_numbered(number);
+    if (!flag || !bits) {
+        interrupts_back(status);
+        return flag ? NO_BITS : NOT_A_FLAG;
+    }
+    if (has(flag, bits, mode)) {
+        if (got) {
+            *got = flag->bits;
+        }
+        if (mode & CLEAR) {
+            flag->bits = 0;
+        }
+        interrupts_back(status);
+        return 0;
+    }
+    if (!wait) {
+        interrupts_back(status);
+        return NOT_SET;
+    }
+    if (flag->attribute != FOR_MANY) {
+        for (u32 i = 1; i < places; ++i) {
+            if (threads[i].number && threads[i].state == WAITING &&
+                threads[i].waits_for == FOR_AN_EVENT && threads[i].flag == flag->number) {
+                interrupts_back(status);
+                return ONE_WAITER;
+            }
+        }
+    }
+    current->flag = flag->number;
+    current->bits = bits;
+    current->mode = mode;
+    current->got = got;
+    current->asked = ++order;
+    current->state = WAITING;
+    current->waits_for = FOR_AN_EVENT;
+    interrupts_back(status);
+    give_way();
+    return current->answer;
+}
+
+s32 lib_wait_flag(s32 number, u32 bits, u32 mode, u32* got) {
+    return ask_flag(number, bits, mode, got, 1);
+}
+
+s32 lib_poll_flag(s32 number, u32 bits, u32 mode, u32* got) {
+    return ask_flag(number, bits, mode, got, 0);
+}
+
+s32 lib_delete_flag(s32 number) { // Its waiters go on, told it's gone
+    const u32 status = interrupts_off();
+    struct Flag* flag = flag_numbered(number);
+    if (!flag) {
+        interrupts_back(status);
+        return NOT_A_FLAG;
+    }
+    for (u32 i = 1; i < places; ++i) {
+        struct Thread* thread = &threads[i];
+        if (thread->number && thread->state == WAITING && thread->waits_for == FOR_AN_EVENT &&
+            thread->flag == flag->number) {
+            thread->answer = DELETED;
+            make_ready(thread);
+        }
+    }
+    flag->number = 0;
+    settle(status);
+    return 0;
 }

@@ -1,0 +1,35 @@
+watch: loading
+watch: create-a-number-above-0 1, and another 1
+watch: create-with-attributes-not-known 0
+watch: poll-nothing-set -421 with eeee
+watch: poll-what-it-was-made-with 0 with 100
+watch: set 0
+watch: poll-either-of-two-with-one-set 0 with 5
+watch: poll-both-of-two-with-one-set -421 with eeee
+watch: poll-again-finds-it-still 0 with 5
+watch: poll-and-clear 0 with 5
+watch: poll-after-the-clear -421 with eeee
+watch: set-three-bits 0
+watch: clear-given-two-bits 0
+watch: poll-the-bit-not-given -421 with eeee
+watch: poll-the-bits-given 0 with 3
+watch: clear-given-nothing 0
+watch: poll-for-no-bits -423 with eeee
+watch: wait-for-no-bits -423
+watch: wait-with-no-place-for-the-answer 0
+watch: set-one-of-the-two 0
+watch: a-second-waiter-on-a-flag-for-one -422
+watch: waiter-1 goes on, wait-returned 0 with 3
+watch: set-the-other 0
+watch: poll-after-a-wait-without-clear 0 with 3
+watch: waiter-2 goes on, wait-returned 0 with 110
+watch: set-for-the-two 0
+watch: poll-after-the-two -421 with eeee
+watch: wait-for-the-handler 0 with 80, its set returned 0
+watch: set-not-a-flag -409 clear -409 wait -409
+watch: waiter-1 goes on, wait-returned -425 with eeee
+watch: delete-under-a-waiter 0
+watch: delete-again -409
+watch: set-after-delete -409
+watch: load-returned-a-number 1
+watch: all finished

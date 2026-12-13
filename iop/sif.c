@@ -96,7 +96,8 @@ static s32 sif_interrupt(void* given) {
 struct Out {
     u32 from, words, ee_tag, ee_to;
 };
-static struct Out out[2];
+enum { PIECES_OUT = 32 };
+static struct Out out[PIECES_OUT];
 static u32 out_packet[PACKET_WORDS] __attribute__((aligned(16)));
 
 static void wait_out(void) {
@@ -355,6 +356,56 @@ void start_service(void) {
     }
     lib_start_thread(service, 0);
 }
+
+// --- The lower layer for modules (sifman), as Sony's was watched to answer
+// (docs/iop/sifman.md): memory sent to the EE's, the two words of flags, and where each side
+// takes commands.
+
+#define MSCOM REGISTER(0xBD000000)
+#define MSFLG REGISTER(0xBD000020)
+
+struct Sent { // PS2SDK's public SifDmaTransfer_t
+    const void* from;
+    u32 to;
+    s32 size;
+    u32 attributes;
+};
+enum { TELL_THE_EE = 0x04 }; // An attribute: the EE is interrupted when the piece is in
+
+static u32 last_sent;
+
+// Sends each piece to where it goes in the EE's memory, in one chain, and answers a number
+// for the send. Called with interrupts off, as a module calls it.
+u32 lib_sif_send(const struct Sent* pieces, s32 count) {
+    if (count < 1 || count > PIECES_OUT) {
+        return 0;
+    }
+    wait_out();
+    for (s32 i = 0; i < count; ++i) {
+        out[i] = piece(pieces[i].from, pieces[i].to, (u32)pieces[i].size,
+                       pieces[i].attributes & TELL_THE_EE ? EE_TAG_COMMAND : EE_TAG_DATA);
+    }
+    start_out(&out[count - 1]);
+    return ++last_sent ? last_sent : ++last_sent;
+}
+
+// Whether a send has ended: under 0 when it has, or was never made.
+s32 lib_sif_sent(u32 number) {
+    return number == last_sent && (OUT_CHCR & GOING) ? 0 : -1;
+}
+
+void lib_sif_let_in(void) { // The way in takes the next of what the EE sends
+    let_in();
+}
+
+u32 lib_sif_ee_flags(void) { return MSFLG; }
+void lib_sif_put_down_ee_flags(u32 bits) { MSFLG = bits; } // The IOP's write puts them down
+u32 lib_sif_flags(void) { return SMFLG; }
+void lib_sif_set_flags(u32 bits) { SMFLG = bits; }
+u32 lib_sif_ee_buffer(void) { return MSCOM; }
+u32 lib_sif_buffer(void) { return SMCOM; }
+void lib_sif_set_buffer(u32 address) { SMCOM = address; }
+s32 lib_sif_is_up(void) { return 1; }
 
 // --- The layer for modules (sifcmd).
 

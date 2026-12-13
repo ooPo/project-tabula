@@ -348,3 +348,12 @@ binds the ROM's drive servers and makes two calls before it restarts the IOP wit
 image, and asks eighteen times for a server the ROM's haven't got. So a BIOS has to answer
 the drive's servers a little even for a game that replaces them. Sony's own loader was also
 seen to ask for the game's program to be loaded twice.
+
+## An event flag's wait answers with every bit, and its clear clears every bit
+
+*Watched, 2026-12-13,* in the emulator under BIOS 1.10 ([iop/interrupts.md](iop/interrupts.md)).
+A wait or poll for one bit answers with all that's set, and asked to clear it clears all of
+them, not the bit asked for. ClearEventFlag keeps the bits it's given and drops the rest,
+so its argument is the opposite of what its name suggests. Two more of the same kind:
+DisableIntr of a line that wasn't let through writes its error, -103, where the line's
+number would go; and the IOP puts one of the EE's flags down by "setting" it.
