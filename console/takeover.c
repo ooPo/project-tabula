@@ -47,8 +47,8 @@ static struct Handover handover;
 // A stage passed, as a colour filling the screen: the GS's background, with both of its
 // pictures off. Only when it's built to (COLOURS): a console that stops shows how far it got.
 // In order: blue, in kernel mode; teal, the first program is there; green, the kernel is in
-// place; then the kernel's own (ee/main.c), yellow with its vectors in, white as it starts
-// the first program. Red is a stop here.
+// place; then the kernel's own, yellow with its vectors in (ee/main.c), black as it starts
+// the first program, and from there what ee/console.c says. Red is a stop here.
 static void stage(u32 colour) {
 #ifdef COLOURS
     GS_PMODE = 0;

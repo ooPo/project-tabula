@@ -63,6 +63,11 @@ void say(const char* text);
 void say_hex(u32 value);
 void say_number(s32 value);
 void stop(const char* why) __attribute__((noreturn));
+extern u32 colours; // A console's screen says how far things got (console.c)
+void show_stage(u32 reached);
+void show_stop(u32 colour);
+void trace(u32 word);
+void trace_idle(void);
 
 // --- exception.S
 extern u32 nesting;            // How many exceptions deep: 1 is a thread's own

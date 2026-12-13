@@ -29,7 +29,9 @@ the ROM's files. It loads a module, gives it threads, and has the few libraries 
 ([docs/iop/sio2man.md](docs/iop/sio2man.md)) and for reading a disc ([docs/iop/cdvdman.md](docs/iop/cdvdman.md)); and it says what's on a memory card
 ([docs/iop/card.md](docs/iop/card.md)). A program starts another from a file, with the IOP
 started again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)).
-It has run on no console.
+Its EE kernel has run on one console, an SCPH-30001, started from the host with that console's
+own IOP kept, as far as bringing up the program that started it ([docs/console.md](docs/console.md)).
+Its IOP's side has run on none.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/console.md](docs/console.md): milestone 2, Tabula's kernel on a console: a design, agreed 2026-12-12.

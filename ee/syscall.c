@@ -27,8 +27,11 @@ static void system_call(struct Context* frame) {
         say(" from ");
         say_hex(frame->epc);
         say(" isn't one the kernel has\n");
+        show_stop(0xFFFFFF);
         stop("a call it hasn't got");
     }
+    show_stage(1);
+    trace(((u32)number & 0xFF) << 24 | ((u32)frame->gpr[4].lo & 0x00FFFFFF));
     frame->epc += 4;
 
     struct Context* const outer = calling;
@@ -41,6 +44,9 @@ static void system_call(struct Context* frame) {
         system_calls[index](r[4].lo, r[5].lo, r[6].lo, r[7].lo, r[8].lo, r[9].lo, r[10].lo, r[11].lo);
     frame->gpr[2].lo = (u64)result;
     calling = outer;
+    if (colours && (index == 0x7A || index == 0x79 || index == 0x77 || index == 0x16 || index == 0x12)) {
+        trace((u32)result); // What the link's calls and the DMA handlers' answered
+    }
 }
 
 struct Context* exception(struct Context* frame) {
@@ -56,6 +62,7 @@ struct Context* exception(struct Context* frame) {
         return &threads[current].context;
     }
     if (code != 8) {
+        show_stop(code >= 1 && code <= 3 ? 0xFFFF00 : code <= 7 ? 0x00FFFF : 0x0000FF);
         say("tabula: exception ");
         say_number((s32)code);
         say(" at ");

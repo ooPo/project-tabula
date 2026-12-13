@@ -85,6 +85,9 @@ static s64 remove_handler(int kind, u64 line, u64 id) {
 }
 
 static s64 add_intc(u64 line, u64 function, u64 next, u64 argument) {
+    if ((u32)line == 2) {
+        show_stage(2);
+    }
     return add_handler(INTC, line, function, next, argument);
 }
 static s64 add_dmac(u64 line, u64 function, u64 next, u64 argument) {
@@ -104,6 +107,9 @@ static s64 enable_intc(u64 line) {
         return 0;
     }
     I_MASK = bit;
+    if (bit == 4 && (I_MASK & 4) && chains[INTC][2].count) {
+        show_stage(3);
+    }
     return 1;
 }
 static s64 disable_intc(u64 line) {
@@ -173,14 +179,22 @@ void interrupts(u32 cause) {
                     ring_alarms(); // Timer 3 is the kernel's own
                 } else if (line == 2) {
                     mark_vsync();
+                    if (chains[INTC][2].count) {
+                        show_stage(4);
+                    }
                 }
                 run(&chains[INTC][line], line);
+                if (line == 2 && chains[INTC][2].count) {
+                    static u32 back;
+                    show_stage(++back < 60 ? 5 : 6);
+                }
             }
         }
     }
     if (cause & 0x800) {
         const u32 state = D_STAT;
         const u32 pending = state & (state >> 16) & 0xFFFF;
+        trace(0xD0000000 | (state & 0x0FFFFFFF)); // The trace: a DMA interrupt, and its state
         for (u32 line = 0; line < LINES; ++line) {
             if (pending & (1u << line)) {
                 D_STAT = 1u << line;

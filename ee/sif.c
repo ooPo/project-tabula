@@ -29,7 +29,6 @@ enum {
     CHCR_START = 0x100,
     CHCR_CHAIN = 0x184, // Chain mode, a tag's interrupt bit ends it, and going: as watched
     TAG_REFE = 0u << 28, // Send what's at the address, then end
-    TAG_CNT = 1u << 28,  // Send what follows the tag; the next tag is after that
     TAG_REF = 3u << 28,  // Send what's at the address; the next tag follows this one
     FROM_SCRATCHPAD = 0x80000000,
     // A transfer's attributes that the kernel acts on (PS2SDK's sifdma.h has the rest)
@@ -39,6 +38,7 @@ enum {
     IOP_TAG_INTERRUPT = 0x40000000,
     IOP_TAG_END = 0x80000000,
     PIECES = 32, // The most in one call
+    HEAD = 7,    // The quadwords of a piece that go with the IOP's tag
     SIF_STARTED = 0x10000,
 };
 
@@ -52,7 +52,15 @@ struct Quadword {
     u32 words[4];
 } __attribute__((aligned(16)));
 
-static struct Quadword chain[PIECES * 3];
+// A piece goes to the IOP as the IOP's own tag and then the data, and the two leave in one
+// run of the channel: the kernel copies the first quadwords of the data in after the tag,
+// in a buffer of its own, and one of the channel's tags sends tag and data together. What's
+// left of a longer piece is sent from where it is by a second tag. This is the form watched
+// of the console's kernel, and on the console it's needed: with the IOP's tag sent by one
+// of the channel's tags and the data by the next, the IOP took what the link last held for
+// the data (docs/console.md).
+static struct Quadword chain[PIECES * 2];
+static struct Quadword heads[PIECES][1 + HEAD];
 static u32 sent;    // How many pieces have been taken, since the start
 static s32 last_id; // The id of the chain last started
 
@@ -105,9 +113,28 @@ static s64 set_dma(u64 transfers, u64 count) {
     while (D6_CHCR & CHCR_START) {
     }
 
+    if (colours) { // The trace: where each piece goes and its size, and a command's first words
+        for (s32 i = 0; i < pieces; ++i) {
+            trace(0x51000000 | (u32)i);
+            trace(transfer[i].from);
+            trace(transfer[i].to);
+            trace((u32)transfer[i].size | transfer[i].attributes << 16);
+        }
+        if (!(transfer[pieces - 1].attributes & ATTRIBUTE_SCRATCHPAD)) {
+            const u32* packet = (const u32*)((transfer[pieces - 1].from & 0x1FFFFFFF) | 0xA0000000);
+            for (u32 i = 0; i < 6; ++i) {
+                trace(packet[i]); // As memory has it
+            }
+            trace(((const u32*)transfer[pieces - 1].from)[2]); // And its id as the cache has it
+        }
+        trace(D6_CHCR);
+        trace(D5_CHCR);
+    }
     struct Quadword* tag = (struct Quadword*)((u32)chain | 0x20000000); // Uncached
-    for (s32 i = 0; i < pieces; ++i, ++transfer, tag += 3) {
+    for (s32 i = 0; i < pieces; ++i, ++transfer) {
         const u32 quadwords = ((u32)transfer->size + 15) / 16;
+        const u32 with_tag = quadwords < HEAD ? quadwords : HEAD;
+        const int last = i == pieces - 1;
         u32 iop = transfer->to & 0x00FFFFFF;
         if (transfer->attributes & ATTRIBUTE_INTERRUPT_IOP) {
             iop |= IOP_TAG_INTERRUPT;
@@ -115,13 +142,26 @@ static s64 set_dma(u64 transfers, u64 count) {
         if (transfer->attributes & ATTRIBUTE_END) {
             iop |= IOP_TAG_END;
         }
-        tag[0] = (struct Quadword){{TAG_CNT | 1, 0, 0, 0}};
-        tag[1] = (struct Quadword){{iop, quadwords * 4, 0, 0}};
-        tag[2] = (struct Quadword){{(i == pieces - 1 ? TAG_REFE : TAG_REF) | quadwords,
-                                    transfer->attributes & ATTRIBUTE_SCRATCHPAD
-                                        ? (transfer->from & 0x3FFF) | FROM_SCRATCHPAD
-                                        : transfer->from & 0x1FFFFFFF,
-                                    0, 0}};
+        // The data as the program sees it, its cache included, for what's copied
+        const struct Quadword* data = (const struct Quadword*)(
+            transfer->attributes & ATTRIBUTE_SCRATCHPAD ? 0x70000000 | (transfer->from & 0x3FFF)
+                                                        : transfer->from);
+        struct Quadword* head = (struct Quadword*)((u32)heads[i] | 0x20000000);
+        head[0] = (struct Quadword){{iop, quadwords * 4, 0, 0}};
+        for (u32 q = 0; q < with_tag; ++q) {
+            head[1 + q] = data[q];
+        }
+        const int more = quadwords > with_tag;
+        *tag++ = (struct Quadword){{(last && !more ? TAG_REFE : TAG_REF) | (1 + with_tag),
+                                    (u32)heads[i] & 0x1FFFFFFF, 0, 0}};
+        if (more) {
+            const u32 rest = transfer->from + with_tag * 16;
+            *tag++ = (struct Quadword){{(last ? TAG_REFE : TAG_REF) | (quadwords - with_tag),
+                                        transfer->attributes & ATTRIBUTE_SCRATCHPAD
+                                            ? (rest & 0x3FFF) | FROM_SCRATCHPAD
+                                            : rest & 0x1FFFFFFF,
+                                        0, 0}};
+        }
     }
     // The channel reads the chain from memory, which the compiler can't know: all of it is
     // to be written before the registers are.

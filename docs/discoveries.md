@@ -194,3 +194,21 @@ What showed was an answer of 0 where 1 was sent. Project Emotion's emulator has 
 which is how it was found before a console was asked.
 
 The EE has no such delay, so the same lines there are right.
+
+## The IOP's tag and its data have to cross the link in one run
+
+*Found, 2026-12-13,* on the console, where it cost five tries. A piece for the IOP crosses
+as a quadword that holds the IOP's tag, where it goes and how many words, and then the data.
+Tabula's kernel sent the quadword by one tag of the EE's channel and the data by the next,
+from the program's memory. In the emulator, with Sony's IOP, everything passed. On the
+SCPH-30001 the first program's second packet came to the IOP as the last quadword of the
+packet before, four times, and the IOP then took the real data for a tag; no answer came
+and the program waited for good.
+
+Sony's kernel never leaves that gap: it copies the first of the data in after the tag and
+sends both by one tag. Tabula does now, and the same program runs. The likely reason is
+that the IOP's channel takes its data as soon as it has the tag, and reads what the link
+last held if the EE hasn't sent it yet; that part wasn't measured.
+
+It was found by a trace the kernel plays out through a register the IOP can read
+([console.md](console.md)), and by reading the IOP's side while the EE's stood still.

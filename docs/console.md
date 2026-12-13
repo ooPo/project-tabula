@@ -145,19 +145,61 @@ Every try from step 3 on is a hang risk and is asked for before it's run.
 - **Step 4's rehearsal** (2026-12-12): with ps2mcp's loader inside as the first program,
   started cold, it restarts Sony's IOP, loads its modules and says it's listening, over
   Tabula's kernel, in the emulator. Started warm, by its entry with its module already
-  there, is the console's case and can't be rehearsed without a network adapter.
+  there, is the console's case: that was rehearsed later, as far as the loader opening its module,
+  with a copy of the loader's file whose mark for a warm start was set.
 
 - **For the console's own caches** (2026-12-12): the kernel renews them after writing its
   vectors, the code it shares and a program of the ROM's, which an emulator never needed,
   and the renewing (`ee/cache.S`) runs from KSEG1, so it isn't fetched through the cache it
-  empties. The console's FlushCache goes the same way. Not tried on a console.
+  empties. The console's FlushCache goes the same way. On the console since try 1.
 - **The console's builds** (2026-12-12): `build/console/coloured-<probe>.elf`, step 3's,
   shows a colour at each stage: blue in kernel mode, teal with the first program in
-  memory, green with the kernel in place, yellow with its vectors in, white as the first
-  program starts, red for a stop. `build/TABULA.ELF`, step 4's, starts ps2mcp's loader at
+  memory, green with the kernel in place, yellow with its vectors in, black as the first
+  program starts, and red if the hand-over stops. From there the kernel shows how far the
+  program gets (`ee/console.c`): grey at its first system call, then blue, yellow, orange,
+  green and magenta as it sets a handler for the vertical blank, lets it through, and the
+  handler is called, returns and has returned sixty times. A stop of the kernel's blinks:
+  white for a system call it hasn't got, cyan for a TLB exception, yellow for an address or
+  bus error, red for any other. `build/TABULA.ELF`, step 4's, starts ps2mcp's loader at
   its entry and `gp`, read from ps2mcp's build (`tools/elfsym`), with its one argument.
   A probe carried so isn't given back to ps2mcp when it ends: the loader's part on the EE
   is gone with Sony's kernel, so step 3 ends with the console's button every time.
+
+- **The trace** (2026-12-13), in the coloured builds only. The colours said how far a
+  program got and not why it stopped, and with the EE's side stopped ps2mcp can't read the
+  EE's memory. Its module on the IOP still answers, and the IOP can read the EE's word of
+  the link, which nothing uses once a program's library has started. So the kernel keeps a
+  log, of each system call with its first argument, what the link's calls answered, each
+  transfer to the IOP with its first words, and each DMA interrupt, and its own thread,
+  which runs when no other can, plays the log out through that word, a marker and then a
+  word, each held long enough to read, with the link's and the interrupts' registers after.
+  Every system call goes the long way in these builds, to be logged.
+
+## On the console
+
+Six tries of `build/TABULA.ELF` on the SCPH-30001, 2026-12-12 and 13, each asked for and
+each but the last ended with the console's button.
+
+- **Tries 1 to 3** showed by colour alone that Tabula's kernel runs on the console: it wrote
+  the TLB and the vectors, started ps2mcp's loader, took its system calls and took
+  interrupts. The loader stopped before it set its handler for the vertical blank, and the
+  kernel hadn't stopped. From the host: the module answered, reads of the EE's memory timed
+  out, and the flag that asks the EE for something was never cleared.
+- **Try 4** left the last system call in the EE's word of the link: the 97th, a WaitSema.
+- **Try 5** played the whole log out, 129 words. The loader had sent two packets to the IOP,
+  both had left channel 6, and it waited for the answer to the second, a bind. Read on the
+  IOP while it still stood: the IOP's buffer for commands held the last quadword of the
+  first packet four times over, where the second packet's four should have been, and the
+  IOP's channel had gone on to take the second packet's first words for a tag.
+- **The fault** was the form of a transfer. Tabula sent the IOP's tag by one of the channel's
+  tags and the data by the next. Sony's kernel, watched in the emulator, copies up to seven
+  quadwords of the data into a buffer of its own after the IOP's tag and sends them in one
+  run, and what's left of a longer piece from where it is. Tabula now does the same
+  ([sif.md](ee-kernel/sif.md)). Why the console needs it is a guess: that the IOP's channel
+  reads its data when the tag has come, whether the data has or not.
+- **Try 6,** with that: the loader came up under Tabula's kernel. ps2mcp answers, and reads
+  the EE's memory again, and what it reads at the kernel's address is Tabula's. That's step
+  4. The probes under it, step 5, haven't been run.
 
 ## What the proof is, and isn't
 

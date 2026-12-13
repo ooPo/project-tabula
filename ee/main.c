@@ -240,8 +240,16 @@ void kernel_main(const struct Handover* given) {
         rom_size = handed.files_size;
         keep_numbers(handed.numbers);
         set_threads(handed.entry, handed.gp, handed.name);
-        if (handed.colours) { // White: the first program is about to start
-            GS_BGCOLOR = 0xFFFFFF;
+        if (handed.colours) { // Black, and from here console.c's colours say how far it gets
+            GS_BGCOLOR = 0;
+            colours = 1;
+            for (u32 i = 0; i < SYSTEM_CALLS; ++i) { // Every call the long way, where it's traced
+                fast_calls[i] = 0;
+            }
+            // And the kernel's own thread plays the trace out when no other can run
+            static u8 stack[0x1000] __attribute__((aligned(16)));
+            threads[0].context.epc = (u32)trace_idle;
+            threads[0].context.gpr[29].lo = (u32)stack + sizeof stack - 64;
         }
     } else {
         const u32 entry = load_from_rom("OSDSYS");
