@@ -240,6 +240,10 @@ most ended with the console's button.
   the two it was, and how a branch to itself that takes interrupts goes wrong on the
   console and not in the emulator, **isn't known**: one failure and two passes aren't a
   measurement, and a build with one change and not the other would say.
+- **The proof on the plain build,** the same start: the other fifteen ran after those, `exec`
+  last, with the counts of the coloured build but for `sif`, 25 of 25. So all seventeen of
+  `make test` give the console's own kernel's answers under Tabula's kernel as it stands,
+  with nothing of the diagnostics in the way.
 
 ## What the proof is, and isn't
 
