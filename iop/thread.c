@@ -112,8 +112,13 @@ static void wake_delayed(void) {
 
 // Called at the end of every exception with the frame just kept: answers the frame to come
 // back by.
+int hold_threads;
+
 u32* scheduled(u32* frame) {
     current->frame = frame;
+    if (hold_threads) {
+        return frame;
+    }
     wake_delayed();
     struct Thread* next = best();
     if (next != current) {

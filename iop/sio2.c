@@ -136,6 +136,8 @@ void start_sio2(void) {
         return;
     }
     started = 1;
+    extern const u32 sio2man_exports[];
+    add_library(sio2man_exports); // There once the ROM's SIO2MAN is asked for, as Sony's is
     SIO2(CONTROL) = CONTROL_AT_REST;
     const struct Asked asked_thread = {0x02000000, 0, (u32)drive, 0x800, PRIORITY};
     driver = make_thread(&asked_thread, 0);

@@ -1,0 +1,279 @@
+// How the core comes up, and comes up again: a list of pieces under the names of Sony's ROM's
+// boot list, started in its order, each of the core's own unless the restart named an image
+// of modules that has a file of that name at a version no lower (docs/iop/restart.md). The
+// libraries that are there are the ones the pieces started so far have added, which is what
+// a module finds when it asks.
+//
+// The names and versions are the interface: they decide which of a game's modules replace
+// which piece. The versions are those of the BIOS Tabula stands for, 1.10.
+
+#include "core.h"
+
+// --- The libraries there are: the core's own tables (exports.S) and any a module adds.
+
+enum { LIBRARIES = 64 };
+static const u32* libraries[LIBRARIES];
+static u32 library_count;
+
+void add_library(const u32* table) {
+    if (library_count == LIBRARIES) {
+        stop("more libraries than the core keeps");
+    }
+    libraries[library_count++] = table;
+}
+
+// By its name, eight bytes as two words: the last added of that name.
+const u32* library_named(const u32* name) {
+    for (u32 i = library_count; i-- > 0;) {
+        if (libraries[i][3] == name[0] && libraries[i][4] == name[1]) {
+            return libraries[i];
+        }
+    }
+    return 0;
+}
+
+// loadcore's: a module adds a library of its own, a table as the core's are.
+s32 lib_register_library(const u32* table) {
+    add_library(table);
+    return 0;
+}
+
+// loadcore's: whether a library is there, asked by a structure with a version in two bytes
+// at 8 and the name at 12 (PS2SDK's public iop_library_t). Sony's was watched to find one
+// whose version's first number is the one asked for, whatever the second.
+const u32* lib_query_library(const u8* asked) {
+    const u32 name[2] = {(u32)asked[12] | (u32)asked[13] << 8 | (u32)asked[14] << 16 | (u32)asked[15] << 24,
+                         (u32)asked[16] | (u32)asked[17] << 8 | (u32)asked[18] << 16 | (u32)asked[19] << 24};
+    const u32* table = library_named(name);
+    return table && ((table[2] >> 8) & 0xFF) == asked[9] ? &table[5] : 0;
+}
+
+// --- The image a restart named: a ROM's directory and files (tools/mkrom). It was read to
+// the top of what the core lends before the core started again, and a note was left of it.
+
+struct Note {
+    u32 magic, at, size;
+};
+#define NOTE ((struct Note*)0x8001FFF0) // Above the core and under what it lends
+enum { NOTED = 0x474D4954, HEAP_TOP = 0x801F0000 };
+
+static const u8* image;
+static u32 image_size;
+
+static u32 word_at(const u8* at) {
+    return (u32)at[0] | (u32)at[1] << 8 | (u32)at[2] << 16 | (u32)at[3] << 24;
+}
+
+// A file of the image's by name: where it is, its size, and the version the image gives it,
+// 0 if none. 0 if the image hasn't one.
+static const u8* in_image(const char* name, u32* size, u32* version) {
+    if (!image) {
+        return 0;
+    }
+    const u8* about = 0;
+    u32 offset = 0;
+    for (const u8* entry = image; entry + 16 <= image + image_size && entry[0]; entry += 16) {
+        if (same_text((const char*)entry, "EXTINFO")) {
+            about = image + offset;
+        }
+        offset += (word_at(entry + 12) + 15) & ~15u;
+    }
+    offset = 0;
+    u32 about_at = 0;
+    for (const u8* entry = image; entry + 16 <= image + image_size && entry[0]; entry += 16) {
+        const u32 about_size = (u32)entry[10] | (u32)entry[11] << 8;
+        char whole[11] = {0};
+        copy(whole, entry, 10);
+        if (same_text(whole, name)) {
+            *size = word_at(entry + 12);
+            *version = 0;
+            // What's said of a file is entries of four bytes, a value in two, the length of
+            // what follows and a kind: kind 2 is a version, in the value
+            for (u32 at = 0; about && at + 4 <= about_size;) {
+                const u8* said = about + about_at + at;
+                if (said[3] == 2) {
+                    *version = (u32)said[0] | (u32)said[1] << 8;
+                }
+                at += 4 + said[2];
+            }
+            return image + offset;
+        }
+        offset += (word_at(entry + 12) + 15) & ~15u;
+        about_at += about_size;
+    }
+    return 0;
+}
+
+// --- The pieces.
+
+extern const u32 sysmem_exports[], loadcore_exports[], excepman_exports[], intrman_exports[],
+    ssbusc_exports[], dmacman_exports[], timrman_exports[], sysclib_exports[], heaplib_exports[],
+    thbase_exports[], thevent_exports[], thsemap_exports[], thmsgbx_exports[],
+    thfpool_exports[], thvpool_exports[], vblank_exports[], ioman_exports[], modload_exports[],
+    stdio_exports[], sifman_exports[], sifcmd_exports[], cdvdman_exports[];
+
+static void start_sysmem(void) {
+    set_heap(image ? (u32)image : HEAP_TOP);
+    add_library(sysmem_exports);
+}
+static void start_loadcore(void) { add_library(loadcore_exports); }
+static void start_excepman(void) { add_library(excepman_exports); }
+static void start_intrman(void) { add_library(intrman_exports); }
+static void start_ssbusc(void) { add_library(ssbusc_exports); }
+static void start_dmacman(void) { add_library(dmacman_exports); }
+static void start_timrman(void) { add_library(timrman_exports); }
+static void start_sysclib(void) { add_library(sysclib_exports); }
+static void start_heaplib(void) { add_library(heaplib_exports); }
+static void start_threadman(void) {
+    set_threads();
+    add_library(thbase_exports);
+    add_library(thevent_exports);
+    add_library(thsemap_exports);
+    add_library(thmsgbx_exports);
+    add_library(thfpool_exports);
+    add_library(thvpool_exports);
+}
+static void start_vblank(void) { add_library(vblank_exports); }
+static void start_ioman(void) { add_library(ioman_exports); }
+static void start_modload(void) { add_library(modload_exports); }
+static void start_stdio(void) { add_library(stdio_exports); }
+static void start_sifman(void) {
+    set_sif();
+    add_library(sifman_exports);
+}
+static void start_sifcmd(void) {
+    start_service();
+    add_library(sifcmd_exports);
+}
+static void start_cdvdman(void) {
+    set_cdvd();
+    add_library(cdvdman_exports);
+}
+
+// `first` are started before there are threads or interrupts, and the rest on a thread. A
+// piece with `whole` set is one the core can do without, so an image's module can take its
+// place; the others can't be left out yet (docs/milestone-3.md's step 4).
+static const struct Piece {
+    const char* name;
+    u16 version;
+    u8 first, whole;
+    void (*start)(void);
+} pieces[] = {
+    {"SYSMEM", 0x101, 1, 0, start_sysmem},     {"LOADCORE", 0x101, 1, 0, start_loadcore},
+    {"EXCEPMAN", 0x101, 1, 0, start_excepman}, {"INTRMANP", 0x101, 1, 0, 0},
+    {"INTRMANI", 0x101, 1, 0, start_intrman},  {"SSBUSC", 0x101, 1, 0, start_ssbusc},
+    {"DMACMAN", 0x101, 1, 0, start_dmacman},   {"TIMEMANP", 0x101, 1, 0, 0},
+    {"TIMEMANI", 0x101, 1, 0, start_timrman},  {"SYSCLIB", 0x101, 1, 0, start_sysclib},
+    {"HEAPLIB", 0x101, 1, 0, start_heaplib},   {"EECONF", 0x101, 1, 0, 0},
+    {"THREADMAN", 0x101, 1, 0, start_threadman}, {"VBLANK", 0x101, 1, 0, start_vblank},
+    {"IOMAN", 0x102, 1, 0, start_ioman},       {"MODLOAD", 0x101, 1, 0, start_modload},
+    {"ROMDRV", 0x103, 1, 0, 0},                {"STDIO", 0x101, 1, 0, start_stdio},
+    {"SIFMAN", 0x101, 1, 0, start_sifman},     {"IGREETING", 0, 0, 1, 0},
+    {"SIFCMD", 0x101, 0, 0, start_sifcmd},     {"REBOOT", 0x101, 0, 0, 0},
+    {"LOADFILE", 0x101, 0, 0, set_modules},    {"CDVDMAN", 0x104, 0, 0, start_cdvdman},
+    {"CDVDFSV", 0x104, 0, 1, set_cdvdfsv},               {"SIFINIT", 0, 0, 1, 0},
+    {"FILEIO", 0x101, 0, 0, set_files},        {"SECRMAN", 0x103, 0, 1, 0},
+    {"EESYNC", 0x101, 0, 0, sif_started},
+};
+enum { PIECES = sizeof pieces / sizeof pieces[0] };
+
+static void start_piece(const struct Piece* piece) {
+    u32 size, version;
+    const u8* file = in_image(piece->name, &size, &version);
+    if (file && version >= piece->version) {
+        if (!piece->whole) {
+            say("tabula: the restart's image has ");
+            say(piece->name);
+            say("\n");
+            stop("an image's module in place of a piece the core can't leave out yet");
+        }
+        s32 result;
+        const s32 loaded = start_module(file, 0, 0, 0, &result);
+        if (loaded < 0) {
+            say("tabula: the image's ");
+            say(piece->name);
+            say(" couldn't be started\n");
+        }
+        return;
+    }
+    if (piece->start) {
+        piece->start();
+    }
+}
+
+static void rest(void) {
+    for (u32 i = 0; i < PIECES; ++i) {
+        if (!pieces[i].first) {
+            start_piece(&pieces[i]);
+        }
+    }
+    if (image) { // Its memory is lent with the rest from here on
+        image = 0;
+        heap_grows_to(HEAP_TOP);
+    }
+    lib_exit_thread();
+}
+
+void boot_first(void) {
+    if (NOTE->magic == NOTED) {
+        image = (const u8*)NOTE->at;
+        image_size = NOTE->size;
+    }
+    NOTE->magic = 0;
+    for (u32 i = 0; i < PIECES; ++i) {
+        if (pieces[i].first) {
+            start_piece(&pieces[i]);
+        }
+    }
+}
+
+void boot_rest(void) {
+    const struct Asked asked = {0x02000000, 0, (u32)rest, 0x1000, 8};
+    const s32 thread = make_thread(&asked, 0);
+    if (thread < 0) {
+        stop("no thread to start the rest on");
+    }
+    lib_start_thread(thread, 0);
+}
+
+// --- The EE asks for the IOP to start again, with a text: the ROM's program for it and what
+// to start with (docs/iop/restart.md). A file of the ROM's there is one of Sony's lists, and
+// the core's own list is used; any other file is an image, read to the top of what the core
+// lends, over whatever was there, since nothing of now is kept. Called on a thread.
+void restart_with(const char* text) {
+    while (*text && *text != ' ') {
+        ++text;
+    }
+    while (*text == ' ') {
+        ++text;
+    }
+    char name[80];
+    u32 length = 0;
+    while (text[length] && text[length] != ' ' && length < sizeof name - 1) {
+        name[length] = text[length];
+        ++length;
+    }
+    name[length] = 0;
+    NOTE->magic = 0;
+    const int roms = name[0] == 'r' && name[1] == 'o' && name[2] == 'm';
+    if (length && !roms) {
+        const s32 file = core_open(name, 1);
+        const s32 size = file < 0 ? -1 : core_lseek(file, 0, 2);
+        if (size <= 0 || (u32)size > 0x00180000) {
+            say("tabula: the restart's image can't be read: ");
+            say(name);
+            say("\n");
+            stop("a restart with an image it can't read, as Sony's stops");
+        }
+        const u32 at = (HEAP_TOP - (u32)size) & ~0xFFFu;
+        // Nothing else runs from here on: what's loaded may lie where the image goes
+        hold_threads = 1;
+        I_MASK = LINE_CDVD;
+        core_lseek(file, 0, 0);
+        if (core_read(file, (void*)at, size) != size) {
+            stop("a restart's image that ended early");
+        }
+        *NOTE = (struct Note){NOTED, at, (u32)size};
+    }
+    restart();
+}

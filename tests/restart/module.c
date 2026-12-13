@@ -44,5 +44,15 @@ int _start(int argc, char* argv[]) {
         asked.version = 0x0101;
         printf("watch: finds %s %s\n", names[i], QueryLibraryEntryTable(&asked) ? "yes" : "no");
     }
+    // Whether the version asked for matters: the C library's, asked at five
+    static const unsigned short versions[] = {0x0001, 0x0100, 0x0101, 0x0102, 0x0201};
+    for (unsigned i = 0; i < sizeof versions / sizeof versions[0]; ++i) {
+        iop_library_t asked;
+        memset(&asked, 0, sizeof asked);
+        strncpy(asked.name, "sysclib", 8);
+        asked.version = versions[i];
+        printf("watch: finds sysclib asked-at %04x %s\n", versions[i],
+               QueryLibraryEntryTable(&asked) ? "yes" : "no");
+    }
     return MODULE_NO_RESIDENT_END;
 }

@@ -61,7 +61,7 @@ int same_text(const char* a, const char* b) {
 // or move memory is stopped, and the core goes to the ROM's reset, which copies it in afresh.
 // So nothing of what was loaded or started is left, and the next module's number is the
 // first's again, as Sony's IOP was watched to leave it (docs/ee-kernel/loadexec.md). What the
-// request says to start with, a list of the ROM's files, isn't read.
+// request says to start with is boot.c's to read, before this.
 void restart(void) {
     interrupts_off();
     I_MASK = 0;
@@ -116,16 +116,11 @@ int main(void) {
     say("tabula: the IOP's core is up\n");
     I_MASK = 0;
     I_STAT = 0;
-    set_heap();
-    set_threads();
-    set_files();
-    set_modules();
-    set_sif();
-    set_cdvd();
+    boot_first();
     I_MASK = LINE_DMA | LINE_CDVD;
     I_CTRL = 1;
     interrupts_on();
-    start_service();
+    boot_rest();
     for (;;) { // The core's own thread, under all the others: it only lets them run
         threads_idle();
     }

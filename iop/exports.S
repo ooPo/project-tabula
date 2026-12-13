@@ -31,6 +31,11 @@ sysclib_exports:
     .word   not_written, not_written, not_written   # 15 to 17
     .word   not_written                             # 18
     .word   lib_sprintf                             # 19
+    .word   not_written, not_written, not_written   # 20 to 22
+    .word   not_written, not_written, not_written   # 23 to 25
+    .word   not_written, not_written, not_written   # 26 to 28
+    .word   not_written                             # 29
+    .word   lib_strncpy                             # 30
     .word   0
 
     .globl intrman_exports
@@ -156,6 +161,54 @@ ioman_exports:
     .word   nothing, nothing, nothing, nothing
     .word   core_open, core_close, core_read, core_write, core_lseek   # 4 to 8
     .word   0
+
+    .globl sysmem_exports
+sysmem_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "sysmem\0\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, not_written                # 4, 5
+    .word   lib_memory_size                         # 6
+    .word   not_written                             # 7
+    .word   lib_memory_free                         # 8
+    .word   0
+
+    .globl loadcore_exports
+loadcore_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "loadcore"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, not_written                # 4, 5
+    .word   lib_register_library                    # 6
+    .word   not_written, not_written, not_written   # 7 to 9
+    .word   not_written                             # 10
+    .word   lib_query_library                       # 11
+    .word   0
+
+# Libraries that are there by name, as a module finds when it asks, with no function written
+# yet: each comes with the piece of the boot list that Sony's comes with (boot.c).
+    .macro  library_to_come label, name
+    .globl  \label
+\label:
+    .word   0x41C00000, 0, 0x0101
+1:  .ascii  "\name"
+    .fill   8 - (. - 1b), 1, 0
+    .word   nothing, nothing, nothing, nothing
+    .word   0
+    .endm
+
+    library_to_come excepman_exports, excepman
+    library_to_come ssbusc_exports, ssbusc
+    library_to_come dmacman_exports, dmacman
+    library_to_come heaplib_exports, heaplib
+    library_to_come thevent_exports, thevent
+    library_to_come thsemap_exports, thsemap
+    library_to_come thmsgbx_exports, thmsgbx
+    library_to_come thfpool_exports, thfpool
+    library_to_come thvpool_exports, thvpool
+    library_to_come vblank_exports, vblank
+    library_to_come modload_exports, modload
+    library_to_come sifman_exports, sifman
 
 # Enters a module: s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv). The module
 # gets its own `gp`, and the core's comes back after. The return address is loaded an

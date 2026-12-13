@@ -20,12 +20,6 @@ s32 ioman_lseek(s32 number, s32 offset, s32 whence);
 s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv);
 void not_written(void);
 
-extern const u32 stdio_exports[], sysclib_exports[], intrman_exports[], timrman_exports[],
-    ioman_exports[], thbase_exports[], sifcmd_exports[], sio2man_exports[],
-    cdvdman_exports[];
-static const u32* const libraries[] = {stdio_exports,   sysclib_exports, intrman_exports,
-                                       timrman_exports, ioman_exports,   thbase_exports,
-                                       sifcmd_exports,  sio2man_exports, cdvdman_exports};
 
 // --- The file's parts.
 
@@ -104,15 +98,6 @@ static int relocate(const u8* file, const struct Elf* elf, u8* base) {
 // 0x41E00000, 0, a version, the name, then for each function two instructions, a return and
 // one that does nothing but hold the function's number. The return becomes a jump to the
 // function.
-
-static const u32* library_named(const u32* name) {
-    for (u32 i = 0; i < sizeof libraries / sizeof libraries[0]; ++i) {
-        if (libraries[i][3] == name[0] && libraries[i][4] == name[1]) {
-            return libraries[i];
-        }
-    }
-    return 0;
-}
 
 static int join(u32* from, u32* to) {
     for (u32* at = from; at + 5 < to; ++at) {
@@ -196,12 +181,16 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
         return file_size < (s32)sizeof(struct Elf) ? KE_ILLEGAL_OBJECT : KE_NO_MEMORY;
     }
     ioman_close(number);
+    const s32 answer = start_module(file, name, arguments, size, result);
+    take_back(file);
+    return answer < 0 ? answer : (s32)++loaded;
+}
 
+s32 start_module(const u8* file, const char* name, const char* arguments, u32 size, s32* result) {
     const struct Elf* elf = (const struct Elf*)file;
     const struct Program* programs = (const struct Program*)(file + elf->programs_at);
     if (word(file) != 0x464C457F || elf->type != MODULE || elf->programs < 2 ||
         programs[0].type != ABOUT || programs[1].type != LOADS) {
-        take_back(file);
         return KE_ILLEGAL_OBJECT;
     }
     const struct About* about = (const struct About*)(file + programs[0].at);
@@ -212,7 +201,6 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
     }
     u8* base = lend(needs);
     if (!base) {
-        take_back(file);
         return KE_NO_MEMORY;
     }
     copy(base, file + programs[1].at, programs[1].in_file);
@@ -223,10 +211,8 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
     const u32 gp = (u32)base + about->gp;
     if (!relocate(file, elf, base)) {
         take_back(base);
-        take_back(file);
         return KE_ILLEGAL_OBJECT;
     }
-    take_back(file);
     if (!join((u32*)base, (u32*)(base + programs[1].in_file))) {
         take_back(base);
         return KE_LINKERR;
@@ -234,13 +220,15 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
 
     s32 count = 0;
     u32 used = 0;
-    pointers[count++] = texts;
-    while (name[used] && used < 255) {
-        texts[used] = name[used];
-        ++used;
+    if (name) {
+        pointers[count++] = texts;
+        while (name[used] && used < 255) {
+            texts[used] = name[used];
+            ++used;
+        }
+        texts[used++] = 0;
     }
-    texts[used++] = 0;
-    for (u32 i = 0; i < size && i < 252 && count < 33;) {
+    for (u32 i = 0; name && i < size && i < 252 && count < 33;) {
         pointers[count++] = &texts[used];
         while (i < size && i < 252 && arguments[i]) {
             texts[used++] = arguments[i++];
@@ -272,7 +260,7 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
     if ((answer & 3) != 0) { // It asked not to be kept
         take_back(base);
     }
-    return (s32)++loaded;
+    return 0;
 }
 
 // --- The service a program's library asks to load one, 0x80000006: call 0 is given the size

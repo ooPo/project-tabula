@@ -171,6 +171,17 @@ void* lib_memcpy(void* to, const void* from, u32 bytes) {
     return to;
 }
 
+char* lib_strncpy(char* to, const char* from, u32 most) {
+    u32 at = 0;
+    for (; at < most && from[at]; ++at) {
+        to[at] = from[at];
+    }
+    for (; at < most; ++at) { // The rest is filled with nothing, as the C library's is
+        to[at] = 0;
+    }
+    return to;
+}
+
 void* lib_memset(void* to, s32 value, u32 bytes) {
     u8* at = to;
     for (; bytes; --bytes) {

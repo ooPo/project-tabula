@@ -5,7 +5,8 @@
 
 #include "core.h"
 
-enum { HEAP_START = 0x80020000, HEAP_END = 0x801F0000, LENT = 1 };
+enum { HEAP_START = 0x80020000, LENT = 1 };
+static u32 HEAP_END; // 0x801F0000, or less while a restart's image is kept above it
 
 struct Piece {
     u32 size; // Of what follows this header, a multiple of 16
@@ -14,7 +15,8 @@ struct Piece {
 
 #define NEXT(piece) ((struct Piece*)((u8*)((piece) + 1) + (piece)->size))
 
-void set_heap(void) {
+void set_heap(u32 end) {
+    HEAP_END = end;
     struct Piece* first = (struct Piece*)HEAP_START;
     first->size = HEAP_END - HEAP_START - sizeof *first;
     first->state = 0;
@@ -54,4 +56,37 @@ int take_back(void* memory) {
         }
     }
     return 0;
+}
+
+// What's above the end becomes a free piece, up to a new end.
+void heap_grows_to(u32 end) {
+    const u32 status = interrupts_off();
+    if (end >= HEAP_END + 64) {
+        struct Piece* more = (struct Piece*)HEAP_END;
+        more->size = end - HEAP_END - sizeof *more;
+        more->state = LENT;
+        HEAP_END = end;
+        take_back(more + 1);
+    }
+    interrupts_back(status);
+}
+
+u32 heap_free(void) {
+    u32 total = 0;
+    for (struct Piece* piece = (struct Piece*)HEAP_START; (u32)piece < HEAP_END;
+         piece = NEXT(piece)) {
+        if (piece->state != LENT) {
+            total += piece->size;
+        }
+    }
+    return total;
+}
+
+// sysmem's: how much memory the IOP has, and how much of it is free.
+u32 lib_memory_size(void) {
+    return 0x00200000;
+}
+
+u32 lib_memory_free(void) {
+    return heap_free();
 }

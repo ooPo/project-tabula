@@ -36,8 +36,18 @@ s32 lib_cd_error(void);
 int disc_file(const char* path, u32* first, u32* size);
 int disc_read(u32 first, u32 at, void* to, u32 size);
 
+// --- boot.c: the pieces, the libraries there are, and the restart
+void boot_first(void);
+void boot_rest(void);
+void add_library(const u32* table);
+const u32* library_named(const u32* name);
+void restart_with(const char* text) __attribute__((noreturn));
+extern int hold_threads; // thread.c: no other thread is given its turn
+
 // --- heap.c: the memory the core lends
-void set_heap(void);
+void set_heap(u32 end);
+void heap_grows_to(u32 end);
+u32 heap_free(void);
 void* lend(u32 bytes); // 0 when there isn't that much
 int take_back(void* memory);
 
@@ -55,6 +65,7 @@ struct Server {
 
 void restart(void) __attribute__((noreturn)); // main.c: the core goes back to the reset
 void set_sif(void);
+void sif_started(void); // Tells the EE the IOP is up
 void sif_interrupt(void);
 void start_service(void);                              // The thread for the core's servers
 void add_server(struct Server* server);
@@ -63,6 +74,9 @@ void fetch_from_ee(u32 from, void* to, u32 bytes);     // And the other way: ask
 
 // --- files.c: the file service and the heap's
 void set_files(void);
+s32 core_open(const char* name, s32 flags);
+s32 core_read(s32 number, void* to, s32 size);
+s32 core_lseek(s32 number, s32 offset, s32 whence);
 
 // --- thread.c: the core's threads
 void set_threads(void);
@@ -101,6 +115,7 @@ void sio2_interrupt(void);
 #define I_CTRL REGISTER(0xBF801078)
 enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
 void set_cdvd(void);
+void set_cdvdfsv(void);
 void cdvd_interrupt(void);
 extern int in_interrupt; // An interrupt is being answered: nothing gives way until its end
 s32 lib_delete_thread(s32 number);
@@ -110,3 +125,6 @@ void thread_tells_at_end(s32 number, s32 whom); // Wakes `whom` when the thread 
 // --- module.c: loading a module, and the service that asks for it
 void set_modules(void);
 s32 load_module(const char* name, const char* arguments, u32 size, s32* result);
+// A module whose file is in memory already: with no name it's given no arguments at all
+s32 start_module(const u8* file, const char* name, const char* arguments, u32 size, s32* result);
+s32 lib_exit_thread(void);

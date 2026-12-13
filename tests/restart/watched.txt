@@ -27,6 +27,11 @@
 1: finds sifcmd no
 1: finds cdvdman no
 1: finds secrman no
+1: finds sysclib asked-at 0001 no
+1: finds sysclib asked-at 0100 yes
+1: finds sysclib asked-at 0101 yes
+1: finds sysclib asked-at 0102 yes
+1: finds sysclib asked-at 0201 no
 1: a module of the image's is started
 1: arguments 0
 1: on-a-thread 1 in-interrupt 0
@@ -54,6 +59,11 @@
 1: finds sifcmd yes
 1: finds cdvdman yes
 1: finds secrman no
+1: finds sysclib asked-at 0001 no
+1: finds sysclib asked-at 0100 yes
+1: finds sysclib asked-at 0101 yes
+1: finds sysclib asked-at 0102 yes
+1: finds sysclib asked-at 0201 no
 1: the IOP is back
 1: read-the-disc-after 31
 1: load-a-rom-module-after 1

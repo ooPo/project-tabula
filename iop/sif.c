@@ -63,6 +63,8 @@ static u32 numbers[32]; // What SET_NUMBER sets
 static struct Server* servers;
 static s32 service; // The thread that makes calls for the core's own servers
 static volatile u32 fetched;
+static char restart_text[96];
+static volatile u32 restart_asked;
 
 // --- In
 
@@ -234,7 +236,11 @@ static void handle(u32* packet) {
             command(SET_NUMBER, 0, words, 2, 0, 0, 0);
         }
         break;
-    case RESTART: restart(); break;
+    case RESTART: // Its text may name a file to read, which a thread does (boot.c)
+        copy(restart_text, &packet[6], packet[4] < sizeof restart_text ? packet[4] : sizeof restart_text - 1);
+        restart_asked = 1;
+        lib_wakeup_thread(service);
+        break;
     case CALL_END:
         if (packet[8] == FETCH) {
             fetched = 1;
@@ -325,6 +331,9 @@ static void call(const u32* packet) {
 static void serve(void) {
     for (;;) {
         u32 packet[PACKET_WORDS];
+        if (restart_asked) {
+            restart_with(restart_text);
+        }
         const u32 status = interrupts_off();
         const int any = arrived != taken;
         if (any) {
@@ -477,5 +486,12 @@ void set_sif(void) {
     DICR2 = IN_INTERRUPT;
     SMCOM = (u32)incoming & 0x00FFFFFF;
     let_in();
-    SMFLG = LINK_UP | COMMANDS_UP | STARTED;
+    SMFLG = LINK_UP | COMMANDS_UP;
+}
+
+// The last of the boot list's: the EE is told the IOP is up. Sony's was seen to tell it
+// before its list was through; the core's servers are all there by now, so a program that
+// waits for this can ask at once.
+void sif_started(void) {
+    SMFLG = STARTED;
 }
