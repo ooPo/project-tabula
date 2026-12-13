@@ -1,10 +1,12 @@
 # The IOP's restart with an image of modules
 
-**State, 2026-12-13: watched, not built.** What Sony's BIOS does when a program restarts
-the IOP and names an image of modules on its disc, as nine games of the census's ten do
-([milestone-3.md](../milestone-3.md)). `scripts/restart-test` has the record, 76 lines, the
-same under BIOS 1.10 and 1.60 in Project Emotion's emulator. **Tabula's core starts again as
-itself whatever the request says,** and gets 2 of the 76: it isn't one of `make whole`'s yet.
+**State, 2026-12-13: built, for the pieces the core has nothing of.** What Sony's BIOS does
+when a program restarts the IOP and names an image of modules on its disc, as nine games of
+the census's ten do ([milestone-3.md](../milestone-3.md)), and what Tabula's core does.
+`scripts/restart-test` has the record, 86 lines, the same under BIOS 1.10 and 1.60 in
+Project Emotion's emulator, and Tabula's image gives all 86: it's one of `make whole`'s.
+**An image with a module for a piece the core can't yet leave out stops the core,** with a
+line that names it: the census's first game's image gets as far as its SIFCMD.
 
 **Nothing here was measured on a console,** and nothing in it is from the ROM's code: the
 image, the disc and the module in them are nobody's, made by `tools/mkrom --modules` and
@@ -50,15 +52,43 @@ IOP never says it's back; the program waits for ever. No message.
 
 **No text at all** restarts the IOP with the ROM's own list.
 
-## What Tabula's has to do
+**A library is found by its name and its version's first number.** A module that asked for
+the C library, which is 1.1, found it asked at 1.0, 1.1 and 1.2, and not at 0.1 or 2.1.
 
-- Read the request's text: the second word names a file, on `rom0:`, `cdrom:` or
-  `cdrom0:`, which the core can already read ([cdrom.md](cdrom.md)).
-- Keep the image through its own restart: it's read before the core starts again, and the
-  core as it is clears itself on the way.
-- Give its own pieces the names and versions of the BIOS it stands for, so that the same
-  images replace the same pieces, and start a file of the image's in place of each it has.
-- Be in pieces where images cut: [milestone-3.md](../milestone-3.md)'s step 4.
+## What Tabula's does
+
+`iop/boot.c` has the core come up as **a list of pieces under the names and versions of the
+ROM's boot list,** the versions BIOS 1.10's. Each piece adds its libraries as it starts, so
+a module finds what it found under Sony's at the same place in the list.
+
+- **The request's text is read.** Its second word names a file. One of the ROM's is one of
+  Sony's own lists, and the core's own list is used. Any other is an image: the core reads
+  it through its own file calls ([cdrom.md](cdrom.md)) to the top of the IOP's memory, over
+  whatever was there, with every other thread held, leaves a note of where it is, and starts
+  again. The reading is done on a thread, since the drive's driver waits on its interrupt.
+- **Each piece is the image's file if it has one at a version no lower,** started from
+  where it lies with no arguments, on a thread of its own, and let go if it says it doesn't
+  stay. A file under a name the list hasn't is never looked for.
+- **The image's memory is lent again** once the list is through.
+- **An image that can't be read stops the core,** with a line saying so, and the EE waits
+  for ever, as under Sony's.
+- **The EE is told the IOP is up at the end of the list,** in EESYNC's place. Sony's tells
+  it earlier, before its later modules have started; here every server is there by then.
+
+**Pieces an image can take the place of so far:** IGREETING, CDVDFSV, SIFINIT and SECRMAN,
+the ones the core does nothing for or can do without. For any other the core says which and
+stops. Lifting that, piece by piece, is [milestone-3.md](../milestone-3.md)'s step 4.
+
+**Libraries that are there by name alone:** a module finds `excepman`, `ssbusc`, `dmacman`,
+`heaplib`, `thevent`, `thsemap`, `thmsgbx`, `thfpool`, `thvpool`, `vblank`, `modload` and
+`sifman`, as it does under Sony's, and none has a function written yet: a module that calls
+one stops the core with a line. They're step 6's.
+
+**Before its restart, a game asks the ROM's own drive servers a little.** The census's
+first game makes two calls, watched on the link under BIOS 1.60, and `iop/cdvdfsv.c`
+answers those two as Sony's did: the start, and the drive's S command 0x22, for which
+nothing is sent to the drive. It also asks eighteen times for a server Sony's hasn't got,
+0x80000596, and goes on.
 
 ## Not known
 

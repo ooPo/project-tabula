@@ -323,3 +323,28 @@ worked both ways. Not looked into: the modules the BIOS starts for a disc's prog
 the ones it starts for its own (`rom0:EELOADCNF` names others for two of them), and games
 restart the IOP with their own before they print. `tests/boot/program.c` prints on the EE's
 serial port for that reason.
+
+## Sony's restart takes an image's module only at a version no lower than the ROM's
+
+*Watched, 2026-12-13,* in the emulator under BIOS 1.10 and 1.60 (`scripts/restart-test`): a
+module in a restart's image under a name of the ROM's boot list was started in the ROM's
+place when the image's `EXTINFO` gave it the ROM's version or a higher one, and passed over
+with nothing said when it gave a lower one, a date alone, or nothing, unless the ROM's own
+has no version. A module started this way gets no arguments, not its name either. And an
+image that isn't on the disc stops the IOP for good, with no message
+([iop/restart.md](iop/restart.md)).
+
+## Two of Deci2Call's numbers stop Sony's kernel
+
+*Watched, 2026-12-13,* in the emulator under BIOS 1.10: system call 124 asked to receive or
+to send, numbers 5 and 6, outside a handler, never came back, and the probe that asked
+never finished. The other numbers answer ([ee-kernel/deci2.md](ee-kernel/deci2.md)). A
+probe of this call isn't for a console without those two left out.
+
+## A game talks to the ROM's drive servers before it brings its own
+
+*Watched, 2026-12-13,* on the link in the emulator under BIOS 1.60: the census's first game
+binds the ROM's drive servers and makes two calls before it restarts the IOP with its
+image, and asks eighteen times for a server the ROM's haven't got. So a BIOS has to answer
+the drive's servers a little even for a game that replaces them. Sony's own loader was also
+seen to ask for the game's program to be loaded twice.

@@ -372,6 +372,7 @@ static void start_over(u32 entry, u32 gp) {
     }
     reset_semas();
     reset_handlers();
+    end_deci2();
     set_hardware(); // The start state, for the program that's coming
     set_masks();
 

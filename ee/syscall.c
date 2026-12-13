@@ -26,7 +26,11 @@ static void system_call(struct Context* frame) {
         say_number(number);
         say(" from ");
         say_hex(frame->epc);
-        say(" isn't one the kernel has\n");
+        say(" isn't one the kernel has: it was given ");
+        say_hex((u32)frame->gpr[4].lo);
+        say(" and ");
+        say_hex((u32)frame->gpr[5].lo);
+        say("\n");
         show_stop(0xFFFFFF);
         stop("a call it hasn't got");
     }
@@ -197,6 +201,7 @@ void set_system_calls(void) {
     set_masks();
     set_thread_calls();
     set_sema_calls();
+    set_deci2();
 
     // The short way's list: threads' calls but for the ones that end a thread or start a
     // program, the semaphores', the link's, and a few that only answer.

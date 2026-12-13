@@ -1,0 +1,18 @@
+# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+deci2: open 5
+deci2: open-again -3
+deci2: open-another-protocol 6
+deci2: ask-to-send -10
+deci2: poll -10
+deci2: handler-called 0
+deci2: close 1
+deci2: close-again -2
+deci2: ask-to-send-never-opened -2
+deci2: poll-never-opened -2
+deci2: close-never-opened -2
+deci2: open-at-once 12
+deci2: one-too-many -4
+deci2: print-nothing -1
+deci2: a-number-not-known -1
+deci2: handler-called-by-the-end 0
+deci2: finished, 16 answers

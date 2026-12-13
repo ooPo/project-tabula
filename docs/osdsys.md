@@ -38,7 +38,8 @@ With no disc, no such file, or no such line, it says so on the EE's serial port 
 ## The first game, today
 
 Started with the census's first game's disc, Tabula's image reads its `SYSTEM.CNF`, loads
-its program from the disc and starts it. The program restarts the IOP, naming its module
-image, which Tabula's core doesn't read yet, and stops asking for a server its image's
-drive modules would have brought, 0x80000592. That's [milestone-3.md](milestone-3.md)'s
-steps 4 and 5.
+its program from the disc and starts it. The program opens a socket of the development
+link's ([ee-kernel/deci2.md](ee-kernel/deci2.md)), asks the drive's servers two things, and
+restarts the IOP naming its module image, which the core reads
+([iop/restart.md](iop/restart.md)). The core stops at the image's SIFCMD, a piece it can't
+leave out yet: [milestone-3.md](milestone-3.md)'s step 4.

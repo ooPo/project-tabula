@@ -49,6 +49,9 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 # Probes that can only print by the EE's serial port, of which a console as sold shows nothing:
 # their record is Sony's kernel run in the emulator, and says so on its first line. None now.
 SERIAL_ONLY = set()
+# Probes not for a console yet, a call made by number that nothing has measured there: their
+# record is Sony's kernel run in the emulator too, the console's own BIOS, and says so.
+WATCHED = {"deci2"}
 
 
 def in_emulator(name, emotion):
@@ -150,10 +153,12 @@ def main():
     if not options.tabula and options.name not in SERIAL_ONLY \
             and not (ROOT / f"build/probes/{options.name}.elf").exists():
         sys.exit(f"probe: build/probes/{options.name}.elf isn't built: make probes")
-    if options.record and not options.console and options.name not in SERIAL_ONLY:
+    if options.record and not options.console and options.name not in SERIAL_ONLY | WATCHED:
         sys.exit("probe: the record is a console's: --record goes with --console")
     if options.console and options.name in SERIAL_ONLY:
         sys.exit(f"probe: {options.name} prints by the serial port, which a console doesn't show")
+    if options.console and options.name in WATCHED:
+        sys.exit(f"probe: {options.name} isn't for a console yet: its record is the emulator's")
     if options.tabula and options.record:
         sys.exit("probe: Tabula's answers are held to the record, never made it")
 

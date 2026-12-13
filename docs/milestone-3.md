@@ -1,6 +1,7 @@
 # Milestone 3: a first game, reviewed
 
-**State, 2026-12-13: agreed,** the steps and the five proposals under "Decisions" as written, by Naomi the same day. Steps 1 to 3 are done. [design.md](design.md) left milestones 3 to 5
+**State, 2026-12-13: agreed,** the steps and the five proposals under "Decisions" as written, by Naomi the same day. Steps 1 to 3 are done, and step 5 for the pieces the core can do
+without. [design.md](design.md) left milestones 3 to 5
 as a sketch to look at again after 2, with the census in hand. This is that look for
 milestone 3: what the ten games of the census bring and ask for, which should be first, the
 steps to it, and the decisions that are Naomi's. Two steps that every version of the plan
@@ -112,7 +113,9 @@ thing, and none needs a console.
    and SIFCMD, FILEIO and CDVDMAN as pieces an image can replace. The suites of milestone 1
    and 2 hold it: nothing they see should change.
 5. **The restart with an image:** the request names a file on the disc; Tabula reads it,
-   and starts each of the list's names from the image or from its own.
+   and starts each of the list's names from the image or from its own. *Built*
+   ([iop/restart.md](iop/restart.md)) for the pieces the core can do without; ttt's image is
+   read, and the core stops at its SIFCMD, which is step 4's.
 6. **The libraries ttt's modules ask for,** a family at a time, each watched under Sony's
    first as the threads were: event flags and the rest of semaphores, the interrupt
    manager's own calls, the DMA controller's, the timers', the vertical blank's, the module
