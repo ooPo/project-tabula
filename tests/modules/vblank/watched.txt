@@ -1,0 +1,22 @@
+watch: loading
+watch: register-at-start 0
+watch: register-the-same-again -104
+watch: register-at-end 0
+watch: register-at-neither 0
+watch: in-a-tenth-of-a-second starts-5-to-7 1 ends-5-to-7 1
+watch: handler-given 1234 in-interrupt 1
+watch: start-to-end under-3-ms 1, or over-13 0
+watch: register-another-with-a-lower-number 0
+watch: the-order-they-ran 2 1 2 1
+watch: release-it 0
+watch: register-it-with-a-higher-number 0
+watch: the-order-they-ran 1 2 1 2
+watch: release-the-other-at-the-end 0
+watch: answering-0 it-ran 1 times, and the-one-after-it 5-to-7 1
+watch: start-to-start took-15-to-18-ms 1
+watch: start-to-end under-3-ms 1, or over-13 0
+watch: after-a-start wait-for-blank under-1-ms 1, for-no-blank under-3-ms 1
+watch: release -105 again -105 the-other 0 at-end 0 one-not-there -105
+watch: after-release starts 0 ends 0
+watch: load-returned-a-number 1
+watch: all finished

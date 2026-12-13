@@ -18,9 +18,11 @@ enum { HANDLERS = 128, LINES = 16, INTC = 0, DMAC = 1 };
 struct Handler {
     s32 used;
     u32 function, argument;
+    u32 gp; // What $gp was when it was added: a handler runs with that (probes/handlergp.c)
 };
 static struct Handler handlers[HANDLERS];
 static s32 last_added; // Numbers are given round from the last one given
+u32 handler_gp;
 
 // The handlers of each interrupt and of each channel, in the order they're called.
 struct Chain {
@@ -42,6 +44,7 @@ static s64 add_handler(int kind, u64 line, u64 function, u64 next, u64 argument)
         handlers[id].used = 1;
         handlers[id].function = (u32)function;
         handlers[id].argument = (u32)argument;
+        handlers[id].gp = (u32)calling->gpr[28].lo;
         last_added = id;
 
         // 0 puts it first and -1 last; another handler's number puts it before that one.
@@ -163,7 +166,13 @@ static void run(const struct Chain* chain, u32 line) {
     struct Chain now = *chain; // A handler may add or remove
     for (s32 i = 0; i < now.count; ++i) {
         const struct Handler* handler = &handlers[now.ids[i]];
-        if (handler->used && call_handler(handler->function, line, handler->argument, 0) == -1) {
+        if (!handler->used) {
+            continue;
+        }
+        handler_gp = handler->gp;
+        const s32 answer = call_handler(handler->function, line, handler->argument, 0);
+        handler_gp = 0;
+        if (answer == -1) {
             break;
         }
     }

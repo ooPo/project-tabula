@@ -38,5 +38,22 @@ int _start(int argc, char* argv[]) {
         }
     }
     printf("watch: back-a-number-never-given %d, its line %d\n", FreeHardTimer(77), GetHardTimerIntrCode(77));
+    // A timer's registers by the library's calls: the mode, the count and what it counts to
+    const int timer = AllocHardTimer(1, 32, 1);
+    volatile unsigned* registers = (volatile unsigned*)((unsigned)timer << 2);
+    SetTimerMode(timer, 0);
+    SetTimerCompare(timer, 0x00123456);
+    printf("watch: compare-set: read-by-the-call %x, in-the-register %x\n",
+           (unsigned)GetTimerCompare(timer), registers[2]);
+    SetTimerCounter(timer, 0x40000000);
+    printf("watch: counter-set: read-by-the-call-is-a-little-more %d\n",
+           GetTimerCounter(timer) - 0x40000000u < 0x100000);
+    SetTimerMode(timer, 0x50);
+    printf("watch: mode-0x50: status-by-the-call %x\n", (unsigned)GetTimerStatus(timer));
+    SetTimerMode(timer, 0);
+    printf("watch: mode-0: status-by-the-call %x\n", (unsigned)GetTimerStatus(timer));
+    printf("watch: of-a-number-never-given: status %x compare %x counter %x\n",
+           (unsigned)GetTimerStatus(77), (unsigned)GetTimerCompare(77), (unsigned)GetTimerCounter(77));
+    FreeHardTimer(timer);
     return MODULE_RESIDENT_END;
 }

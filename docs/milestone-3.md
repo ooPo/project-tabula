@@ -1,7 +1,8 @@
 # Milestone 3: a first game, reviewed
 
 **State, 2026-12-13: agreed,** the steps and the five proposals under "Decisions" as written, by Naomi the same day. Steps 1 to 3 are done, step 5 for the pieces the core can do
-without, and step 4 for SIFCMD, CDVDMAN and FILEIO: ttt's four modules run on the core. [design.md](design.md) left milestones 3 to 5
+without, step 4 for SIFCMD, CDVDMAN and FILEIO, and step 6 as far as ttt asks: **the game
+runs on Tabula in the emulator, to its demonstration's fight.** Step 7, the comparison, is next. [design.md](design.md) left milestones 3 to 5
 as a sketch to look at again after 2, with the census in hand. This is that look for
 milestone 3: what the ten games of the census bring and ask for, which should be first, the
 steps to it, and the decisions that are Naomi's. Two steps that every version of the plan
@@ -123,11 +124,14 @@ thing, and none needs a console.
    manager's own calls, the DMA controller's, the timers', the vertical blank's, the module
    loader's. *So far:* event flags, semaphores, alarms, interrupt handlers, devices, memory,
    the DMA controller's five calls, the timers', and `secrman` for the emulator
-   ([iop/secrman.md](iop/secrman.md)). ttt's six disc modules all load and start, its
-   sound driver's banner included; the core stops at the next call that isn't written, the
-   vertical blank's handlers or two more of the timers'.
+   ([iop/secrman.md](iop/secrman.md)). the vertical blank's handlers and waits, and in the EE's kernel the `$gp` a handler
+   runs with ([ee-kernel/interrupts.md](ee-kernel/interrupts.md)). **ttt's six disc modules
+   load and start, and the game runs:** it polls the pads, drives its sound driver, and
+   plays the fight of its demonstration, as it does under Sony's BIOS.
 7. **ttt, run and compared** with its run under Sony's BIOS by what it does: the files it
-   opens, the modules it loads, and the pictures at the emulator's checkpoints.
+   opens, the modules it loads, and the pictures at the emulator's checkpoints. *Seen so
+   far, by eye:* forty guest seconds in, both are in the demonstration's fight. The
+   comparison itself, by files, modules and checkpoints, isn't made yet.
 8. **The census, refined:** a game's count begun where its own program starts, so the
    browser's opens aren't in it; and a module told by its file as well as its imports.
    Small, and can be done any time before step 7.

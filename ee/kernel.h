@@ -116,6 +116,7 @@ void interrupts(u32 cause);
 void set_interrupt_calls(void);
 // Calls a program's handler in user mode, and returns what it returned (exception.S).
 s32 call_handler(u32 function, u32 a0, u32 a1, u32 a2);
+extern u32 handler_gp; // The $gp call_handler gives the handler, when it isn't 0
 void finish_handler(s32 result) __attribute__((noreturn));
 extern u32 handler_stack; // Not 0 while a handler runs
 

@@ -74,7 +74,7 @@ check: build/tabula.bin
 	    || { echo "check: a processor's line didn't come"; exit 1; }
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
-TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2
+TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
 
@@ -84,7 +84,7 @@ whole: build/tabula.bin
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
 	    scripts/module-test calls || exit 1; scripts/module-test threads || exit 1; \
 	    scripts/module-test sifcmd || exit 1; scripts/module-test sio2 || exit 1; \
-	    scripts/module-test cdvd || exit 1; scripts/module-test intr || exit 1; scripts/module-test events || exit 1; scripts/module-test sifman || exit 1; scripts/module-test state || exit 1; scripts/module-test sema || exit 1; scripts/module-test device || exit 1; scripts/module-test memory || exit 1; scripts/module-test dmac || exit 1; scripts/module-test timers || exit 1; scripts/card-test || exit 1; \
+	    scripts/module-test cdvd || exit 1; scripts/module-test intr || exit 1; scripts/module-test events || exit 1; scripts/module-test sifman || exit 1; scripts/module-test state || exit 1; scripts/module-test sema || exit 1; scripts/module-test device || exit 1; scripts/module-test memory || exit 1; scripts/module-test dmac || exit 1; scripts/module-test timers || exit 1; scripts/module-test vblank || exit 1; scripts/card-test || exit 1; \
 	    scripts/disc-test || exit 1; scripts/boot-test || exit 1; scripts/restart-test || exit 1; \
 	    scripts/loadexec-test || exit 1; echo "whole: passed"
 

@@ -6,5 +6,11 @@ timrman_IMPORTS_start
 I_AllocHardTimer
 I_ReferHardTimer
 I_FreeHardTimer
+I_SetTimerMode
+I_GetTimerStatus
+I_SetTimerCounter
+I_GetTimerCounter
+I_SetTimerCompare
+I_GetTimerCompare
 I_GetHardTimerIntrCode
 timrman_IMPORTS_end

@@ -21,5 +21,10 @@ watch: refer-with-those-taken source-1-32 803210536, modes 1-of-1 -150 0-of-1 80
 watch: back 0 again -150
 watch: back 0 again -150
 watch: back-a-number-never-given -150, its line -1
+watch: compare-set: read-by-the-call 123456, in-the-register 123456
+watch: counter-set: read-by-the-call-is-a-little-more 1
+watch: mode-0x50: status-by-the-call 450
+watch: mode-0: status-by-the-call 400
+watch: of-a-number-never-given: status 0 compare 0 counter 0
 watch: load-returned-a-number 1
 watch: all finished

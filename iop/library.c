@@ -278,6 +278,37 @@ s32 lib_timer_going(s32 source, s32 bits, s32 mode, s32 mask) {
                                                                : KE_NO_TIMER;
 }
 
+// A lent timer's three registers, read and written: its count, its mode (read, it's the
+// timer's state) and what it counts to. 0, or nothing done, for a number that isn't one's.
+static volatile u32* timer_registers(s32 id) {
+    const struct Timer* timer = timer_of(id);
+    return timer ? &REGISTER(0xBF800000 + timer->offset) : 0;
+}
+
+u32 lib_timer_state(s32 id) {
+    volatile u32* at = timer_registers(id);
+    return at ? at[1] : 0;
+}
+
+void lib_timer_set_count(s32 id, u32 count) {
+    volatile u32* at = timer_registers(id);
+    if (at) {
+        at[0] = count;
+    }
+}
+
+void lib_timer_set_target(s32 id, u32 target) {
+    volatile u32* at = timer_registers(id);
+    if (at) {
+        at[2] = target;
+    }
+}
+
+u32 lib_timer_target(s32 id) {
+    volatile u32* at = timer_registers(id);
+    return at ? at[2] : 0;
+}
+
 u32 lib_timer_count(s32 id) {
     const struct Timer* timer = timer_of(id);
     return timer ? REGISTER(0xBF800000 + timer->offset) : 0;

@@ -2,7 +2,7 @@
 
 **State, 2026-12-13:** a module can ask for a timer, give it back, ask which interrupt's
 line it has, and find the timer that's always going. `scripts/module-test timers`, part of
-`make whole`, gets Sony's 25 lines from Tabula's image; AllocHardTimer, SetTimerMode and
+`make whole`, gets Sony's 30 lines from Tabula's image; AllocHardTimer, SetTimerMode and
 GetTimerCounter were watched before ([modules.md](modules.md)).
 
 **Watched, not measured:** `tests/modules/timers/module.c` in Project Emotion's emulator,
@@ -27,6 +27,11 @@ under the console's own BIOS 1.10. Names and numbers are PS2SDK's public ones
   bit 0 asked to be 0; -150 with bit 0 asked to be 1, and for 16 bits. It finds a timer
   that's going already: the kernel's own. A game's card manager asks for it.
 
+- **The registers' calls:** SetTimerCompare writes what the timer counts to and
+  GetTimerCompare reads it; SetTimerCounter writes the count; GetTimerStatus reads the mode
+  register, which read 0x450 after 0x50 was written and 0x400 after 0. All three read 0
+  for a number never given.
+
 ## What Tabula does
 
 `iop/library.c` keeps the five lent timers in the order they were seen lent. The sixth is
@@ -36,4 +41,4 @@ asked bits.
 
 **Not as Sony's, or not known:** what mode Sony's sixth timer has beyond bit 0, so a
 caller that asks for other bits may be answered differently. The rest of the library's
-calls (8, 9, 11 to 15) aren't written.
+calls (13 to 15) aren't written.

@@ -295,7 +295,12 @@ call_handler:
     ori     $31, $31, %lo(SHARED_HANDLER_DONE)
     lui     $29, %hi(SHARED_STACK_TOP - 64)
     ori     $29, $29, %lo(SHARED_STACK_TOP - 64)
-    eret
+    lui     $8, %hi(handler_gp)
+    lw      $8, %lo(handler_gp)($8)
+    beqz    $8, 1f                  # None given: $gp is left as the kernel had it
+    nop
+    move    $28, $8
+1:  eret
 
     .globl  finish_handler
 finish_handler:

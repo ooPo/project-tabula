@@ -64,9 +64,10 @@ timrman_exports:
     .word   lib_lend_timer                          # 4
     .word   lib_timer_going, lib_timer_back         # 5, 6
     .word   lib_timer_mode                          # 7
-    .word   not_written, not_written                # 8, 9
+    .word   lib_timer_state, lib_timer_set_count    # 8, 9
     .word   lib_timer_count                         # 10
-    .word   not_written, not_written, not_written   # 11 to 13
+    .word   lib_timer_set_target, lib_timer_target  # 11, 12
+    .word   not_written                             # 13
     .word   not_written, not_written                # 14, 15
     .word   lib_timer_line                          # 16
     .word   0
@@ -272,6 +273,16 @@ modload_exports:
     .word   nothing                                 # 13: a function for checking signed files, which the core loads none of
     .word   0
 
+    .globl vblank_exports
+vblank_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "vblank\0\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_vblank_wait_start, lib_vblank_wait_end    # 4, 5
+    .word   lib_vblank_wait_in, lib_vblank_wait_out       # 6, 7
+    .word   lib_vblank_handler, lib_vblank_release        # 8, 9
+    .word   0
+
 # Libraries that are there by name, as a module finds when it asks, with no function written
 # yet: each comes with the piece of the boot list that Sony's comes with (boot.c).
     .macro  library_to_come label, name
@@ -290,7 +301,6 @@ modload_exports:
     library_to_come thmsgbx_exports, thmsgbx
     library_to_come thfpool_exports, thfpool
     library_to_come thvpool_exports, thvpool
-    library_to_come vblank_exports, vblank
 
 # Enters a module: s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv). The module
 # gets its own `gp`, and the core's comes back after. The return address is loaded an

@@ -1,0 +1,6 @@
+# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+handlergp: the-program's-own-is-set 1
+handlergp: handler's-gp-while-the-program-runs 2
+handlergp: handler's-gp-while-it-runs-with-another 2
+handlergp: handler's-gp-while-it-waits 2
+handlergp: finished, 4 answers

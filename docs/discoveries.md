@@ -379,3 +379,17 @@ granted, each found by the census's first game standing still: the system's flag
 with bits that say nothing has started yet ([iop/restart.md](iop/restart.md)); a line's
 number may come with 0x200 added ([iop/interrupts.md](iop/interrupts.md)); and the link's
 way in is open before any SIFCMD starts.
+
+## The first game runs on Tabula, and what it asked that no test had
+
+*Seen, 2026-12-13,* in the emulator: the Tekken Tag Tournament demo starts from its disc on
+Tabula's image, restarts the IOP with its own image of modules, loads its six drivers, and
+plays its demonstration's fight ([milestone-3.md](milestone-3.md)). Its own SIFCMD,
+CDVDMAN, CDVDFSV, FILEIO, pad, card and sound modules are Sony's, from its disc, running on
+Tabula's IOP core and talking to Tabula's EE kernel.
+
+Every suite passed before it ran, and it still found things none of them had asked: plain
+addresses for modules; the system's flag; a line's number with bits added; and in the EE's
+kernel that an interrupt handler runs with the `$gp` it was added under
+([ee-kernel/interrupts.md](ee-kernel/interrupts.md)), which a probe then showed in four
+answers. Each was watched under Sony's BIOS before it was written.

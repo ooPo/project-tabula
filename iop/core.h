@@ -95,6 +95,12 @@ void set_sif(void);
 void set_commands(void);
 void system_flag(u32 set, u32 clear); // thread.c: the kernel's own event flag
 void set_heap_service(void);
+void set_vblank(void); // vblank.c
+// thread.c: event flags, as thevent's calls
+s32 lib_create_flag(const u32* asked);
+s32 lib_set_flag(s32 number, u32 bits);
+s32 lib_clear_flag(s32 number, u32 bits);
+s32 lib_wait_flag(s32 number, u32 bits, u32 mode, u32* got);
 void set_secrman(void); // secrman.c: the emulator's only
 void sif_started(void); // Tells the EE the IOP is up
 void send_to_ee(const void* from, u32 to, u32 bytes);  // Memory to the EE's memory

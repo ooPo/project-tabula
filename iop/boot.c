@@ -133,7 +133,10 @@ static void start_threadman(void) {
     add_library(thfpool_exports);
     add_library(thvpool_exports);
 }
-static void start_vblank(void) { add_library(vblank_exports); }
+static void start_vblank(void) {
+    set_vblank();
+    add_library(vblank_exports);
+}
 static void start_ioman(void) { add_library(ioman_exports); }
 static void start_modload(void) { add_library(modload_exports); }
 static void start_stdio(void) { add_library(stdio_exports); }

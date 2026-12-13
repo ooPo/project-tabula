@@ -61,6 +61,21 @@ own:
   handler is called, and the channel's bit stays set in D_STAT. When the channel is
   enabled, the handler is called then, once, and the bit is cleared.
 
+## What `$gp` a handler runs with
+
+**Watched, not measured:** `probes/handlergp.c` in Project Emotion's emulator under the
+console's own BIOS 1.10; `tests/results/handlergp.txt` says so on its first line, and
+`scripts/probe` won't run it on a console yet.
+
+**A handler runs with the `$gp` the program had when it added it.** Added while `$gp` held
+a marker, the handler found that marker each time: while the program ran with its own
+`$gp`, while it ran with a second marker there, and while it waited on a semaphore with no
+thread of its own running. So the kernel keeps `$gp` with the handler. Tabula's does
+(`ee/interrupt.c`), for a DMA channel's handlers too, which weren't asked. Before, a
+handler found whatever the interrupted thread had: the census's first game, whose handler
+reads its data through `$gp`, took an address error the first time its interrupt came
+while it waited.
+
 ## What Tabula does
 
 All of the above, in `ee/interrupt.c`: `scripts/probe intc` and `scripts/probe dmac --tabula` asks Tabula's kernel the
@@ -72,7 +87,7 @@ without a console's answer.
 
 - A handler's other return values, and what the kernel does to the interrupt's cause bit
   around the handlers.
-- AddIntcHandler2's fourth argument, and what `$gp` a handler runs with.
+- AddIntcHandler2's fourth argument.
 - Handlers for the other interrupts, the timers first.
 - Whether an interrupt that comes while it's disabled is kept as a DMA channel's end is.
 - What's between a handler's return and the woken thread: whether a thread of higher
