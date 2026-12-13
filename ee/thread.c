@@ -372,6 +372,8 @@ static void start_over(u32 entry, u32 gp) {
     }
     reset_semas();
     reset_handlers();
+    set_hardware(); // The start state, for the program that's coming
+    set_masks();
 
     struct Thread* thread = &threads[current];
     thread->function = (u32)entry;
@@ -382,6 +384,7 @@ static void start_over(u32 entry, u32 gp) {
     thread->context.epc = (u32)entry;
     thread->context.gpr[28].lo = (u32)gp;
     thread->context.status = STATUS_THREAD; // BIOS 1.10's; 1.60 starts it with EIE clear
+    thread->context.fcr31 = 0; // No flags left of the program before's arithmetic
     root = SHARED_THREAD_RETURN;
     heap_end = 0;
 }

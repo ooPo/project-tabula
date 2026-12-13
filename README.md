@@ -34,6 +34,7 @@ own IOP kept, and there the seventeen probes of `make test` get that console's o
 Its IOP's side has run on none.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
+- [docs/start-state.md](docs/start-state.md): what a program finds in the hardware when it starts, and the table.
 - [docs/console.md](docs/console.md): milestone 2, Tabula's kernel on a console: a design, agreed 2026-12-12.
 - [docs/romver.md](docs/romver.md): what the image says of its version and region.
 - [docs/census.md](docs/census.md): what ten games and Project Emotion's probes ask of

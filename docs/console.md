@@ -97,7 +97,7 @@ before anything goes near the console: `scripts/census` over ps2mcp's loader.
 
 ## The start state
 
-Agreed in aim in design.md, its table unwritten. It comes after the hand-over works,
+**Written since, 2026-12-13: [start-state.md](start-state.md).** As designed here: agreed in aim in design.md, its table unwritten. It comes after the hand-over works,
 because it's where Tabula's kernel begins to differ from Sony's on purpose, and the proof
 below wants the kernel as like Sony's as it can be first. Then: a probe reads every register
 a program can, under Sony's kernel after a cold start and under each loader; the table is

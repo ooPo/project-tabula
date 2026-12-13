@@ -117,6 +117,11 @@ build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) t
 	    -DFIRST_ENTRY=$(LOADER_ENTRY) -DFIRST_GP=$(LOADER_GP) \
 	    -DFIRST_NAME='\"ps2mcp\"' console/start.S console/takeover.c ee/cache.S -o $@"
 
+# The start state: what a program finds, and what it finds after one that left its marks
+# (docs/start-state.md), on Tabula's image and handed over.
+startstate: build/tabula.bin
+	scripts/start-state-test
+
 handover:
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --handover || exit 1; done; \
 	    echo "handover: passed"
@@ -124,7 +129,7 @@ handover:
 clean:
 	rm -rf build
 
-.PHONY: all check test whole handover clean
+.PHONY: all check test whole handover startstate clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.
@@ -132,7 +137,7 @@ clean:
 EXTRA_entry := -Wl,-e,probe_entry
 PROBES := $(patsubst probes/%.c,build/probes/%.elf,$(wildcard probes/*.c))
 probes: $(PROBES)
-build/probes/%.elf: probes/%.c probes/probe.h
+build/probes/%.elf: probes/%.c probes/probe.h probes/registers.h
 	@mkdir -p build/probes
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \

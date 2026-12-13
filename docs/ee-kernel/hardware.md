@@ -34,6 +34,9 @@ what 1.60 does. Unsettled, and left alone.
 
 ## What Tabula does
 
+**Since 2026-12-13 this is the start state's,** set before every program and not only at the
+kernel's start, and it resets more than is listed here: [start-state.md](../start-state.md).
+
 `ee/hardware.c`, at the kernel's start: the timers' compares, the VIFs' state by codes given
 through their FIFOs, the three directions, and the two masks' bits. With it Project
 Emotion's 23 VIF suites give under Tabula's image what they give under BIOS 1.60.

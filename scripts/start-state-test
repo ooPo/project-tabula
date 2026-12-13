@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Holds Tabula's kernel to the start state's table, tests/start-state.txt
+(docs/start-state.md): what probes/hardware.c reads as a program starts, and what
+probes/leftover.c reads after a program that left its marks everywhere and started itself
+again. Both are to read the table.
+
+    scripts/start-state-test               on Tabula's image, and handed over under BIOS 1.10
+    scripts/start-state-test --sony        under BIOS 1.10 alone, to see what it leaves
+    scripts/start-state-test --console A   on a console under ps2mcp, whatever kernel is there
+
+The table's lines are the probes' own, "name value". A name the table hasn't got isn't
+held to anything: the GS's and what a loader changes. Run on a console, leftover is last:
+it ends the loader's part on the EE, as ExecPS2 does under any kernel.
+"""
+import argparse
+import sys
+sys.dont_write_bytecode = True
+import importlib.machinery
+import importlib.util
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+loader = importlib.machinery.SourceFileLoader("probe", str(ROOT / "scripts/probe"))
+probe = importlib.util.module_from_spec(importlib.util.spec_from_loader("probe", loader))
+loader.exec_module(probe)
+
+
+def table():
+    wanted = {}
+    for line in (ROOT / "tests/start-state.txt").read_text().splitlines():
+        if line and not line.startswith("#"):
+            name, *values = line.split()
+            wanted[name] = [int(value) for value in values]
+    return wanted
+
+
+def held(name, where, lines, wanted, show_all):
+    answers = {}
+    for line in lines:
+        parts = line.split()
+        if len(parts) == 3 and parts[0] == f"{name}:":
+            answers[parts[1]] = int(parts[2])
+    wrong = [(key, answers.get(key), " or ".join(map(str, values)))
+             for key, values in wanted.items() if answers.get(key) not in values]
+    if name == "leftover" and answers.get("exec-returned") != 0:
+        wrong.append(("exec-returned", answers.get("exec-returned"), 0))
+    print(f"{name} on {where}: {len(wanted) - len([w for w in wrong if w[0] in wanted])} of "
+          f"{len(wanted)} as the table has them")
+    for key, got, value in wrong if show_all else wrong[:40]:
+        print(f"  {key}: {'missing' if got is None else got}, the table {value}")
+    return not wrong
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--sony", action="store_true")
+    parser.add_argument("--console", metavar="ADDRESS")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp")
+    options = parser.parse_args()
+    wanted = table()
+    good = True
+    for name in ("hardware", "leftover"):
+        if options.console:
+            runs = [probe.on_console(name, options.console, options.ps2mcp)]
+        elif options.sony:
+            runs = [probe.in_emulator(name, options.emotion)]
+        else:
+            runs = [probe.on_tabula(name, options.emotion, False),
+                    probe.handed_over(name, options.emotion)]
+        for where, lines in runs:
+            good = held(name, where, lines, wanted, options.sony) and good
+    if options.sony:
+        return 0
+    print("start state: " + ("passed" if good else "FAILED"))
+    return 0 if good else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

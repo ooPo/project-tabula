@@ -1,0 +1,102 @@
+# The start state: what a program finds in the EE's hardware when Tabula's kernel starts it,
+# as probes/hardware.c names and reads it (docs/start-state.md). A second value is what a
+# program built with PS2SDK's start-up code reads there, which sets a timer and two masks
+# for itself before the program's own code runs. The GIF's tag registers and counts aren't
+# here: what a reset of the GIF leaves in them on a console isn't measured yet.
+
+t0-mode 0
+t0-comp 65535
+t0-hold 0
+t1-mode 0
+t1-comp 65535
+t1-hold 0
+t2-mode 0 898
+t2-comp 65535
+t3-mode 387
+t3-comp 65535
+ipu-ctrl 0
+ipu-bp 0
+gif-stat 0
+vif0-stat 0
+vif0-err 0
+vif0-mark 0
+vif0-cycle 1028
+vif0-mode 0
+vif0-num 0
+vif0-mask 0
+vif0-code 0
+vif0-itops 0
+vif0-itop 0
+vif0-r0 0
+vif0-r1 0
+vif0-r2 0
+vif0-r3 0
+vif0-c0 0
+vif0-c1 0
+vif0-c2 0
+vif0-c3 0
+vif1-stat 64
+vif1-err 0
+vif1-mark 0
+vif1-cycle 1028
+vif1-mode 0
+vif1-num 0
+vif1-mask 0
+vif1-code 822083584
+vif1-itops 0
+vif1-base 0
+vif1-ofst 0
+vif1-tops 0
+vif1-itop 0
+vif1-top 0
+vif1-r0 0
+vif1-r1 0
+vif1-r2 0
+vif1-r3 0
+vif1-c0 0
+vif1-c1 0
+vif1-c2 0
+vif1-c3 0
+d0-chcr 1
+d0-madr 0
+d0-qwc 0
+d0-tadr 0
+d0-asr0 0
+d0-asr1 0
+d1-chcr 0
+d1-madr 0
+d1-qwc 0
+d1-tadr 0
+d1-asr0 0
+d1-asr1 0
+d2-chcr 0
+d2-madr 0
+d2-qwc 0
+d2-tadr 0
+d2-asr0 0
+d2-asr1 0
+d3-chcr 0
+d3-madr 0
+d3-qwc 0
+d4-chcr 1
+d4-madr 0
+d4-qwc 0
+d4-tadr 0
+d8-chcr 0
+d8-madr 0
+d8-qwc 0
+d8-sadr 0
+d9-chcr 1
+d9-madr 0
+d9-qwc 0
+d9-tadr 0
+d9-sadr 0
+d-ctrl 1
+d-pcr 0
+d-sqwc 0
+d-rbsr 0
+d-rbor 0
+d-stadr 0
+intc-mask 2 2050
+d-stat-masks 8388608 10485760
+fcr31 16777217

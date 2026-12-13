@@ -157,6 +157,7 @@ void set_alarm_calls(void);
 
 // --- hardware.c
 void set_hardware(void);
+void set_masks(void);
 
 // --- sif.c
 void reset_sif(void);

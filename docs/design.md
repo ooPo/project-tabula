@@ -74,7 +74,7 @@ What a game can see, and so what must be kept:
 - **Time, roughly.** How long a call takes and which thread runs next, closely enough that
   no race in a game goes the other way.
 
-## The start state (agreed in aim, its table to be written)
+## The start state (agreed in aim; the table is [start-state.md](start-state.md)'s)
 
 Before each program, every unit is reset to values in a table kept here: the GIF, both
 VIFs, the DMA controller and its channels, the timers, the interrupt masks, COP0's Cause,

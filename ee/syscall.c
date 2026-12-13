@@ -187,6 +187,7 @@ void set_system_calls(void) {
     set_sif_calls();
     reset_sif();
     set_hardware();
+    set_masks();
     set_thread_calls();
     set_sema_calls();
 
