@@ -88,9 +88,8 @@ it are the handlers of interrupt lines and event flags
 census's first game's image brings Sony's SIFCMD, CDVDMAN, CDVDFSV and FILEIO. All four
 start on Tabula's core, the core's servers register with that SIFCMD, and the game's
 commands, binds and calls are answered through it: its first drive call gets the answer it
-gets under Sony's BIOS. The game then loads its first module from the disc, by Sony's
-drive driver, and the core stops at the DMA controller's library, which isn't written
-([milestone-3.md](../milestone-3.md), step 6).
+gets under Sony's BIOS. The game then loads its six modules from the disc, by Sony's
+drive driver ([milestone-3.md](../milestone-3.md), step 6, says how far that goes).
 
 **What it took, each watched first:** a module's device comes before the core's own of its
 name ([devices.md](devices.md)), so the image's `cdrom` is the one that's read; memory,

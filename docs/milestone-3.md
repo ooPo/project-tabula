@@ -117,12 +117,15 @@ thing, and none needs a console.
 5. **The restart with an image:** the request names a file on the disc; Tabula reads it,
    and starts each of the list's names from the image or from its own. *Built*
    ([iop/restart.md](iop/restart.md)) for the pieces the core can do without; ttt's image is
-   read, its modules start, and the game loads its first module from the disc; the core
-   stops at the DMA controller's library, which is step 6's.
+   read, its modules start, and the game loads its six modules from the disc; see step 6.
 6. **The libraries ttt's modules ask for,** a family at a time, each watched under Sony's
    first as the threads were: event flags and the rest of semaphores, the interrupt
    manager's own calls, the DMA controller's, the timers', the vertical blank's, the module
-   loader's.
+   loader's. *So far:* event flags, semaphores, alarms, interrupt handlers, devices, memory,
+   the DMA controller's five calls, the timers', and `secrman` for the emulator
+   ([iop/secrman.md](iop/secrman.md)). ttt's six disc modules all load and start, its
+   sound driver's banner included; the core stops at the next call that isn't written, the
+   vertical blank's handlers or two more of the timers'.
 7. **ttt, run and compared** with its run under Sony's BIOS by what it does: the files it
    opens, the modules it loads, and the pictures at the emulator's checkpoints.
 8. **The census, refined:** a game's count begun where its own program starts, so the

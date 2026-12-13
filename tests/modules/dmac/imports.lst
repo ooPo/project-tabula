@@ -1,0 +1,11 @@
+stdio_IMPORTS_start
+I_printf
+stdio_IMPORTS_end
+
+dmacman_IMPORTS_start
+I_sceSetSliceDMA
+I_sceStartDMA
+I_sceSetDMAPriority
+I_sceEnableDMAChannel
+I_sceDisableDMAChannel
+dmacman_IMPORTS_end

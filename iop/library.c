@@ -214,10 +214,10 @@ s32 lib_resume_interrupts(s32 state) {
     return 0;
 }
 
-// --- timrman: the IOP's timers, lent one at a time and never taken back so far. A timer is
-// asked for by what it counts (1 the IOP's clock, 2 the pixel clock, 3 a line of the picture),
-// how many bits it counts in and the most it can divide its clock by. The last 32-bit timer
-// isn't lent: Sony's wasn't, and the core's threads will want one.
+// --- timrman: the IOP's timers, lent one at a time (docs/iop/timers.md). A timer is asked
+// for by what it counts, a bit for each (1 the IOP's clock, 2 the picture's dots, 4 its
+// lines), how many bits it counts in and the most it can divide its clock by. The last
+// 32-bit timer isn't lent: Sony's wasn't, and the core's threads count time with it.
 
 static struct Timer {
     u16 offset;   // Of its registers, from 0xBF800000
@@ -225,12 +225,13 @@ static struct Timer {
     u8 counts;    // A bit for each thing it can count
     u16 divides;  // By this much at most
     u8 lent;
+    u8 line;      // Its interrupt's
 } timers[] = { // In the order they were seen lent
-    {0x1120, 16, 1 << 1, 8, 0},
-    {0x1490, 32, 1 << 1, 256, 0},
-    {0x1100, 16, 1 << 1 | 1 << 2, 1, 0},
-    {0x1480, 32, 1 << 1 | 1 << 3, 1, 0},
-    {0x1110, 16, 1 << 1 | 1 << 3, 1, 0},
+    {0x1120, 16, 1, 8, 0, 6},
+    {0x1490, 32, 1, 256, 0, 15},
+    {0x1100, 16, 1 | 2, 1, 0, 4},
+    {0x1480, 32, 1 | 4, 1, 0, 14},
+    {0x1110, 16, 1 | 4, 1, 0, 5},
 };
 enum { TIMERS = sizeof timers / sizeof timers[0], TIMER_ID = 0x2FE00000 };
 
@@ -244,18 +245,37 @@ static struct Timer* timer_of(s32 id) {
 }
 
 s32 lib_lend_timer(s32 source, s32 bits, s32 prescale) {
-    if (source < 1 || source > 3) {
-        return KE_NO_TIMER;
-    }
     for (u32 i = 0; i < TIMERS; ++i) {
         struct Timer* timer = &timers[i];
-        if (!timer->lent && (timer->counts >> source & 1) && timer->bits == bits &&
+        if (!timer->lent && (timer->counts & source) && timer->bits == bits &&
             prescale >= 1 && prescale <= (s32)timer->divides) {
             timer->lent = 1;
             return (s32)(TIMER_ID + (timer->offset >> 2));
         }
     }
     return KE_NO_TIMER;
+}
+
+s32 lib_timer_back(s32 id) {
+    struct Timer* timer = timer_of(id);
+    if (!timer) {
+        return KE_NO_TIMER;
+    }
+    timer->lent = 0;
+    return 0;
+}
+
+s32 lib_timer_line(s32 id) {
+    const struct Timer* timer = timer_of(id);
+    return timer ? timer->line : -1;
+}
+
+// A timer that's going already, by what it counts, its width and bits of its mode: watched
+// to answer only for the IOP's clock in 32 bits, with the timer that's never lent, the one
+// time is counted with. Its mode here is 0x50.
+s32 lib_timer_going(s32 source, s32 bits, s32 mode, s32 mask) {
+    return (source & 1) && bits == 32 && (0x50 & mask) == mode ? (s32)(TIMER_ID + (0x14A0 >> 2))
+                                                               : KE_NO_TIMER;
 }
 
 u32 lib_timer_count(s32 id) {
@@ -296,4 +316,11 @@ s32 lib_strncmp(const char* a, const char* b, u32 most) {
 
 s32 lib_strcmp(const char* a, const char* b) {
     return lib_strncmp(a, b, ~0u);
+}
+
+char* lib_strcpy(char* to, const char* from) {
+    char* at = to;
+    while ((*at++ = *from++) != 0) {
+    }
+    return to;
 }

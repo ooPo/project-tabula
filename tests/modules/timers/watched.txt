@@ -1,0 +1,25 @@
+watch: loading
+watch: refer-with-none-taken source-1-32 803210536 source-1-16 -150 source-4-16 -150
+watch: ask source 1 bits 32 divide 1: 803210532 line 15
+watch: ask source 1 bits 32 divide 1: 803210528 line 14
+watch: ask source 1 bits 32 divide 1: -150
+watch: ask source 1 bits 32 divide 1: -150
+watch: ask source 1 bits 16 divide 1: 803210312 line 6 back 0
+watch: ask source 1 bits 16 divide 1: 803210312 line 6 back 0
+watch: ask source 1 bits 16 divide 1: 803210312 line 6 back 0
+watch: ask source 1 bits 16 divide 256: -150
+watch: ask source 1 bits 32 divide 256: -150
+watch: ask source 2 bits 16 divide 1: 803210304 line 4 back 0
+watch: ask source 4 bits 16 divide 1: 803210308 line 5 back 0
+watch: ask source 4 bits 32 divide 1: -150
+watch: ask source 3 bits 16 divide 1: 803210312 line 6 back 0
+watch: ask source 1 bits 8 divide 1: -150
+watch: ask source 1 bits 32 divide 16: -150
+watch: ask source 1 bits 16 divide 16: -150
+watch: ask source 1 bits 32 divide 257: -150
+watch: refer-with-those-taken source-1-32 803210536, modes 1-of-1 -150 0-of-1 803210536
+watch: back 0 again -150
+watch: back 0 again -150
+watch: back-a-number-never-given -150, its line -1
+watch: load-returned-a-number 1
+watch: all finished

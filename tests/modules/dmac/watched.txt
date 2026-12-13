@@ -1,0 +1,38 @@
+watch: loading
+watch: channel-5's bits before 7
+watch: enabled f
+watch: priority-5 d
+watch: priority-0x1b b
+watch: disabled 3
+watch: slice-to-memory on-5 returned 1: address 00123400 count 00030024 control 40000200
+watch: slice-from-memory on-5 returned 1: address 00123400 count 00030024 control 00000201
+watch: slice-kernel-address on-5 returned 1: address 00123400 count 00010004 control 40000200
+watch: slice-of-nothing on-5 returned 1: address 00aaaaaa count 00000000 control 40000200
+watch: slice-big on-5 returned 1: address 00aaaaaa count 23452345 control 00000201
+watch: put-back-as-it-was 1
+watch: channel-8's bits before 7
+watch: enabled f
+watch: priority-5 d
+watch: priority-0x1b b
+watch: disabled 3
+watch: slice-to-memory on-8 returned 1: address 00123400 count 00030024 control 40000200
+watch: slice-from-memory on-8 returned 1: address 00123400 count 00030024 control 00000201
+watch: slice-kernel-address on-8 returned 1: address 00123400 count 00010004 control 40000200
+watch: slice-of-nothing on-8 returned 1: address 00aaaaaa count 00000000 control 40000200
+watch: slice-big on-8 returned 1: address 00aaaaaa count 23452345 control 00000201
+watch: put-back-as-it-was 1
+watch: channel-12's bits before 7
+watch: enabled f
+watch: priority-5 d
+watch: priority-0x1b b
+watch: disabled 3
+watch: slice-to-memory on-12 returned 1: address 00123400 count 00030024 control 40000200
+watch: slice-from-memory on-12 returned 1: address 00123400 count 00030024 control 00000201
+watch: slice-kernel-address on-12 returned 1: address 00123400 count 00010004 control 40000200
+watch: slice-of-nothing on-12 returned 1: address 00aaaaaa count 00000000 control 40000200
+watch: slice-big on-12 returned 1: address 00aaaaaa count 23452345 control 00000201
+watch: put-back-as-it-was 1
+watch: slice-on-a-channel-there-isn't on-5 returned 0: address 00000000 count 00000000 control 00000000
+watch: started: control 41000200
+watch: load-returned-a-number 1
+watch: all finished

@@ -1,0 +1,10 @@
+stdio_IMPORTS_start
+I_printf
+stdio_IMPORTS_end
+
+timrman_IMPORTS_start
+I_AllocHardTimer
+I_ReferHardTimer
+I_FreeHardTimer
+I_GetHardTimerIntrCode
+timrman_IMPORTS_end

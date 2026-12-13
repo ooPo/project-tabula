@@ -1,0 +1,31 @@
+# The DMA controller's library: dmacman
+
+**State, 2026-12-13:** the five calls a driver makes to set a channel up and start it.
+`scripts/module-test dmac`, part of `make whole`, gets Sony's 38 lines from Tabula's image.
+The getters and setters of single registers (4 to 27) and the three calls for the link's
+channels (29 to 31) aren't written: nothing has asked for them.
+
+**Watched, not measured:** `tests/modules/dmac/module.c` in Project Emotion's emulator,
+under the console's own BIOS 1.10, on channels 5, 8 and 12, each put back as it was. Names
+and numbers are PS2SDK's public ones (`dmacman.h`).
+
+## What was watched
+
+Each channel has four bits in one of the controller's two registers: 0xBF8010F0 for the
+first seven, 0xBF801570 for the rest.
+
+- **sceEnableDMAChannel** sets the fourth of them, and **sceDisableDMAChannel** puts it
+  down: 7 became F, and B became 3.
+- **sceSetDMAPriority** puts the number's low three bits in the other three: 5 made F into
+  D, and 0x1B made it B.
+- **sceSetSliceDMA** (channel, address, size, count, direction) answers 1 and writes the
+  channel's three registers: the address's low 24 bits, the count's low 16 above the
+  size's low 16, and a control of 0x40000200 to memory (direction 0) or 0x00000201 from it.
+  A kernel address lost its top byte; a size and count of 0x12345 were written as 0x2345
+  each. For channel 13 it answers 0 and writes nothing.
+- **sceStartDMA** sets bit 24 of the control: 0x40000200 read 0x41000200 after, on a
+  channel with nothing behind it.
+
+## What Tabula does
+
+`iop/dmac.c`, as watched. A channel number of 13 or more does nothing.

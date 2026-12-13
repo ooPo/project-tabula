@@ -32,7 +32,7 @@ sysclib_exports:
     .word   not_written                             # 18
     .word   lib_sprintf                             # 19
     .word   lib_strcat, not_written, lib_strcmp     # 20 to 22
-    .word   not_written, not_written, not_written   # 23 to 25
+    .word   lib_strcpy, not_written, not_written    # 23 to 25
     .word   not_written, lib_strlen, not_written    # 26 to 28
     .word   lib_strncmp                             # 29
     .word   lib_strncpy                             # 30
@@ -62,10 +62,13 @@ timrman_exports:
     .ascii  "timrman\0"
     .word   nothing, nothing, nothing, nothing
     .word   lib_lend_timer                          # 4
-    .word   not_written, not_written                # 5, 6
+    .word   lib_timer_going, lib_timer_back         # 5, 6
     .word   lib_timer_mode                          # 7
     .word   not_written, not_written                # 8, 9
     .word   lib_timer_count                         # 10
+    .word   not_written, not_written, not_written   # 11 to 13
+    .word   not_written, not_written                # 14, 15
+    .word   lib_timer_line                          # 16
     .word   0
 
     .globl sio2man_exports
@@ -128,7 +131,7 @@ thbase_exports:
     .word   lib_thread_id                                             # 20
     .word   not_written                                               # 21
     .word   lib_thread_status                                         # 22
-    .word   not_written                                               # 23
+    .word   lib_thread_status                                         # 23: from a handler
     .word   lib_sleep_thread, lib_wakeup_thread                       # 24, 25
     .word   lib_wakeup_thread                                         # 26: from a handler
     .word   not_written, not_written, not_written                     # 27 to 29
@@ -241,6 +244,34 @@ thsemap_exports:
     .word   lib_wait_semaphore, lib_poll_semaphore        # 8, 9
     .word   0
 
+    .globl dmacman_exports
+dmacman_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "dmacman\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, not_written, not_written, not_written   # 4 to 7
+    .word   not_written, not_written, not_written, not_written   # 8 to 11
+    .word   not_written, not_written, not_written, not_written   # 12 to 15
+    .word   not_written, not_written, not_written, not_written   # 16 to 19
+    .word   not_written, not_written, not_written, not_written   # 20 to 23
+    .word   not_written, not_written, not_written, not_written   # 24 to 27
+    .word   lib_dma_slices                          # 28
+    .word   not_written, not_written, not_written   # 29 to 31
+    .word   lib_dma_start, lib_dma_priority         # 32, 33
+    .word   lib_dma_on, lib_dma_off                 # 34, 35
+    .word   0
+
+    .globl modload_exports
+modload_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "modload\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   not_written, not_written, not_written   # 4 to 6
+    .word   not_written, not_written, not_written   # 7 to 9
+    .word   not_written, not_written, not_written   # 10 to 12
+    .word   nothing                                 # 13: a function for checking signed files, which the core loads none of
+    .word   0
+
 # Libraries that are there by name, as a module finds when it asks, with no function written
 # yet: each comes with the piece of the boot list that Sony's comes with (boot.c).
     .macro  library_to_come label, name
@@ -255,13 +286,11 @@ thsemap_exports:
 
     library_to_come excepman_exports, excepman
     library_to_come ssbusc_exports, ssbusc
-    library_to_come dmacman_exports, dmacman
     library_to_come heaplib_exports, heaplib
     library_to_come thmsgbx_exports, thmsgbx
     library_to_come thfpool_exports, thfpool
     library_to_come thvpool_exports, thvpool
     library_to_come vblank_exports, vblank
-    library_to_come modload_exports, modload
 
 # Enters a module: s32 enter_module(u32 entry, u32 gp, s32 argc, char** argv). The module
 # gets its own `gp`, and the core's comes back after. The return address is loaded an

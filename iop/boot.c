@@ -182,7 +182,7 @@ static const struct Piece {
     {"SIFCMD", 0x101, 0, 1, start_sifcmd},     {"REBOOT", 0x101, 0, 0, start_servers},
     {"LOADFILE", 0x101, 0, 0, set_modules},    {"CDVDMAN", 0x104, 0, 1, start_cdvdman},
     {"CDVDFSV", 0x104, 0, 1, set_cdvdfsv},               {"SIFINIT", 0, 0, 1, before_fileio},
-    {"FILEIO", 0x101, 0, 1, set_files},        {"SECRMAN", 0x103, 0, 1, 0},
+    {"FILEIO", 0x101, 0, 1, set_files},        {"SECRMAN", 0x103, 0, 1, set_secrman},
     {"EESYNC", 0x101, 0, 0, sif_started},
 };
 enum { PIECES = sizeof pieces / sizeof pieces[0] };
