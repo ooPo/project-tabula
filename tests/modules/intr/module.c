@@ -90,6 +90,17 @@ int _start(int argc, char* argv[]) {
     printf("watch: a-thread-woken-from-the-handler-over-50-times %d wakeup-returned %d\n",
            wakeups > 50, woke_returned);
 
+    // A line's number with higher bits added, as Sony's own modules were seen to pass
+    printf("watch: enable-with-0x200-added %d", EnableIntr(LINE | 0x200));
+    printf(" calls-in-a-while-over-50 %d\n", a_while() > 50);
+    was = -1;
+    printf("watch: disable-with-0x200-added %d", DisableIntr(LINE | 0x200, &was));
+    printf(" was %d\n", was);
+    printf("watch: enable-with-0x100-added %d", EnableIntr(LINE | 0x100));
+    DisableIntr(LINE, &was);
+    printf(" with-0x400 %d", EnableIntr(LINE | 0x400));
+    DisableIntr(LINE, &was);
+    printf(" register-with-0x200 %d\n", RegisterIntrHandler(LINE | 0x200, 1, handler, 0));
     printf("watch: release %d\n", ReleaseIntrHandler(LINE));
     printf("watch: release-again %d\n", ReleaseIntrHandler(LINE));
     printf("watch: release-a-line-there-isn't %d\n", ReleaseIntrHandler(99));

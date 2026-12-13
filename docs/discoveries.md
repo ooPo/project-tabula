@@ -367,3 +367,15 @@ printed was joined to them and lost to the test. Project Emotion's console captu
 what any `write` on the IOP is given, whichever file it's for. The watch writes no bytes
 because of it, and a line printed from inside a device's write was lost the same way. It's
 the emulator's, not Sony's: recorded there too.
+
+## Sony's IOP gives modules plain addresses, and its modules pass them on as they are
+
+*Watched, 2026-12-13,* in the emulator under BIOS 1.10 ([iop/memory.md](iop/memory.md)): a
+module's memory, its code and its stack are under 0x80000000. Tabula's core lent the
+kernel's addresses, 0x80020000 up, and nothing of its own minded. Sony's SIFCMD did: it
+writes its buffer's address for the EE as it has it, the game put that in a DMA tag, and
+with the top bit set nothing crossed the link. Three more things Sony's modules take for
+granted, each found by the census's first game standing still: the system's flag starts
+with bits that say nothing has started yet ([iop/restart.md](iop/restart.md)); a line's
+number may come with 0x200 added ([iop/interrupts.md](iop/interrupts.md)); and the link's
+way in is open before any SIFCMD starts.

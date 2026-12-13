@@ -458,7 +458,12 @@ static void* file_service(u32 number, void* buffer, u32 size) {
 static struct Server heap_server = {HEAP_SERVICE, heap_service, heap_buffer, {0}};
 static struct Server file_server = {FILE_SERVICE, file_service, file_buffer, {0}};
 
-void set_files(void) {
+// The heap's service is LOADFILE's in the boot list, and the file service FILEIO's, which an
+// image may bring its own of.
+void set_heap_service(void) {
     add_server(&heap_server);
+}
+
+void set_files(void) {
     add_server(&file_server);
 }

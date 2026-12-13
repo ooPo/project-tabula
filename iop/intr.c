@@ -84,8 +84,11 @@ s32 lib_release_handler(s32 line) {
     return had ? 0 : NO_HANDLER;
 }
 
-// A line is let through whether it has a handler or not, as Sony's was watched to.
+// A line is let through whether it has a handler or not, as Sony's was watched to. Only the
+// number's low byte is the line: Sony's own modules pass it with 0x200 added, and 0x100 and
+// 0x400 were taken the same.
 s32 lib_enable_line(s32 line) {
+    line &= 0xFF;
     if (!is_line(line)) {
         return NOT_A_LINE;
     }
@@ -106,6 +109,7 @@ s32 lib_enable_line(s32 line) {
 // Stops a line, and says in `was` which line it was: or, of a line that wasn't let through,
 // says so there too.
 s32 lib_disable_line(s32 line, s32* was) {
+    line &= 0xFF;
     if (!is_line(line)) {
         return NOT_A_LINE;
     }

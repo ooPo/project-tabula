@@ -621,15 +621,29 @@ s32 lib_delete_flag(s32 number) { // Its waiters go on, told it's gone
     return 0;
 }
 
-// The system's flag (thbase's GetSystemStatusFlag): an event flag of the kernel's own, which
-// Sony's was watched to have 0xB01 set in. What the bits say isn't known.
+// The system's flag (thbase's GetSystemStatusFlag): an event flag of the kernel's own.
+// Sony's was watched to have 0x208 set in it while the boot list was gone through, and
+// 0xB01 once a program had started its side of the link. A SIFCMD sets bits in it and waits
+// on them, Sony's own too. Which bit says what is taken from that: 0x100 that the EE has
+// said where it takes commands, 0x800 that it wants remote calls, and at the list's end
+// 0x008 put down and 0x001 set.
 s32 lib_system_flag(void) {
     static s32 flag;
     if (!flag) {
-        const u32 asked[3] = {FOR_MANY, 0, 0xB01};
+        const u32 asked[3] = {FOR_MANY, 0, 0x208};
         flag = lib_create_flag(asked);
     }
     return flag;
+}
+
+void system_flag(u32 set, u32 clear) {
+    const s32 flag = lib_system_flag();
+    lib_set_flag(flag, set);
+    if (clear) {
+        const u32 status = interrupts_off();
+        flag_numbered(flag)->bits &= ~clear;
+        interrupts_back(status);
+    }
 }
 
 // --- Semaphores (thsemap): a count that threads take from and give to, as Sony's were

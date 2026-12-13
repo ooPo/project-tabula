@@ -93,6 +93,8 @@ struct Server {
 void restart(void) __attribute__((noreturn)); // main.c: the core goes back to the reset
 void set_sif(void);
 void set_commands(void);
+void system_flag(u32 set, u32 clear); // thread.c: the kernel's own event flag
+void set_heap_service(void);
 void sif_started(void); // Tells the EE the IOP is up
 void send_to_ee(const void* from, u32 to, u32 bytes);  // Memory to the EE's memory
 // --- servers.c: the core's servers, on whichever SIFCMD there is

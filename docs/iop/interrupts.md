@@ -2,7 +2,7 @@
 
 **State, 2026-12-13:** a module gives a line a handler and lets it through, by intrman's
 six calls, and the core's own drivers take their lines the same way. `scripts/module-test
-intr`, part of `make whole`, gets Sony's 44 lines from Tabula's image. Event flags are
+intr`, part of `make whole`, gets Sony's 47 lines from Tabula's image. Event flags are
 watched, 35 lines (`scripts/module-test events`).
 
 **Watched, not measured:** `tests/modules/intr/module.c` and `tests/modules/events/module.c`
@@ -33,6 +33,11 @@ on being called.
 
 **DisableIntr** answers 0 and writes the line's number where it's told to. Of a line that
 isn't let through, with a handler or without, it answers -103 **and writes -103 there**.
+
+**Only the low byte of the number is the line, for EnableIntr and DisableIntr.** Sony's own
+SIFCMD lets its line through as 0x22B, 43 with 0x200 added. With 0x100, 0x200 or 0x400
+added the line was let through and stopped as without, and DisableIntr wrote the plain
+number. RegisterIntrHandler doesn't take them: -101.
 
 **ReleaseIntrHandler** answers 0, and -105 when there's none.
 

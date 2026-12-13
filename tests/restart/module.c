@@ -11,6 +11,7 @@
 #include <sysclib.h>
 #include <sysmem.h>
 #include <thbase.h>
+#include <thevent.h>
 
 IRX_ID("Tabula_restart_watch", 1, 1);
 
@@ -35,6 +36,9 @@ int _start(int argc, char* argv[]) {
         printf("watch: argument-%d %s\n", i, argv[i]);
     }
     printf("watch: on-a-thread %d in-interrupt %d\n", GetThreadId() > 0, QueryIntrContext());
+    u32 bits = 0;
+    const int polled = PollEventFlag(GetSystemStatusFlag(), 0xFFFFFFFF, WEF_OR, &bits);
+    printf("watch: the system's flag polled %d with %x\n", polled, (unsigned)bits);
     printf("watch: boot-modes");
     for (int mode = 0; mode <= 7; ++mode) { // What kind of start this was, as a module asks
         const unsigned* found = (const unsigned*)QueryBootMode(mode);

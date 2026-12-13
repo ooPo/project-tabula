@@ -201,7 +201,9 @@ static void handle(u32* packet) {
     case START:
         if (packet[3] == 0) {
             ee_buffer = packet[4];
-        } else { // Remote calls are wanted: the EE waits for its number 0 to be set
+            system_flag(0x100, 0);
+        } else {
+            system_flag(0x800, 0); // Remote calls are wanted: the EE waits for its number 0 to be set
             const u32 words[2] = {0, 1};
             command(SET_NUMBER, 0, words, 2, 0, 0, 0);
         }
@@ -451,6 +453,8 @@ void set_sif(void) {
     DPCR2 = DPCR2 | CHANNELS_ON;
     DMACEN = 1;
     DICR = INTERRUPTS_ON;
+    let_in(); // What comes says itself where it goes, so the way in needs no buffer yet
+    SMFLG = LINK_UP; // As Sony's was seen to say here, before any layer of commands
 }
 
 // Its layer of commands, SIFCMD's: the way in has a handler, the EE is told where commands
@@ -460,8 +464,7 @@ void set_commands(void) {
     lib_register_handler(43, 1, sif_interrupt, 0);
     lib_enable_line(43);
     SMCOM = (u32)incoming & 0x00FFFFFF;
-    let_in();
-    SMFLG = LINK_UP | COMMANDS_UP;
+    SMFLG = COMMANDS_UP;
 }
 
 // The last of the boot list's: the EE is told the IOP is up. Sony's was seen to tell it

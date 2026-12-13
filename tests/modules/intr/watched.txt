@@ -19,6 +19,9 @@ watch: disable-a-line-with-no-handler -103 was -103
 watch: disable-a-line-there-isn't -101
 watch: enable-a-line-there-isn't -101
 watch: a-thread-woken-from-the-handler-over-50-times 1 wakeup-returned 0
+watch: enable-with-0x200-added 0 calls-in-a-while-over-50 1
+watch: disable-with-0x200-added 0 was 6
+watch: enable-with-0x100-added 0 with-0x400 0 register-with-0x200 -101
 watch: release 0
 watch: release-again -105
 watch: release-a-line-there-isn't -101

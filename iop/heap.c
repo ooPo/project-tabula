@@ -1,92 +1,131 @@
-// The memory the core lends: to the EE's programs through the heap's service, and to itself.
-// Pieces lie one after another from 0x00020000 up, each with its size and whether it's lent
-// kept in the eight bytes before it. The first free one that's big enough is lent, split if
-// it's much bigger, and a piece taken back joins a free one after it.
+// The memory the core lends: to the EE's programs through the heap's service, to modules
+// through sysmem's calls, and to itself. It's lent in blocks of 256 bytes from 0x00020000
+// up, as Sony's was watched to lend it (docs/iop/memory.md): what's asked for is rounded up
+// to whole blocks, and nothing is kept in the memory itself. What's lent is a list of
+// stretches, in the order they lie.
 
 #include "core.h"
 
-enum { HEAP_START = 0x80020000, LENT = 1 };
-static u32 HEAP_END; // 0x801F0000, or less while a restart's image is kept above it
+// Addresses are the plain ones, 0x00020000 up, not the kernel's 0x80020000: Sony's was
+// watched to give a module its memory, its own place and its stack that way.
+enum { HEAP_START = 0x00020000, BLOCK = 256, STRETCHES = 256 };
+static u32 HEAP_END; // 0x001F0000, or less while a restart's image is kept above it
 
-struct Piece {
-    u32 size; // Of what follows this header, a multiple of 16
-    u32 state;
-};
+static struct Stretch {
+    u16 first, blocks;
+} lent[STRETCHES];
+static u32 lent_count;
 
-#define NEXT(piece) ((struct Piece*)((u8*)((piece) + 1) + (piece)->size))
+static u32 blocks_in_all(void) {
+    return (HEAP_END - HEAP_START) / BLOCK;
+}
 
 void set_heap(u32 end) {
-    HEAP_END = end;
-    struct Piece* first = (struct Piece*)HEAP_START;
-    first->size = HEAP_END - HEAP_START - sizeof *first;
-    first->state = 0;
+    HEAP_END = end & 0x1FFFFFFF;
+    lent_count = 0;
+}
+
+// The free blocks before the stretch at `index`, or after the last when it's the count:
+// where they start and how many.
+static u32 gap(u32 index, u32* first) {
+    *first = index ? (u32)lent[index - 1].first + lent[index - 1].blocks : 0u;
+    return (index < lent_count ? lent[index].first : blocks_in_all()) - *first;
+}
+
+static void* take(u32 index, u32 first, u32 blocks) {
+    if (lent_count == STRETCHES) {
+        return 0;
+    }
+    for (u32 i = lent_count++; i > index; --i) {
+        lent[i] = lent[i - 1];
+    }
+    lent[index] = (struct Stretch){(u16)first, (u16)blocks};
+    return (void*)(HEAP_START + first * BLOCK);
+}
+
+// sysmem's AllocSysMemory: from the bottom (0), from the top (1) or at an address (2). 0
+// when there isn't that much, when nothing is asked for and for any other way.
+void* lib_allocate(s32 way, u32 bytes, void* at) {
+    const u32 blocks = (bytes + BLOCK - 1) / BLOCK;
+    if (!blocks || blocks > blocks_in_all() || way < 0 || way > 2) {
+        return 0;
+    }
+    void* got = 0;
+    const u32 status = interrupts_off();
+    const u32 wanted = (((u32)at & 0x1FFFFFFF) - HEAP_START) / BLOCK;
+    for (u32 n = 0; n <= lent_count && !got; ++n) {
+        const u32 index = way == 1 ? lent_count - n : n;
+        u32 first;
+        const u32 free = gap(index, &first);
+        if (way == 2) {
+            if (wanted >= first && wanted + blocks <= first + free) {
+                got = take(index, wanted, blocks);
+            }
+        } else if (free >= blocks) {
+            got = take(index, way == 1 ? first + free - blocks : first, blocks);
+        }
+    }
+    interrupts_back(status);
+    return got;
 }
 
 void* lend(u32 bytes) {
-    bytes = (bytes + 8 + 15) & ~15u; // So that the next piece's memory is also on 16 bytes
-    bytes -= 8;
-    for (struct Piece* piece = (struct Piece*)HEAP_START; (u32)piece < HEAP_END;
-         piece = NEXT(piece)) {
-        if (piece->state == LENT || piece->size < bytes) {
-            continue;
-        }
-        if (piece->size >= bytes + 64) {
-            struct Piece* rest = (struct Piece*)((u8*)(piece + 1) + bytes);
-            rest->size = piece->size - bytes - sizeof *rest;
-            rest->state = 0;
-            piece->size = bytes;
-        }
-        piece->state = LENT;
-        return piece + 1;
-    }
-    return 0;
+    return lib_allocate(0, bytes, 0);
 }
 
+// Takes back what was lent at exactly this address: -1 for anything else.
 int take_back(void* memory) {
-    struct Piece* piece = (struct Piece*)(((u32)memory & 0x1FFFFFFF) | 0x80000000) - 1;
-    if ((u32)piece < HEAP_START || (u32)piece >= HEAP_END || piece->state != LENT) {
-        return -1;
-    }
-    piece->state = 0;
-    // Free pieces that lie together become one, here and before it
-    for (struct Piece* each = (struct Piece*)HEAP_START; (u32)each < HEAP_END;
-         each = NEXT(each)) {
-        while (each->state == 0 && (u32)NEXT(each) < HEAP_END && NEXT(each)->state == 0) {
-            each->size += sizeof *each + NEXT(each)->size;
+    const u32 address = (u32)memory & 0x1FFFFFFF;
+    const u32 status = interrupts_off();
+    int result = -1;
+    for (u32 i = 0; i < lent_count; ++i) {
+        if ((u32)HEAP_START + lent[i].first * BLOCK == address) {
+            for (--lent_count; i < lent_count; ++i) {
+                lent[i] = lent[i + 1];
+            }
+            result = 0;
+            break;
         }
     }
-    return 0;
+    interrupts_back(status);
+    return result;
 }
 
-// What's above the end becomes a free piece, up to a new end.
+// What's above the end is free too, up to a new end.
 void heap_grows_to(u32 end) {
     const u32 status = interrupts_off();
-    if (end >= HEAP_END + 64) {
-        struct Piece* more = (struct Piece*)HEAP_END;
-        more->size = end - HEAP_END - sizeof *more;
-        more->state = LENT;
-        HEAP_END = end;
-        take_back(more + 1);
+    if ((end & 0x1FFFFFFF) > HEAP_END) {
+        HEAP_END = end & 0x1FFFFFFF;
     }
     interrupts_back(status);
 }
 
 u32 heap_free(void) {
-    u32 total = 0;
-    for (struct Piece* piece = (struct Piece*)HEAP_START; (u32)piece < HEAP_END;
-         piece = NEXT(piece)) {
-        if (piece->state != LENT) {
-            total += piece->size;
-        }
+    u32 total = blocks_in_all();
+    for (u32 i = 0; i < lent_count; ++i) {
+        total -= lent[i].blocks;
     }
-    return total;
+    return total * BLOCK;
 }
 
-// sysmem's: how much memory the IOP has, and how much of it is free.
+// sysmem's: how much memory the IOP has, how much of it is free, and the largest free
+// stretch.
 u32 lib_memory_size(void) {
     return 0x00200000;
 }
 
 u32 lib_memory_free(void) {
     return heap_free();
+}
+
+u32 lib_memory_largest(void) {
+    u32 largest = 0;
+    const u32 status = interrupts_off();
+    for (u32 index = 0; index <= lent_count; ++index) {
+        u32 first;
+        const u32 free = gap(index, &first);
+        largest = free > largest ? free : largest;
+    }
+    interrupts_back(status);
+    return largest * BLOCK;
 }

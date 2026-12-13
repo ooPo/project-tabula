@@ -122,7 +122,7 @@ thbase_exports:
     .word   not_written, not_written, not_written                     # 9 to 11
     .word   not_written, not_written                                  # 12, 13
     .word   lib_change_priority                                       # 14
-    .word   not_written                                               # 15
+    .word   lib_change_priority                                       # 15: from a handler
     .word   lib_rotate_ready                                          # 16
     .word   not_written, not_written, not_written                     # 17 to 19
     .word   lib_thread_id                                             # 20
@@ -180,9 +180,9 @@ sysmem_exports:
     .word   0x41C00000, 0, 0x0101
     .ascii  "sysmem\0\0"
     .word   nothing, nothing, nothing, nothing
-    .word   not_written, not_written                # 4, 5
+    .word   lib_allocate, take_back                 # 4, 5
     .word   lib_memory_size                         # 6
-    .word   not_written                             # 7
+    .word   lib_memory_largest                      # 7
     .word   lib_memory_free                         # 8
     .word   0
 
@@ -191,7 +191,7 @@ loadcore_exports:
     .word   0x41C00000, 0, 0x0101
     .ascii  "loadcore"
     .word   nothing, nothing, nothing, nothing
-    .word   not_written, not_written                # 4, 5
+    .word   nothing, nothing                        # 4, 5: the caches' flushes, which the core has none of yet
     .word   lib_register_library                    # 6
     .word   not_written, not_written, not_written   # 7 to 9
     .word   not_written                             # 10

@@ -3,8 +3,8 @@
 **State, 2026-12-13: built, for the pieces the core has nothing of.** What Sony's BIOS does
 when a program restarts the IOP and names an image of modules on its disc, as nine games of
 the census's ten do ([milestone-3.md](../milestone-3.md)), and what Tabula's core does.
-`scripts/restart-test` has the record, 88 lines, the same under BIOS 1.10 and 1.60 in
-Project Emotion's emulator, and Tabula's image gives all 88: it's one of `make whole`'s.
+`scripts/restart-test` has the record, 90 lines, the same under BIOS 1.10 and 1.60 in
+Project Emotion's emulator, and Tabula's image gives all 90: it's one of `make whole`'s.
 **An image with a module for a piece the core can't yet leave out stops the core,** with a
 line that names it: the census's first game's image gets as far as its SIFCMD.
 
@@ -76,7 +76,7 @@ a module finds what it found under Sony's at the same place in the list.
   it earlier, before its later modules have started; here every server is there by then.
 
 **Pieces an image can take the place of so far:** IGREETING, CDVDFSV, SIFINIT and SECRMAN,
-the ones the core does nothing for or can do without, and **SIFCMD.** For any other the
+the ones the core does nothing for or can do without, and **SIFCMD, CDVDMAN and FILEIO.** For any other the
 core says which and stops. Lifting that, piece by piece, is
 [milestone-3.md](../milestone-3.md)'s step 4.
 
@@ -85,16 +85,40 @@ the drive's two) and its answer to the restart's request no longer touch the lin
 clients of `sifcmd`'s library, by whichever SIFCMD is registered (`iop/servers.c`). Under
 it are the handlers of interrupt lines and event flags
 ([interrupts.md](interrupts.md)) and the link's lower layer ([sifman.md](sifman.md)). The
-census's first game's image brings Sony's SIFCMD; it starts on Tabula's core, the core's
-servers register with it, and the list goes on to the image's CDVDMAN, where the core
-stops. Whether the game's calls are then answered through it hasn't been seen yet: the
-list doesn't get to its end.
+census's first game's image brings Sony's SIFCMD, CDVDMAN, CDVDFSV and FILEIO. All four
+start on Tabula's core, the core's servers register with that SIFCMD, and the game's
+commands, binds and calls are answered through it: its first drive call gets the answer it
+gets under Sony's BIOS. The game then loads its first module from the disc, by Sony's
+drive driver, and the core stops at the DMA controller's library, which isn't written
+([milestone-3.md](../milestone-3.md), step 6).
+
+**What it took, each watched first:** a module's device comes before the core's own of its
+name ([devices.md](devices.md)), so the image's `cdrom` is the one that's read; memory,
+modules and stacks at plain addresses ([memory.md](memory.md)), because a SIFCMD tells the
+EE its buffer's address as it is; semaphores and alarms ([semaphores.md](semaphores.md));
+the link said to be up, and its way in opened, when the lower layer starts, before any
+SIFCMD; and the system's flag below.
+
+**When the EE is told the IOP is up.** Sony's FILEIO waits in its start for the EE's side
+of remote calls, and a program waits to be told the IOP is up before it starts that side.
+So with a FILEIO from an image the EE is told at SIFINIT's place, just before it, and
+otherwise at the list's end as before.
 
 **What kind of start this was** (loadcore's QueryBootMode): Sony's has one boot mode, the
 fourth. A module loaded by a program after the reset finds the word 0x00040000 there
 (`tests/modules/state`), and one started from an image's list finds 0x00040003. Tabula
 answers those two; what the low bits say, and what a restart with no image gives, isn't
-known. The system's flag (thbase's GetSystemStatusFlag) is an event flag with 0xB01 set.
+known.
+
+**The system's flag** (thbase's GetSystemStatusFlag) is an event flag of the kernel's own.
+A module started from the list finds 0x208 set in it, early in the list and late; a module
+a program loads after its side of the link is up finds 0xB01. Sony's SIFCMD waits on bits
+of it: made with 0xB01 from the start, as Tabula's first was, that SIFCMD took the EE to
+have said where it takes commands and sent its first command to address 0. Tabula's starts
+at 0x208, its own SIFCMD sets 0x100 when the EE says where its buffer is and 0x800 when it
+asks for remote calls, and the list's end puts 0x008 down and sets 0x001. Which bit says
+what is taken from the two readings and from what made Sony's SIFCMD wait, not watched bit
+by bit.
 
 **Libraries that are there by name alone:** a module finds `excepman`, `ssbusc`, `dmacman`,
 `heaplib`, `thevent`, `thsemap`, `thmsgbx`, `thfpool`, `thvpool`, `vblank`, `modload` and

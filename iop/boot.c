@@ -153,6 +153,16 @@ static void start_cdvdman(void) {
 // `first` are started before there are threads or interrupts, and the rest on a thread. A
 // piece with `whole` set is one the core can do without, so an image's module can take its
 // place; the others can't be left out yet (docs/milestone-3.md's step 4).
+// SIFINIT's place, just before FILEIO's. Sony's FILEIO was seen to wait in its start for the
+// EE's side of remote calls, and a program waits to be told the IOP is up before it starts
+// that side: so when an image brings a FILEIO, the EE is told here and not at the list's end.
+static void before_fileio(void) {
+    u32 size, version;
+    if (in_image("FILEIO", &size, &version)) {
+        sif_started();
+    }
+}
+
 static const struct Piece {
     const char* name;
     u16 version;
@@ -170,9 +180,9 @@ static const struct Piece {
     {"ROMDRV", 0x103, 1, 0, 0},                {"STDIO", 0x101, 1, 0, start_stdio},
     {"SIFMAN", 0x101, 1, 0, start_sifman},     {"IGREETING", 0, 0, 1, 0},
     {"SIFCMD", 0x101, 0, 1, start_sifcmd},     {"REBOOT", 0x101, 0, 0, start_servers},
-    {"LOADFILE", 0x101, 0, 0, set_modules},    {"CDVDMAN", 0x104, 0, 0, start_cdvdman},
-    {"CDVDFSV", 0x104, 0, 1, set_cdvdfsv},               {"SIFINIT", 0, 0, 1, 0},
-    {"FILEIO", 0x101, 0, 0, set_files},        {"SECRMAN", 0x103, 0, 1, 0},
+    {"LOADFILE", 0x101, 0, 0, set_modules},    {"CDVDMAN", 0x104, 0, 1, start_cdvdman},
+    {"CDVDFSV", 0x104, 0, 1, set_cdvdfsv},               {"SIFINIT", 0, 0, 1, before_fileio},
+    {"FILEIO", 0x101, 0, 1, set_files},        {"SECRMAN", 0x103, 0, 1, 0},
     {"EESYNC", 0x101, 0, 0, sif_started},
 };
 enum { PIECES = sizeof pieces / sizeof pieces[0] };
@@ -211,6 +221,7 @@ static void rest(void) {
         image = 0;
         heap_grows_to(HEAP_TOP);
     }
+    system_flag(0x001, 0x008);
     lib_exit_thread();
 }
 
