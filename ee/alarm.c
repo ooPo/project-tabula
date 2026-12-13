@@ -14,6 +14,7 @@
 
 enum {
     ALARMS = 32, LINE = 12,
+    WATCH = 8192, // Lines between the watch's looks: about half a second
     COUNT_LINES = 0x003, COUNTING = 0x080, COMPARE_INTERRUPT = 0x100, REACHED = 0x400,
 };
 
@@ -36,10 +37,13 @@ static void aim(void) {
         }
     }
     const u32 enabled = I_MASK & (1u << LINE);
-    if (next) {
+    const int wanted = next != 0 || watch_bits != 0;
+    if (watch_bits && (!next || lines_until(next) > WATCH)) {
+        T3_COMP = (T3_COUNT + WATCH) & 0xFFFF; // The watch's look, with no alarm sooner
+    } else if (next) {
         T3_COMP = next->due;
     }
-    if ((next != 0) != (enabled != 0)) {
+    if (wanted != (enabled != 0)) {
         I_MASK = 1u << LINE; // Writing a mask's bit turns it over
     }
 }
@@ -94,6 +98,7 @@ void ring_alarms(void) {
         due->set = 0;
         call_handler(due->function, (u32)(due - alarms), due->due, due->argument);
     }
+    watch_look();
     aim();
 }
 
@@ -104,6 +109,7 @@ void reset_alarms(void) {
     // The compare interrupt's bit is also how a program's library sees that the kernel has
     // alarms, and leaves its own replacement for them out (docs/ee-kernel/kernel.md).
     T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED;
+    aim(); // With a watch the timer's interrupt stays on
 }
 
 void set_alarm_calls(void) {

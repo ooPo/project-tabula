@@ -249,6 +249,36 @@ most ended with the console's button.
   cache with two of its counters, and the line's writing back put an old transfer's first
   quadwords over a new one's ([discoveries.md](discoveries.md)).
 
+## Getting the console back without its button
+
+Two dozen presses of the button went into the tries above, and most weren't hangs of the
+kernel's. Three kinds: the kernel stopped; a probe that starts itself again (`exec`,
+`leftover`) ended ps2mcp's part on the EE, as ExecPS2 does under any kernel; and after any
+run under Tabula's kernel the only way to Sony's was the button. Agreed 2026-12-13, for the
+second and third:
+
+- **The watch** (`ee/watch.c`). ps2mcp's module asks the EE to stop a program or start
+  again by setting a bit of the link's flags, which a handler the loader leaves with each
+  program answers sixty times a second. Handed a console by `TABULA.ELF`, `PLAIN.ELF` or
+  `SHORT.ELF`, the kernel is told those two bits, and looks at them about twice a second
+  from its own timer's interrupt: bits set at two looks running are ones nobody answered,
+  and it starts the first program, the loader, again at its entry, in place of whatever
+  ran. It's the first piece of the kernel's own monitor ([design.md](design.md)) and the
+  only part of ps2mcp's protocol the kernel knows; ps2mcp isn't changed. What a program can
+  see of it: timer 3's interrupt stays let through, as it is under Sony's kernel, and the
+  timer's compare moves. In the emulator, with the kernel told to act as if it had seen
+  the bits, a probe that slept and one that had started itself again were both replaced
+  by the first program. It can't help when interrupts are off for good.
+- **The way back** (`build/BACK.ELF`, `console/back.c`). Run as any program, it asks the IOP
+  to start again with the words Sony's loader was watched to send, waits for it, gets
+  into kernel mode as `TABULA.ELF` does and jumps to the reset vector, with Status as a
+  reset leaves it. In the emulator, from under Sony's kernel and from under Tabula's handed
+  the EE, the ROM's kernel starts again, the IOP starts again, and OSDSYS is loaded. With
+  the IOP left as it was, the ROM's start waited on it for ever. **What a console's ROM
+  does from there, and whether ps2mcp comes back by itself, isn't known.**
+
+Neither has run on a console.
+
 ## What the proof is, and isn't
 
 *Suites recorded under Tabula match the record.* Tabula's own seventeen probes are that

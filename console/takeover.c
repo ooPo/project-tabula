@@ -164,6 +164,12 @@ void take_over(void) {
 #ifdef COLOURS
     handover.colours = 1;
 #endif
+#ifdef WATCH
+    handover.watch = WATCH;
+#endif
+#ifdef WATCH_PRETEND
+    handover.watch_pretend = WATCH_PRETEND;
+#endif
 #ifdef SHORT_CALLS
     handover.colours |= 2; // And the short way for system calls is left as it is
 #endif

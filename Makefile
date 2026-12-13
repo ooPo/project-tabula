@@ -110,12 +110,18 @@ LOADER_ENTRY = $(shell tools/elfsym $(PS2MCP_LOADER))
 LOADER_GP = $(shell tools/elfsym $(PS2MCP_LOADER) _gp)
 # PLAIN.ELF is the same with no colours and no trace: the kernel as it is everywhere else.
 # SHORT.ELF has the colours and the trace with the short way for system calls left on.
-build/TABULA.ELF: SHOWN = -DCOLOURS
-build/SHORT.ELF: SHOWN = -DCOLOURS -DSHORT_CALLS
+# All three have the kernel watch ps2mcp's two flags for "stop" and "start again" (ee/watch.c).
+build/TABULA.ELF: SHOWN = -DCOLOURS -DWATCH=0x300
+build/SHORT.ELF: SHOWN = -DCOLOURS -DSHORT_CALLS -DWATCH=0x300
+build/PLAIN.ELF: SHOWN = -DWATCH=0x300
 build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) tools/elfsym
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld $(SHOWN) \
 	    -DFIRST_ENTRY=$(LOADER_ENTRY) -DFIRST_GP=$(LOADER_GP) \
 	    -DFIRST_NAME='\"ps2mcp\"' console/start.S console/takeover.c ee/cache.S -o $@"
+
+# The way back from Tabula's kernel to the ROM's, on a console, without its button.
+build/BACK.ELF: console/back.S console/back.c console/back.ld
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/back.ld console/back.S console/back.c -o $@"
 
 # The start state: what a program finds, and what it finds after one that left its marks
 # (docs/start-state.md), on Tabula's image and handed over.

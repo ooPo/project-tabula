@@ -389,6 +389,22 @@ static void start_over(u32 entry, u32 gp) {
     heap_end = 0;
 }
 
+// The first program again, in place of whatever runs, from an interrupt's end (watch.c): as
+// ExecPS2 by a thread that could be made to ask. If only the kernel's own thread was running,
+// thread 1 is the one that goes on.
+void restart_program(u32 entry, u32 gp, const char* name) {
+    if (current == 0) {
+        current = 1;
+    }
+    start_over(entry, gp);
+    struct Thread* thread = &threads[current];
+    thread->status = RUNNING;
+    thread->wait_type = 0;
+    thread->turn = ++turns;
+    current_context = &thread->context;
+    keep_arguments(name, 0, 0);
+}
+
 static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
     keep_arguments(0, (u32)count, (const u32*)(u32)arguments);
     start_over((u32)entry, (u32)gp);

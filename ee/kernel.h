@@ -157,6 +157,12 @@ void set_alarm_calls(void);
 
 // --- hardware.c
 void set_hardware(void);
+extern u32 watch_bits;
+extern int restart_wanted;
+void set_watch(u32 bits, u32 after, u32 entry, u32 gp, const char* name);
+void watch_look(void);
+void watch_restart(void);
+void restart_program(u32 entry, u32 gp, const char* name);
 void set_masks(void);
 
 // --- sif.c

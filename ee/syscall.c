@@ -57,6 +57,9 @@ struct Context* exception(struct Context* frame) {
         if (nesting > 1) {
             return frame;
         }
+        if (restart_wanted) {
+            watch_restart();
+        }
         schedule();
         reschedule = 0;
         return &threads[current].context;

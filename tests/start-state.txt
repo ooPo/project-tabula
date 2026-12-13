@@ -6,6 +6,9 @@
 # Both VIFs' ITOP and VIF1's TOP aren't here either: on a console a reset of a VIF leaves them,
 # and only a microprogram's start changes them. The interrupt mask's third value is under
 # ps2mcp, whose own handler for the vertical blank is there before the program.
+# Timer 3 is the kernel's, and its compare isn't here: with the watch (ee/watch.c) it's
+# wherever the next look is due. The interrupt mask's last three values are the first three
+# with that timer's line let through, which the watch keeps on.
 
 t0-mode 0
 t0-comp 65535
@@ -16,7 +19,6 @@ t1-hold 0
 t2-mode 0 898
 t2-comp 65535
 t3-mode 387
-t3-comp 65535
 ipu-ctrl 0
 ipu-bp 0
 gif-stat 0
@@ -97,6 +99,6 @@ d-sqwc 0
 d-rbsr 0
 d-rbor 0
 d-stadr 0
-intc-mask 2 2050 2054
+intc-mask 2 2050 2054 4098 6146 6150
 d-stat-masks 8388608 10485760
 fcr31 16777217
