@@ -1,0 +1,67 @@
+# The IOP's start with an image's own SYSMEM and LOADCORE
+
+**State, 2026-12-13: watched, and nothing built.** Nine of the census's ten games restart
+the IOP with an image that has its own SYSMEM and LOADCORE, the two modules the IOP's start
+runs before there's a loader, a thread or a library. This is what Sony's start hands a
+module in either place. Tabula's core stops at such an image today, with a line that names
+the piece. What to build from this is [milestone-4.md](../milestone-4.md)'s.
+
+**Watched, not measured:** `scripts/core-watch`, in Project Emotion's emulator, under BIOS
+1.10 and 1.60, which gave the same lines but for addresses. The module, the images and the
+disc are nobody's (`tests/corestart`): the module imports nothing, keeps every register it's
+started with, and says what they are and what they point at. The records,
+`tests/corestart/watched-*.txt`, hold addresses, small numbers and the marks of tables and
+files, and no other word of memory: memory holds Sony's code by then. **Nothing here is from
+the ROM's code,** and the module is never for a console.
+
+## What was watched
+
+**The image's SYSMEM and LOADCORE are taken as any other piece is,** by name and at a
+version no lower ([restart.md](restart.md)).
+
+**SYSMEM's place is started first, with the size of memory.** Its first argument was
+0x00200000. It was loaded at the bottom of memory: its header at 0x800, which is the
+`@800` the ROM's boot list begins with, and its code from 0x830. The second argument was
+0x800, a record of the module: its name's address, its version, where it starts, its `$gp`,
+where its code begins, and the sizes of its code, data and cleared data.
+
+**What SYSMEM's place answers is where the next module goes.** Answering 0x12340 had
+LOADCORE's place loaded with its header at 0x12340. Answering 0 had it loaded at 0, over the
+processor's vectors. Answering 1 had nothing more started. Sony's own SYSMEM answered so
+that LOADCORE's header was at 0x1600, the next 256 bytes after its own end.
+
+**LOADCORE's place is started with the address of a record of eight words:**
+
+| Word | Held | Taken to be |
+|---|---|---|
+| 0 | 2 | memory's megabytes: not varied |
+| 1 | 3 | the kind of start: a module finds 3 in the boot mode's word during such a restart ([restart.md](restart.md)) |
+| 2 | 0 | not known |
+| 3 | 0x830 | where SYSMEM's place has its code. Sony's SYSMEM has its library's table there, first thing: `sysmem`, version 1.1. It was 0x830 whatever SYSMEM's place answered |
+| 4 | an address in the starter's own memory | not known: it held nothing |
+| 5 | an address after the two modules | not known |
+| 6 | 29 | how many addresses the list has |
+| 7 | the list's address | |
+
+**The list is the boot list, as addresses of files:** 29 addresses and then a zero, in the
+order of the ROM's list of names, SYSMEM's first and LOADCORE's second. Each is where a
+module's file begins: in the ROM for one of the ROM's, in memory for one the image gave,
+which the starter has copied in whole. With an image of one module, one address was
+memory's. So **the modules after LOADCORE aren't started by the starter:** it hands the
+list on, and whoever is in LOADCORE's place loads, links and starts the other 27.
+
+**The starter runs in the middle of memory,** from about 0x100000, with the record, the
+list and the image's files just above it and its stack at the top of memory. The modules
+are loaded from the bottom. Both places were started with the processor's status at 0x401,
+interrupts not masked off in the interrupt controller (its mask held 0x30805), and no
+thread: the starter's own stack.
+
+**The link at that moment:** the EE's flag word had 0x10000 set and the IOP's none.
+
+## Not known
+
+- What LOADCORE does with words 2, 4 and 5, and with what its place answers.
+- How LOADCORE finds SYSMEM's library: word 3 points at its table in Sony's, and that's all
+  that was seen.
+- What the starter does when a file isn't a module's.
+- Anything on a console.

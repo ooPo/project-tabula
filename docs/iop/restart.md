@@ -132,6 +132,8 @@ nothing is sent to the drive. It also asks eighteen times for a server Sony's ha
 
 ## Not known
 
+- What an image's own SYSMEM and LOADCORE are handed is in [corestart.md](corestart.md);
+  what to build for it isn't decided.
 - What an image's own boot list does. None of the ten games' has one.
 - What Sony's does with an image whose module can't be loaded or linked.
 - Whether a date decides between two files of the same version.

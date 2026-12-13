@@ -1,0 +1,492 @@
+SYSMEM returning 0: watch: asks for SYSMEM
+SYSMEM returning 0: watch: started at 00000830 status 00000401
+SYSMEM returning 0: watch: v0 00000830
+SYSMEM returning 0: watch: v1 00001388
+SYSMEM returning 0: watch: a0 00200000
+SYSMEM returning 0: watch: a1 00000800
+SYSMEM returning 0: watch: a2 00001388
+SYSMEM returning 0: watch: a3 00000001
+SYSMEM returning 0: watch: t0 00000401
+SYSMEM returning 0: watch: t1 00000c04
+SYSMEM returning 0: watch: t2 00001000
+SYSMEM returning 0: watch: t3 00000f80
+SYSMEM returning 0: watch: t4 00010000
+SYSMEM returning 0: watch: t5 00000000
+SYSMEM returning 0: watch: t6 00000000
+SYSMEM returning 0: watch: t7 00000001
+SYSMEM returning 0: watch: s0 00101920
+SYSMEM returning 0: watch: s1 00000800
+SYSMEM returning 0: watch: s2 00101900
+SYSMEM returning 0: watch: s3 00200000
+SYSMEM returning 0: watch: s4 fffffff0
+SYSMEM returning 0: watch: s5 00000003
+SYSMEM returning 0: watch: s6 00001860
+SYSMEM returning 0: watch: s7 001ffca8
+SYSMEM returning 0: watch: t8 00101860
+SYSMEM returning 0: watch: t9 00000009
+SYSMEM returning 0: watch: k0 001013d4
+SYSMEM returning 0: watch: k1 00030805
+SYSMEM returning 0: watch: gp 00109880
+SYSMEM returning 0: watch: sp 001ffc20
+SYSMEM returning 0: watch: fp 001ffcf8
+SYSMEM returning 0: watch: ra 00100aa0
+SYSMEM returning 0: watch: at-a1 words 00000000 0000135c 00000101 00000000 00000830 00009380 00000830 00000830 00000330 00000090 00000000 00000000 - - - -
+SYSMEM returning 0: watch: a1 word-05 points
+SYSMEM returning 0: watch: at-word-05 holds other things
+SYSMEM returning 0: watch: a1 word-08 points
+SYSMEM returning 0: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+SYSMEM returning 0: watch: at-a2 words 0000135c 00000101 00000000 00000000 00000830 00001388 - 00000800 00001388 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+SYSMEM returning 0: watch: a2 word-14 points
+SYSMEM returning 0: watch: at-word-14 holds other things
+SYSMEM returning 0: watch: at-sp words 001007c0 00000000 00000003 00018630 00000004 00000830 00009380 00000830 00000830 00000330 00000090 00000bf0 00001388 00001440 00101900 00000002
+SYSMEM returning 0: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+SYSMEM returning 0: watch: interrupt-mask 00030805
+SYSMEM returning 0: watch: interrupt-control 00000000
+SYSMEM returning 0: watch: dma-control 0777f777
+SYSMEM returning 0: watch: dma-interrupts 00000000
+SYSMEM returning 0: watch: dma-control-2 07bb7777
+SYSMEM returning 0: watch: dma-interrupts-2 00000000
+SYSMEM returning 0: watch: link-ee-flag 00010000
+SYSMEM returning 0: watch: link-iop-flag 00000000
+SYSMEM returning 0: watch: link-ee-word 00000000
+SYSMEM returning 0: watch: link-iop-word 00019600
+SYSMEM returning 0: watch: memory-in-use 11111100000000001000000000001111
+SYSMEM returning 0: watch: first-page-in-use 1001110011111111
+SYSMEM returning 0: watch: returns 00000000
+SYSMEM returning 0: watch: the IOP isn't back
+LOADCORE returning 0: watch: asks for LOADCORE
+LOADCORE returning 0: watch: started at 00001630 status 00000401
+LOADCORE returning 0: watch: v0 00001630
+LOADCORE returning 0: watch: v1 00002188
+LOADCORE returning 0: watch: a0 00101900
+LOADCORE returning 0: watch: a1 00001600
+LOADCORE returning 0: watch: a2 00002188
+LOADCORE returning 0: watch: a3 00000001
+LOADCORE returning 0: watch: t0 00000401
+LOADCORE returning 0: watch: t1 00000c04
+LOADCORE returning 0: watch: t2 00001000
+LOADCORE returning 0: watch: t3 00000f80
+LOADCORE returning 0: watch: t4 00010000
+LOADCORE returning 0: watch: t5 00000000
+LOADCORE returning 0: watch: t6 00000000
+LOADCORE returning 0: watch: t7 00000001
+LOADCORE returning 0: watch: s0 00101920
+LOADCORE returning 0: watch: s1 00001600
+LOADCORE returning 0: watch: s2 00101900
+LOADCORE returning 0: watch: s3 00200000
+LOADCORE returning 0: watch: s4 fffffff0
+LOADCORE returning 0: watch: s5 00000003
+LOADCORE returning 0: watch: s6 00001860
+LOADCORE returning 0: watch: s7 001ffca0
+LOADCORE returning 0: watch: t8 00101860
+LOADCORE returning 0: watch: t9 00000009
+LOADCORE returning 0: watch: k0 001013d8
+LOADCORE returning 0: watch: k1 00030805
+LOADCORE returning 0: watch: gp 00109880
+LOADCORE returning 0: watch: sp 001ffc18
+LOADCORE returning 0: watch: fp 001ffcf0
+LOADCORE returning 0: watch: ra 00100b24
+LOADCORE returning 0: watch: at-a0 words 00000002 00000003 00000000 00000830 00101d00 00001560 0000001d 00101920 bfc1f3a0 00101d80 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+LOADCORE returning 0: watch: a0 word-03 points
+LOADCORE returning 0: watch: at-word-03 words 41c00000 00000000 00000101 6d737973 00006d65 00000890 00000908 00000888
+LOADCORE returning 0: watch: a0 word-04 points
+LOADCORE returning 0: watch: at-word-04 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LOADCORE returning 0: watch: a0 word-05 points
+LOADCORE returning 0: watch: at-word-05 words 00000000 0000156c 00000000 00001574 00000000 0000157c 00000000 00001584
+LOADCORE returning 0: watch: a0 word-07 points
+LOADCORE returning 0: watch: at-word-07 words bfc1f3a0 00101d80 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+LOADCORE returning 0: watch: a0 word-08 points
+LOADCORE returning 0: watch: at-word-08 is the ROM's
+LOADCORE returning 0: watch: a0 word-09 points
+LOADCORE returning 0: watch: at-word-09 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+LOADCORE returning 0: watch: a0 word-10 points
+LOADCORE returning 0: watch: at-word-10 is the ROM's
+LOADCORE returning 0: watch: a0 word-11 points
+LOADCORE returning 0: watch: at-word-11 is the ROM's
+LOADCORE returning 0: watch: a0 word-12 points
+LOADCORE returning 0: watch: at-word-12 is the ROM's
+LOADCORE returning 0: watch: a0 word-13 points
+LOADCORE returning 0: watch: at-word-13 is the ROM's
+LOADCORE returning 0: watch: a0 word-14 points
+LOADCORE returning 0: watch: at-word-14 is the ROM's
+LOADCORE returning 0: watch: a0 word-15 points
+LOADCORE returning 0: watch: at-word-15 is the ROM's
+LOADCORE returning 0: watch: at-a1 words 00000000 0000215c 00000101 00000000 00001630 0000a180 00001630 00000830 00000330 00000090 00000000 00000000 - - - -
+LOADCORE returning 0: watch: a1 word-05 points
+LOADCORE returning 0: watch: at-word-05 words 00008670 00010e28 00000101 - - 0000a130 0000a1e0 0000a1e0
+LOADCORE returning 0: watch: a1 word-07 points
+LOADCORE returning 0: watch: at-word-07 words 41c00000 00000000 00000101 6d737973 00006d65 00000890 00000908 00000888
+LOADCORE returning 0: watch: a1 word-08 points
+LOADCORE returning 0: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LOADCORE returning 0: watch: at-a2 words 0000215c 00000101 00000000 00000000 00001630 00002188 00101900 00001600 00002188 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+LOADCORE returning 0: watch: a2 word-06 points
+LOADCORE returning 0: watch: at-word-06 holds other things
+LOADCORE returning 0: watch: a2 word-11 points
+LOADCORE returning 0: watch: at-word-11 holds other things
+LOADCORE returning 0: watch: a2 word-12 points
+LOADCORE returning 0: watch: at-word-12 holds other things
+LOADCORE returning 0: watch: a2 word-13 points
+LOADCORE returning 0: watch: at-word-13 words 00000000 - - 00000000 - - - -
+LOADCORE returning 0: watch: a2 word-14 points
+LOADCORE returning 0: watch: at-word-14 holds other things
+LOADCORE returning 0: watch: the-list rom-file memory-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file 00000000
+LOADCORE returning 0: watch: at-sp words 001007c0 00000000 00000003 00018630 00000004 00000890 000094a0 00000830 00000c40 00000040 00000010 00000c90 00001490 00001440 00000004 00001630
+LOADCORE returning 0: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LOADCORE returning 0: watch: interrupt-mask 00030805
+LOADCORE returning 0: watch: interrupt-control 00000000
+LOADCORE returning 0: watch: dma-control 0777f777
+LOADCORE returning 0: watch: dma-interrupts 00000000
+LOADCORE returning 0: watch: dma-control-2 07bb7777
+LOADCORE returning 0: watch: dma-interrupts-2 00000000
+LOADCORE returning 0: watch: link-ee-flag 00010000
+LOADCORE returning 0: watch: link-iop-flag 00000000
+LOADCORE returning 0: watch: link-ee-word 00000000
+LOADCORE returning 0: watch: link-iop-word 00019600
+LOADCORE returning 0: watch: memory-in-use 11111100000000001000000000001111
+LOADCORE returning 0: watch: first-page-in-use 1001110011111111
+LOADCORE returning 0: watch: returns 00000000
+LOADCORE returning 0: watch: the IOP isn't back
+BOTH returning 0: watch: asks for BOTH
+BOTH returning 0: watch: started at 00000830 status 00000401
+BOTH returning 0: watch: v0 00000830
+BOTH returning 0: watch: v1 00001388
+BOTH returning 0: watch: a0 00200000
+BOTH returning 0: watch: a1 00000800
+BOTH returning 0: watch: a2 00001388
+BOTH returning 0: watch: a3 00000001
+BOTH returning 0: watch: t0 00000401
+BOTH returning 0: watch: t1 00000c04
+BOTH returning 0: watch: t2 00001000
+BOTH returning 0: watch: t3 00000f80
+BOTH returning 0: watch: t4 00010000
+BOTH returning 0: watch: t5 00000000
+BOTH returning 0: watch: t6 00000000
+BOTH returning 0: watch: t7 00000001
+BOTH returning 0: watch: s0 00101920
+BOTH returning 0: watch: s1 00000800
+BOTH returning 0: watch: s2 00101900
+BOTH returning 0: watch: s3 00200000
+BOTH returning 0: watch: s4 fffffff0
+BOTH returning 0: watch: s5 00000003
+BOTH returning 0: watch: s6 00002c50
+BOTH returning 0: watch: s7 001ffca8
+BOTH returning 0: watch: t8 00101860
+BOTH returning 0: watch: t9 00000009
+BOTH returning 0: watch: k0 001013f0
+BOTH returning 0: watch: k1 00030805
+BOTH returning 0: watch: gp 00109880
+BOTH returning 0: watch: sp 001ffc20
+BOTH returning 0: watch: fp 001ffcf8
+BOTH returning 0: watch: ra 00100aa0
+BOTH returning 0: watch: at-a1 words 00000000 0000135c 00000101 00000000 00000830 00009380 00000830 00000830 00000330 00000090 00000000 00000000 - - - -
+BOTH returning 0: watch: a1 word-05 points
+BOTH returning 0: watch: at-word-05 holds other things
+BOTH returning 0: watch: a1 word-08 points
+BOTH returning 0: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0: watch: at-a2 words 0000135c 00000101 00000000 00000000 00000830 00001388 - 00000800 00001388 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0: watch: a2 word-14 points
+BOTH returning 0: watch: at-word-14 holds other things
+BOTH returning 0: watch: at-sp words 001007c0 00000000 00000006 00018630 00000004 00000830 00009380 00000830 00000830 00000330 00000090 00000bf0 00001388 00002830 00101900 00000002
+BOTH returning 0: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0: watch: interrupt-mask 00030805
+BOTH returning 0: watch: interrupt-control 00000000
+BOTH returning 0: watch: dma-control 0777f777
+BOTH returning 0: watch: dma-interrupts 00000000
+BOTH returning 0: watch: dma-control-2 07bb7777
+BOTH returning 0: watch: dma-interrupts-2 00000000
+BOTH returning 0: watch: link-ee-flag 00010000
+BOTH returning 0: watch: link-iop-flag 00000000
+BOTH returning 0: watch: link-ee-word 00000000
+BOTH returning 0: watch: link-iop-word 00019600
+BOTH returning 0: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0: watch: first-page-in-use 1001110011111111
+BOTH returning 0: watch: returns 00000000
+BOTH returning 0: watch: started at 00000030 status 00000401
+BOTH returning 0: watch: v0 00000030
+BOTH returning 0: watch: v1 00000b88
+BOTH returning 0: watch: a0 00101900
+BOTH returning 0: watch: a1 00000000
+BOTH returning 0: watch: a2 00000b88
+BOTH returning 0: watch: a3 00000001
+BOTH returning 0: watch: t0 00000401
+BOTH returning 0: watch: t1 00000c04
+BOTH returning 0: watch: t2 00001000
+BOTH returning 0: watch: t3 00000f80
+BOTH returning 0: watch: t4 00010000
+BOTH returning 0: watch: t5 00000000
+BOTH returning 0: watch: t6 00000000
+BOTH returning 0: watch: t7 00000001
+BOTH returning 0: watch: s0 00101920
+BOTH returning 0: watch: s1 00000000
+BOTH returning 0: watch: s2 00101900
+BOTH returning 0: watch: s3 00200000
+BOTH returning 0: watch: s4 fffffff0
+BOTH returning 0: watch: s5 00000003
+BOTH returning 0: watch: s6 00002c50
+BOTH returning 0: watch: s7 001ffca8
+BOTH returning 0: watch: t8 00101860
+BOTH returning 0: watch: t9 00000009
+BOTH returning 0: watch: k0 001013f0
+BOTH returning 0: watch: k1 00030805
+BOTH returning 0: watch: gp 00109880
+BOTH returning 0: watch: sp 001ffc20
+BOTH returning 0: watch: fp 001ffcf8
+BOTH returning 0: watch: ra 00100b24
+BOTH returning 0: watch: at-a0 words 00000002 00000003 00000000 00000830 00101d00 00002950 0000001d 00101920 00101d90 00103170 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0: watch: a0 word-03 points
+BOTH returning 0: watch: at-word-03 holds other things
+BOTH returning 0: watch: a0 word-04 points
+BOTH returning 0: watch: at-word-04 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0: watch: a0 word-05 points
+BOTH returning 0: watch: at-word-05 words 00000000 - - 00000000 - - - -
+BOTH returning 0: watch: a0 word-07 points
+BOTH returning 0: watch: at-word-07 words 00101d90 00103170 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0: watch: a0 word-08 points
+BOTH returning 0: watch: at-word-08 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0: watch: a0 word-09 points
+BOTH returning 0: watch: at-word-09 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0: watch: a0 word-10 points
+BOTH returning 0: watch: at-word-10 is the ROM's
+BOTH returning 0: watch: a0 word-11 points
+BOTH returning 0: watch: at-word-11 is the ROM's
+BOTH returning 0: watch: a0 word-12 points
+BOTH returning 0: watch: at-word-12 is the ROM's
+BOTH returning 0: watch: a0 word-13 points
+BOTH returning 0: watch: at-word-13 is the ROM's
+BOTH returning 0: watch: a0 word-14 points
+BOTH returning 0: watch: at-word-14 is the ROM's
+BOTH returning 0: watch: a0 word-15 points
+BOTH returning 0: watch: at-word-15 is the ROM's
+BOTH returning 0: watch: at-a2 words 00000b5c 00000101 00000000 00000000 00000030 00000b88 00101900 00000000 00000b88 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0: watch: a2 word-00 points
+BOTH returning 0: watch: at-word-00 text "Tabula_corestart_watch"
+BOTH returning 0: watch: at-word-00 holds other things
+BOTH returning 0: watch: a2 word-06 points
+BOTH returning 0: watch: at-word-06 holds other things
+BOTH returning 0: watch: a2 word-11 points
+BOTH returning 0: watch: at-word-11 words 001ffc20 001ffcf8 00100b24 00000401 00000000 00000000 00000000 -
+BOTH returning 0: watch: a2 word-12 points
+BOTH returning 0: watch: at-word-12 holds other things
+BOTH returning 0: watch: a2 word-13 points
+BOTH returning 0: watch: at-word-13 holds other things
+BOTH returning 0: watch: a2 word-14 points
+BOTH returning 0: watch: at-word-14 holds other things
+BOTH returning 0: watch: the-list memory-file memory-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file 00000000
+BOTH returning 0: watch: at-sp words 001007c0 00000000 00000006 00018630 00000004 00000830 00009380 00000830 00000830 00000330 00000090 00000bf0 00001388 00002830 00000004 00000030
+BOTH returning 0: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0: watch: interrupt-mask 00030805
+BOTH returning 0: watch: interrupt-control 00000000
+BOTH returning 0: watch: dma-control 0777f777
+BOTH returning 0: watch: dma-interrupts 00000000
+BOTH returning 0: watch: dma-control-2 07bb7777
+BOTH returning 0: watch: dma-interrupts-2 00000000
+BOTH returning 0: watch: link-ee-flag 00010000
+BOTH returning 0: watch: link-iop-flag 00000000
+BOTH returning 0: watch: link-ee-word 00000000
+BOTH returning 0: watch: link-iop-word 00019600
+BOTH returning 0: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0: watch: first-page-in-use 1111111111111111
+BOTH returning 0: watch: returns 00000000
+BOTH returning 0: watch: the IOP isn't back
+BOTH returning 0x12340: watch: asks for BOTH
+BOTH returning 0x12340: watch: started at 00000830 status 00000401
+BOTH returning 0x12340: watch: v0 00000830
+BOTH returning 0x12340: watch: v1 00001398
+BOTH returning 0x12340: watch: a0 00200000
+BOTH returning 0x12340: watch: a1 00000800
+BOTH returning 0x12340: watch: a2 00001398
+BOTH returning 0x12340: watch: a3 00000001
+BOTH returning 0x12340: watch: t0 00000401
+BOTH returning 0x12340: watch: t1 00000c04
+BOTH returning 0x12340: watch: t2 00001000
+BOTH returning 0x12340: watch: t3 00000f80
+BOTH returning 0x12340: watch: t4 00010000
+BOTH returning 0x12340: watch: t5 00000000
+BOTH returning 0x12340: watch: t6 00000000
+BOTH returning 0x12340: watch: t7 00000001
+BOTH returning 0x12340: watch: s0 00101920
+BOTH returning 0x12340: watch: s1 00000800
+BOTH returning 0x12340: watch: s2 00101900
+BOTH returning 0x12340: watch: s3 00200000
+BOTH returning 0x12340: watch: s4 fffffff0
+BOTH returning 0x12340: watch: s5 00000003
+BOTH returning 0x12340: watch: s6 00002c70
+BOTH returning 0x12340: watch: s7 001ffca8
+BOTH returning 0x12340: watch: t8 00101860
+BOTH returning 0x12340: watch: t9 00000009
+BOTH returning 0x12340: watch: k0 001013d8
+BOTH returning 0x12340: watch: k1 00030805
+BOTH returning 0x12340: watch: gp 00109880
+BOTH returning 0x12340: watch: sp 001ffc20
+BOTH returning 0x12340: watch: fp 001ffcf8
+BOTH returning 0x12340: watch: ra 00100aa0
+BOTH returning 0x12340: watch: at-a1 words 00000000 0000136c 00000101 00000000 00000830 00009390 00000830 00000840 00000330 00000090 00000000 00000000 - - - -
+BOTH returning 0x12340: watch: a1 word-05 points
+BOTH returning 0x12340: watch: at-word-05 words 00000000 - - - - - - 00031600
+BOTH returning 0x12340: watch: a1 word-08 points
+BOTH returning 0x12340: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340: watch: at-a2 words 0000136c 00000101 00000000 00000000 00000830 00001398 - 00000800 00001398 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0x12340: watch: a2 word-14 points
+BOTH returning 0x12340: watch: at-word-14 holds other things
+BOTH returning 0x12340: watch: at-sp words 001007c0 00000000 00000006 00018630 00000004 00000830 00009390 00000830 00000840 00000330 00000090 00000c00 00001398 00002850 00101900 00000002
+BOTH returning 0x12340: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340: watch: interrupt-mask 00030805
+BOTH returning 0x12340: watch: interrupt-control 00000000
+BOTH returning 0x12340: watch: dma-control 0777f777
+BOTH returning 0x12340: watch: dma-interrupts 00000000
+BOTH returning 0x12340: watch: dma-control-2 07bb7777
+BOTH returning 0x12340: watch: dma-interrupts-2 00000000
+BOTH returning 0x12340: watch: link-ee-flag 00010000
+BOTH returning 0x12340: watch: link-iop-flag 00000000
+BOTH returning 0x12340: watch: link-ee-word 00000000
+BOTH returning 0x12340: watch: link-iop-word 00019600
+BOTH returning 0x12340: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0x12340: watch: first-page-in-use 1001110011111111
+BOTH returning 0x12340: watch: returns 00012340
+BOTH returning 0x12340: watch: started at 00012370 status 00000401
+BOTH returning 0x12340: watch: v0 00012370
+BOTH returning 0x12340: watch: v1 00012ed8
+BOTH returning 0x12340: watch: a0 00101900
+BOTH returning 0x12340: watch: a1 00012340
+BOTH returning 0x12340: watch: a2 00012ed8
+BOTH returning 0x12340: watch: a3 00000001
+BOTH returning 0x12340: watch: t0 00000401
+BOTH returning 0x12340: watch: t1 00000c04
+BOTH returning 0x12340: watch: t2 00001000
+BOTH returning 0x12340: watch: t3 00000f80
+BOTH returning 0x12340: watch: t4 00010000
+BOTH returning 0x12340: watch: t5 00000000
+BOTH returning 0x12340: watch: t6 00000000
+BOTH returning 0x12340: watch: t7 00000001
+BOTH returning 0x12340: watch: s0 00101920
+BOTH returning 0x12340: watch: s1 00012340
+BOTH returning 0x12340: watch: s2 00101900
+BOTH returning 0x12340: watch: s3 00200000
+BOTH returning 0x12340: watch: s4 fffffff0
+BOTH returning 0x12340: watch: s5 00000003
+BOTH returning 0x12340: watch: s6 00002c70
+BOTH returning 0x12340: watch: s7 001ffca8
+BOTH returning 0x12340: watch: t8 00101860
+BOTH returning 0x12340: watch: t9 00000009
+BOTH returning 0x12340: watch: k0 001013d8
+BOTH returning 0x12340: watch: k1 00030805
+BOTH returning 0x12340: watch: gp 00109880
+BOTH returning 0x12340: watch: sp 001ffc20
+BOTH returning 0x12340: watch: fp 001ffcf8
+BOTH returning 0x12340: watch: ra 00100b24
+BOTH returning 0x12340: watch: at-a0 words 00000002 00000003 00000000 00000830 00101d00 00002970 0000001d 00101920 00101d90 00103180 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0x12340: watch: a0 word-03 points
+BOTH returning 0x12340: watch: at-word-03 holds other things
+BOTH returning 0x12340: watch: a0 word-04 points
+BOTH returning 0x12340: watch: at-word-04 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340: watch: a0 word-05 points
+BOTH returning 0x12340: watch: at-word-05 holds other things
+BOTH returning 0x12340: watch: a0 word-07 points
+BOTH returning 0x12340: watch: at-word-07 words 00101d90 00103180 bfc22b40 bfc23720 bfc25130 bfc26f70 bfc28ef0 bfc276e0
+BOTH returning 0x12340: watch: a0 word-08 points
+BOTH returning 0x12340: watch: at-word-08 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0x12340: watch: a0 word-09 points
+BOTH returning 0x12340: watch: at-word-09 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+BOTH returning 0x12340: watch: a0 word-10 points
+BOTH returning 0x12340: watch: at-word-10 is the ROM's
+BOTH returning 0x12340: watch: a0 word-11 points
+BOTH returning 0x12340: watch: at-word-11 is the ROM's
+BOTH returning 0x12340: watch: a0 word-12 points
+BOTH returning 0x12340: watch: at-word-12 is the ROM's
+BOTH returning 0x12340: watch: a0 word-13 points
+BOTH returning 0x12340: watch: at-word-13 is the ROM's
+BOTH returning 0x12340: watch: a0 word-14 points
+BOTH returning 0x12340: watch: at-word-14 is the ROM's
+BOTH returning 0x12340: watch: a0 word-15 points
+BOTH returning 0x12340: watch: at-word-15 is the ROM's
+BOTH returning 0x12340: watch: at-a1 words 00000000 00012eac 00000101 - 00012370 0001aed0 00012370 00000840 00000330 00000090 - - - - - -
+BOTH returning 0x12340: watch: a1 word-05 points
+BOTH returning 0x12340: watch: at-word-05 holds other things
+BOTH returning 0x12340: watch: a1 word-07 points
+BOTH returning 0x12340: watch: at-word-07 holds other things
+BOTH returning 0x12340: watch: a1 word-08 points
+BOTH returning 0x12340: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340: watch: at-a2 words 00012eac 00000101 00000000 00000000 00012370 00012ed8 00101900 00012340 00012ed8 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 0x12340: watch: a2 word-06 points
+BOTH returning 0x12340: watch: at-word-06 holds other things
+BOTH returning 0x12340: watch: a2 word-11 points
+BOTH returning 0x12340: watch: at-word-11 holds other things
+BOTH returning 0x12340: watch: a2 word-12 points
+BOTH returning 0x12340: watch: at-word-12 holds other things
+BOTH returning 0x12340: watch: a2 word-13 points
+BOTH returning 0x12340: watch: at-word-13 holds other things
+BOTH returning 0x12340: watch: a2 word-14 points
+BOTH returning 0x12340: watch: at-word-14 holds other things
+BOTH returning 0x12340: watch: the-list memory-file memory-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file 00000000
+BOTH returning 0x12340: watch: at-sp words 001007c0 00000000 00000006 00018630 00000004 00000830 00009390 00000830 00000840 00000330 00000090 00000c00 00001398 00002850 00000004 00012370
+BOTH returning 0x12340: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 0x12340: watch: interrupt-mask 00030805
+BOTH returning 0x12340: watch: interrupt-control 00000000
+BOTH returning 0x12340: watch: dma-control 0777f777
+BOTH returning 0x12340: watch: dma-interrupts 00000000
+BOTH returning 0x12340: watch: dma-control-2 07bb7777
+BOTH returning 0x12340: watch: dma-interrupts-2 00000000
+BOTH returning 0x12340: watch: link-ee-flag 00010000
+BOTH returning 0x12340: watch: link-iop-flag 00000000
+BOTH returning 0x12340: watch: link-ee-word 00000000
+BOTH returning 0x12340: watch: link-iop-word 00019600
+BOTH returning 0x12340: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 0x12340: watch: first-page-in-use 1001110011111111
+BOTH returning 0x12340: watch: returns 00012340
+BOTH returning 0x12340: watch: the IOP isn't back
+BOTH returning 1: watch: asks for BOTH
+BOTH returning 1: watch: started at 00000830 status 00000401
+BOTH returning 1: watch: v0 00000830
+BOTH returning 1: watch: v1 00001388
+BOTH returning 1: watch: a0 00200000
+BOTH returning 1: watch: a1 00000800
+BOTH returning 1: watch: a2 00001388
+BOTH returning 1: watch: a3 00000001
+BOTH returning 1: watch: t0 00000401
+BOTH returning 1: watch: t1 00000c04
+BOTH returning 1: watch: t2 00001000
+BOTH returning 1: watch: t3 00000f80
+BOTH returning 1: watch: t4 00010000
+BOTH returning 1: watch: t5 00000000
+BOTH returning 1: watch: t6 00000000
+BOTH returning 1: watch: t7 00000001
+BOTH returning 1: watch: s0 00101920
+BOTH returning 1: watch: s1 00000800
+BOTH returning 1: watch: s2 00101900
+BOTH returning 1: watch: s3 00200000
+BOTH returning 1: watch: s4 fffffff0
+BOTH returning 1: watch: s5 00000003
+BOTH returning 1: watch: s6 00002c50
+BOTH returning 1: watch: s7 001ffca8
+BOTH returning 1: watch: t8 00101860
+BOTH returning 1: watch: t9 00000009
+BOTH returning 1: watch: k0 001013f0
+BOTH returning 1: watch: k1 00030805
+BOTH returning 1: watch: gp 00109880
+BOTH returning 1: watch: sp 001ffc20
+BOTH returning 1: watch: fp 001ffcf8
+BOTH returning 1: watch: ra 00100aa0
+BOTH returning 1: watch: at-a1 words 00000000 0000135c 00000101 00000000 00000830 00009380 00000830 00000830 00000330 00000090 00000000 00000000 - - - -
+BOTH returning 1: watch: a1 word-05 points
+BOTH returning 1: watch: at-word-05 holds other things
+BOTH returning 1: watch: a1 word-08 points
+BOTH returning 1: watch: at-word-08 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 1: watch: at-a2 words 0000135c 00000101 00000000 00000000 00000830 00001388 - 00000800 00001388 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+BOTH returning 1: watch: a2 word-14 points
+BOTH returning 1: watch: at-word-14 holds other things
+BOTH returning 1: watch: at-sp words 001007c0 00000000 00000006 00018630 00000004 00000830 00009380 00000830 00000830 00000330 00000090 00000bf0 00001388 00002830 00101900 00000002
+BOTH returning 1: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+BOTH returning 1: watch: interrupt-mask 00030805
+BOTH returning 1: watch: interrupt-control 00000000
+BOTH returning 1: watch: dma-control 0777f777
+BOTH returning 1: watch: dma-interrupts 00000000
+BOTH returning 1: watch: dma-control-2 07bb7777
+BOTH returning 1: watch: dma-interrupts-2 00000000
+BOTH returning 1: watch: link-ee-flag 00010000
+BOTH returning 1: watch: link-iop-flag 00000000
+BOTH returning 1: watch: link-ee-word 00000000
+BOTH returning 1: watch: link-iop-word 00019600
+BOTH returning 1: watch: memory-in-use 11111100000000001000000000001111
+BOTH returning 1: watch: first-page-in-use 1001110011111111
+BOTH returning 1: watch: returns 00000001
+BOTH returning 1: watch: the IOP isn't back

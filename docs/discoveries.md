@@ -393,3 +393,12 @@ addresses for modules; the system's flag; a line's number with bits added; and i
 kernel that an interrupt handler runs with the `$gp` it was added under
 ([ee-kernel/interrupts.md](ee-kernel/interrupts.md)), which a probe then showed in four
 answers. Each was watched under Sony's BIOS before it was written.
+
+## The IOP's start hands LOADCORE a list of files, and SYSMEM says where LOADCORE goes
+
+*Watched, 2026-12-13* ([iop/corestart.md](iop/corestart.md)): a module of ours in SYSMEM's
+place is started with the size of memory, and what it answers is the address the next
+module is loaded at. One in LOADCORE's place is handed a record with the address of 29
+addresses, each a module's file in the ROM or copied into memory from the image. So an
+image's LOADCORE loads the ROM's remaining modules itself, as files: with nine of the ten
+games, what Tabula keeps has to be module files, and most of its core isn't run at all.

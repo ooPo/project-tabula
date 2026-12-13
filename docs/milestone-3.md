@@ -154,7 +154,7 @@ thing, and none needs a console.
 
 After ttt, the next is a game with an image that replaces the core, and that's a second
 piece of watching: the start's handing-over to SYSMEM and LOADCORE. It's milestone 4's first
-question, not this one's.
+question, not this one's: [milestone-4.md](milestone-4.md).
 
 ## Decisions that were Naomi's
 

@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Watches what Sony's BIOS hands a module started in the place of SYSMEM or of LOADCORE,
+when a program restarts the IOP with an image that has one: tests/corestart, with a disc and
+images of nobody's made here (docs/iop/corestart.md).
+
+    scripts/core-watch --bios <image>            prints what's found
+    scripts/core-watch --bios <image> --record   adds it to tests/corestart/watched-<bios>.txt
+
+Nine of the census's ten games bring an image with both. The record is of Sony's BIOS run in
+Project Emotion's emulator: watched, not measured (docs/design.md). The module that's
+started takes the place of the IOP's first two pieces and does none of their work, so the
+IOP doesn't come back. Never run on a console.
+"""
+import argparse
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CASES = {"SYSMEM": ["SYSMEM"], "LOADCORE": ["LOADCORE"], "BOTH": ["SYSMEM", "LOADCORE"]}
+BUILD = r'''
+set -e
+out=build/corestart
+src=tests/corestart
+flags="-D_IOP -fno-builtin -G0 -Os -Wall -msoft-float -mno-explicit-relocs -I$PS2SDK/iop/include -I$PS2SDK/common/include -I$src"
+mipsel-none-elf-gcc $flags -DRETURNS=$returns -c $src/watch.c -o $out/watch.o
+mipsel-none-elf-gcc $flags -c $src/entry.S -o $out/entry.o
+mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/module.elf $out/entry.o $out/watch.o -nostdlib -dc -r
+mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/module.stripped.elf $out/module.elf
+iopfixup -o $out/module.irx $out/module.stripped.elf
+for image in SYSMEM LOADCORE BOTH; do
+mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -DIMAGE=\"$image\" -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 $src/loader.c -o $out/loader-$image.elf -lkernel
+done
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
+    parser.add_argument("--record", action="store_true")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--version", default="0x7fff", help="the version the image gives the module")
+    parser.add_argument("--returns", default="0", help="what the module answers its starter")
+    parser.add_argument("--case", action="append", choices=list(CASES))
+    options = parser.parse_args()
+
+    out, source = ROOT / "build/corestart", ROOT / "tests/corestart"
+    (out / "files").mkdir(parents=True, exist_ok=True)
+    subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", f"returns={options.returns}\n" + BUILD],
+                   cwd=ROOT, check=True)
+    for image, names in CASES.items():
+        subprocess.run([ROOT / "tools/mkrom", "--modules", "-o", out / "files" / f"{image}.IMG",
+                        *[f"{name}={out / 'module.irx'}@{options.version}" for name in names]],
+                       check=True, capture_output=True)
+    subprocess.run([ROOT / "tools/mkiso", out / "files", out / "disc.iso"], check=True)
+
+    lines = []
+    for image in options.case or CASES:
+        run = subprocess.run(
+            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+             "--software-gs", "--iop-console-port", "--disc", out / "disc.iso",
+             "--stop-on", "all finished", "--elf", out / f"loader-{image}.elf", "6000000000"],
+            capture_output=True, text=True, errors="replace", cwd=options.emotion)
+        log = (run.stdout + run.stderr).splitlines()
+        lines += [f"{image} returning {options.returns}: " + line.split("console: ", 1)[1] for line in log
+                  if "console: watch: " in line and "all finished" not in line]
+    print("\n".join(lines))
+    if options.record:
+        record = source / f"watched-{options.bios.stem.split('_')[0]}.txt"
+        with record.open("a") as kept:
+            kept.write("\n".join(lines) + "\n")
+        print(f"core-watch: {len(lines)} lines kept in {record.relative_to(ROOT)}")
+
+
+main()
