@@ -7,7 +7,7 @@ purpose ([design.md](design.md)).
 
 **Status, 2026-12-13:** the table below is written, the kernel sets it, and a program that
 leaves its marks everywhere leaves none for the next, in the emulator (`make startstate`)
-and on the SCPH-30001 (below). Still open: the GIF's tag registers, two registers of the
+and on the SCPH-30001 (below). Still open: the GIF's tag registers, three registers of the
 VIFs' that a reset doesn't reach, and the cost in time.
 
 ## What Sony's kernel leaves
@@ -101,6 +101,12 @@ whatever kernel is there, `leftover` last.
 
 `leftover` can be built with some of its marks and without its restart (`MARKS`,
 `NO_RESTART`), which is how both were found.
+
+- **A second run, with the table changed,** read it but for VIF1's ITOP, 16 where it had
+  read 0 the time before: the third of the registers a VIF only changes when a microprogram
+  starts, and which its reset leaves. It's out of the table with the other two. What they
+  hold comes from before Tabula's kernel was there, and a program that starts a
+  microprogram sets them itself.
 
 ## Open
 
