@@ -168,8 +168,10 @@ void starter(const u8* from, u32 size) {
         if (roms && (!file || version < roms_version)) { // The image's, at a version no lower
             file = roms;
         }
-        if (i < 2 && (!file || file == roms)) {
-            stop("the image hasn't both of the first two modules");
+        // LOADCORE is the image's own, or the core would have gone on itself. SYSMEM may be
+        // the ROM's file: two of the census's games bring a LOADCORE and no SYSMEM.
+        if (i < 2 && (!file || (i == 1 && file == roms))) {
+            stop("there's no SYSMEM, or the image has no LOADCORE");
         }
         if (file) {
             list[count++] = (u32)file;

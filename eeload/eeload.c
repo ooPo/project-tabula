@@ -72,6 +72,13 @@ static u32 load(const char* name, u32* gp) {
 void loader_main(struct Arguments* given) {
     restart_iop();
     start_link();
+    // The words a program's library keeps in the kernel outlast a program, and the next one's
+    // library trusts them: where the IOP takes packets, where the EE does, and that commands
+    // were started. The IOP is a new one, so they're written for it, as Sony's loader was
+    // watched to leave them (docs/ee-kernel/loadexec.md).
+    sys(K_SifSetReg, 0x80000000, (u32)sys(K_SifGetReg, IOP_BUFFER, 0, 0, 0), 0, 0);
+    sys(K_SifSetReg, 0x80000001, (u32)in, 0, 0);
+    sys(K_SifSetReg, 0x80000002, 1, 0, 0);
     u32 gp = 0;
     const u32 entry = given->count > 0 ? load(given->text[0], &gp) : 0;
     if (entry) {

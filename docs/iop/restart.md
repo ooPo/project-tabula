@@ -130,10 +130,22 @@ answers those two as Sony's did: the start, and the drive's S command 0x22, for 
 nothing is sent to the drive. It also asks eighteen times for a server Sony's hasn't got,
 0x80000596, and goes on.
 
+**A restart asked while a game's own core runs** isn't the core's to answer: nothing of
+Tabula's is running but its module files. REBOOT's file (`iop/modules/reboot`) registers
+for the request's command with whichever SIFCMD is there, and when it comes leaves the
+request's text as a note in the last bytes under 0x20000 (`iop/again.h`) and jumps to the
+ROM's reset. Tabula's core starts as from a reset, and at the end of its list, before it
+tells the EE it's up, finds the note: if the text names an image, it restarts with it as
+it would have had the request come to itself. So such a restart goes through the reset
+twice, and the EE hears of the IOP once. A game that starts another program of its disc
+from under its own core does this: the loader's restart names the ROM's list, and the new
+program's own names its image.
+
 ## Not known
 
-- What an image's own SYSMEM and LOADCORE are handed is in [corestart.md](corestart.md);
-  what to build for it isn't decided.
+- What an image's own SYSMEM and LOADCORE are handed is in [corestart.md](corestart.md).
+- What Sony's REBOOT does under a game's own core, and so whether the file here could be
+  checked inside Sony's BIOS: it leaves a note only Tabula's core reads.
 - What an image's own boot list does. None of the ten games' has one.
 - What Sony's does with an image whose module can't be loaded or linked.
 - Whether a date decides between two files of the same version.

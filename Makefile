@@ -46,6 +46,8 @@ build/starter.bin: iop/starter/start.S iop/starter/starter.c iop/starter/starter
 
 # The pieces of the core that are modules of their own, for a game's LOADCORE to load
 # (docs/milestone-4.md). The toolchain's link file and iopfixup make the module's file.
+# SYSMEM's table is the first thing in its code, where LOADCORE's place is told to find it
+FIXUP_sysmem := --allow-zero-text
 PIECE_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -mno-explicit-relocs -fno-toplevel-reorder -DTABULA_PIECE -Iiop
 build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/modules/piece.inc \
@@ -57,9 +59,9 @@ build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/mod
 	    build/modules/$*-c.o -nostdlib -dc -r && \
 	    mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment \
 	    -o build/modules/$*.stripped.elf build/modules/$*.elf && \
-	    iopfixup -o $@ build/modules/$*.stripped.elf"
+	    iopfixup $(FIXUP_$*) -o $@ build/modules/$*.stripped.elf"
 
-build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/core.ld build/starter.bin
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/core.ld build/starter.bin
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
@@ -88,8 +90,8 @@ build/romver: Makefile $(wildcard .git/HEAD .git/refs/heads/*)
 # The pieces' files, each under the name the boot list has for it (docs/iop/pieces.md): what
 # a game's own LOADCORE loads for the names its image leaves out. SECRMAN's is for the
 # emulator only: an image for a console is made with NO_SECRMAN=1, and has no such file.
-ROM_PIECES := EXCEPMAN=excepman INTRMANP=intrman INTRMANI=intrman SSBUSC=ssbusc DMACMAN=dmacman \
-    TIMEMANP=leaves HEAPLIB=heaplib EECONF=leaves VBLANK=vblank IGREETING=leaves
+ROM_PIECES := SYSMEM=sysmem EXCEPMAN=excepman INTRMANP=intrman INTRMANI=intrman SSBUSC=ssbusc DMACMAN=dmacman \
+    TIMEMANP=leaves HEAPLIB=heaplib EECONF=leaves VBLANK=vblank IGREETING=leaves REBOOT=reboot
 ifndef NO_SECRMAN
 ROM_PIECES += SECRMAN=secrman
 endif
@@ -110,7 +112,7 @@ check: build/tabula.bin
 	    || { echo "check: a processor's line didn't come"; exit 1; }
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
-TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp
+TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
 

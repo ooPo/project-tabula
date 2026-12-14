@@ -1,13 +1,14 @@
 # The pieces as module files
 
-**State, 2026-12-13: eleven of the thirteen names, and the census's second game runs on
-them.** A game whose image brings its own SYSMEM and LOADCORE has its own LOADCORE load
+**State, 2026-12-13: thirteen names, and the nine census games that bring their own
+LOADCORE run on them.** A game whose image brings its own LOADCORE has it load
 everything, and for the names its image leaves out it takes the ROM's module files
-([corestart.md](corestart.md)). So those thirteen have to be module files in Tabula's ROM
+([corestart.md](corestart.md)). So those have to be module files in Tabula's ROM
 too ([../milestone-4.md](../milestone-4.md)). The rest of the core stays one piece.
 
 | Name in the boot list | Module file (`iop/modules/`) | What it is |
 |---|---|---|
+| SYSMEM | `sysmem` | the core's `iop/heap.c` with all of memory to lend ([memory.md](memory.md)), for an image with LOADCORE and no SYSMEM. Its library's table is the first thing in its code, where LOADCORE is told to find it |
 | INTRMANP, INTRMANI | `intrman` | the interrupt manager: the core's `iop/intr.c`, the exception's way in, and a thread manager's calls |
 | DMACMAN | `dmacman` | the core's `iop/dmac.c` ([dmacman.md](dmacman.md)) |
 | HEAPLIB | `heaplib` | the core's `iop/heaplib.c`, on SYSMEM's memory by import ([heap.md](heap.md)) |
@@ -15,7 +16,8 @@ too ([../milestone-4.md](../milestone-4.md)). The rest of the core stays one pie
 | SECRMAN | `secrman` | the core's `iop/secrman.c`: **the emulator only** ([secrman.md](secrman.md)). An image made with `NO_SECRMAN=1` has no such file |
 | EXCEPMAN, SSBUSC | `excepman`, `ssbusc` | there by name; a call stops the IOP with a line. No call came in any run |
 | TIMEMANP, EECONF, IGREETING | `leaves` | starts and leaves, with nothing kept |
-| REBOOT, SIFINIT | | **no file.** The game ran without them; what a game that asks for them needs isn't looked at |
+| REBOOT | `reboot` | answers a restart asked under a game's own core: leaves the request as a note for Tabula's core and goes to the reset ([restart.md](restart.md)). Not one of the pieces' check: only Tabula's core reads the note |
+| SIFINIT | | **no file.** All nine games ran without one |
 
 `make` builds them and puts them in the image under those names.
 
@@ -78,9 +80,9 @@ A test with a disc of its own (cdvd) can't run this way: the image is on the dis
 
 ## What was found
 
-**Inside Sony's BIOS, 1.10 and 1.60, with all eleven names stood in for at once,** all
-fifteen tests print what they print over Sony's own: calls 66 lines, device 42, dmac 47,
-events 35, heap 82, intr 59, memory 16, sema 26, sifcmd 51, sifman 18, sio2 35, state 14,
+**Inside Sony's BIOS, 1.10 and 1.60, with twelve names stood in for at once,** all but
+REBOOT, all fifteen tests print what they print over Sony's own: calls 66 lines, device 42,
+dmac 47, events 35, heap 82, intr 59, memory 19, sema 26, sifcmd 51, sifman 18, sio2 35, state 14,
 threads 36, timers 30, vblank 22. The watching module's lines over the interrupt manager
 are Sony's too, but for addresses.
 
@@ -107,11 +109,48 @@ the last, reasoned from what was
   module's first call never came back until it was. This one was the core's own fault
   too, in the source the two share.
 
+**The other eight census games that bring a LOADCORE run on them too.** Each was run
+on Tabula's image and under BIOS 1.60 by `scripts/game-test`:
+
+| Game | Its image has | On Tabula and under Sony's |
+|---|---|---|
+| disgaea | LOADCORE | no steps; 20 s after its image is read, a 640x224 picture with no pixel different |
+| ffx | LOADCORE | all 105 steps both ways, 458 s of them, the times between within 0.07 s in all; the run ends at the last step, so no picture |
+| gt4 | both | the same 20 of 32 steps both ways, and the 21st under neither in 290 s |
+| jak | both | no steps; a 512x448 picture, 86,362 of 229,376 pixels different |
+| katamari | both | all 212 steps both ways; 10 s after the last, 6,825 of 229,888 pixels different |
+| sonic | both | all 12 steps both ways, through its second program; 10 s after the last, a 704x447 picture with no pixel different |
+| sotc | both | no steps; a 512x449 picture, 157,427 of 229,888 pixels different |
+| tekken5 | not listed: its disc is a `.cue` | no steps; a 640x448 picture, 238,926 of 286,720 pixels different |
+
+No run stopped. Okami again on this image: the same scene, its brush a frame apart
+(48,978 pixels in the run looked at), and the first game, which brings no core, is the
+same by its steps and its modules' lines as before.
+
+Four things stood in the way, none of them a piece's own code but the first:
+
+- **Two images have LOADCORE and no SYSMEM** (disgaea's and ffx's), so SYSMEM became a
+  file, and the starter takes the ROM's when the image has none.
+- **Two system calls of the EE's kernel no test had asked for,** 10 and 11, which gt4
+  makes ([../ee-kernel/interrupts.md](../ee-kernel/interrupts.md)).
+- **A program file with a part of no size at address 0** (ffx's), which the core's loader
+  refused, so the console went round from OSDSYS to the game and back.
+- **A second program started from under the game's own core** (sonic's). The restart the
+  loader asks for comes to the game's modules, not Tabula's core, which is what REBOOT's
+  file is for. And the new program's library trusts three words the kernel keeps, which
+  Sony's loader rewrites for the new IOP and Tabula's didn't
+  ([../ee-kernel/loadexec.md](../ee-kernel/loadexec.md)).
+
+Two lines Tabula's own servers print in these runs, with the games going on: the file
+service is asked for a call 0xFF (gt4, sonic), and the drive's S server for a call 3
+(tekken5). What Sony's answers to either wasn't watched.
+
 ## Not known
 
 - Whether a console's LOADCORE, or a game's on a console, takes these files: nothing here
   has run on a console.
-- What REBOOT and SIFINIT are for a game that brings its own SIFCMD and SIFMAN: the one
-  game tried came up without either. The other eight census games aren't tried.
-- A second restart from inside a game that has its own core.
+- What SIFINIT is for: no game missed it.
+- What Sony's REBOOT does under a game's own core.
+- The pictures of jak, sotc and tekken5 were compared by count only, at a moment when each
+  is moving: nobody looked at them.
 - The test with a disc of its own under the pieces' check.

@@ -9,6 +9,9 @@ watch: of-no-size 0
 watch: of-more-than-there-is 0
 watch: in-a-way-not-known 0
 watch: free 0 again -1 inside-a-block -1 nothing -1
+watch: block-of-a-lent-address starts-at-it 1 size 300; of-its-middle starts-at-it 1 size 300; of-its-last-byte starts-at-it 1
+watch: block-of-the-free-address-after starts-at-it-but-for-the-top-bit 1 top-bit 1 size's-top-bit 1 size-is-whole-256s 1
+watch: block-of-an-address-past-memory ffffffff size ffffffff; of-the-kernel's-form-of-a-lent-address starts-at-it 0
 watch: the-freed-block-is-given-again 1
 watch: all-given-back, free-memory-as-before 1
 watch: the-largest-free-is-under-the-total 1

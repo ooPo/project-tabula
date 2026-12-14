@@ -1,0 +1,12 @@
+# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+sbus: remove-cause-0-with-none-added 0
+sbus: remove-cause-0-again 0
+sbus: remove-cause-1-with-none-added 1
+sbus: remove-cause-2-with-none-added 2
+sbus: add-cause-2 2
+sbus: add-cause-2-again -1
+sbus: remove-cause-2 2
+sbus: remove-cause-2-again 2
+sbus: add-cause-2-after-removing 2
+sbus: remove-cause-2-at-the-end 2
+sbus: finished, 10 answers

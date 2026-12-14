@@ -1243,3 +1243,114 @@ LATE returning 1: watch: memory-in-use 11111100000000001000000000001111
 LATE returning 1: watch: first-page-in-use 1001110011111111
 LATE returning 1: watch: returns 00000001
 LATE returning 1: watch: the IOP is back
+LOADCORE returning 0: watch: asks for LOADCORE
+LOADCORE returning 0: watch: started at 00001630 status 00000401
+LOADCORE returning 0: watch: v0 00001630
+LOADCORE returning 0: watch: v1 000024d8
+LOADCORE returning 0: watch: a0 00101900
+LOADCORE returning 0: watch: a1 00001600
+LOADCORE returning 0: watch: a2 000024d8
+LOADCORE returning 0: watch: a3 00000001
+LOADCORE returning 0: watch: t0 00000401
+LOADCORE returning 0: watch: t1 00000c04
+LOADCORE returning 0: watch: t2 00001000
+LOADCORE returning 0: watch: t3 00000f80
+LOADCORE returning 0: watch: t4 00010000
+LOADCORE returning 0: watch: t5 00000000
+LOADCORE returning 0: watch: t6 00000000
+LOADCORE returning 0: watch: t7 00000001
+LOADCORE returning 0: watch: s0 00101920
+LOADCORE returning 0: watch: s1 00001600
+LOADCORE returning 0: watch: s2 00101900
+LOADCORE returning 0: watch: s3 00200000
+LOADCORE returning 0: watch: s4 fffffff0
+LOADCORE returning 0: watch: s5 00000003
+LOADCORE returning 0: watch: s6 00001ce0
+LOADCORE returning 0: watch: s7 001ffca0
+LOADCORE returning 0: watch: t8 00101860
+LOADCORE returning 0: watch: t9 00000009
+LOADCORE returning 0: watch: k0 001013f4
+LOADCORE returning 0: watch: k1 00030805
+LOADCORE returning 0: watch: gp 00109880
+LOADCORE returning 0: watch: sp 001ffc18
+LOADCORE returning 0: watch: fp 001ffcf0
+LOADCORE returning 0: watch: ra 00100b24
+LOADCORE returning 0: watch: at-a0 words 00000002 00000003 00000000 00000830 00101d00 000019e0 0000001d 00101920 bfc1eca0 00101d80 bfc22440 bfc23020 bfc24a30 bfc26870 bfc287f0 bfc26fe0
+LOADCORE returning 0: watch: a0 word-03 points
+LOADCORE returning 0: watch: at-word-03 words 41c00000 00000000 00000101 6d737973 00006d65 00000890 00000908 00000888
+LOADCORE returning 0: watch: a0 word-04 points
+LOADCORE returning 0: watch: at-word-04 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LOADCORE returning 0: watch: a0 word-07 points
+LOADCORE returning 0: watch: at-word-07 words bfc1eca0 00101d80 bfc22440 bfc23020 bfc24a30 bfc26870 bfc287f0 bfc26fe0
+LOADCORE returning 0: watch: a0 word-08 points
+LOADCORE returning 0: watch: at-word-08 is the ROM's
+LOADCORE returning 0: watch: a0 word-09 points
+LOADCORE returning 0: watch: at-word-09 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+LOADCORE returning 0: watch: a0 word-10 points
+LOADCORE returning 0: watch: at-word-10 is the ROM's
+LOADCORE returning 0: watch: a0 word-11 points
+LOADCORE returning 0: watch: at-word-11 is the ROM's
+LOADCORE returning 0: watch: a0 word-12 points
+LOADCORE returning 0: watch: at-word-12 is the ROM's
+LOADCORE returning 0: watch: a0 word-13 points
+LOADCORE returning 0: watch: at-word-13 is the ROM's
+LOADCORE returning 0: watch: a0 word-14 points
+LOADCORE returning 0: watch: at-word-14 is the ROM's
+LOADCORE returning 0: watch: a0 word-15 points
+LOADCORE returning 0: watch: at-word-15 is the ROM's
+LOADCORE returning 0: watch: at-a1 words 00000000 000024b8 00000101 00000000 00001630 0000a4d0 00001630 00000aa0 00000410 00000090 00000000 00000000 - - - -
+LOADCORE returning 0: watch: a1 word-05 points
+LOADCORE returning 0: watch: at-word-05 words 00000000 - - - - 00000000 - -
+LOADCORE returning 0: watch: a1 word-07 points
+LOADCORE returning 0: watch: at-word-07 holds other things
+LOADCORE returning 0: watch: a1 word-08 points
+LOADCORE returning 0: watch: at-word-08 words 001008e8 00000000 00000000 - 00000000 00000000 00000000 00000000
+LOADCORE returning 0: watch: at-a2 words 000024b8 00000101 00000000 00000000 00001630 000024d8 00101900 00001600 000024d8 00000001 00000401 00000c04 00001000 00000f80 00010000 00000000
+LOADCORE returning 0: watch: a2 word-06 points
+LOADCORE returning 0: watch: at-word-06 holds other things
+LOADCORE returning 0: watch: a2 word-11 points
+LOADCORE returning 0: watch: at-word-11 holds other things
+LOADCORE returning 0: watch: a2 word-12 points
+LOADCORE returning 0: watch: at-word-12 holds other things
+LOADCORE returning 0: watch: a2 word-13 points
+LOADCORE returning 0: watch: at-word-13 words 00000000 - - 00000000 - - - -
+LOADCORE returning 0: watch: a2 word-14 points
+LOADCORE returning 0: watch: at-word-14 holds other things
+LOADCORE returning 0: watch: the-list rom-file memory-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file rom-file 00000000
+LOADCORE returning 0: watch: sysmem's-table has-calls 00000010 version 00000101
+LOADCORE returning 0: watch: sysmem size 00200000 largest-free 001fea00 free 001fea00
+LOADCORE returning 0: watch: sysmem block-of 00000000 starts 00000000 size 00001500
+LOADCORE returning 0: watch: sysmem block-of 00000400 starts 00000000 size 00001500
+LOADCORE returning 0: watch: sysmem block-of 00000800 starts 00000000 size 00001500
+LOADCORE returning 0: watch: sysmem block-of 00001000 starts 00000000 size 00001500
+LOADCORE returning 0: watch: sysmem block-of 00001630 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 00011630 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 00080000 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 000fff00 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 00100000 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 00101920 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 00101d00 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 001036dc starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 001046e0 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 001f0000 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: sysmem block-of 001fff00 starts 80001600 size 801fea00
+LOADCORE returning 0: watch: at-sp words 001007c0 00000000 00000004 00018630 00000004 00000890 000094a0 00000830 00000c40 00000040 00000010 00000c90 00001490 000018c0 00000004 00001630
+LOADCORE returning 0: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LOADCORE returning 0: watch: interrupt-mask 00030805
+LOADCORE returning 0: watch: interrupt-control 00000000
+LOADCORE returning 0: watch: dma-control 0777f777
+LOADCORE returning 0: watch: dma-interrupts 00000000
+LOADCORE returning 0: watch: dma-control-2 07bb7777
+LOADCORE returning 0: watch: dma-interrupts-2 00000000
+LOADCORE returning 0: watch: link-ee-flag 00010000
+LOADCORE returning 0: watch: link-iop-flag 00000000
+LOADCORE returning 0: watch: link-ee-word 00000000
+LOADCORE returning 0: watch: link-iop-word 00019600
+LOADCORE returning 0: watch: link-out-control 00000000
+LOADCORE returning 0: watch: link-in-control 00000000
+LOADCORE returning 0: watch: link-in-address 00000000
+LOADCORE returning 0: watch: link-in-count 00000000
+LOADCORE returning 0: watch: memory-in-use 11111100000000001000000000001111
+LOADCORE returning 0: watch: first-page-in-use 1001110011111111
+LOADCORE returning 0: watch: returns 00000000
+LOADCORE returning 0: watch: the IOP isn't back

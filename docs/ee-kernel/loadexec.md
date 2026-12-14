@@ -44,6 +44,21 @@ its console, and the kernel then starts it as ExecPS2 does.
 **A file that isn't there gives way to `rom0:OSDSYS`.** The IOP says it can't open the file,
 is restarted a second time, and loads `rom0:OSDSYS`.
 
+**A function given with SetSyscall is still the call's.** The first program gave call 0x70
+a function at an address where the second program has a function of its own, and the
+second's call 0x70 reached it: the kernel keeps the address through the change of
+programs, and the memory it points into is the new program's.
+
+**The link's numbered words outlast the program, and the loader writes three of them.**
+The kernel keeps words a program's library reads and writes by SifGetReg and SifSetReg with
+0x80000000 added to a number. A word no library uses, given a mark by the first program,
+still has it in the second. As the second starts, word 0 is the address the IOP takes
+packets at now, word 1 is an address under the programs' memory, the loader's own, and
+word 2, which a library sets when it has started commands, is 1. A program's library
+trusts them: if word 0 isn't 0 it's where packets are sent. And so does Sony's loader:
+with the three given marks just before LoadExecPS2, neither the second program nor
+`rom0:OSDSYS` ever started.
+
 **The first program of all is given its name too:** a program started in OSDSYS's place
 finds one argument, `rom0:OSDSYS`.
 
@@ -60,7 +75,10 @@ EELOAD is a program of Tabula's own in user mode, `eeload/`, 2 KB:
 1. It puts the IOP's flags down and sends the restart's command, with the text Sony's was
    watched to send, and waits for the IOP to say it has started.
 2. It starts the link as a program's library does: where it takes commands, and then
-   remote calls.
+   remote calls. And it writes the link's three words for the IOP that's just started:
+   the IOP's address, its own, and 1. Before it did, a game that started a second program
+   from under its own IOP modules sent the new program's packets to where the old IOP had
+   taken them.
 3. It binds the IOP's loading service, 0x80000006, and makes its call 1 with the file's
    name, which answers where the program starts and its `gp`.
 4. It flushes the caches and calls ExecPS2 with what the kernel gave it.
@@ -80,19 +98,18 @@ at a time, and what a part wants cleared as nothing.
 
 The kernel also gives the first program its name, `rom0:OSDSYS`.
 
-`scripts/loadexec-test` gets Sony's 37 lines from Tabula's image, and is one of
+`scripts/loadexec-test` gets Sony's 47 lines from Tabula's image, and is one of
 `make whole`'s.
 
 ## Where Tabula's differs
 
-- **The restart's text isn't read.** It names the ROM's files Sony's IOP starts again with,
-  and a game's own can name an image of newer modules on its disc. Tabula's core starts
-  again as itself whatever it says. Reading it is milestone 3's, with the disc's files.
 - **The restart goes through the reset's address,** where Sony's goes to its `IOPBOOT`
   ([discoveries.md](../discoveries.md)). In Tabula's image the reset's is the only way in
   there is.
 - **A part of a program has to start on a sixteenth byte,** or the loading call answers
-  that it couldn't. Every program built for the console that's been met does.
+  that it couldn't. Every program built for the console that's been met does. A part
+  with no size in memory is passed over: one game's program has a second part like that,
+  at address 0, and Sony's loads the program.
 - **Sony's kernel initializes the hardware on the way,** which its lines name: Tabula's puts
   back the interrupt and DMA controllers' masks, as for ExecPS2.
 
@@ -101,6 +118,6 @@ The kernel also gives the first program its name, `rom0:OSDSYS`.
 - A console's own answer. A program on the card can't be started this way on BIOS 1.10, and
   one in the ROM is the browser. What's left to ask is narrow and costs the console's
   button each time, so it waits for a reason.
-- The restart's text, and an image of modules it names.
+- Whether the kernel's other numbered words, 3 to 31, are all kept: one was tried.
 - What a second LoadExecPS2 finds of the first's files left open on the IOP.
 - More arguments or longer ones than the kernel keeps: sixteen, in 256 bytes.

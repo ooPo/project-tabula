@@ -164,6 +164,47 @@ int watch(unsigned* saved) {
             put('\n');
         }
     }
+    // In LOADCORE's place: what's in SYSMEM's place has its library's table where the fourth
+    // word points, and its calls say what memory it holds as taken at this moment. The
+    // calls' numbers are PS2SDK's public ones (sysmem.h): 6 the size, 7 the largest free
+    // stretch, 8 all that's free, 9 the start of the block an address is in, 10 its size.
+    if (kind(saved[4]) == 1 && kind(((const unsigned*)saved[4])[3]) == 1 &&
+        *(const unsigned*)((const unsigned*)saved[4])[3] == 0x41C00000) {
+        const unsigned* handed = (const unsigned*)saved[4];
+        const unsigned* table = (const unsigned*)handed[3];
+        unsigned count = 0;
+        while (table[5 + count]) {
+            ++count;
+        }
+        say("watch: sysmem's-table has-calls ");
+        hex(count);
+        say(" version ");
+        hex(table[2]);
+        put('\n');
+        if (count >= 9) {
+            say("watch: sysmem size ");
+            hex(((unsigned (*)(void))table[5 + 6])());
+            say(" largest-free ");
+            hex(((unsigned (*)(void))table[5 + 7])());
+            say(" free ");
+            hex(((unsigned (*)(void))table[5 + 8])());
+            put('\n');
+        }
+        if (count >= 11) {
+            const unsigned places[] = {0, 0x400, 0x800, 0x1000, (unsigned)_start & 0x1FFFFFFF, ((unsigned)_start & 0x1FFFFFFF) + 0x10000,
+                                       0x80000, 0xFFF00, 0x100000, handed[7], handed[4], handed[4] + handed[5] - 4,
+                                       handed[4] + handed[5] + 0x1000, 0x1F0000, 0x1FFF00};
+            for (unsigned i = 0; i < sizeof places / sizeof places[0]; ++i) {
+                say("watch: sysmem block-of ");
+                hex(places[i]);
+                say(" starts ");
+                hex(((unsigned (*)(unsigned))table[5 + 9])(places[i]));
+                say(" size ");
+                hex(((unsigned (*)(unsigned))table[5 + 10])(places[i]));
+                put('\n');
+            }
+        }
+    }
     look("sp", saved[29], 16, 0);
     look("gp", saved[28], 8, 0);
 

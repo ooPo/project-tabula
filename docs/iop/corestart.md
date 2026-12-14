@@ -133,22 +133,26 @@ ROM's own modules' business.
 
 ## What Tabula does
 
-When a restart's image has both SYSMEM and LOADCORE, at versions no lower than the core's
-own pieces, the core copies **the starter** to 0x00100000 and jumps to it, and nothing of
+When a restart's image has LOADCORE, at a version no lower than the core's own piece, the
+core copies **the starter** to 0x00100000 and jumps to it, and nothing of
 the core runs after: the first module is loaded where the core lay. The starter copies the
 image to 0x00101D20, makes the list at 0x00101920 and the record at 0x00101900, loads
-SYSMEM's file with its record at 0x800 and starts it with the size of memory, loads
+SYSMEM's file, the image's or else the ROM's own ([pieces.md](pieces.md)), with its record
+at 0x800 and starts it with the size of memory, loads
 LOADCORE's where that answers, and starts it with the record's address. Both are started
 with the status at 0x401 and the interrupt controller's switch off, as watched.
 
 `scripts/core-watch --case BOTH` on Tabula's image gives what Sony's gave, but for:
 
 - **The list has only what there's a file for:** the image's modules, and Tabula's ROM's
-  for any of the boot list's names it has a module file under. It has eleven
-  ([pieces.md](pieces.md)), and none for REBOOT and SIFINIT, so a list here is two
-  shorter than Sony's.
+  for any of the boot list's names it has a module file under. It has thirteen
+  ([pieces.md](pieces.md)), and none for SIFINIT, so a list here is one shorter than
+  Sony's.
 - The registers the starter's caller left: the interrupt mask, and the second DMA
   controller's word.
-- An image with only one of the two is still refused by the core, with a line.
+- **An image with LOADCORE and no SYSMEM** is started over the ROM's SYSMEM file: two of
+  the census's games bring such an image. Under Sony's that's what the boot list does by
+  itself, a name at a time. An image with SYSMEM and no LOADCORE is still refused by the
+  core, with a line; no game's is like that.
 
 The census's second game's own SYSMEM and LOADCORE start this way, and its LOADCORE runs.

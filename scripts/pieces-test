@@ -12,7 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # The boot list's names, and the piece that stands in for each
-PIECES = {"EXCEPMAN": "excepman", "INTRMANP": "intrman", "INTRMANI": "intrman", "SSBUSC": "ssbusc",
+PIECES = {"SYSMEM": "sysmem", "EXCEPMAN": "excepman", "INTRMANP": "intrman", "INTRMANI": "intrman", "SSBUSC": "ssbusc",
           "DMACMAN": "dmacman", "TIMEMANP": "leaves", "HEAPLIB": "heaplib", "EECONF": "leaves",
           "VBLANK": "vblank", "IGREETING": "leaves", "SECRMAN": "secrman"}
 

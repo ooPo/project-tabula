@@ -31,6 +31,31 @@ int _start(int argc, char* argv[]) {
     printf(" again %d", FreeSysMemory(next));
     printf(" inside-a-block %d", FreeSysMemory(low + 16));
     printf(" nothing %d\n", FreeSysMemory(0));
+    // The two calls that say what block an address is in: for one that's lent, by its start,
+    // its middle and its last byte; for the byte after it, which is free; and for an address
+    // past memory's end. A free block's answers were seen to have the top bit set.
+    {
+        char* block = AllocSysMemory(0, 0x300, 0);
+        const unsigned start = (unsigned)QueryBlockTopAddress(block);
+        printf("watch: block-of-a-lent-address starts-at-it %d size %x; of-its-middle starts-at-it %d size %x; "
+               "of-its-last-byte starts-at-it %d\n",
+               start == (unsigned)block, (unsigned)QueryBlockSize(block),
+               (unsigned)QueryBlockTopAddress(block + 0x180) == (unsigned)block,
+               (unsigned)QueryBlockSize(block + 0x180),
+               (unsigned)QueryBlockTopAddress(block + 0x2FF) == (unsigned)block);
+        const unsigned after = (unsigned)QueryBlockTopAddress(block + 0x300);
+        const unsigned after_size = (unsigned)QueryBlockSize(block + 0x300);
+        printf("watch: block-of-the-free-address-after starts-at-it-but-for-the-top-bit %d top-bit %d "
+               "size's-top-bit %d size-is-whole-256s %d\n",
+               (after & 0x7FFFFFFF) == (unsigned)block + 0x300, after >> 31, after_size >> 31,
+               (after_size & 0xFF) == 0);
+        printf("watch: block-of-an-address-past-memory %x size %x; of-the-kernel's-form-of-a-lent-address "
+               "starts-at-it %d\n",
+               (unsigned)QueryBlockTopAddress((void*)0x00400000), (unsigned)QueryBlockSize((void*)0x00400000),
+               ((unsigned)QueryBlockTopAddress((void*)((unsigned)block | 0x80000000)) & 0x7FFFFFFF) ==
+                   (unsigned)block);
+        FreeSysMemory(block);
+    }
     char* reused = AllocSysMemory(0, 0x300, 0);
     printf("watch: the-freed-block-is-given-again %d\n", reused == next);
     FreeSysMemory(reused);

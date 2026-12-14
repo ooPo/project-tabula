@@ -65,5 +65,6 @@ in the emulator, so that's what Tabula's returns.
 ## Open
 
 - What each of the hardware's initializings leaves, register by register.
-- What becomes of functions given with SetSyscall.
+- What becomes of functions given with SetSyscall at ExecPS2. LoadExecPS2 keeps them
+  ([loadexec.md](loadexec.md)).
 - More arguments or longer ones than the kernel keeps, and how many that is.

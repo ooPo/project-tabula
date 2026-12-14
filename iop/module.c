@@ -243,7 +243,9 @@ static u32 load_program(const char* name) {
                 entry = 0;
                 break;
             }
-            if (word_in(part) != 1) { // Only the parts that are loaded
+            // Only the parts that are loaded, and that have anything: one game's program has
+            // a second part of no size at address 0, and Sony's loads the program
+            if (word_in(part) != 1 || !word_in(part + 20)) {
                 continue;
             }
             const u32 offset = word_in(part + 4), address = word_in(part + 8);

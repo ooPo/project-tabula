@@ -188,6 +188,7 @@ sysmem_exports:
     .word   lib_memory_size                         # 6
     .word   lib_memory_largest                      # 7
     .word   lib_memory_free                         # 8
+    .word   lib_block_start, lib_block_size         # 9, 10
     .word   0
 
     .globl heaplib_exports

@@ -25,10 +25,34 @@ static int found(void) {
     return 0;
 }
 
+
+// Call 0x70 made by its number: it reads the picture's interrupt mask, and nothing of
+// PS2SDK's own makes it.
+static u32 call_0x70(void) {
+    register u32 number asm("v1") = 0x70;
+    register u32 answer asm("v0");
+    __asm__ volatile("syscall" : "=r"(answer) : "r"(number) : "memory");
+    return answer;
+}
+
+// The same function at the same address as first.c's, which gave it for call 0x70: never
+// called by name here.
+__attribute__((section(".marked"), noinline, used)) u32 marked(void) {
+    return 0x4D41524B;
+}
+
 int main(int argc, char* argv[]) {
     register u32 sp asm("sp");
     const u32 stack = sp;
     printf("watch: the second program starts with %d arguments\n", argc);
+    // The three words a program's library keeps in the kernel, as the loader left them
+    const u32 address = (u32)SifGetReg(0x80000000), ours = (u32)SifGetReg(0x80000001);
+    printf("watch: of the link's words as the second starts, the IOP's address is the IOP's "
+           "own now %d, the EE's address is under the programs' memory %d, commands are marked "
+           "started %d, and the first's marked word has its mark %d\n",
+           address != 0 && address == (u32)SifGetReg(2), ours != 0 && ours < 0x100000,
+           (int)SifGetReg(0x80000002), SifGetReg(0x80000010) == 0x1A7AB004);
+    printf("watch: call 0x70 still answers the first program's mark %d\n", call_0x70() == 0x4D41524B);
     for (int i = 0; i < argc && i < 3; ++i) {
         printf("watch: argument %d is \"%s\"\n", i, argv[i]);
     }

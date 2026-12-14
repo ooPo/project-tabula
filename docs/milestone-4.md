@@ -1,6 +1,10 @@
 # Milestone 4: a game that brings its own core
 
-**State, 2026-12-13: done, but for two names with no file.** Okami runs on Tabula to its
+**State, 2026-12-13: done, and the other eight census games that bring a LOADCORE run
+too ([iop/pieces.md](iop/pieces.md)), on thirteen names' files; SIFINIT has none and no
+game missed it. What follows is as it stood when Okami first ran, with eleven.**
+
+Okami runs on Tabula to its
 opening, on its own sixteen modules and eleven module files of Tabula's
 ([iop/pieces.md](iop/pieces.md)). REBOOT and SIFINIT have no file: this game came up
 without them. Naomi took the recommendations

@@ -92,3 +92,19 @@ without a console's answer.
 - Whether an interrupt that comes while it's disabled is kept as a DMA channel's end is.
 - What's between a handler's return and the woken thread: whether a thread of higher
   priority made ready this way runs before the interrupted one goes on.
+
+## Handlers for the link's own causes: calls 10 and 11
+
+**Watched, not measured:** `probes/sbus.c` in Project Emotion's emulator under the
+console's own BIOS 1.10; `tests/results/sbus.txt` says so on its first line, and the probe
+isn't for a console yet. PS2SDK's public header names the two AddSbusIntcHandler and
+RemoveSbusIntcHandler. One census game, Gran Turismo 4, removes cause 0's sixteen times and
+adds none, which is why they're here.
+
+- **Removing answers the cause,** whether it had a handler or not: 0, 1 and 2 for causes 0,
+  1 and 2 with none added, and the same a second time.
+- **Adding answers the cause,** and -1 for a cause that has a handler. After removing it
+  can be added again.
+
+Tabula keeps the handler and never calls it: nothing in it raises a cause. Causes past 31
+weren't asked; here adding one answers -1.

@@ -4,11 +4,19 @@
 // to whole blocks, and nothing is kept in the memory itself. What's lent is a list of
 // stretches, in the order they lie.
 
+#ifdef TABULA_PIECE // Built as SYSMEM, a module of its own (modules/sysmem.c)
+#include "modules/piece.h"
+#else
 #include "core.h"
+#endif
 
 // Addresses are the plain ones, 0x00020000 up, not the kernel's 0x80020000: Sony's was
 // watched to give a module its memory, its own place and its stack that way.
-enum { HEAP_START = 0x00020000, BLOCK = 256, STRETCHES = 256 };
+#ifndef HEAP_START // The core's own lies below; a SYSMEM of its own has all of memory
+#define HEAP_START 0x00020000u
+#endif
+enum { BLOCK = 256, STRETCHES = 256 };
+static u32 memory_size = 0x00200000;
 static u32 HEAP_END; // 0x001F0000, or less while a restart's image is kept above it
 
 static struct Stretch {
@@ -78,7 +86,7 @@ int take_back(void* memory) {
     const u32 address = (u32)memory & 0x1FFFFFFF;
     const u32 status = interrupts_off();
     int result = -1;
-    for (u32 i = 0; i < lent_count; ++i) {
+    for (u32 i = 0; i < lent_count && address; ++i) { // Nothing is at 0 to take back: watched
         if ((u32)HEAP_START + lent[i].first * BLOCK == address) {
             for (--lent_count; i < lent_count; ++i) {
                 lent[i] = lent[i + 1];
@@ -111,7 +119,51 @@ u32 heap_free(void) {
 // sysmem's: how much memory the IOP has, how much of it is free, and the largest free
 // stretch.
 u32 lib_memory_size(void) {
-    return 0x00200000;
+    return memory_size;
+}
+
+// sysmem's two calls that say what block an address is in: where it starts and its size.
+// Watched: a free block's answers have the top bit set, and an address past memory, or
+// in the kernel's form, answers -1 to both.
+static u32 block_of(u32 address, u32* size) {
+    const u32 start = HEAP_START;
+    if (address >= HEAP_END) {
+        return *size = 0xFFFFFFFF;
+    }
+    if (address < start) { // What's under the core's own lending is one block, the core's
+        *size = start;
+        return 0;
+    }
+    const u32 block = (address - HEAP_START) / BLOCK;
+    u32 answer = 0;
+    const u32 status = interrupts_off();
+    for (u32 index = 0; index <= lent_count; ++index) {
+        u32 first;
+        const u32 free = gap(index, &first);
+        if (block >= first && block < first + free) {
+            *size = (free * BLOCK) | 0x80000000;
+            answer = (HEAP_START + first * BLOCK) | 0x80000000;
+            break;
+        }
+        if (index < lent_count && block < (u32)lent[index].first + lent[index].blocks) {
+            *size = lent[index].blocks * BLOCK;
+            answer = HEAP_START + lent[index].first * BLOCK;
+            break;
+        }
+    }
+    interrupts_back(status);
+    return answer;
+}
+
+u32 lib_block_start(u32 address) {
+    u32 size;
+    return block_of(address, &size);
+}
+
+u32 lib_block_size(u32 address) {
+    u32 size;
+    block_of(address, &size);
+    return size;
 }
 
 u32 lib_memory_free(void) {

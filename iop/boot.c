@@ -54,6 +54,7 @@ const u32* lib_query_library(const u8* asked) {
 struct Note {
     u32 magic, at, size;
 };
+#include "again.h"
 #define NOTE ((struct Note*)0x8001FFF0) // Above the core and under what it lends
 enum { NOTED = 0x474D4954, HEAP_TOP = 0x801F0000 };
 
@@ -166,6 +167,28 @@ static void before_fileio(void) {
     }
 }
 
+// The list's last piece tells the EE the IOP is up. But when REBOOT's own piece left a note
+// (again.h), this start is only the first half of a restart asked under a game's own core:
+// if the text names an image, the core restarts with it now, before the EE hears anything.
+// A text that names only the ROM's own list has had its restart already.
+static void last_piece(void) {
+    if (AGAIN->magic == ASKED_AGAIN) {
+        AGAIN->magic = 0;
+        AGAIN->text[sizeof AGAIN->text - 1] = 0;
+        const char* name = AGAIN->text;
+        while (*name && *name != ' ') {
+            ++name;
+        }
+        while (*name == ' ') {
+            ++name;
+        }
+        if (*name && !(name[0] == 'r' && name[1] == 'o' && name[2] == 'm')) {
+            restart_with(AGAIN->text);
+        }
+    }
+    sif_started();
+}
+
 static const struct Piece {
     const char* name;
     u16 version;
@@ -186,7 +209,7 @@ static const struct Piece {
     {"LOADFILE", 0x101, 0, 0, set_modules},    {"CDVDMAN", 0x104, 0, 1, start_cdvdman},
     {"CDVDFSV", 0x104, 0, 1, set_cdvdfsv},               {"SIFINIT", 0, 0, 1, before_fileio},
     {"FILEIO", 0x101, 0, 1, set_files},        {"SECRMAN", 0x103, 0, 1, set_secrman},
-    {"EESYNC", 0x101, 0, 0, sif_started},
+    {"EESYNC", 0x101, 0, 0, last_piece},
 };
 enum { PIECES = sizeof pieces / sizeof pieces[0] };
 
@@ -298,17 +321,19 @@ void restart_with(const char* text) {
             stop("a restart's image that ended early");
         }
         *NOTE = (struct Note){NOTED, at, (u32)size};
-        // An image with its own SYSMEM and LOADCORE takes the core's place altogether: the
-        // starter starts those two, and they the rest (starter/starter.c)
+        // An image with its own LOADCORE takes the core's place altogether: the starter
+        // starts SYSMEM, the image's or the ROM's file, then it, and it the rest
+        // (starter/starter.c)
         image = (const u8*)at;
         image_size = (u32)size;
         u32 file_size, sysmem = 0, loadcore = 0;
-        if (in_image("SYSMEM", &file_size, &sysmem) && in_image("LOADCORE", &file_size, &loadcore) &&
-            sysmem >= pieces[0].version && loadcore >= pieces[1].version) {
+        const int own_sysmem = in_image("SYSMEM", &file_size, &sysmem) && sysmem >= pieces[0].version;
+        if (in_image("LOADCORE", &file_size, &loadcore) && loadcore >= pieces[1].version) {
             extern const u8 starter_program[], starter_program_end[];
             interrupts_off();
             NOTE->magic = 0;
-            say("tabula: the image has its own SYSMEM and LOADCORE: the starter starts them\n");
+            say(own_sysmem ? "tabula: the image has its own SYSMEM and LOADCORE: the starter starts them\n"
+                           : "tabula: the image has its own LOADCORE: the starter starts it over the ROM's SYSMEM\n");
             copy((void*)0x80100000, starter_program, (u32)(starter_program_end - starter_program));
             ((void (*)(u32, u32))0x00100000)(at, (u32)size);
         }

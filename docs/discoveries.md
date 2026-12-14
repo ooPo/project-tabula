@@ -431,3 +431,28 @@ their line once, when the first channel's flag goes up. The core answered the fl
 found and went back; a flag that went up meanwhile stayed up, the line stayed raised,
 and no DMA interrupt came again. Tabula's own drivers never had two channels finishing
 that close together. The game's did, at its pad module's first call.
+
+## A program's link library trusts three words the kernel keeps past the program
+
+*2026-12-13.* The kernel keeps numbered words for the link that a program's library reads
+and writes, and they outlast LoadExecPS2: the address the IOP takes packets at, the EE's,
+and a mark that commands were started. A library that finds the first one set sends its
+packets there without asking the IOP. Sony's loader writes them for the IOP it has just
+restarted; given marks just before LoadExecPS2, it never got a program started at all.
+Tabula's loader left them alone, which nothing showed until a game started a second
+program from under its own IOP modules, whose address isn't the ROM's
+([ee-kernel/loadexec.md](ee-kernel/loadexec.md)).
+
+## Two games' images bring a LOADCORE and no SYSMEM
+
+*2026-12-13.* So the ROM's SYSMEM has to be a file an image's LOADCORE can stand on, and
+what LOADCORE finds in it as it starts was watched: one block taken, from 0 to 0x1500, and
+everything else free, its own memory too ([iop/memory.md](iop/memory.md)).
+
+## A restart asked under a game's own core comes to the ROM's REBOOT file
+
+*2026-12-13.* When a game that has replaced the IOP's core starts another program, the
+loader's request to restart the IOP arrives at the game's modules, where nothing of
+Tabula's core is left to hear it. The boot list's REBOOT is the one name whose file is
+there to answer ([iop/restart.md](iop/restart.md)).
+

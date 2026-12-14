@@ -24,6 +24,21 @@ static void never_runs(void* argument) {
 
 static char* arguments[5];
 
+// Call 0x70 made by its number: it reads the picture's interrupt mask, and nothing of
+// PS2SDK's own makes it.
+static u32 call_0x70(void) {
+    register u32 number asm("v1") = 0x70;
+    register u32 answer asm("v0");
+    __asm__ volatile("syscall" : "=r"(answer) : "r"(number) : "memory");
+    return answer;
+}
+
+// At an address the build fixes, where second.c has the same function: if the kernel still
+// has this one's address after the change of programs, the call finds the second's there.
+__attribute__((section(".marked"), noinline)) u32 marked(void) {
+    return 0x4D41524B;
+}
+
 static void asks(void* argument) {
     (void)argument;
     printf("watch: asking for the second program, from thread %d\n", GetThreadId());
@@ -55,6 +70,10 @@ int main(int argc, char* argv[]) {
     char word[16] = {0};
     printf("watch: the first program starts with %d arguments, the first of them \"%s\"\n", argc,
            argc > 0 ? argv[0] : "");
+    // A function of this program's given for a call's number: whether the next program still
+    // finds it there is second.c's to say
+    SetSyscall(0x70, marked);
+    printf("watch: a function given for call 0x70 answers its mark %d\n", call_0x70() == 0x4D41524B);
     SifInitRpc(0);
     SifLoadFileInit();
 
@@ -72,6 +91,14 @@ int main(int argc, char* argv[]) {
         printf("watch: all finished\n");
         SleepThread();
     }
+
+    // The link's numbered words the kernel keeps for a program's library: where the IOP takes
+    // packets, and whether commands were started. And one no library uses, given a mark.
+    SifSetReg(0x80000010, 0x1A7AB004);
+    printf("watch: of the link's words, the IOP's address is kept %d, commands are marked "
+           "started %d, and a word given a mark has it %d\n",
+           SifGetReg(0x80000000) != 0, SifGetReg(0x80000002) != 0,
+           SifGetReg(0x80000010) == 0x1A7AB004);
 
     const int module = SifLoadModule("host:served.irx", 0, NULL);
     printf("watch: the module loaded %d, and its server is found %d\n", module > 0, found());

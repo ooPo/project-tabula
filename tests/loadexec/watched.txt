@@ -1,8 +1,12 @@
 there: the first program starts with 1 arguments, the first of them "rom0:OSDSYS"
+there: a function given for call 0x70 answers its mark 1
+there: of the link's words, the IOP's address is kept 1, commands are marked started 1, and a word given a mark has it 1
 there: start returns
 there: the module loaded 1, and its server is found 1
 there: asking for the second program
 there: the second program starts with 6 arguments
+there: of the link's words as the second starts, the IOP's address is the IOP's own now 1, the EE's address is under the programs' memory 1, commands are marked started 1, and the first's marked word has its mark 1
+there: call 0x70 still answers the first program's mark 1
 there: argument 0 is "host:second.elf"
 there: argument 1 is "one"
 there: argument 2 is "two words"
@@ -15,15 +19,21 @@ there: start returns
 there: the module loaded again 1, with the number it had before 1, and its server is found 1
 there: all finished
 missing: the first program starts with 1 arguments, the first of them "rom0:OSDSYS"
+missing: a function given for call 0x70 answers its mark 1
+missing: of the link's words, the IOP's address is kept 1, commands are marked started 1, and a word given a mark has it 1
 missing: start returns
 missing: the module loaded 1, and its server is found 1
 missing: asking for a program that isn't there
 missing: rom0:OSDSYS is started instead 1
 thread: the first program starts with 1 arguments, the first of them "rom0:OSDSYS"
+thread: a function given for call 0x70 answers its mark 1
+thread: of the link's words, the IOP's address is kept 1, commands are marked started 1, and a word given a mark has it 1
 thread: start returns
 thread: the module loaded 1, and its server is found 1
 thread: asking for the second program, from thread 4
 thread: the second program starts with 6 arguments
+thread: of the link's words as the second starts, the IOP's address is the IOP's own now 1, the EE's address is under the programs' memory 1, commands are marked started 1, and the first's marked word has its mark 1
+thread: call 0x70 still answers the first program's mark 1
 thread: argument 0 is "host:second.elf"
 thread: argument 1 is "one"
 thread: argument 2 is "two words"

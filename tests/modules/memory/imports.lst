@@ -8,4 +8,6 @@ I_FreeSysMemory
 I_QueryMemSize
 I_QueryMaxFreeMemSize
 I_QueryTotalFreeMemSize
+I_QueryBlockTopAddress
+I_QueryBlockSize
 sysmem_IMPORTS_end

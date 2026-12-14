@@ -231,8 +231,36 @@ void reset_handlers(void) {
     reset_alarms();
 }
 
+// The handlers for the link's own interrupt causes, calls 10 and 11 (probes/sbus.c, watched
+// under Sony's kernel in the emulator): adding answers the cause, and -1 when it has a
+// handler already; removing answers the cause whether it had one or not. A handler is kept
+// and never called: nothing here raises a cause, and no game of the census adds one. One
+// removes cause 0's, sixteen times.
+enum { SBUS_CAUSES = 32 };
+static u32 sbus_handlers[SBUS_CAUSES];
+
+static s32 add_sbus(u32 cause, u32 handler) {
+    if (cause >= SBUS_CAUSES || sbus_handlers[cause]) {
+        return -1;
+    }
+    sbus_handlers[cause] = handler;
+    return (s32)cause;
+}
+
+static s32 remove_sbus(u32 cause) {
+    if (cause < SBUS_CAUSES) {
+        sbus_handlers[cause] = 0;
+    }
+    return (s32)cause;
+}
+
 void set_interrupt_calls(void) {
     reset_handlers();
+    for (u32 cause = 0; cause < SBUS_CAUSES; ++cause) {
+        sbus_handlers[cause] = 0;
+    }
+    system_calls[0x0A] = CALL(add_sbus);
+    system_calls[0x0B] = CALL(remove_sbus);
     system_calls[0x73] = CALL(set_vsync_flag);
     system_calls[0x10] = CALL(add_intc);
     system_calls[0x11] = CALL(remove_intc);
