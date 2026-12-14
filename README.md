@@ -30,7 +30,7 @@ most, not a game played through.
 more: threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2,
 LoadExecPS2, the display's calls and the calls of the link to the IOP, with the TLB a
 console's kernel has. Twenty-one probes get from it the answers recorded for them
-(`make test`): nineteen asked of a console, two watched in the emulator.
+(`make test`): twenty asked of a console, one watched in the emulator.
 
 **The IOP's core** is one piece of Tabula's own: it loads modules, gives them threads,
 and has the libraries they call ([docs/iop/modules.md](docs/iop/modules.md),

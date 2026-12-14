@@ -1,4 +1,4 @@
-# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.2
 sbus: remove-cause-0-with-none-added 0
 sbus: remove-cause-0-again 0
 sbus: remove-cause-1-with-none-added 1

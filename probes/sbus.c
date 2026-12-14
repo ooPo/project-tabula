@@ -4,7 +4,7 @@
 // never adds one, so what's asked first is what removing answers when nothing was added.
 // The handler given is never called here: nothing raises its cause.
 //
-// Not for a console yet: its record is Sony's kernel run in the emulator (scripts/probe).
+// Its record is a console's since 2026-12-14 (docs/console.md).
 
 #include "probe.h"
 

@@ -374,12 +374,15 @@ under its own kernel, each asked for (`scripts/probe <name> --console <address> 
   **Under Sony's kernel, `exec`, `execkeep` and any probe that starts itself again cost
   the console's button, every time.**
 
-**Two probes that still aren't for a console,** and would each be a decision: `deci2`
-and `sbus` have records watched in the emulator and never measured. Each makes a call by
-its number that nothing has made on the console, so each is a hang risk to be asked
-about by itself, under Sony's kernel first, where the answer would become the record.
-`sbus` adds and removes handlers for the link's interrupts, which ps2mcp's own
-connection runs on. `deci2` makes Deci2Call, the debugger's.
+- **`sbus` gave the emulator's ten answers,** and its record is now the console's: what
+  adding and removing a handler for one of the link's interrupt causes answers, calls 10
+  and 11. ps2mcp went on answering after it, and its `reboot` under the console's own
+  kernel took 21 s.
+
+**One probe still isn't for a console,** and would be a decision: `deci2` has a record
+watched in the emulator and never measured. It makes Deci2Call, the debugger's, two of
+whose requests stopped Sony's kernel in the emulator and are left out of it, and it
+leaves sockets open with handlers in its own memory.
 
 `scripts/probe <name> --console <address>` has to be run by ps2mcp's own Python
 (`../ps2mcp/.venv/bin/python`), which has what its server imports.

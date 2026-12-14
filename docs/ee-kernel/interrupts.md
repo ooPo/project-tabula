@@ -95,11 +95,9 @@ without a console's answer.
 
 ## Handlers for the link's own causes: calls 10 and 11
 
-**Watched, not measured:** `probes/sbus.c` in Project Emotion's emulator under the
-console's own BIOS 1.10; `tests/results/sbus.txt` says so on its first line, and the probe
-isn't for a console yet. PS2SDK's public header names the two AddSbusIntcHandler and
-RemoveSbusIntcHandler. One census game, Gran Turismo 4, removes cause 0's sixteen times and
-adds none, which is why they're here.
+**Measured, 2026-12-14,** on the SCPH-30001 under ps2mcp 1.2.2, by `probes/sbus.c`:
+`tests/results/sbus.txt`, ten answers. The emulator under the console's own BIOS 1.10 had
+given the same ten first.
 
 - **Removing answers the cause,** whether it had a handler or not: 0, 1 and 2 for causes 0,
   1 and 2 with none added, and the same a second time.
