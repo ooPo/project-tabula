@@ -318,29 +318,44 @@ work, is gone: `git show 31a8bdf:console/back.c` has it.
 So a probe that starts itself again no longer costs the console's button, and neither does
 going back to Sony's kernel. A kernel that stops with interrupts off still does.
 
-## The next session, written 2026-12-14
+## The session of 2026-12-14
 
-Nothing here has been run. It's the list for when Naomi is at the console, each try to be
-asked for as it comes, with what it does said first (decision 6).
+The kernel had last run on the console early on 2026-12-13, and had since gained the start
+of a disc's program from the reset, Deci2Call, a handler's `$gp` and system calls 10 and
+11, its code moving with each. Each try was asked for as it came. **All seventeen probes
+of a console's record give the console's own kernel's answers under the kernel as it
+stood, and the button wasn't needed once.** ps2mcp 1.2.2 was on the console.
 
-**Why:** the kernel last ran on the console early on 2026-12-13. Since then it has gained
-the start of a disc's program from the reset, Deci2Call, a handler's `$gp`, and system
-calls 10 and 11, and its code has moved with each. The emulator's suites pass, and try 7
-above is what a move of the code alone once did on the console.
-
-**What it can't show:** anything of the IOP's side, the module files, LoadExecPS2 or a
-game. Sony's IOP is kept, and no probe calls LoadExecPS2 on a console.
-
-| Try | What it does | What it risks |
+| Try | What it did | What came |
 |---|---|---|
-| 1 | `PLAIN.ELF`, built from the kernel as it stands, handed the EE by ps2mcp. Nothing is written to the card or the disc | A hang at the hand-over, as tries 1 to 5 and 7 were: the console's button |
-| 2 | `scripts/probe sema --console`, the smallest probe, then ps2mcp's `stop` | None beyond try 1's, if try 1 came up: a probe that hangs is the watch's to end |
-| 3 | The other fifteen that don't start themselves again, one at a time: `thread`, `thread2`, `thread3`, `setsyscall`, `start`, `intc`, `dmac`, `tlb`, `alarm`, `vsync`, `display`, `vparam`, `modes`, `sif`, `sysregs` | A probe that stops with interrupts off costs the button; none did on 2026-12-13 |
-| 4 | `exec`, last, which ends ps2mcp's part on the EE, then ps2mcp's `reset` to bring it back by the watch | The watch brought it back in 7 s before. If it doesn't, the button |
-| 5 | ps2mcp's `reboot`, back to the console's own kernel | 23 s before, with nobody at the console. If it doesn't come back, the button |
+| 1 | `PLAIN.ELF` handed the EE by ps2mcp | ps2mcp answered again, and the kernel's address read as Tabula's |
+| 2 | `sema` | 70 of 70 |
+| 3 | fifteen, one after the other | `thread` 58 of 59, `thread2` 35 of 35, `thread3` 36 of 36, `setsyscall` 22 of 22, `start` 18 of 19, `intc` 23 of 23, `dmac` 27 of 27, `tlb` 197 of 197, `vsync` 6 of 6, `display` 25 of 29, `vparam` 36 of 39, `modes` 44 of 44, `sif` 24 of 25, `sysregs` 91 of 91, and `alarm` 16 of 26 |
+| 4 | `exec`, then ps2mcp's `reset` | 27 of 27, and the loader back by the watch, still under Tabula's kernel |
+| 5 | ps2mcp's `reboot` | the console's own kernel, and ps2mcp answering 21 s later |
+| 6 | `PLAIN.ELF` again, `alarm` alone, `reboot` | `alarm` 22 of 26, and back in 21 s |
 
-A pass is the counts of 2026-12-13: every answer the console's own but the ones the
-records list as the loader's.
+Every answer not counted is one the records list as the loader's.
+
+**`alarm` after `setsyscall` gets 16 of 26, under any kernel that keeps what SetSyscall is
+given.** The `setsyscall` probe replaces calls 253 and 254 and doesn't put them back, 254
+is ReleaseAlarm, and a given function outlasts the program that gave it
+([ee-kernel/exec.md](ee-kernel/exec.md)). So in try 3 ReleaseAlarm was whatever lay where
+the earlier probe's function had been, and answered 0. Alone on a kernel just handed the
+EE, try 6, `alarm` gives its 22. **This is very likely what the plain build's `alarm`
+showed on 2026-12-13 too,** above: the same count, and the same ReleaseAlarm that answered
+0 and released nothing. That was put down to the kernel's idle loop or its vectors with
+nothing to show which, and neither change is shown to have been needed by it. That day's
+`thread`, which stopped at ReferThreadStatus, isn't explained by this: `thread` comes
+before `setsyscall` in the list. **On a console, `setsyscall` is run after `alarm`,** or
+last but for `exec`.
+
+One thing of ps2mcp's met on the way: its `reboot`, asked as the first request of a
+connection, is refused on the host before anything is sent, because what the console can
+do isn't known until a first request has been answered. A `status` first is enough.
+
+**What it didn't show:** anything of the IOP's side, the module files, LoadExecPS2 or a
+game. Sony's IOP is kept, and no probe calls LoadExecPS2 on a console.
 
 **Four probes that aren't for a console yet,** and would each be a decision: `handlergp`,
 `deci2`, `sbus` and `execkeep` have records watched in the emulator and never measured
@@ -351,6 +366,9 @@ adds an interrupt handler and looks at one register. `sbus` adds and removes han
 the link's interrupts, which ps2mcp's own connection runs on. `deci2` makes Deci2Call,
 the debugger's. `execkeep` replaces call 0x70 and starts itself again, which ends
 ps2mcp's part on the EE as `exec` does.
+
+`scripts/probe <name> --console <address>` has to be run by ps2mcp's own Python
+(`../ps2mcp/.venv/bin/python`), which has what its server imports.
 
 ## What the proof is, and isn't
 

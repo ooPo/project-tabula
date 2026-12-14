@@ -456,3 +456,11 @@ loader's request to restart the IOP arrives at the game's modules, where nothing
 Tabula's core is left to hear it. The boot list's REBOOT is the one name whose file is
 there to answer ([iop/restart.md](iop/restart.md)).
 
+## A probe that replaces a system call spoils the next probe that makes it
+
+*2026-12-14.* On the console, `alarm` run after `setsyscall` gave 16 of its 26 answers:
+`setsyscall` leaves calls 253 and 254 replaced, 254 is ReleaseAlarm, and what SetSyscall
+is given outlasts the program. Alone on a fresh kernel it gives its 22. The same count had
+come once before and been put down to the kernel ([console.md](console.md)). A probe's
+record holds only for a kernel nothing has replaced a call of.
+

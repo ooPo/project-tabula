@@ -55,8 +55,8 @@ standing in for Sony's module of its name inside Sony's BIOS in the emulator.
 
 **On a console,** an SCPH-30001, the EE's kernel has run started from the host with that
 console's own IOP kept, and there the seventeen probes got the console's own answers
-([docs/console.md](docs/console.md)). The kernel has changed since and hasn't been back.
-The IOP's side has run on no console.
+([docs/console.md](docs/console.md)), most lately on 2026-12-14 with the kernel as it
+stood that day. The IOP's side has run on no console.
 
 **What it hasn't got:** a browser or settings in `OSDSYS`; writing to a memory card; card
 authentication, which it won't have ([secrman](docs/iop/secrman.md)); sound, network or
