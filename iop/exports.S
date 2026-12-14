@@ -22,13 +22,13 @@ sysclib_exports:
     .word   0x41C00000, 0, 0x0101
     .ascii  "sysclib\0"
     .word   nothing, nothing, nothing, nothing
-    .word   not_written, not_written, not_written   # 4 to 6
-    .word   not_written, not_written, not_written   # 7 to 9
-    .word   not_written                             # 10
+    .word   lib_setjmp, lib_longjmp, not_written    # 4 to 6
+    .word   lib_tolower, lib_character_class        # 7, 8
+    .word   not_written, not_written                # 9, 10
     .word   lib_memcmp, lib_memcpy                  # 11, 12
-    .word   not_written                             # 13
+    .word   lib_memmove                             # 13
     .word   lib_memset                              # 14
-    .word   not_written, not_written, not_written   # 15 to 17
+    .word   not_written, not_written, lib_bzero     # 15 to 17
     .word   not_written                             # 18
     .word   lib_sprintf                             # 19
     .word   lib_strcat, not_written, lib_strcmp     # 20 to 22
@@ -36,6 +36,9 @@ sysclib_exports:
     .word   not_written, lib_strlen, not_written    # 26 to 28
     .word   lib_strncmp                             # 29
     .word   lib_strncpy                             # 30
+    .word   not_written, lib_strrchr, not_written   # 31 to 33
+    .word   not_written, lib_strtok, lib_strtol     # 34 to 36
+    .word   not_written, lib_strtoul                # 37, 38
     .word   0
 
     .globl intrman_exports
@@ -311,3 +314,40 @@ enter_module:
     lw      $28, 24($sp)
     jr      $31
     addiu   $sp, $sp, 32
+
+# setjmp and longjmp: the registers a function has to keep, the stack and where to go back
+# to, in the twelve words a module's buffer has. What longjmp is given is what setjmp
+# returns the second time, 0 as well: Sony's was watched to return it as it is.
+    .globl  lib_setjmp
+lib_setjmp:
+    sw      $31, 0($4)
+    sw      $29, 4($4)
+    sw      $30, 8($4)
+    sw      $16, 12($4)
+    sw      $17, 16($4)
+    sw      $18, 20($4)
+    sw      $19, 24($4)
+    sw      $20, 28($4)
+    sw      $21, 32($4)
+    sw      $22, 36($4)
+    sw      $23, 40($4)
+    sw      $28, 44($4)
+    jr      $31
+    move    $2, $0
+
+    .globl  lib_longjmp
+lib_longjmp:
+    lw      $31, 0($4)
+    lw      $29, 4($4)
+    lw      $30, 8($4)
+    lw      $16, 12($4)
+    lw      $17, 16($4)
+    lw      $18, 20($4)
+    lw      $19, 24($4)
+    lw      $20, 28($4)
+    lw      $21, 32($4)
+    lw      $22, 36($4)
+    lw      $23, 40($4)
+    lw      $28, 44($4)
+    jr      $31
+    move    $2, $5

@@ -337,3 +337,155 @@ char* lib_strcpy(char* to, const char* from) {
     }
     return to;
 }
+
+// --- Ten more of the C library's, which the network's modules ask for (docs/monitor.md).
+// Each does what Sony's was watched to do (tests/modules/clib).
+
+void* lib_memmove(void* to, const void* from, u32 bytes) {
+    u8* out = to;
+    const u8* in = from;
+    if (out < in) {
+        for (u32 i = 0; i < bytes; ++i) {
+            out[i] = in[i];
+        }
+    } else {
+        for (u32 i = bytes; i > 0; --i) {
+            out[i - 1] = in[i - 1];
+        }
+    }
+    return to;
+}
+
+void lib_bzero(void* to, u32 bytes) {
+    lib_memset(to, 0, bytes);
+}
+
+// The last of a character in a text, its end counted as one of its characters.
+char* lib_strrchr(const char* text, s32 wanted) {
+    const char* found = 0;
+    for (;; ++text) {
+        if (*text == (char)wanted) {
+            found = text;
+        }
+        if (!*text) {
+            return (char*)found;
+        }
+    }
+}
+
+static int one_of(char c, const char* set) {
+    for (; *set; ++set) {
+        if (*set == c) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The next part of a text between any of `ends`, which is cut off there. With no text given
+// it goes on from where the last call stopped.
+char* lib_strtok(char* text, const char* ends) {
+    static char* next;
+    if (!text) {
+        text = next;
+    }
+    if (!text) {
+        return 0;
+    }
+    while (*text && one_of(*text, ends)) {
+        ++text;
+    }
+    if (!*text) {
+        next = 0;
+        return 0;
+    }
+    char* const part = text;
+    while (*text && !one_of(*text, ends)) {
+        ++text;
+    }
+    if (*text) {
+        *text = 0;
+        next = text + 1;
+    } else {
+        next = 0;
+    }
+    return part;
+}
+
+// What a character is, in bits: 1 a capital, 2 a small letter, 4 a digit, 8 space, 0x10
+// punctuation, 0x20 a control, 0x40 a letter that's a hexadecimal digit. Sony's is a table of
+// 128; past it, nothing.
+u8 lib_character_class(char c) {
+    const u8 u = (u8)c;
+    if (u >= 9 && u <= 13) {
+        return 0x08;
+    }
+    if (u < 32 || u == 127) {
+        return 0x20;
+    }
+    if (u > 127) {
+        return 0;
+    }
+    if (u == ' ') {
+        return 0x18;
+    }
+    if (u >= '0' && u <= '9') {
+        return 0x04;
+    }
+    if (u >= 'A' && u <= 'Z') {
+        return u <= 'F' ? 0x41 : 0x01;
+    }
+    if (u >= 'a' && u <= 'z') {
+        return u <= 'f' ? 0x42 : 0x02;
+    }
+    return 0x10;
+}
+
+char lib_tolower(char c) {
+    return c >= 'A' && c <= 'Z' ? (char)(c + 32) : c;
+}
+
+// A number from a text. Space before it is passed over; with `minus_taken`, one '-' after
+// that, and never a '+'; then "0x" when the base is 16 or 0, which makes it 16. A base of 0
+// is otherwise 10: a leading 0 doesn't make it 8. A number too big wraps round. Where it
+// stopped is after everything taken, digits or not.
+static u32 number_from(const char* text, char** end, s32 base, int minus_taken) {
+    const char* at = text;
+    while (lib_character_class(*at) & 0x08) {
+        ++at;
+    }
+    int negative = 0;
+    if (minus_taken && *at == '-') {
+        negative = 1;
+        ++at;
+    }
+    if ((base == 16 || base == 0) && at[0] == '0' && (at[1] == 'x' || at[1] == 'X')) {
+        base = 16;
+        at += 2;
+    }
+    if (base == 0) {
+        base = 10;
+    }
+    u32 value = 0;
+    for (;; ++at) {
+        const char c = *at;
+        const s32 digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'z' ? c - 'a' + 10
+                        : c >= 'A' && c <= 'Z' ? c - 'A' + 10 : 99;
+        if (digit >= base) {
+            break;
+        }
+        value = value * (u32)base + (u32)digit;
+    }
+    if (end) {
+        *end = (char*)at;
+    }
+    return negative ? 0u - value : value;
+}
+
+s32 lib_strtol(const char* text, char** end, s32 base) {
+    return (s32)number_from(text, end, base, 1);
+}
+
+u32 lib_strtoul(const char* text, char** end, s32 base) {
+    return number_from(text, end, base, 0);
+}

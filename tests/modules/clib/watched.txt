@@ -1,0 +1,72 @@
+watch: loading
+watch: memmove-returns-its-first 1
+watch: memmove-upwards '0101234589'
+watch: memmove-downwards '1234584589'
+watch: memmove-of-nothing '1234584589'
+watch: bzero-of-three 120 0 0 0 120 0
+watch: strrchr-the-last-comma 7
+watch: strrchr-of-none-is-nothing 1
+watch: strrchr-of-the-end 13
+watch: strrchr-in-an-empty-text-is-nothing 1
+watch: strtok-first 'one' at 2
+watch: strtok-second ' two' at 6
+watch: strtok-third-with-other-ends 'three,' at 12
+watch: strtok-fourth '(nothing)' at -1
+watch: strtok-after-the-end-is-nothing 1
+watch: strtok-again-is-nothing 1
+watch: strtok-of-only-ends-is-nothing 1
+watch: strtok-with-no-end 'whole'
+watch: '123' in base 10: strtol 123 and stops after 3, strtoul 123 and stops after 3
+watch: '  -45x' in base 10: strtol -45 and stops after 5, strtoul 0 and stops after 2
+watch: '+7' in base 10: strtol 0 and stops after 0, strtoul 0 and stops after 0
+watch: '0x1F' in base 16: strtol 31 and stops after 4, strtoul 31 and stops after 4
+watch: '1f' in base 16: strtol 31 and stops after 2, strtoul 31 and stops after 2
+watch: '0x1F' in base 0: strtol 31 and stops after 4, strtoul 31 and stops after 4
+watch: '017' in base 0: strtol 17 and stops after 3, strtoul 17 and stops after 3
+watch: '017' in base 8: strtol 15 and stops after 3, strtoul 15 and stops after 3
+watch: '19' in base 8: strtol 1 and stops after 1, strtoul 1 and stops after 1
+watch: '12' in base 0: strtol 12 and stops after 2, strtoul 12 and stops after 2
+watch: 'z' in base 36: strtol 35 and stops after 1, strtoul 35 and stops after 1
+watch: '' in base 10: strtol 0 and stops after 0, strtoul 0 and stops after 0
+watch: 'abc' in base 10: strtol 0 and stops after 0, strtoul 0 and stops after 0
+watch: '-' in base 10: strtol 0 and stops after 1, strtoul 0 and stops after 0
+watch: '0x' in base 16: strtol 0 and stops after 2, strtoul 0 and stops after 2
+watch: '2147483647' in base 10: strtol 2147483647 and stops after 10, strtoul 2147483647 and stops after 10
+watch: '2147483648' in base 10: strtol -2147483648 and stops after 10, strtoul 2147483648 and stops after 10
+watch: '-2147483648' in base 10: strtol -2147483648 and stops after 11, strtoul 0 and stops after 0
+watch: '-2147483649' in base 10: strtol 2147483647 and stops after 11, strtoul 0 and stops after 0
+watch: '4294967295' in base 10: strtol -1 and stops after 10, strtoul 4294967295 and stops after 10
+watch: '4294967296' in base 10: strtol 0 and stops after 10, strtoul 0 and stops after 10
+watch: '99999999999' in base 10: strtol 1215752191 and stops after 11, strtoul 1215752191 and stops after 11
+watch: '  x' in base 10: strtol 0 and stops after 2, strtoul 0 and stops after 2
+watch: '0x' in base 0: strtol 0 and stops after 2, strtoul 0 and stops after 2
+watch: '0X1f' in base 16: strtol 31 and stops after 4, strtoul 31 and stops after 4
+watch: '0X1f' in base 0: strtol 31 and stops after 4, strtoul 31 and stops after 4
+watch: '-0x10' in base 16: strtol -16 and stops after 5, strtoul 0 and stops after 0
+watch: '- 5' in base 10: strtol 0 and stops after 1, strtoul 0 and stops after 0
+watch: '1F' in base 10: strtol 1 and stops after 1, strtoul 1 and stops after 1
+watch: character 8 before a number: strtol 0 and stops after 0
+watch: character 9 before a number: strtol 8 and stops after 2
+watch: character 10 before a number: strtol 8 and stops after 2
+watch: character 11 before a number: strtol 8 and stops after 2
+watch: character 12 before a number: strtol 8 and stops after 2
+watch: character 13 before a number: strtol 8 and stops after 2
+watch: character 14 before a number: strtol 0 and stops after 0
+watch: '101' in base 2: strtol 5 and stops after 3, strtoul 5 and stops after 3
+watch: strtol-with-no-end-asked-for 31
+watch: tolower 0 5 10 15 20 25 30 35 40 45 50 55 60 97 102 107 112 117 122 95 100 105 110 115 120 125
+watch: character-table   0: 20 20 20 20 20 20 20 20 20 08 08 08 08 08 20 20
+watch: character-table  16: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+watch: character-table  32: 18 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+watch: character-table  48: 04 04 04 04 04 04 04 04 04 04 10 10 10 10 10 10
+watch: character-table  64: 10 41 41 41 41 41 41 01 01 01 01 01 01 01 01 01
+watch: character-table  80: 01 01 01 01 01 01 01 01 01 01 01 10 10 10 10 10
+watch: character-table  96: 10 42 42 42 42 42 42 02 02 02 02 02 02 02 02 02
+watch: character-table 112: 02 02 02 02 02 02 02 02 02 02 02 10 10 10 10 20
+watch: setjmp-returns 0 at stage 0, a kept register is as it was 1
+watch: setjmp-returns 42 at stage 1, a kept register is as it was 1
+watch: setjmp-returns 0 at stage 2, a kept register is as it was 1
+watch: setjmp-returns -3 at stage 3, a kept register is as it was 1
+watch: module finished
+watch: load-returned-a-number 1
+watch: all finished
