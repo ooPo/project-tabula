@@ -178,6 +178,11 @@ No step here goes near the console.
    is fine, and none of their code is taken into Tabula. So the first way is open, and
    the 36 functions are written as every other has been, from watching Sony's BIOS.
 2. **An adapter in Project Emotion:** wanted, and if so before or after the 36 functions.
-3. **Whether ps2mcp's modules may be carried in Tabula's image** for a console, so that a
-   restart brings them back. It's her tool, and the image would then hold PS2SDK's code.
+3. ~~**Whether ps2mcp's modules may be carried in Tabula's image** for a console, so that a
+   restart brings them back.~~ **Decided, 2026-12-14:** yes, the way ps2mcp carries them.
+   Nothing of PS2SDK's is in the repository: the build takes the five modules as built
+   from the toolchain's image (`$PS2SDK/iop/irx/`) and ps2mcp's own from its build, and
+   they're in the built image only. An image without them stays the default. How the
+   image's list starts them, and what ps2mcp's module is told at a start (its loader
+   gives it the network's settings today), belongs to the hand-over's design.
 4. **The order above,** or another.
