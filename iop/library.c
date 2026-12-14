@@ -196,24 +196,6 @@ void* lib_memset(void* to, s32 value, u32 bytes) {
 #define I_CTRL REGISTER(0xBF801078)
 enum { KE_CPUDI = -102, KE_NO_TIMER = -150 };
 
-s32 lib_suspend_interrupts(s32* state) {
-    const u32 were = I_CTRL;
-    if (state) {
-        *state = (s32)were;
-    }
-    return were ? 0 : KE_CPUDI;
-}
-
-// Whether an interrupt is being answered.
-s32 lib_in_interrupt(void) {
-    return in_interrupt;
-}
-
-s32 lib_resume_interrupts(s32 state) {
-    I_CTRL = (u32)state;
-    return 0;
-}
-
 // --- timrman: the IOP's timers, lent one at a time (docs/iop/timers.md). A timer is asked
 // for by what it counts, a bit for each (1 the IOP's clock, 2 the picture's dots, 4 its
 // lines), how many bits it counts in and the most it can divide its clock by. The last

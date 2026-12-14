@@ -402,3 +402,19 @@ module is loaded at. One in LOADCORE's place is handed a record with the address
 addresses, each a module's file in the ROM or copied into memory from the image. So an
 image's LOADCORE loads the ROM's remaining modules itself, as files: with nine of the ten
 games, what Tabula keeps has to be module files, and most of its core isn't run at all.
+
+## A thread's switch carries its answer and the interrupts' switch with it
+
+*Watched, 2026-12-13* ([iop/corestart.md](iop/corestart.md), [iop/pieces.md](iop/pieces.md)):
+Tabula's interrupt manager, built as a module file, stands in for Sony's inside Sony's
+BIOS, and all fifteen module tests print what they print over Sony's. Two things between
+the interrupt manager and a thread manager had to be found first. The system call that
+asks for a switch keeps its caller's first two arguments as the two answer registers and
+its third as word 36 of what's kept, and word 36 is the interrupt controller's switch,
+put back when what's kept is gone on with. So a thread manager says, as it switches away,
+what the call will answer and whether interrupts will be on when the thread goes on.
+
+**The first tries looked like a dead IOP and were a silent one.** The emulator reads
+Sony's console at fixed places in Sony's modules; a piece of another size moves every
+module after it, and nothing shows. A control run, the same restart standing in for
+nothing, is what told the two apart, and it's now what such a test is held against.

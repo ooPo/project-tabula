@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Runs the module tests over Tabula's pieces inside a BIOS of Sony's, in the emulator: each
+piece stands in for that BIOS's module of its name, and each test's lines are held against
+the same test over the BIOS's own (docs/iop/pieces.md). Never for a console.
+
+    scripts/pieces-test --bios <image>
+"""
+import argparse
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+# The boot list's names, and the piece that stands in for each
+PIECES = {"INTRMANP": "intrman", "INTRMANI": "intrman"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--bios", type=pathlib.Path, required=True)
+    options = parser.parse_args()
+    over = [argument for name, piece in PIECES.items() for argument in ("--over", f"{name}={piece}")]
+    failed = []
+    for test in sorted(path.parent.name for path in (ROOT / "tests/modules").glob("*/module.c")):
+        if (ROOT / "tests/modules" / test / "disc.txt").exists():
+            print(f"pieces-test: {test} has a disc of its own, and isn't run")
+            continue
+        run = subprocess.run([ROOT / "scripts/module-test", test, "--bios", options.bios, *over])
+        if run.returncode:
+            failed.append(test)
+    print("pieces-test: " + (f"differs in {', '.join(failed)}" if failed else "passed"))
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

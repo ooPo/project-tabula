@@ -120,6 +120,25 @@ int _start(int argc, char* argv[]) {
             ReleaseIntrHandler(lines[i]);
         }
     }
+    // A DMA channel's line: what letting it through and stopping it change in its
+    // controller's word, with each of the bits Sony's own modules add to the number. On
+    // channels with nothing going: PIO's on the first controller, the expansion bay's and
+    // the pad port's way out on the second. The word is put back after each.
+    static const int channels[] = {37, 41, 45};
+    static const int added[] = {0, 0x100, 0x200, 0x400};
+    for (unsigned i = 0; i < sizeof channels / sizeof channels[0]; ++i) {
+        volatile unsigned* word = (volatile unsigned*)(channels[i] < 39 ? 0xBF8010F4 : 0xBF801574);
+        for (unsigned j = 0; j < sizeof added / sizeof added[0]; ++j) {
+            const unsigned before = *word & 0x00FFFFFF;
+            const int enabled = EnableIntr(channels[i] | added[j]);
+            const unsigned during = *word & 0x00FFFFFF;
+            const int disabled = DisableIntr(channels[i] | added[j], &was);
+            const unsigned after = *word & 0x00FFFFFF;
+            *word = before;
+            printf("watch: dma-line-%d with-%x: enable %d sets %06x; disable %d leaves-set %06x\n",
+                   channels[i], added[j], enabled, during & ~before, disabled, after & ~before);
+        }
+    }
     printf("watch: all-interrupts-off %d", CpuDisableIntr());
     printf(" off-again %d", CpuDisableIntr());
     printf(" on %d", CpuEnableIntr());

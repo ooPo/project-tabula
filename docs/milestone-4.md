@@ -1,7 +1,8 @@
 # Milestone 4: a game that brings its own core
 
-**State, 2026-12-13: agreed, and step 2 begun.** The first step's watching is done
-([iop/corestart.md](iop/corestart.md)); nothing is built. Naomi took the recommendations
+**State, 2026-12-13: steps 1 to 3 done, and step 4's first piece.** The interrupt
+manager is a module file, and it stands in for Sony's inside Sony's BIOS with every module
+test the same ([iop/pieces.md](iop/pieces.md)). Naomi took the recommendations
 at the end as written (2026-12-13). The game is Okami, her choice, one of the nine census games whose image replaces
 the core's own pieces. Emulator only, as milestone 3 was.
 
@@ -82,7 +83,9 @@ copies the same way later, which is A, a step at a time.
 4. **The pieces as module files,** one at a time, each checked by being loaded under
    Sony's BIOS in its ROM module's place, from an image, with the suites' module tests run
    against it there: Tabula's INTRMAN under Sony's THREADMAN is the same cut as under
-   Okami's.
+   Okami's. *Done so far:* INTRMAN ([iop/pieces.md](iop/pieces.md)), by
+   `scripts/module-test <name> --over INTRMANP=intrman --over INTRMANI=intrman`: all
+   fifteen tests without a disc of their own print what they print over Sony's.
 5. **Okami's image on Tabula:** its sixteen modules started by its own LOADCORE from
    Tabula's list.
 6. **Okami run and compared,** by `scripts/game-test okami`.

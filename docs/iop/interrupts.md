@@ -39,6 +39,19 @@ SIFCMD lets its line through as 0x22B, 43 with 0x200 added. With 0x100, 0x200 or
 added the line was let through and stopped as without, and DisableIntr wrote the plain
 number. RegisterIntrHandler doesn't take them: -101.
 
+**On a DMA channel's line the added bit sets one more bit in the controller's word,** and
+stopping the line leaves it set. Watched on three channels with nothing going (37, 41
+and 45), each with 0, 0x100, 0x200 and 0x400 added:
+
+| Channel | Added | Set by EnableIntr | Left by DisableIntr |
+|---|---|---|---|
+| one of the first seven (37) | 0x100 | the channel's bit from bit 16, and its bit from bit 0 | its bit from bit 0 |
+| one of the other six (41, 45) | 0x200 | the channel's bit from bit 16, and its bit from bit 7 | its bit from bit 7 |
+| any | anything else | the channel's bit from bit 16 | nothing |
+
+The second is how SIFCMD has the link's way in interrupt when a tag asks for it: bit 10
+of the second controller's word, for channel 10.
+
 **ReleaseIntrHandler** answers 0, and -105 when there's none.
 
 **CpuDisableIntr** answers 0, and -102 when interrupts are off already. CpuEnableIntr

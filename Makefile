@@ -44,6 +44,20 @@ build/starter.bin: iop/starter/start.S iop/starter/starter.c iop/starter/starter
 	    iop/starter/starter.c -lgcc -o build/starter.elf && \
 	    mipsel-none-elf-objcopy -O binary build/starter.elf $@"
 
+# The pieces of the core that are modules of their own, for a game's LOADCORE to load
+# (docs/milestone-4.md). The toolchain's link file and iopfixup make the module's file.
+PIECE_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
+    -mno-explicit-relocs -fno-toplevel-reorder -DTABULA_PIECE -Iiop
+build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h $(wildcard iop/*.c)
+	@mkdir -p build/modules
+	scripts/ps2dev sh -c "$(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.S -o build/modules/$*-s.o && \
+	    $(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.c -o build/modules/$*-c.o && \
+	    $(IOP_CC) -T\$$PS2SDK/iop/startup/linkfile -o build/modules/$*.elf build/modules/$*-s.o \
+	    build/modules/$*-c.o -nostdlib -dc -r && \
+	    mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment \
+	    -o build/modules/$*.stripped.elf build/modules/$*.elf && \
+	    iopfixup -o $@ build/modules/$*.stripped.elf"
+
 build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/core.ld build/starter.bin
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
@@ -74,9 +88,10 @@ build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeloa
 	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
 	    IOPCORE=build/iopcore.bin EELOAD=build/eeload.elf OSDSYS=build/osdsys.elf
 
-# A tenth of a second of the EE's time is far more than the reset and the first line take.
+# The IOP's line comes after a little over a tenth of a second of the EE's time, 30 million
+# cycles, which this stopped at until the core had grown past it: twice that now.
 check: build/tabula.bin
-	@$(EMULATOR) --bios build/tabula.bin --software-gs --iop-console-port 30000000 2>&1 \
+	@$(EMULATOR) --bios build/tabula.bin --software-gs --iop-console-port 60000000 2>&1 \
 	    | grep -a "tabula:" | tee build/check.log
 	@grep -q "the EE's kernel is up" build/check.log \
 	    && grep -q "the IOP's core is up" build/check.log && echo "check: passed" \

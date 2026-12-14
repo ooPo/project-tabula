@@ -14,7 +14,7 @@ IRX_ID("Tabula_threads_watch", 1, 1);
 
 extern unsigned wait_marked(volatile int* until);
 extern unsigned invoke_marked(void* function);
-extern unsigned plain_syscall(void);
+extern unsigned plain_syscall(unsigned a, unsigned b, unsigned c, unsigned d);
 extern char syscall_at[];
 extern unsigned syscall_stack;
 extern char wait_loop[], wait_loop_end[], elsewhere[];
@@ -98,6 +98,17 @@ static unsigned* context(unsigned* kept, unsigned a1, unsigned a2, unsigned a3) 
         value(" status ", kept[34]);
         value(" on-the-interrupts-stack ", QueryIntrStack(kept));
         value(" below-the-caller's-stack-by ", syscall_stack - (unsigned)kept);
+        value(" words-36-and-37 ", kept[36]);
+        value(" ", kept[37]);
+        // What the two answer registers' words hold, and where the four arguments' marks went
+        value(" words-2-and-3 ", kept[2]);
+        value(" ", kept[3]);
+        for (unsigned i = 0; i < 38; ++i) {
+            if (kept[i] >= 0xA0A0A0A0 && kept[i] <= 0xA3A3A3A3 && (kept[i] & 0xFF) == kept[i] >> 24) {
+                value(" argument-mark ", kept[i] & 0xF);
+                value(" in-word ", i);
+            }
+        }
         say(kept[16] == 0x7E5700C0 ? " register-16's mark is there" : " register-16's mark isn't there");
         say(kept[35] == (unsigned)syscall_at ? " goes-back-to the instruction itself\n"
             : kept[35] == (unsigned)syscall_at + 4 ? " goes-back-to the instruction after\n" : " goes-back-to elsewhere\n");
@@ -221,11 +232,28 @@ int _start(int argc, char* argv[]) {
     invoking = 3;
     asked = 0;
     switched = 0;
-    const unsigned back = plain_syscall();
+    const unsigned back = plain_syscall(0xA0A0A0A0, 0xA1A1A1A1, 0xA2A2A2A2, 0xA3A3A3A3);
     value("watch: a plain system call: came back with ", back);
     value(" should-switch asked ", asked);
     value(" new-context asked ", switched);
     put('\n');
+    // The third argument goes to word 36, where what an interrupt kept has a 1. Whether
+    // it's the interrupts' switch as it is when what's kept is gone on with: with
+    // interrupts on and a 0 there, and with them suspended and a 1 there.
+    int state = 0;
+    plain_syscall(0xA0A0A0A0, 0xA1A1A1A1, 0, 0xA3A3A3A3);
+    int result = CpuSuspendIntr(&state);
+    value("watch: asked with interrupts on and a third argument of 0: suspending after returns ", (unsigned)result);
+    value(" state ", (unsigned)state);
+    put('\n');
+    CpuResumeIntr(1);
+    CpuSuspendIntr(&state);
+    plain_syscall(0xA0A0A0A0, 0xA1A1A1A1, 1, 0xA3A3A3A3);
+    result = CpuSuspendIntr(&state);
+    value("watch: asked with interrupts suspended and a third argument of 1: suspending after returns ", (unsigned)result);
+    value(" state ", (unsigned)state);
+    put('\n');
+    CpuResumeIntr(1);
     invoking = 0;
     timer();
     phase = 2;

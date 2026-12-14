@@ -2,6 +2,8 @@ intrman_IMPORTS_start
 I_RegisterIntrHandler
 I_EnableIntr
 I_CpuEnableIntr
+I_CpuSuspendIntr
+I_CpuResumeIntr
 I_CpuInvokeInKmode
 I_QueryIntrContext
 I_QueryIntrStack

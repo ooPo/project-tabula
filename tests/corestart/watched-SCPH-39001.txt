@@ -1003,3 +1003,243 @@ THREADMAN returning 0 NUMBER=0x20: watch: new-context asked with 001ffce8 000000
 THREADMAN returning 0 NUMBER=0x20: watch: kept by the system call: first-word f0ff000c status 00000404 on-the-interrupts-stack 00000000 below-the-caller's-stack-by 00000098 register-16's mark is there goes-back-to the instruction after
 THREADMAN returning 0 NUMBER=0x20: watch: a plain system call: came back with fffffffc should-switch asked 00000000 new-context asked 00000001
 THREADMAN returning 0 NUMBER=0x20: watch: the IOP isn't back
+THREADMAN returning 0 NUMBER=0x20: watch: asks for THREADMAN
+THREADMAN returning 0 NUMBER=0x20: watch: in THREADMAN's place
+THREADMAN returning 0 NUMBER=0x20: watch: status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with 00000001 00000002 00000003 status 00000000 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000034
+THREADMAN returning 0 NUMBER=0x20: watch: invoke-in-kernel-mode answered 00001234 status after 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: register-handler 00000000 enable 00000000 interrupts-on 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: waited with neither function given: the wait answered 00000000 should-switch asked 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: both functions given
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: should-switch asked with 001ffce0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: should-switch asked with 001ffce0 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 0
+THREADMAN returning 0 NUMBER=0x20: watch: waited answering not to switch: the wait answered 00000000 should-switch asked 00000002
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with 00000001 00000002 00000003 status 00000404 in-interrupt 00000000 on-the-interrupts-stack 00000000 stack-below-the-caller's-by 00000054
+THREADMAN returning 0 NUMBER=0x20: watch: invoked with both given: answered 00001234 should-switch asked 00000000 new-context asked 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: new-context asked with 001ffcd8 a1a1a1a1 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept by the system call: first-word f0ff000c status 00000404 on-the-interrupts-stack 00000000 below-the-caller's-stack-by 00000098 words-36-and-37 a2a2a2a2 00000404 words-2-and-3 a0a0a0a0 a1a1a1a1 argument-mark 00000000 in-word 00000002 argument-mark 00000001 in-word 00000003 argument-mark 00000002 in-word 00000024 register-16's mark is there goes-back-to the instruction after
+THREADMAN returning 0 NUMBER=0x20: watch: a plain system call: came back with a0a0a0a0 should-switch asked 00000000 new-context asked 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: new-context asked with 001ffcd8 a1a1a1a1 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept by the system call: first-word f0ff000c status 00000404 on-the-interrupts-stack 00000000 below-the-caller's-stack-by 00000098 words-36-and-37 00000000 00000404 words-2-and-3 a0a0a0a0 a1a1a1a1 argument-mark 00000000 in-word 00000002 argument-mark 00000001 in-word 00000003 register-16's mark is there goes-back-to the instruction after
+THREADMAN returning 0 NUMBER=0x20: watch: asked with interrupts on and a third argument of 0: suspending after returns ffffff9a state 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: new-context asked with 001ffcd8 a1a1a1a1 in-interrupt 00000000 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept by the system call: first-word f0ff000c status 00000404 on-the-interrupts-stack 00000000 below-the-caller's-stack-by 00000098 words-36-and-37 00000001 00000404 words-2-and-3 a0a0a0a0 a1a1a1a1 argument-mark 00000000 in-word 00000002 argument-mark 00000001 in-word 00000003 register-16's mark is there goes-back-to the instruction after
+THREADMAN returning 0 NUMBER=0x20: watch: asked with interrupts suspended and a third argument of 1: suspending after returns 00000000 state 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: should-switch asked with 001ffcf8 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 1
+THREADMAN returning 0 NUMBER=0x20: watch: new-context asked with 001ffcf8 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-00 fffffffe
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-01 00010000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-02 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-03 mark 00000003
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-04 0000c054
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-05 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-06 bf800000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-07 0000b950
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-08 0000c070
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-09 mark 00000009
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-10 03030304
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-11 00000026
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-12 00010000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-13 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-14 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-15 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-16 mark 00000010
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-17 mark 00000011
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-18 mark 00000012
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-19 mark 00000013
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-20 mark 00000014
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-21 mark 00000015
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-22 mark 00000016
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-23 mark 00000017
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-24 00003270
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-25 00000009
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-26 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-27 0000b8c8
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-28 00013f30
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-29 001ffd90
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-30 001fff40
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-31 0000b6b0
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-32 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-33 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-34 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-35 where it waited
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-36 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-37 0000b64c
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-38 0000bd88
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-39 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-40 0000b8e0
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-41 0000001c
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-42 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-43 00000001
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-44 0000ad8c
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-45 0000bda0
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-46 0000ba68
+THREADMAN returning 0 NUMBER=0x20: watch: kept-word-47 0000bdcc
+THREADMAN returning 0 NUMBER=0x20: watch: handler with 00000077 in-interrupt 00000001 on-the-interrupts-stack 00000001 status 00000404
+THREADMAN returning 0 NUMBER=0x20: watch: should-switch asked with 001ffcf8 00000404 in-interrupt 00000001 status 00000000 kept's-first-word ff00fffe answers 1
+THREADMAN returning 0 NUMBER=0x20: watch: new-context asked with 001ffcf8 ff00fffe in-interrupt 00000001 on-the-interrupts-stack 00000000
+THREADMAN returning 0 NUMBER=0x20: watch: new-context answers a copy with words changed 00000002
+THREADMAN returning 0 NUMBER=0x20: watch: waited answering to switch: the wait answered 7e5700aa new-context asked 00000002
+THREADMAN returning 0 NUMBER=0x20: watch: finished
+THREADMAN returning 0 NUMBER=0x20: watch: the IOP is back
+EARLY returning 1: watch: asks for EARLY
+EARLY returning 1: watch: started at 00005c30 status 00000000
+EARLY returning 1: watch: v0 00005c30
+EARLY returning 1: watch: v1 000067e8
+EARLY returning 1: watch: a0 00000000
+EARLY returning 1: watch: a1 00000000
+EARLY returning 1: watch: a2 001ffedc
+EARLY returning 1: watch: a3 00000000
+EARLY returning 1: watch: t0 0000e7e0
+EARLY returning 1: watch: t1 00000c04
+EARLY returning 1: watch: t2 00001000
+EARLY returning 1: watch: t3 00000f80
+EARLY returning 1: watch: t4 00010000
+EARLY returning 1: watch: t5 00000000
+EARLY returning 1: watch: t6 00000000
+EARLY returning 1: watch: t7 00000001
+EARLY returning 1: watch: s0 001ffedc
+EARLY returning 1: watch: s1 00000000
+EARLY returning 1: watch: s2 001ffde0
+EARLY returning 1: watch: s3 00000001
+EARLY returning 1: watch: s4 fffffff0
+EARLY returning 1: watch: s5 00000003
+EARLY returning 1: watch: s6 000018e0
+EARLY returning 1: watch: s7 001ffca8
+EARLY returning 1: watch: t8 00003270
+EARLY returning 1: watch: t9 00000009
+EARLY returning 1: watch: k0 001013d8
+EARLY returning 1: watch: k1 00030805
+EARLY returning 1: watch: gp 0000e7e0
+EARLY returning 1: watch: sp 001ffdd0
+EARLY returning 1: watch: fp 001fff40
+EARLY returning 1: watch: ra 00001a8c
+EARLY returning 1: watch: at-a2 words 00101d80 bfc287f0 bfc26fe0 bfc27bc0 bfc2bef0 bfc2e650 bfc62430 bfc2f350 bfc380e0 bfc38e70 bfc3ade0 bfc3d130 bfc3e480 bfc3f070 bfcb4530 bfc44020
+EARLY returning 1: watch: a2 word-00 points
+EARLY returning 1: watch: at-word-00 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+EARLY returning 1: watch: a2 word-01 points
+EARLY returning 1: watch: at-word-01 is the ROM's
+EARLY returning 1: watch: a2 word-02 points
+EARLY returning 1: watch: at-word-02 is the ROM's
+EARLY returning 1: watch: a2 word-03 points
+EARLY returning 1: watch: at-word-03 is the ROM's
+EARLY returning 1: watch: a2 word-04 points
+EARLY returning 1: watch: at-word-04 is the ROM's
+EARLY returning 1: watch: a2 word-05 points
+EARLY returning 1: watch: at-word-05 is the ROM's
+EARLY returning 1: watch: a2 word-06 points
+EARLY returning 1: watch: at-word-06 is the ROM's
+EARLY returning 1: watch: a2 word-07 points
+EARLY returning 1: watch: at-word-07 is the ROM's
+EARLY returning 1: watch: a2 word-08 points
+EARLY returning 1: watch: at-word-08 is the ROM's
+EARLY returning 1: watch: a2 word-09 points
+EARLY returning 1: watch: at-word-09 is the ROM's
+EARLY returning 1: watch: a2 word-10 points
+EARLY returning 1: watch: at-word-10 is the ROM's
+EARLY returning 1: watch: a2 word-11 points
+EARLY returning 1: watch: at-word-11 is the ROM's
+EARLY returning 1: watch: a2 word-12 points
+EARLY returning 1: watch: at-word-12 is the ROM's
+EARLY returning 1: watch: a2 word-13 points
+EARLY returning 1: watch: at-word-13 is the ROM's
+EARLY returning 1: watch: a2 word-14 points
+EARLY returning 1: watch: at-word-14 is the ROM's
+EARLY returning 1: watch: a2 word-15 points
+EARLY returning 1: watch: at-word-15 is the ROM's
+EARLY returning 1: watch: at-sp words - - - - 00000000 - - - - - - - - - - -
+EARLY returning 1: watch: at-gp words - - 00000000 - 00002821 - - -
+EARLY returning 1: watch: interrupt-mask 00000000
+EARLY returning 1: watch: interrupt-control 00000000
+EARLY returning 1: watch: dma-control 0777f777
+EARLY returning 1: watch: dma-interrupts 00000000
+EARLY returning 1: watch: dma-control-2 07bb7777
+EARLY returning 1: watch: dma-interrupts-2 00000000
+EARLY returning 1: watch: link-ee-flag 00010000
+EARLY returning 1: watch: link-iop-flag 00000000
+EARLY returning 1: watch: link-ee-word 00000000
+EARLY returning 1: watch: link-iop-word 00019600
+EARLY returning 1: watch: link-out-control 00000000
+EARLY returning 1: watch: link-in-control 00000000
+EARLY returning 1: watch: link-in-address 00000000
+EARLY returning 1: watch: link-in-count 00000000
+EARLY returning 1: watch: memory-in-use 11111100000000001000000000001111
+EARLY returning 1: watch: first-page-in-use 1001100011111111
+EARLY returning 1: watch: returns 00000001
+EARLY returning 1: watch: the IOP is back
+LATE returning 1: watch: asks for LATE
+LATE returning 1: watch: started at 00041a30 status 00000401
+LATE returning 1: watch: v0 00041a30
+LATE returning 1: watch: v1 000425e8
+LATE returning 1: watch: a0 00000000
+LATE returning 1: watch: a1 00000000
+LATE returning 1: watch: a2 001fff34
+LATE returning 1: watch: a3 00000000
+LATE returning 1: watch: t0 0004a5e0
+LATE returning 1: watch: t1 00000c04
+LATE returning 1: watch: t2 00001000
+LATE returning 1: watch: t3 00000f80
+LATE returning 1: watch: t4 00010000
+LATE returning 1: watch: t5 00000000
+LATE returning 1: watch: t6 00000000
+LATE returning 1: watch: t7 00000001
+LATE returning 1: watch: s0 001fff34
+LATE returning 1: watch: s1 00000000
+LATE returning 1: watch: s2 001ffde0
+LATE returning 1: watch: s3 00000001
+LATE returning 1: watch: s4 fffffff0
+LATE returning 1: watch: s5 00000003
+LATE returning 1: watch: s6 000018e0
+LATE returning 1: watch: s7 001ffca8
+LATE returning 1: watch: t8 00003270
+LATE returning 1: watch: t9 00000009
+LATE returning 1: watch: k0 000050ec
+LATE returning 1: watch: k1 0001080d
+LATE returning 1: watch: gp 0004a5e0
+LATE returning 1: watch: sp 001ffdd0
+LATE returning 1: watch: fp 001fff40
+LATE returning 1: watch: ra 00001a8c
+LATE returning 1: watch: at-a2 words 00101d80 bfc40a30 00000000 00001c30 00000040 00000064 00001cd4 00000004 00041a30 0004a5e0 00041a30 00000830 00000390 00000090 00000c50 000425e8
+LATE returning 1: watch: a2 word-00 points
+LATE returning 1: watch: at-word-00 words 464c457f - 00000000 00000000 0008ff80 00000001 00000000 00000034
+LATE returning 1: watch: a2 word-01 points
+LATE returning 1: watch: at-word-01 is the ROM's
+LATE returning 1: watch: a2 word-03 points
+LATE returning 1: watch: at-word-03 holds other things
+LATE returning 1: watch: a2 word-06 points
+LATE returning 1: watch: at-word-06 holds other things
+LATE returning 1: watch: a2 word-09 points
+LATE returning 1: watch: at-word-09 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LATE returning 1: watch: a2 word-11 points
+LATE returning 1: watch: at-word-11 words 00000000 00040d40 00000101 - 00006d65 00000890 00000908 00000888
+LATE returning 1: watch: a2 word-12 points
+LATE returning 1: watch: at-word-12 words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LATE returning 1: watch: a2 word-14 points
+LATE returning 1: watch: at-word-14 words 00000000 - 00000000 - - - 00031a00 -
+LATE returning 1: watch: at-sp words - - - - 0000ae12 000191f0 0000ae43 000191f0 00000000 - - - - - - -
+LATE returning 1: watch: at-gp words 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+LATE returning 1: watch: interrupt-mask 0001080d
+LATE returning 1: watch: interrupt-control 00000001
+LATE returning 1: watch: dma-control 0777ff77
+LATE returning 1: watch: dma-interrupts 00800000
+LATE returning 1: watch: dma-control-2 0777ff77
+LATE returning 1: watch: dma-interrupts-2 000c0400
+LATE returning 1: watch: link-ee-flag 00010000
+LATE returning 1: watch: link-iop-flag 00010000
+LATE returning 1: watch: link-ee-word 00000000
+LATE returning 1: watch: link-iop-word 00019600
+LATE returning 1: watch: link-out-control 00000000
+LATE returning 1: watch: link-in-control 41000300
+LATE returning 1: watch: link-in-address 00000000
+LATE returning 1: watch: link-in-count 00000020
+LATE returning 1: watch: memory-in-use 11111100000000001000000000001111
+LATE returning 1: watch: first-page-in-use 1001110011111111
+LATE returning 1: watch: returns 00000001
+LATE returning 1: watch: the IOP is back

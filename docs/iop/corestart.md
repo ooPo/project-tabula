@@ -81,13 +81,16 @@ register, so that what an interrupt keeps can be read. The same under 1.10 and 1
 - **Answering other than 0, SetNewCtxCb's function is asked next,** with that address.
   **What it answers is the address of what to resume:** answering a copy with one register's
   word and the place changed, the wait resumed at the other place with the other value.
-- **What's kept is 36 words:** a word that says which registers are in it, then registers
+- **What's kept is 38 words:** a word that says which registers are in it, then registers
   1 to 31 in their order at words 1 to 31, two more at 32 and 33 taken to be the
   multiplier's, the status as the interrupt found it at 34 (0x404), and the place to go
   back to at 35. The first word read 0xFFFFFFFE when the second function was asked, a bit
   for each of the 31. The second function's second argument read 0xFF00FFFE, the same
   without registers 16 to 23, the ones a called function keeps: taken to be what's kept
   when no switch is asked, not looked at further.
+- **Word 36 is the interrupts' switch,** and it's put back as what's kept is gone on with.
+  What an interrupt kept has a 1 there. Word 37 of what a system call kept read the
+  status; of what an interrupt kept it read something else each time, taken to be nothing.
 
 - **A system call instruction is how a switch is asked for with no interrupt.** What
   register 2 holds says what's asked (`--define NUMBER=n`):
@@ -103,7 +106,18 @@ register, so that what an interrupt keeps can be read. The same under 1.10 and 1
   For 0x20 what's kept is 0x98 bytes below the caller's stack, as an interrupt's is, with
   the first word 0xF0FF000C: registers 2 and 3, 16 to 23 and 28 to 31, the ones a called
   function must keep, and its two answers. The place to go back to is the instruction
-  after. The first function isn't asked. Register 2 read 0xFFFFFFFC on coming back.
+  after. The first function isn't asked.
+
+  **The caller's first three arguments are kept as words 2, 3 and 36:** the two answer
+  registers and the interrupts' switch. So a thread that asks for a switch says there what
+  its call answers when it's gone on with, and whether interrupts are on then. Asked with
+  interrupts on and a third argument of 0, it came back with them off (CpuSuspendIntr
+  answered -102); asked with them suspended and a 1, it came back with them on. The second
+  function's second argument read the caller's second.
+- **Once the interrupt manager has started no line is let through:** in the next module's
+  place the mask read 0, where SYSMEM's place had found 0x30805, with the status at 0 and
+  the switch off (`--case EARLY`). Late in the list (`--case LATE`, in SECRMAN's place)
+  the mask read 0x1080D, each bit a line some module had let through by then.
 
 **Games' modules call nothing of `excepman` or `ssbusc`** in the census: those two are the
 ROM's own modules' business.

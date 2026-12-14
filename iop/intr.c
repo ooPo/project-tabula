@@ -7,7 +7,11 @@
 // come in on line 3: 32 to 38 the first seven, 39 a bus error, 40 to 45 the other six.
 // Sony's was watched to take 0 to 45, and 62 and 63, as lines, and no other number tried.
 
+#ifdef TABULA_PIECE // Built as INTRMAN, a module of its own (modules/intrman.c)
+#include "modules/piece.h"
+#else
 #include "core.h"
+#endif
 
 #define DICR REGISTER(0xBF8010F4)
 #define DICR2 REGISTER(0xBF801574)
@@ -85,9 +89,13 @@ s32 lib_release_handler(s32 line) {
 }
 
 // A line is let through whether it has a handler or not, as Sony's was watched to. Only the
-// number's low byte is the line: Sony's own modules pass it with 0x200 added, and 0x100 and
-// 0x400 were taken the same.
+// number's low byte is the line. Sony's own modules pass a DMA channel's with a bit added,
+// which was watched to set one more bit for the channel in its controller's word, and
+// stopping the line leaves that bit: 0x100 for a channel of the first seven, its bit from
+// bit 0 up, and 0x200 for one of the other six, its bit from bit 7 up. That second is how
+// the link's way in interrupts when a tag asks. 0x400 changed nothing.
 s32 lib_enable_line(s32 line) {
+    const s32 added = line & 0x300;
     line &= 0xFF;
     if (!is_line(line)) {
         return NOT_A_LINE;
@@ -96,7 +104,13 @@ s32 lib_enable_line(s32 line) {
     if (is_dma(line)) {
         u32 bit;
         volatile u32* at = controller(line, &bit);
-        *at = (*at & 0x00FFFFFF) | 1u << (16 + bit);
+        u32 more = 0;
+        if (line < BUS_ERROR && added & 0x100) {
+            more = 1u << bit;
+        } else if (line > BUS_ERROR && added & 0x200) {
+            more = 1u << (7 + bit);
+        }
+        *at = (*at & 0x00FFFFFF) | 1u << (16 + bit) | more;
         DICR = (DICR & 0x00FFFFFF) | DMA_ALL;
         I_MASK = I_MASK | LINE_DMA;
     } else if (line < 32) {
@@ -134,14 +148,36 @@ s32 lib_interrupts_on(void) {
     return 0;
 }
 
+enum { KE_CPUDI = -102 };
+
+// The same, saying how they were, and putting that back.
+s32 lib_suspend_interrupts(s32* state) {
+    const u32 were = I_CTRL;
+    if (state) {
+        *state = (s32)were;
+    }
+    return were ? 0 : KE_CPUDI;
+}
+
+// Whether an interrupt is being answered.
+s32 lib_in_interrupt(void) {
+    return in_interrupt;
+}
+
+s32 lib_resume_interrupts(s32 state) {
+    I_CTRL = (u32)state;
+    return 0;
+}
+
 // A line's handler is called, and a handler that answers 0 has its line stopped.
 static void run(s32 line) {
     if (!handlers[line].function) {
         return;
     }
+    const int was = in_interrupt;
     in_interrupt = 1;
     const s32 again = handlers[line].function(handlers[line].given);
-    in_interrupt = 0;
+    in_interrupt = was;
     if (!again) {
         stop_line(line);
     }

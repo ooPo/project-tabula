@@ -175,6 +175,8 @@ int watch(unsigned* saved) {
         {"dma-interrupts", 0xBF8010F4}, {"dma-control-2", 0xBF801570},     {"dma-interrupts-2", 0xBF801574},
         {"link-ee-flag", 0xBD000020},   {"link-iop-flag", 0xBD000030},     {"link-ee-word", 0xBD000000},
         {"link-iop-word", 0xBD000010},
+        {"link-out-control", 0xBF801528}, {"link-in-control", 0xBF801538}, {"link-in-address", 0xBF801530},
+        {"link-in-count", 0xBF801534},
     };
     for (unsigned i = 0; i < sizeof registers / sizeof registers[0]; ++i) {
         say("watch: ");

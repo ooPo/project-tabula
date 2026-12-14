@@ -88,6 +88,7 @@ plain_syscall:
 #ifndef NUMBER
 #define NUMBER 0
 #endif
+    li      $v1, 0x7E5700C1
     li      $v0, NUMBER             # What $v0 holds may say what's asked: scripts/core-watch --define NUMBER=n
 syscall_at:
     syscall
