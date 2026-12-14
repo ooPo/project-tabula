@@ -464,3 +464,19 @@ is given outlasts the program. Alone on a fresh kernel it gives its 22. The same
 come once before and been put down to the kernel ([console.md](console.md)). A probe's
 record holds only for a kernel nothing has replaced a call of.
 
+## The alarms' four call numbers mean different calls in different libraries
+
+*2026-12-14.* An eleventh disc, the Final Fantasy XII demo, stopped Tabula's kernel with
+an exception in a handler, at an address in the program's unset data. Its library has
+ReleaseAlarm at call 253, where PS2SDK's has it at 254 and its SetAlarm for a handler at
+-253. Under Sony's kernel each library answers its own numbers with its own code, so no
+kernel had to know; under one that says it has alarms, both leave their code out and go
+on calling. Tabula answered every release as a set, with a function from whatever the
+registers held. Gran Turismo 4 makes the same call three times and had got away with it.
+The number's sign tells the two apart, and Tabula goes by it
+([ee-kernel/alarms.md](ee-kernel/alarms.md)).
+
+With that the demo does on Tabula what it does under BIOS 1.60 in the emulator: the same
+nine files read, the same servers bound, the same requests in the same proportions, and
+no picture in three minutes under either. That it shows nothing is the emulator's to find
+out, not a BIOS's.

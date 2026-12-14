@@ -34,6 +34,36 @@ runs it again.
   release of -1, return -1.
 - A thread that an alarm's function wakes with iWakeupThread runs after the one call.
 
+## Two libraries, two numberings
+
+**The four numbers aren't the same four calls in every program,** because the calls are
+the library's own code and not the kernel's.
+
+| | 252 | 253 | 254 | 255 |
+|---|---|---|---|---|
+| PS2SDK's library | SetAlarm | SetAlarm for a handler, made as -253 | ReleaseAlarm | ReleaseAlarm for a handler, made as -255 |
+| The library in games | SetAlarm | ReleaseAlarm | not seen | not seen |
+
+PS2SDK's row is its library's own code. The games' row is what two were seen to do under
+BIOS 1.60 in the emulator: the Final Fantasy XII demo made call 252 1,224 times and call
+253 1,223 times in forty seconds, each 253 with the number the 252 before it had returned
+and nothing else of meaning, and Gran Turismo 4 makes three of each. No game of the census
+makes 254 or 255.
+
+Under Sony's kernel it makes no difference, since each library answers its own numbers.
+**Under a kernel that says it has alarms, both leave their code out and go on calling their
+own numbers:** the demo, like PS2SDK's programs, gave the kernel no function for 252 to
+255 on Tabula, where under BIOS 1.60 it gives four. Tabula first answered PS2SDK's
+numbering alone, so the demo's every release set another alarm, with whatever its
+registers held for a function, and the kernel stopped at the first that rang
+(2026-12-14). Gran Turismo 4 had been doing the same and got away with it.
+
+**The sign tells them apart.** 253 made as a thread makes a call is the games'
+ReleaseAlarm, and made as a handler does, negative, is PS2SDK's SetAlarm. 254 is
+answered the same way round, on the guess that the games' library has its SetAlarm for
+a handler there: positive is PS2SDK's ReleaseAlarm, measured, and negative would be the
+games' SetAlarm, which nothing has been seen to make.
+
 ## What Tabula does
 
 All of the above, in `ee/alarm.c`, on timer 3 and the interrupt controller's line 12:
@@ -43,6 +73,8 @@ that has alarms.
 
 ## Open
 
+- What the games' library calls from a handler: -254 and -255 are a guess from its 252
+  and 253.
 - What ReleaseAlarm returns, from more than one case.
 - An alarm of no lines, and one of more than half the timer's round.
 - What an alarm's function may call, and whether one set from inside another's function

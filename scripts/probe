@@ -52,6 +52,9 @@ SERIAL_ONLY = set()
 # Probes not for a console yet, a call made by number that nothing has measured there: their
 # record is Sony's kernel run in the emulator too, the console's own BIOS, and says so.
 WATCHED = {"deci2"}
+# Probes of what Tabula chose where Sony's kernel has no answer of its own: their record is
+# Tabula's, made with --tabula --record, and they're run on no other kernel.
+CHOSEN = {"alarmsign"}
 
 
 def in_emulator(name, emotion):
@@ -156,14 +159,16 @@ def main():
     if not options.tabula and options.name not in SERIAL_ONLY \
             and not (ROOT / f"build/probes/{options.name}.elf").exists():
         sys.exit(f"probe: build/probes/{options.name}.elf isn't built: make probes")
-    if options.record and not options.console and options.name not in SERIAL_ONLY | WATCHED:
+    if options.record and not options.console and options.name not in SERIAL_ONLY | WATCHED | CHOSEN:
         sys.exit("probe: the record is a console's: --record goes with --console")
     if options.console and options.name in SERIAL_ONLY:
         sys.exit(f"probe: {options.name} prints by the serial port, which a console doesn't show")
     if options.console and options.name in WATCHED and not options.asked:
         sys.exit(f"probe: {options.name} isn't for a console yet: its record is the emulator's. "
                  "--asked says this run was asked for and agreed to")
-    if options.tabula and options.record:
+    if options.name in CHOSEN and not (options.tabula or options.handover):
+        sys.exit(f"probe: {options.name} asks what Tabula chose, and is for Tabula's kernel alone")
+    if options.tabula and options.record and options.name not in CHOSEN:
         sys.exit("probe: Tabula's answers are held to the record, never made it")
 
     where, lines = (on_console(options.name, options.console, options.ps2mcp) if options.console

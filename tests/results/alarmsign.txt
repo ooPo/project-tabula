@@ -1,0 +1,11 @@
+# Tabula's kernel in Project Emotion's emulator
+alarmsign: 253-by-a-thread-releases 1
+alarmsign: a-second-253-finds-it-gone 1
+alarmsign: the-next-set-has-the-number-again 1
+alarmsign: 254-by-a-thread-releases 1
+alarmsign: a-second-254-finds-it-gone 1
+alarmsign: -253-from-a-handler-sets-one 1
+alarmsign: -253's-rings 1
+alarmsign: -254-from-a-handler-sets-one 1
+alarmsign: -254's-rings 1
+alarmsign: finished, 9 answers

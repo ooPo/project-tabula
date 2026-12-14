@@ -112,8 +112,18 @@ void reset_alarms(void) {
     aim(); // With a watch the timer's interrupt stays on
 }
 
+// 253 and 254 are each two calls, told apart by the number's sign, because two libraries
+// number the four differently and both leave their own code out for a kernel with alarms.
+// PS2SDK's has ReleaseAlarm at 254 and its SetAlarm for a handler at -253; the library in
+// games has ReleaseAlarm at 253, as two games of the census call it, and so, it's taken,
+// its SetAlarm for a handler at -254 (docs/ee-kernel/alarms.md).
+static s64 set_or_release(u64 a, u64 function, u64 argument) {
+    return (s32)calling->gpr[3].lo < 0 ? set_alarm(a, function, argument) : release_alarm(a);
+}
+
 void set_alarm_calls(void) {
     reset_alarms();
-    system_calls[0xFC] = system_calls[0xFD] = CALL(set_alarm);
-    system_calls[0xFE] = system_calls[0xFF] = CALL(release_alarm);
+    system_calls[0xFC] = CALL(set_alarm);
+    system_calls[0xFD] = system_calls[0xFE] = CALL(set_or_release);
+    system_calls[0xFF] = CALL(release_alarm);
 }
