@@ -67,7 +67,8 @@ measured: `probes/execkeep.c` under BIOS 1.10 in the emulator gives a function f
 0x70 and a mark to one of the link's numbered words, starts itself again with ExecPS2, and
 its second run finds both as they were (`tests/results/execkeep.txt`). LoadExecPS2 keeps
 them too ([loadexec.md](loadexec.md)). Tabula's kernel does the same; the probe is one of
-`make test`'s, and isn't for a console yet.
+`make test`'s. On the console it gave the same four answers once, 2026-12-14, and isn't for
+a console as written ([console.md](../console.md)).
 
 ## Open
 

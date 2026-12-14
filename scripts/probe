@@ -51,7 +51,7 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 SERIAL_ONLY = set()
 # Probes not for a console yet, a call made by number that nothing has measured there: their
 # record is Sony's kernel run in the emulator too, the console's own BIOS, and says so.
-WATCHED = {"deci2", "handlergp", "sbus", "execkeep"}
+WATCHED = {"deci2", "sbus", "execkeep"}
 
 
 def in_emulator(name, emotion):
@@ -144,6 +144,9 @@ def main():
     parser.add_argument("name")
     parser.add_argument("--console", metavar="ADDRESS")
     parser.add_argument("--record", action="store_true")
+    parser.add_argument("--asked", action="store_true",
+                        help="with --console, for a probe whose record is the emulator's: this "
+                        "run on the console was asked for and agreed to")
     parser.add_argument("--tabula", action="store_true")
     parser.add_argument("--whole", action="store_true")
     parser.add_argument("--handover", action="store_true")
@@ -157,8 +160,9 @@ def main():
         sys.exit("probe: the record is a console's: --record goes with --console")
     if options.console and options.name in SERIAL_ONLY:
         sys.exit(f"probe: {options.name} prints by the serial port, which a console doesn't show")
-    if options.console and options.name in WATCHED:
-        sys.exit(f"probe: {options.name} isn't for a console yet: its record is the emulator's")
+    if options.console and options.name in WATCHED and not options.asked:
+        sys.exit(f"probe: {options.name} isn't for a console yet: its record is the emulator's. "
+                 "--asked says this run was asked for and agreed to")
     if options.tabula and options.record:
         sys.exit("probe: Tabula's answers are held to the record, never made it")
 

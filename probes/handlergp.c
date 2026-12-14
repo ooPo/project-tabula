@@ -4,7 +4,7 @@
 // with a second marker there, and while it waits on a semaphore so that no thread of its
 // own is running. Each time the handler says which of them it found.
 //
-// Not for a console yet: its record is Sony's kernel run in the emulator (scripts/probe).
+// Its record is a console's since 2026-12-14 (docs/console.md).
 // The program is built so that none of its code uses `$gp`, and holds the markers only
 // across its own loops and calls made by number.
 

@@ -63,9 +63,9 @@ own:
 
 ## What `$gp` a handler runs with
 
-**Watched, not measured:** `probes/handlergp.c` in Project Emotion's emulator under the
-console's own BIOS 1.10; `tests/results/handlergp.txt` says so on its first line, and
-`scripts/probe` won't run it on a console yet.
+**Measured, 2026-12-14,** on the SCPH-30001 under ps2mcp 1.2.2, by `probes/handlergp.c`:
+`tests/results/handlergp.txt`. The emulator under the console's own BIOS 1.10 had given
+the same four answers first.
 
 **A handler runs with the `$gp` the program had when it added it.** Added while `$gp` held
 a marker, the handler found that marker each time: while the program ran with its own

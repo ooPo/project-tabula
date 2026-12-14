@@ -1,4 +1,4 @@
-# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.2
 handlergp: the-program's-own-is-set 1
 handlergp: handler's-gp-while-the-program-runs 2
 handlergp: handler's-gp-while-it-runs-with-another 2

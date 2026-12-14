@@ -357,15 +357,27 @@ do isn't known until a first request has been answered. A `status` first is enou
 **What it didn't show:** anything of the IOP's side, the module files, LoadExecPS2 or a
 game. Sony's IOP is kept, and no probe calls LoadExecPS2 on a console.
 
-**Four probes that aren't for a console yet,** and would each be a decision: `handlergp`,
-`deci2`, `sbus` and `execkeep` have records watched in the emulator and never measured
-(`scripts/probe` refuses them `--console`). Each makes a call by its number that nothing
-has made on the console, so each is a hang risk to be asked about by itself, under Sony's
-kernel first, where the answer would become the record. `handlergp` asks the least: it
-adds an interrupt handler and looks at one register. `sbus` adds and removes handlers for
-the link's interrupts, which ps2mcp's own connection runs on. `deci2` makes Deci2Call,
-the debugger's. `execkeep` replaces call 0x70 and starts itself again, which ends
-ps2mcp's part on the EE as `exec` does.
+**Two of the probes whose records were the emulator's were then run on the console,**
+under its own kernel, each asked for (`scripts/probe <name> --console <address> --asked`):
+
+- **`handlergp` gave the emulator's four answers,** and its record is now the console's:
+  a handler runs with the `$gp` the program had when it added it. Measured.
+- **`execkeep` gave the emulator's four answers too, and then cost the button.** A function
+  given with SetSyscall and a marked word of the link's both outlast ExecPS2 on the
+  console. But the probe gives its function to call 0x70, which reads the picture's
+  interrupt mask, and under Sony's kernel that outlasts the probe as well: once the
+  probe's memory was another program's, the call went nowhere, and ps2mcp's loader,
+  started again by `reset`, never answered on the EE. The IOP's side still answered;
+  `reset` and `reboot` did nothing, since both need the EE. Its record is left as the
+  emulator's, the console's answers having been compared and not kept. **As written it
+  isn't for a console:** it would have to give its function to a number nothing calls.
+
+**Two probes that still aren't for a console,** and would each be a decision: `deci2`
+and `sbus` have records watched in the emulator and never measured. Each makes a call by
+its number that nothing has made on the console, so each is a hang risk to be asked
+about by itself, under Sony's kernel first, where the answer would become the record.
+`sbus` adds and removes handlers for the link's interrupts, which ps2mcp's own
+connection runs on. `deci2` makes Deci2Call, the debugger's.
 
 `scripts/probe <name> --console <address>` has to be run by ps2mcp's own Python
 (`../ps2mcp/.venv/bin/python`), which has what its server imports.

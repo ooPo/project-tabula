@@ -3,7 +3,10 @@
 // The program starts itself again at its own start, as probes/exec.c does, and its second
 // run asks. LoadExecPS2 keeps both (docs/ee-kernel/loadexec.md).
 //
-// Not for a console yet: its record is Sony's kernel run in the emulator (scripts/probe).
+// Not for a console as written: its record is Sony's kernel run in the emulator
+// (scripts/probe). Run once on a console, 2026-12-14, it gave these answers and then cost
+// the console's button: call 0x70 is one ps2mcp's loader makes, and under Sony's kernel
+// the function given for it outlasts this program (docs/console.md).
 
 #include "probe.h"
 
