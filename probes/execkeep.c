@@ -3,14 +3,15 @@
 // The program starts itself again at its own start, as probes/exec.c does, and its second
 // run asks. LoadExecPS2 keeps both (docs/ee-kernel/loadexec.md).
 //
-// Not for a console as written: its record is Sony's kernel run in the emulator
-// (scripts/probe). Run once on a console, 2026-12-14, it gave these answers and then cost
-// the console's button: call 0x70 is one ps2mcp's loader makes, and under Sony's kernel
-// the function given for it outlasts this program (docs/console.md).
+// The number given a function is 125, which no program of the census makes and ps2mcp's
+// loader hasn't got in its file. Its record is a console's since 2026-12-14. Like exec.c,
+// it starts itself again, which ends ps2mcp's part on the EE: under Sony's kernel that costs
+// the console's button every time, and it did, twice (docs/console.md). Under Tabula's
+// kernel handed a console, the watch brings the loader back.
 
 #include "probe.h"
 
-enum { K_ExecPS2 = 0x07, K_SetSyscall = 0x74, K_SifSetReg = 0x79, K_SifGetReg = 0x7A, K_Marked = 0x70 };
+enum { K_ExecPS2 = 0x07, K_SetSyscall = 0x74, K_SifSetReg = 0x79, K_SifGetReg = 0x7A, K_Marked = 0x7D };
 enum { MARK = 0x4D41524B, WORD = 0x80000010, WORD_MARK = 0x1A7AB004 };
 
 extern void* _gp;

@@ -62,13 +62,14 @@ One answer led to another: with InitMainThread returning 0x2A0 under the stack's
 stack pointer at the probe's ExecPS2 is where it was under Sony's kernel, on the console and
 in the emulator, so that's what Tabula's returns.
 
-**A function given with SetSyscall is kept, and so is a word of the link's.** Watched, not
-measured: `probes/execkeep.c` under BIOS 1.10 in the emulator gives a function for call
-0x70 and a mark to one of the link's numbered words, starts itself again with ExecPS2, and
-its second run finds both as they were (`tests/results/execkeep.txt`). LoadExecPS2 keeps
+**A function given with SetSyscall is kept, and so is a word of the link's.** Measured,
+2026-12-14, on the SCPH-30001 under ps2mcp 1.2.2: `probes/execkeep.c` gives a function for
+call 125 and a mark to one of the link's numbered words, starts itself again with ExecPS2,
+and its second run finds both as they were (`tests/results/execkeep.txt`). The emulator
+under BIOS 1.10 had given the same four answers. LoadExecPS2 keeps
 them too ([loadexec.md](loadexec.md)). Tabula's kernel does the same; the probe is one of
-`make test`'s. On the console it gave the same four answers once, 2026-12-14, and isn't for
-a console as written ([console.md](../console.md)).
+`make test`'s. Under Sony's kernel on a console it costs the button, as `exec` does
+([console.md](../console.md)).
 
 ## Open
 

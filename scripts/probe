@@ -51,7 +51,7 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 SERIAL_ONLY = set()
 # Probes not for a console yet, a call made by number that nothing has measured there: their
 # record is Sony's kernel run in the emulator too, the console's own BIOS, and says so.
-WATCHED = {"deci2", "sbus", "execkeep"}
+WATCHED = {"deci2", "sbus"}
 
 
 def in_emulator(name, emotion):

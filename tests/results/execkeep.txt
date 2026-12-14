@@ -1,4 +1,4 @@
-# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.2
 execkeep: exec-returned 0
 execkeep: first-run-the-given-function-answered-its-mark 1
 execkeep: second-run-the-given-function-still-answers-its-mark 1

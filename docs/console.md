@@ -362,15 +362,17 @@ under its own kernel, each asked for (`scripts/probe <name> --console <address> 
 
 - **`handlergp` gave the emulator's four answers,** and its record is now the console's:
   a handler runs with the `$gp` the program had when it added it. Measured.
-- **`execkeep` gave the emulator's four answers too, and then cost the button.** A function
-  given with SetSyscall and a marked word of the link's both outlast ExecPS2 on the
-  console. But the probe gives its function to call 0x70, which reads the picture's
-  interrupt mask, and under Sony's kernel that outlasts the probe as well: once the
-  probe's memory was another program's, the call went nowhere, and ps2mcp's loader,
-  started again by `reset`, never answered on the EE. The IOP's side still answered;
-  `reset` and `reboot` did nothing, since both need the EE. Its record is left as the
-  emulator's, the console's answers having been compared and not kept. **As written it
-  isn't for a console:** it would have to give its function to a number nothing calls.
+- **`execkeep` gave the emulator's four answers too, and cost the button, twice.** A
+  function given with SetSyscall and a marked word of the link's both outlast ExecPS2 on
+  the console: measured, and its record is the console's. But a probe that starts itself
+  again with ExecPS2 ends ps2mcp's part on the EE under any kernel, as the section above
+  says of `exec`, and under Sony's kernel there's no watch to bring the loader back: the
+  IOP's side answers, and `reset` and `reboot` do nothing. That was known, and forgotten
+  when the run was asked for. The first run was put down to the number the probe gave its
+  function to, 0x70, which ps2mcp's loader has in its file; the probe was moved to 125,
+  run again, and the EE was gone the same way. So 0x70 isn't shown to have mattered.
+  **Under Sony's kernel, `exec`, `execkeep` and any probe that starts itself again cost
+  the console's button, every time.**
 
 **Two probes that still aren't for a console,** and would each be a decision: `deci2`
 and `sbus` have records watched in the emulator and never measured. Each makes a call by
