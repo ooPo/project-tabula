@@ -31,6 +31,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
     parser.add_argument("--record", action="store_true")
+    parser.add_argument("--handover", action="store_true",
+                        help="with --bios: Tabula's kernel is handed the EE first, and Sony's IOP goes on")
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--show", action="store_true", help="print every console line")
     options = parser.parse_args()
@@ -46,6 +48,20 @@ def main():
     if not module.exists():
         sys.exit("loadexec-test: scripts/module-test sifcmd builds the module it leaves behind")
 
+    program = out / "first.elf"
+    if options.handover:  # The first program carried by the one that puts Tabula's kernel in place
+        if options.record or options.bios == ROOT / "build/tabula.bin":
+            sys.exit("loadexec-test: --handover goes with --bios, one of Sony's, and never makes the record")
+        program = out / "handed-first.elf"
+        subprocess.run(["make", "-s", "build/console/image.bin"], cwd=ROOT, check=True)
+        subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c",
+                        "mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -Wextra -Werror -ffreestanding -fno-builtin "
+                        "-nostdlib -fno-tree-loop-distribute-patterns -fno-pic -mno-abicalls -nostdlib "
+                        "-Wl,--build-id=none -Wl,-zmax-page-size=128 -T console/console.ld "
+                        "-DFIRST='\"build/loadexec/first.elf\"' -DFIRST_NAME='\"host:first.elf\"' "
+                        "console/start.S console/takeover.c ee/cache.S -o build/loadexec/handed-first.elf"],
+                       cwd=ROOT, check=True)
+
     lines = []
     for case in ("there", "missing", "thread"):
         host = out / case
@@ -57,7 +73,7 @@ def main():
         run = subprocess.run(
             [options.emotion / "build/release/src/ps2emu", "--bios", options.bios,
              "--software-gs", "--iop-console-port", "--host", host, "--stop-on", "all finished",
-             "--elf", out / "first.elf", "2500000000" if case == "missing" else "6000000000"], capture_output=True, text=True,
+             "--elf", program, "2500000000" if case == "missing" else "6000000000"], capture_output=True, text=True,
             errors="replace")
         log = (run.stdout + run.stderr).splitlines()
         if options.show:

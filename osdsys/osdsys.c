@@ -96,9 +96,12 @@ static int value_of(const char* key) {
 }
 
 void osdsys_main(void) {
-    while (!(sys(K_SifGetReg, IOP_FLAGS, 0, 0, 0) & STARTED)) { // The IOP starts as this does
+    // At a reset the IOP starts as this does, and is waited for. Handed a console's EE, it
+    // has been up since before the kernel was, as the link's word 2 says, and its flag for
+    // having started may have been put down long ago (docs/console-iop.md).
+    while (!sys(K_SifGetReg, 0x80000002, 0, 0, 0) && !(sys(K_SifGetReg, IOP_FLAGS, 0, 0, 0) & STARTED)) {
     }
-    start_link();
+    start_link(0);
     if (read_settings() <= 0) {
         say("tabula: OSDSYS has nothing to start: no disc with a SYSTEM.CNF\n");
     } else if (!value_of("BOOT2")) {

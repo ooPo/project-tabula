@@ -47,8 +47,15 @@ static void restart_iop(void) {
 
 // The file's program is put in memory by the IOP's loading service. Where it starts, or 0.
 static u32 load(const char* name, u32* gp) {
-    u32 buffer;
-    const u32 server = bind(LOAD_SERVICE, &buffer);
+    // Asked for until it's there: Sony's IOP says it's started before its list has reached
+    // the loading service, as a program's library expects, which asks in a loop too. Tabula's
+    // core has it by then, and the first asking is answered (docs/iop/restart.md). An IOP
+    // with no such service at all is given up on after some seconds.
+    u32 buffer, server = 0;
+    for (u32 tries = 0; tries < 2000 && !(server = bind(LOAD_SERVICE, &buffer)); ++tries) {
+        for (volatile u32 wait = 0; wait < 20000; ++wait) {
+        }
+    }
     if (!server) {
         return 0;
     }
@@ -71,7 +78,7 @@ static u32 load(const char* name, u32* gp) {
 
 void loader_main(struct Arguments* given) {
     restart_iop();
-    start_link();
+    start_link(1);
     // The words a program's library keeps in the kernel outlast a program, and the next one's
     // library trusts them: where the IOP takes packets, where the EE does, and that commands
     // were started. The IOP is a new one, so they're written for it, as Sony's loader was

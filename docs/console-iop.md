@@ -162,6 +162,34 @@ IOP of Sony's can read is `rom0:` and a disc in the drive. That leaves:
 
 Stage B needs none of this: its restart names no image of ours.
 
+## What the second watch found
+
+*Watched, 2026-12-14, in the emulator: Tabula's kernel handed the EE under BIOS 1.10, with
+Sony's IOP kept, as on the console.* Stage B's two questions.
+
+**LoadExecPS2 through Tabula's EELOAD and Sony's IOP:** `scripts/loadexec-test --bios
+<1.10> --handover` gives 46 of the record's 49 lines, the three that differ being the name
+the hand-over gives its first program. It gave 5 at first, and three things were wrong,
+each from having met only Tabula's own core:
+
+- **EELOAD asked for the loading service once.** Sony's IOP says it has started before its
+  list reaches that service, so the one asking found nothing and no program was ever
+  loaded. It asks until the service is there, as a program's library does.
+- **OSDSYS waited for the IOP's flag for having started,** which under a hand-over was put
+  down long before. It doesn't wait when the link's word 2 says commands were started.
+- **OSDSYS asked the IOP to say remote calls were ready, which Sony's says once** for each
+  time it starts, to the first that asks. It asks only when word 2 says nobody has.
+
+**A game:** `build/console/tabula-disc.elf` is the hand-over with Tabula's OSDSYS as its
+first program, which reads the disc's SYSTEM.CNF through Sony's file service and starts
+its program by LoadExecPS2. All ten games of the census start that way and show their
+pictures, with nothing from the kernel about a call it hasn't got or an exception: the
+first game through its three steps into a fight at 48 pictures a second, the other nine
+left for 75 seconds with no presses.
+
+So stage B's part that can be rehearsed is rehearsed. What a console adds is what the
+emulator hasn't got: real timing, a real drive, and the button at the end.
+
 ## The order proposed (as first written)
 
 **A, then B, and C only after both.** A is small, uses what's been tested most, and its
@@ -176,8 +204,8 @@ would have to start.
 None of this needs the console, and all of it comes before any try is asked for.
 
 1. ~~When Sony's BIOS reads a restart's image.~~ Watched: by the IOP that starts (above).
-2. `scripts/loadexec-test`, and a census game, with Tabula's kernel handed the EE under
-   Sony's BIOS: Tabula's EELOAD against Sony's IOP.
+2. ~~`scripts/loadexec-test`, and a census game, with Tabula's kernel handed the EE under
+   Sony's BIOS.~~ Watched: all ten games start (above).
 3. The module tests run as ps2mcp would run them, a module loaded on an IOP that's
    already up, in place of the emulator's own loading.
 4. What ps2mcp's modules import that the core hasn't got, counted as the census counts a

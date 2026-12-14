@@ -148,6 +148,12 @@ build/console/tabula-%.elf: $(HANDOVER) build/probes/%.elf
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/probes/$*.elf\"' \
 	    -DFIRST_NAME='\"host:$*.elf\"' console/start.S console/takeover.c ee/cache.S -o $@"
 
+# The hand-over whose first program is Tabula's OSDSYS, which starts the disc's: a game over
+# Tabula's kernel with Sony's IOP, for the emulator (docs/console-iop.md, stage B).
+build/console/tabula-disc.elf: $(HANDOVER) build/osdsys.elf
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/osdsys.elf\"' \
+	    -DFIRST_NAME='\"rom0:OSDSYS\"' console/start.S console/takeover.c ee/cache.S -o $@"
+
 # For the console itself, where a stop is silent: the same with a colour on the screen at each
 # stage passed, and TABULA.ELF, whose first program is ps2mcp's loader as it lies in memory
 # there, started by its entry as it starts itself again. Its addresses are read from

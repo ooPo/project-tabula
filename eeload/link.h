@@ -101,15 +101,21 @@ static const u32* receive(u32 id) {
 }
 
 // Commands, then remote calls: the IOP is told where this takes commands, and says when it
-// has calls ready by setting the EE's number 0.
-static void start_link(void) {
+// has calls ready by setting the EE's number 0. It says so once for each time it starts, to
+// the first that asks: Sony's IOP gives a second asking no answer. So a program that didn't
+// start the IOP itself asks only when the link's word 2 says nobody has, which is how a
+// program's library knows too (docs/ee-kernel/loadexec.md).
+static void start_link(int started_the_iop) {
     u32* packet = AROUND_THE_CACHE(out);
     sys(K_SifSetDChain, 0, 0, 0, 0);
     packet[4] = (u32)in;
     send(START, 0, 1, 0, 0, 0);
-    packet[4] = 0;
-    send(START, 1, 1, 0, 0, 0);
-    receive(SET_NUMBER);
+    if (started_the_iop || !sys(K_SifGetReg, 0x80000002, 0, 0, 0)) {
+        packet[4] = 0;
+        send(START, 1, 1, 0, 0, 0);
+        receive(SET_NUMBER);
+        sys(K_SifSetReg, 0x80000002, 1, 0, 0);
+    }
 }
 
 // A server of the IOP's by its number: what calls to it name, and where on the IOP what a
