@@ -167,7 +167,8 @@ memory, taking the screen, already runs on Tabula's kernel.
 2. **Then decide on the adapter in the emulator,** with what step 1 showed of how far the
    six get without one.
 3. **The IOP's hand-over** is a design of its own after that: how a module on Sony's IOP
-   puts the core in its place with the link kept, which nothing here settles.
+   puts the core in its place with the link kept, which nothing here settles. *Written,
+   2026-12-14: [iop-handover.md](iop-handover.md).*
 
 No step here goes near the console.
 
