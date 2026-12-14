@@ -143,6 +143,13 @@ Four things stood in the way, none of them a piece's own code but the first:
   Sony's loader rewrites for the new IOP and Tabula's didn't
   ([../ee-kernel/loadexec.md](../ee-kernel/loadexec.md)).
 
+**What Tabula says it hasn't got, over all ten games** (`scripts/game-test` lists its
+lines): nothing from the nine that bring a LOADCORE, each run to the end of its steps or a
+minute past its image, but the file service's call 0xFF, which Sony's ROM hasn't got
+either. The first game, on the ROM's own core, has modules that import eleven functions
+that aren't written, sysmem's 14 and ioman's 9 to 18, and never call them, and asks
+eighteen times for a server Sony's hasn't got.
+
 ## Not known
 
 - Whether a console's LOADCORE, or a game's on a console, takes these files: nothing here
