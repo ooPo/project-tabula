@@ -65,6 +65,7 @@ has asked for, which stops with a line that says what was asked.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/start-state.md](docs/start-state.md): what a program finds in the hardware when it starts, and the table.
+- [docs/monitor.md](docs/monitor.md): a monitor that doesn't need Sony's IOP: a design, written 2026-12-14 and not yet agreed.
 - [docs/console-iop.md](docs/console-iop.md): the IOP's side on a console: a design, written 2026-12-14 and not yet agreed.
 - [docs/console.md](docs/console.md): milestone 2, Tabula's kernel on a console: a design, agreed 2026-12-12.
 - [docs/romver.md](docs/romver.md): what the image says of its version and region.
