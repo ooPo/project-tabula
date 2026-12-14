@@ -34,18 +34,18 @@ So "a monitor without Sony's IOP" is, at its least, those six on Tabula's core.
 
 *Counted, 2026-12-14, from the modules' import tables against the core's export tables as
 built.* 207 functions of 15 libraries, the six's own exports among them. **Of those,
-Tabula's core has all but 36:**
+Tabula's core has all but 36,** counting a function once for each module that asks for it:
 
 | Library | Asked | Not written | Which |
 |---|---|---|---|
-| `sysclib` | 36 | 9 different functions | 4, 5, 7, 8, 13, 17, 32, 35, 36, 38 by number |
+| `sysclib` | 36 | 10 different functions, some asked by several modules | 4, 5, 7, 8, 13, 17, 32, 35, 36, 38 by number |
 | `thmsgbx` | 6 | all 6 | the whole library: message boxes, which no census game's start needed |
 | `thbase` | 35 | 4 | 9, 10, 19, 40 |
 | `sifcmd` | 11 | 4 | 15, 16, 24, 25 |
 | `loadcore` | 11 | 4 | 3, 4, 5, 7 |
 | `cdvdman` | 1 | 1 | 29, the drive's S command by number, for the console's model |
 | `modload` | 1 | 1 | 7 |
-| the other eight | 106 | none | intrman, ioman, sifman, stdio, sysmem, thevent, thsemap, timrman, dmacman, excepman |
+| the rest | 106 | none | intrman, ioman, sifman, stdio, sysmem, thevent, thsemap, timrman, dmacman, excepman, and the six's own |
 
 That's a list of the size of a game's, and smaller than the first game's was. Each would
 be watched under Sony's BIOS first, as every library has been.
