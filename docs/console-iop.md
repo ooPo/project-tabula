@@ -1,0 +1,156 @@
+# The IOP's side on a console: a design
+
+**A design, written 2026-12-14. Nothing here is built, nothing of it has run on a console,
+and none of it is agreed:** the decisions at the end are Naomi's. It says what "Tabula's
+IOP on a console" can mean, what's known that bears on it, three stages that each show
+something, what each risks on the console, and what has to be watched in the emulator
+before any of it is asked for.
+
+## Where it starts from
+
+- **The EE's kernel runs on the console,** handed the EE by `PLAIN.ELF` with Sony's IOP
+  kept ([console.md](console.md)), and the watch brings ps2mcp's loader back, or the whole
+  console, without the button.
+- **The IOP's core and its thirteen module files have run only in the emulator.** There
+  they start ten games, and twelve of the files pass the module tests standing in for
+  Sony's modules inside Sony's BIOS ([iop/pieces.md](iop/pieces.md)).
+- **ps2mcp is how the console is reached, and it lives on the IOP.** Its module, the
+  network's modules under it and the adapter's driver are all loaded on Sony's IOP by its
+  loader, from the loader's own file. An IOP that starts again loses all of them, and
+  the loader's cold start puts them back after a restart it asks for itself, with no
+  image (`console/ee/loader.c`, `cold_start`).
+
+## What a console changes
+
+**The reset's address is Sony's ROM.** In the emulator Tabula's image *is* the ROM: the
+IOP's reset finds Tabula's core there, `rom0:` is Tabula's files, and the core's restart
+jumps to the reset and comes up as itself. On a console every one of those leads to Sony's
+BIOS. So nothing of Tabula's is on a console's IOP unless something puts it in memory
+after Sony's has started, and nothing of Tabula's survives a restart there unless
+Tabula's own code is what answers the request.
+
+**A restart with an image is the console's own way to replace modules.** Sony's ROM takes
+a restart whose text names an image and loads the image's modules in place of its own of
+the same names ([iop/restart.md](iop/restart.md)). Every game does it. It's what
+`scripts/pieces-test` does in the emulator with Tabula's module files, from a disc made
+for the test. On a console there's no disc of ours to put in the drive, so the image has to
+come from a device that's there when the image is read: ps2mcp's `host:`, or memory,
+through a small device of our own. **When Sony's reads the image, before the old IOP
+stops or after the new one starts, decides whether either can work, and hasn't been
+watched.**
+
+**The card is Sony's modules' affair, always.** Nothing here changes that: an image for a
+console has no file under SECRMAN's name (`NO_SECRMAN=1`), and no stage below writes to a
+card or sends it anything of Tabula's.
+
+**A hang is silent and costs the button.** The IOP has no screen. If it doesn't come back
+after a restart, ps2mcp is gone with it; the EE may still be alive and can put a colour on
+the screen, as `TABULA.ELF` does, which is the only sign there is.
+
+## Three stages
+
+Each is a different meaning of "Tabula's IOP on a console", smallest first.
+
+### A. Tabula's module files inside Sony's IOP
+
+Sony's IOP is restarted with an image of Tabula's module files, as a game restarts it with
+its own, and the console's ROM does the rest. Then ps2mcp's modules are loaded on top, and
+the module tests run there as they run in the emulator: each test's lines over Tabula's
+files held against the same test over Sony's own, both on the console.
+
+- **What it shows:** that a console's LOADCORE takes these files, and that the twelve
+  names behave on hardware as they do in the emulator, interrupt manager and DMA
+  controller's manager included, where the emulator and a console are likeliest to differ.
+  It's the first of Tabula's IOP code on real hardware.
+- **What it needs:**
+  1. *Watched in the emulator first:* when Sony's reads a restart's image, and whether an
+     image on `host:` or on a device a module adds can be read at all.
+  2. A way to restart with that image and have ps2mcp back after: ps2mcp's loader starts
+     cold with a restart of its own that names no image. **That's a change to ps2mcp:** a
+     cold start that's given the restart's text.
+  3. The module tests run through ps2mcp, as modules on the IOP, with their lines
+     gathered from its journal in place of the emulator's console.
+- **What it risks:** an IOP that doesn't come back, with any one file at fault, is the
+  button. So one name at a time at first, the ones that only start and leave before the
+  interrupt manager. A test module that takes a bus error takes the IOP down under
+  either set of modules.
+- **What it can't show:** anything of the core. Under a game, the game's own restart
+  brings Sony's ROM's modules back for every name its image leaves out: Tabula's files
+  last until the first restart and no longer.
+
+### B. A game on the console over Tabula's EE kernel, with Sony's IOP
+
+`PLAIN.ELF`'s kernel, and then a disc's program started by LoadExecPS2: Tabula's EELOAD
+asks Sony's IOP to start again and to load the program from the disc, as it asks Tabula's
+core in the emulator.
+
+- **What it shows:** a game running on real hardware over Tabula's kernel, which is
+  design.md's milestone 4 for the EE's half. Every system call a game makes, at a game's
+  pace, with real interrupts.
+- **What it needs:** *watched in the emulator first,* Tabula's EELOAD against Sony's IOP:
+  `scripts/loadexec-test` under the hand-over, which hasn't been run that way, and one
+  game started so. Then a form of `PLAIN.ELF` whose first program is the disc's.
+- **What it risks, plainly:** **this stage always ends with the button.** The restart
+  takes ps2mcp's modules with it, so nothing answers from then on: what the game does is
+  seen on the screen by whoever is at the console, and the way back is the button. A
+  kernel fault shows as a picture that stops. LoadExecPS2 from a disc isn't the case that
+  loops on this console (that was `mc0:` and `host:`, which the restarted IOP can't
+  read), but it has never been made there by Tabula's kernel.
+- **What it can't show:** anything of Tabula's IOP.
+
+### C. Tabula's core in place of Sony's
+
+The whole core in memory in place of Sony's kernel modules, put there by a module on Sony's
+IOP as `PLAIN.ELF` puts the EE's kernel in place: the IOP's counterpart of the hand-over.
+
+- **What it shows:** Tabula with nothing of Sony's running on either processor, on a
+  console.
+- **What it needs, none of it built:**
+  1. **A core that never goes to the reset's address.** Its restart, and REBOOT's file,
+     jump there today. On a console they'd have to copy the core in afresh from a place in
+     memory that outlasts a restart.
+  2. **Tabula's files in memory,** since `rom0:` is Sony's ROM: the open question in
+     design.md, which this stage has to answer. Both, by name, is the likely answer: Sony's
+     for the card's three modules, Tabula's for the rest.
+  3. **ps2mcp on Tabula's core,** or nothing can be seen. Its module imports fifteen
+     libraries, the network's modules and the adapter's driver more, and the core has
+     never loaded any of them. In the emulator there's no adapter to try them against.
+     Without it the stage is as silent as B.
+  4. **A hand-over on the IOP,** which nothing has tried: interrupts off, the DMA
+     channels still, the link's state carried across to an EE that mustn't notice.
+- **What it risks:** every try is a silent hang until the monitor works, and a restart
+  that reaches Sony's ROM by mistake looks like success.
+
+## The order proposed
+
+**A, then B, and C only after both.** A is small, uses what's been tested most, and its
+failures are the kind the emulator can explain. B needs almost nothing built but costs
+the button every time, so it's worth one or two sittings when there's a kernel worth
+showing, not a way of working. C is a milestone of its own: it needs a monitor that
+doesn't depend on Sony's IOP, which design.md left open, and that's where its design
+would have to start.
+
+## What's to be watched in the emulator first
+
+None of this needs the console, and all of it comes before any try is asked for.
+
+1. When Sony's BIOS reads a restart's image, by an image on a device that a module adds:
+   whether the read comes before the old IOP's modules stop.
+2. `scripts/loadexec-test`, and a census game, with Tabula's kernel handed the EE under
+   Sony's BIOS: Tabula's EELOAD against Sony's IOP.
+3. The module tests run as ps2mcp would run them, a module loaded on an IOP that's
+   already up, in place of the emulator's own loading.
+4. What ps2mcp's modules import that the core hasn't got, counted as the census counts a
+   game's: C's size.
+
+## Decisions that are Naomi's
+
+1. **The order:** A, B, C as proposed, another, or none of it yet.
+2. **A change to ps2mcp for stage A:** a cold start that takes the restart's text, so the
+   loader comes back over an IOP restarted with an image. It's her tool.
+3. **Tabula's code inside Sony's IOP on the console.** She agreed to it in the emulator
+   (2026-12-13). On the console it's the same thing with real hardware under it, and it's
+   asked again here.
+4. **Stage B's cost:** a sitting where every try ends with the button and what's seen is
+   what's on the screen.
+5. **Whether C is wanted at all before the monitor's own design.**
