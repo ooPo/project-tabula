@@ -168,3 +168,28 @@ void set_cdvd(void) {
     lib_enable_line(2);
     DMA_CHANNELS = DMA_CHANNELS | DMA_CHANNEL_ON;
 }
+
+// sceCdApplySCmd: one of the drive's second kind of commands, by its number, with the bytes
+// it's given and where its answer goes. The registers are used as Project Emotion's probe
+// of them uses them on a console (its tests/hardware/iop): what's left of an old answer is
+// read away, the bytes given are queued by writing the status register, the command is
+// written, and when the drive is no longer busy its answer is read until there's no more.
+// It returned 1 under Sony's BIOS (tests/modules/lists).
+s32 lib_cd_s_command(u32 command, const u8* given, u32 size, u8* answer) {
+    enum { S_COMMAND = 0x16, S_STATUS = 0x17, S_RESULT = 0x18, S_BUSY = 0x80, S_NO_RESULTS = 0x40 };
+    const u32 status = interrupts_off();
+    while (!(DRIVE(S_STATUS) & S_NO_RESULTS)) {
+        (void)DRIVE(S_RESULT);
+    }
+    for (u32 i = 0; i < size; ++i) {
+        DRIVE(S_STATUS) = given[i];
+    }
+    DRIVE(S_COMMAND) = (u8)command;
+    for (u32 spins = 0; (DRIVE(S_STATUS) & S_BUSY) && spins < 1000000; ++spins) {
+    }
+    for (u32 got = 0; !(DRIVE(S_STATUS) & S_NO_RESULTS) && got < 16; ++got) {
+        answer[got] = DRIVE(S_RESULT);
+    }
+    interrupts_back(status);
+    return 1;
+}

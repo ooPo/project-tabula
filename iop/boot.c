@@ -10,32 +10,102 @@
 #include "core.h"
 
 // --- The libraries there are: the core's own tables (exports.S) and any a module adds.
+// They're kept as Sony's LOADCORE was watched to show its own to a module, by PS2SDK's public
+// layout (tests/modules/lists): a table's first word joins it to the one added before it,
+// and its second heads the tables of the modules that call it, each joined to the next by
+// its own second word. A module can ask for the list, and ps2mcp's does, to put a function
+// of its own in another's place.
 
-enum { LIBRARIES = 64 };
-static const u32* libraries[LIBRARIES];
-static u32 library_count;
+static struct {
+    u32* last;  // The one added last, where a look through them starts
+    u32* first;
+    u32 others[25]; // What Sony's has after: none of it is kept here
+} list;
 
-void add_library(const u32* table) {
-    if (library_count == LIBRARIES) {
-        stop("more libraries than the core keeps");
-    }
-    libraries[library_count++] = table;
-}
+enum { TABLE = 0x41C00000 };
 
-// By its name, eight bytes as two words: the last added of that name.
-const u32* library_named(const u32* name) {
-    for (u32 i = library_count; i-- > 0;) {
-        if (libraries[i][3] == name[0] && libraries[i][4] == name[1]) {
-            return libraries[i];
+static int listed(const u32* table) {
+    for (const u32* at = list.last; at; at = (const u32*)at[0]) {
+        if (at == table) {
+            return 1;
         }
     }
     return 0;
 }
 
-// loadcore's: a module adds a library of its own, a table as the core's are.
-s32 lib_register_library(const u32* table) {
-    add_library(table);
+void add_library(const u32* table) {
+    u32* library = (u32*)table;
+    library[0] = (u32)list.last;
+    library[1] = 0;
+    list.last = library;
+    if (!list.first) {
+        list.first = library;
+    }
+}
+
+// By its name, eight bytes as two words: the last added of that name.
+const u32* library_named(const u32* name) {
+    for (const u32* at = list.last; at; at = (const u32*)at[0]) {
+        if (at[3] == name[0] && at[4] == name[1]) {
+            return at;
+        }
+    }
     return 0;
+}
+
+// A module's table of calls is put on its library's list of them, or taken off every
+// library's when the module goes.
+void library_called_by(const u32* library, u32* calls) {
+    calls[1] = library[1];
+    ((u32*)library)[1] = (u32)calls;
+}
+
+void forget_callers(const u8* from, const u8* to) {
+    for (u32* library = list.last; library; library = (u32*)library[0]) {
+        for (u32* at = &library[1]; *at;) {
+            u32* calls = (u32*)*at;
+            if ((const u8*)calls >= from && (const u8*)calls < to) {
+                *at = calls[1];
+            } else {
+                at = &calls[1];
+            }
+        }
+    }
+}
+
+// loadcore's: a module adds a library of its own, a table as the core's are. One that's
+// there already is refused.
+s32 lib_register_library(const u32* table) {
+    const u32 status = interrupts_off();
+    const int there = listed(table);
+    if (!there) {
+        add_library(table);
+    }
+    interrupts_back(status);
+    return there ? -1 : 0;
+}
+
+// And takes it away again: the table's first word is put back as a module's build has it.
+s32 lib_release_library(u32* table) {
+    const u32 status = interrupts_off();
+    for (u32** at = &list.last; *at; at = (u32**)&(*at)[0]) {
+        if (*at == table) {
+            *at = (u32*)table[0];
+            if (list.first == table) { // Never so: the first is the core's own
+                list.first = 0;
+            }
+            table[0] = TABLE;
+            interrupts_back(status);
+            return 0;
+        }
+    }
+    interrupts_back(status);
+    return -1;
+}
+
+// The list itself, for a module that looks through it.
+void* lib_loadcore_data(void) {
+    return &list;
 }
 
 // loadcore's: whether a library is there, asked by a structure with a version in two bytes

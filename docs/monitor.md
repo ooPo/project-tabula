@@ -61,7 +61,14 @@ uses, many threads at once with timeouts. That shows only when they run.
   lines): a thread ended or let go of its wait from outside, the clock as seconds, and
   message boxes.
 
-Still to write: `sifcmd`'s four, `loadcore`'s four, `cdvdman`'s one and `modload`'s one.
+- `loadcore`'s list of libraries and its release of one, `modload`'s LoadStartModule and
+  `cdvdman`'s command by number, 2026-12-14 (`tests/modules/lists`, 26 lines). The
+  core's libraries are now kept as Sony's shows its own: ps2mcp's module looks through
+  the list for a library and puts a function of its own in another's place. The two
+  cache flushes the count had as unwritten were written, as nothing, which is what the
+  core's caches need.
+
+Still to write: `sifcmd`'s four, the IOP as the one that calls a server on the EE.
 
 ## What can't be tried in the emulator
 

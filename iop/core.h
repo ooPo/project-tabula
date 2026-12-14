@@ -41,6 +41,8 @@ int disc_read(u32 first, u32 at, void* to, u32 size);
 void boot_first(void);
 void boot_rest(void);
 void add_library(const u32* table);
+void library_called_by(const u32* library, u32* calls);
+void forget_callers(const u8* from, const u8* to);
 const u32* library_named(const u32* name);
 void restart_with(const char* text) __attribute__((noreturn));
 extern int hold_threads; // thread.c: no other thread is given its turn

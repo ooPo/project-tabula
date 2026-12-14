@@ -112,7 +112,8 @@ cdvdman_exports:
     .word   not_written, not_written, not_written   # 22 to 24
     .word   not_written, not_written, not_written   # 25 to 27
     .word   lib_cd_status                           # 28
-    .word   not_written, not_written, not_written   # 29 to 31
+    .word   lib_cd_s_command                        # 29
+    .word   not_written, not_written                # 30, 31
     .word   not_written, not_written, not_written   # 32 to 34
     .word   not_written, not_written, not_written   # 35 to 37
     .word   lib_cd_pause                            # 38
@@ -219,10 +220,11 @@ heaplib_exports:
 loadcore_exports:
     .word   0x41C00000, 0, 0x0101
     .ascii  "loadcore"
-    .word   nothing, nothing, nothing, nothing
+    .word   nothing, nothing, nothing, lib_loadcore_data
     .word   nothing, nothing                        # 4, 5: the caches' flushes, which the core has none of yet
     .word   lib_register_library                    # 6
-    .word   not_written, not_written, not_written   # 7 to 9
+    .word   lib_release_library                     # 7
+    .word   not_written, not_written                # 8, 9
     .word   not_written                             # 10
     .word   lib_query_library                       # 11
     .word   lib_boot_mode                           # 12
@@ -280,7 +282,8 @@ modload_exports:
     .ascii  "modload\0"
     .word   nothing, nothing, nothing, nothing
     .word   not_written, not_written, not_written   # 4 to 6
-    .word   not_written, not_written, not_written   # 7 to 9
+    .word   lib_load_start_module                   # 7
+    .word   not_written, not_written                # 8, 9
     .word   not_written, not_written, not_written   # 10 to 12
     .word   nothing                                 # 13: a function for checking signed files, which the core loads none of
     .word   0

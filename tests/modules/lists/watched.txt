@@ -1,0 +1,26 @@
+watch: loading
+watch: the list has loadcore 1, stdio 1 and sysclib 1, and none of this name 1
+watch: loadcore is the last of the list, the first registered 0
+watch: stdio's list of the tables that call it has this module's 1
+watch: this module's table for stdio: its first word is as built 1, its version 0102
+watch: register-returns 0, and the list has it first 1, as the table itself 1
+watch: its first word joins it to the one before 1, its callers are none 1, its flags 0000
+watch: query-finds-it 1
+watch: register-it-again -1
+watch: release-returns 0, the list has it no more 1, query-finds-it 0
+watch: release-it-again -1
+watch: its first word after release is as built 1
+watch: register-after-release 0
+watch:   the second is started with 2 arguments: 'leave' '(none)'
+watch: load-and-start returns a number above 0: 1, and the start's answer 1
+watch:   the second is started with 3 arguments: 'stay' 'two'
+watch: of one that stays, the next number 1, and the start's answer 0
+watch: of a file that isn't there -203, and the answer is left 1
+watch: of a file that isn't a module -201
+watch:   the second is started with 2 arguments: 'leave' '(none)'
+watch: with nowhere for the answer, a number above 0: 1
+watch: the drive's command 3 returns 1 and gives 03 06 02 00, then 80
+watch: the drive's command 0x17 returns 1 and its first byte is 00
+watch: module finished
+watch: load-returned-a-number 1
+watch: all finished

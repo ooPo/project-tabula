@@ -40,6 +40,7 @@ static int join(u32* from, u32* to) {
             say("\n");
             return 0;
         }
+        library_called_by(library, at);
         u32 functions = 0;
         while (library[5 + functions]) {
             ++functions;
@@ -147,6 +148,7 @@ s32 start_module(const u8* file, const char* name, const char* arguments, u32 si
         return KE_ILLEGAL_OBJECT;
     }
     if (!join((u32*)base, (u32*)(base + programs[1].in_file))) {
+        forget_callers(base, base + needs);
         take_back(base);
         return KE_LINKERR;
     }
@@ -191,9 +193,15 @@ s32 start_module(const u8* file, const char* name, const char* arguments, u32 si
         *result = answer;
     }
     if ((answer & 3) != 0) { // It asked not to be kept
+        forget_callers(base, base + needs);
         take_back(base);
     }
     return 0;
+}
+
+// modload's LoadStartModule: a module loads and starts another.
+s32 lib_load_start_module(const char* name, s32 size, const char* arguments, s32* result) {
+    return load_module(name, arguments, size > 0 ? (u32)size : 0, result);
 }
 
 // --- The service a program's library asks to load one, 0x80000006: call 0 is given the size
