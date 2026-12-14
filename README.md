@@ -16,25 +16,52 @@ same documented state. It's meant to do three things, in this order:
 Like Project Emotion, it's documentation first: what Sony's BIOS does, asked of a real
 console and written down, and then a BIOS that does what the pages say.
 
-**The EE's kernel runs its first programs.** The image builds, in the format Sony's ROMs
-use, and Project Emotion's emulator boots it with nothing of Sony's: the reset loads the
-EE's kernel, and the kernel loads the image's `OSDSYS` and runs it in user
-mode, with threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2, LoadExecPS2 and the calls of the link to the IOP. Seventeen probes that
-a console's kernel answered get the same answers from Tabula's.
-The IOP has a first core of Tabula's own, which a program's start and its printing go
-through: eighteen probes run as they're built for a console (`make whole`), one of them reading
-the ROM's files. It loads a module, gives it threads, and has the few libraries one calls
-([docs/iop/modules.md](docs/iop/modules.md), [docs/iop/threads.md](docs/iop/threads.md),
-[docs/iop/sifcmd.md](docs/iop/sifcmd.md), [docs/iop/interrupts.md](docs/iop/interrupts.md),
-[docs/iop/sifman.md](docs/iop/sifman.md), [docs/iop/semaphores.md](docs/iop/semaphores.md),
-[docs/iop/devices.md](docs/iop/devices.md), [docs/iop/memory.md](docs/iop/memory.md), [docs/iop/dmacman.md](docs/iop/dmacman.md),
-[docs/iop/timers.md](docs/iop/timers.md), [docs/iop/vblank.md](docs/iop/vblank.md)), and two drivers of its own, for the port the pads are on
-([docs/iop/sio2man.md](docs/iop/sio2man.md)) and for reading a disc ([docs/iop/cdvdman.md](docs/iop/cdvdman.md)), whose files it finds by name ([docs/iop/cdrom.md](docs/iop/cdrom.md)); and it says what's on a memory card
-([docs/iop/card.md](docs/iop/card.md)). A program starts another from a file, with the IOP
-started again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)), and from the reset a disc's program is started ([docs/osdsys.md](docs/osdsys.md)).
-Its EE kernel has run on one console, an SCPH-30001, started from the host with that console's
-own IOP kept, and there the seventeen probes of `make test` get that console's own answers ([docs/console.md](docs/console.md)).
-Its IOP's side has run on none.
+**It runs ten games in an emulator, and its kernel has run on a console.** The image
+builds, in the format Sony's ROMs use, and Project Emotion's emulator boots it with nothing
+of Sony's: the reset loads the EE's kernel and the IOP's core, and the kernel runs the
+image's `OSDSYS`, which starts the program a disc names ([docs/osdsys.md](docs/osdsys.md)).
+The ten games of the census ([docs/census.md](docs/census.md)) all start and run on it,
+each held against the same game under Sony's BIOS by its steps of input, its modules'
+lines and its picture ([docs/milestone-3.md](docs/milestone-3.md),
+[docs/iop/pieces.md](docs/iop/pieces.md)). That's as far as each was taken, minutes at
+most, not a game played through.
+
+**The EE's kernel** answers the system calls the census's games and probes make, and no
+more: threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2,
+LoadExecPS2, the display's calls and the calls of the link to the IOP, with the TLB a
+console's kernel has. Twenty probes get from it the answers recorded for them
+(`make test`): seventeen asked of a console, three watched in the emulator.
+
+**The IOP's core** is one piece of Tabula's own: it loads modules, gives them threads,
+and has the libraries they call ([docs/iop/modules.md](docs/iop/modules.md),
+[threads](docs/iop/threads.md), [semaphores](docs/iop/semaphores.md),
+[interrupts](docs/iop/interrupts.md), [memory](docs/iop/memory.md),
+[heap](docs/iop/heap.md), [timers](docs/iop/timers.md), [vblank](docs/iop/vblank.md),
+[dmacman](docs/iop/dmacman.md), [sifman](docs/iop/sifman.md),
+[sifcmd](docs/iop/sifcmd.md), [devices](docs/iop/devices.md)). It has drivers of its own
+for the port the pads are on ([sio2man](docs/iop/sio2man.md)) and for reading a disc
+([cdvdman](docs/iop/cdvdman.md)), whose files it finds by name
+([cdrom](docs/iop/cdrom.md)), and it says what's on a memory card without writing to one
+([card](docs/iop/card.md)). A program starts another from a file, with the IOP started
+again on the way ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)), and a game
+restarts the IOP with an image of newer modules from its disc
+([restart](docs/iop/restart.md)).
+
+**Nine of the ten games replace the core itself,** with a LOADCORE of their own that
+loads everything and takes from the ROM only the few names their image leaves out. For
+those the image has thirteen small module files
+([corestart](docs/iop/corestart.md), [pieces](docs/iop/pieces.md)), each checked by
+standing in for Sony's module of its name inside Sony's BIOS in the emulator.
+
+**On a console,** an SCPH-30001, the EE's kernel has run started from the host with that
+console's own IOP kept, and there the seventeen probes got the console's own answers
+([docs/console.md](docs/console.md)). The kernel has changed since and hasn't been back.
+The IOP's side has run on no console.
+
+**What it hasn't got:** a browser or settings in `OSDSYS`; writing to a memory card; card
+authentication, which it won't have ([secrman](docs/iop/secrman.md)); sound, network or
+USB modules, which games bring themselves; and whatever no game of the census and no probe
+has asked for, which stops with a line that says what was asked.
 
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/start-state.md](docs/start-state.md): what a program finds in the hardware when it starts, and the table.
@@ -70,7 +97,8 @@ line comes:
     [info] console: tabula: the EE's kernel is up
 
 `make test` asks Tabula's kernel what each probe asked a console's, and passes when the
-answers are the console's (`scripts/probe <name> --tabula` for one).
+answers are the console's (`scripts/probe <name> --tabula` for one). `make whole` asks the
+kernel and the IOP's core together, with the IOP's tests.
 
 | Folder | What's in it |
 |---|---|
@@ -78,10 +106,13 @@ answers are the console's (`scripts/probe <name> --tabula` for one).
 | `ee/` | The EE's kernel ([docs/ee-kernel/kernel.md](docs/ee-kernel/kernel.md)) |
 | `console/` | The program that puts the kernel in place of Sony's on a console ([docs/console.md](docs/console.md)): tried in the emulator only so far |
 | `eeload/` | EELOAD, the program the kernel runs to start another from a file ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)) |
+| `osdsys/` | OSDSYS, the first program: it starts the one a disc names ([docs/osdsys.md](docs/osdsys.md)) |
+| `iop/` | The IOP's core, and in `iop/modules/` the module files for a game that brings its own ([docs/iop/pieces.md](docs/iop/pieces.md)) |
 | `probes/` | Programs that ask a kernel what its calls do: the specification (`make probes`) |
 | `tests/results/` | What a console's kernel answered each probe: the record |
+| `tests/` | The IOP's tests, each a module or a program with what Sony's BIOS was watched to print |
 | `tools/` | `mkrom`, which packs a ROM image and lists one |
-| `scripts/` | `probe`, which runs a probe against its record; `census`, which writes the census; `ps2dev`, the toolchain's container |
+| `scripts/` | `probe`, which runs a probe against its record; `module-test` and `pieces-test`, for the IOP's; `game-test`, which runs a game on Tabula and under Sony's BIOS side by side; `census`, which writes the census; `ps2dev`, the toolchain's container |
 | `experiments/` | One-off measurements, by date, each with what a console answered |
 
 ## Relatives
