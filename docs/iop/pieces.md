@@ -150,6 +150,21 @@ either. The first game, on the ROM's own core, has modules that import eleven fu
 that aren't written, sysmem's 14 and ioman's 9 to 18, and never call them, and asks
 eighteen times for a server Sony's hasn't got.
 
+**The first game played for longer** (2026-12-14), since it's the one whose modules sit on
+Tabula's own core: its three steps and then two minutes of presses, a button a second,
+123 steps in all. On Tabula as under BIOS 1.60 every step came, the same ten files were
+read, pictures came at 48 a second, and three minutes in both were in the same later
+stage of the game, a fight won and the next begun. Tabula said nothing it hadn't said by
+the first fight: the ten imports of ioman's that aren't written are still never called
+(sysmem's 14 has been written since), and the server Sony's hasn't got is asked for the
+same eighteen times.
+
+**An eleventh disc** (2026-12-14), the Final Fantasy XII demo, brings its own LOADCORE
+like the nine. It found one thing, in the EE's kernel and not here: the alarms' call
+numbers ([../ee-kernel/alarms.md](../ee-kernel/alarms.md)). With that it does on Tabula
+what it does under BIOS 1.60, which in the emulator is to read nine files and show no
+picture, under either.
+
 ## Not known
 
 - Whether a console's LOADCORE, or a game's on a console, takes these files: nothing here
