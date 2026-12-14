@@ -5,46 +5,15 @@
 // calls a thread manager that isn't Tabula's makes to have threads switched
 // (docs/iop/corestart.md).
 
-#include "piece.h"
+#define PIECE "INTRMAN"
+#include "common.c"
 #include "../intr.c"
 
 int in_interrupt;
 
-extern const u32 exports[];
 extern u8 interrupt_stack[], interrupt_stack_top[];
 void entry(void);
-s32 register_library(const u32* table);
 u32 status_now(void);
-
-#define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port
-
-void say(const char* text) {
-    while (*text) {
-        CONSOLE = (u8)*text++;
-    }
-}
-
-void say_hex(u32 value) {
-    for (int shift = 28; shift >= 0; shift -= 4) {
-        CONSOLE = (u8)"0123456789abcdef"[(value >> shift) & 15];
-    }
-}
-
-static void stop(const char* why, u32 first, u32 second) {
-    say("tabula: INTRMAN stops: ");
-    say(why);
-    say(" ");
-    say_hex(first);
-    say(" ");
-    say_hex(second);
-    say("\n");
-    for (;;) {
-    }
-}
-
-void not_written(void) {
-    stop("a call that isn't written, from", (u32)__builtin_return_address(0), 0);
-}
 
 void other_exception(u32 cause, u32 at) {
     stop("an exception that's neither an interrupt nor a system call it knows: cause and place", cause, at);

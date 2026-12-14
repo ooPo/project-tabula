@@ -2,7 +2,11 @@
 // two pictures or at its end, and waits for either, as Sony's were watched to behave
 // (docs/iop/vblank.md). The start has interrupt line 0 and the end line 11.
 
+#ifdef TABULA_PIECE // Built as a module of its own (modules/vblank.c)
+#include "modules/piece.h"
+#else
 #include "core.h"
+#endif
 
 enum {
     HANDLERS = 8, START_LINE = 0, END_LINE = 11,

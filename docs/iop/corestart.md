@@ -144,9 +144,9 @@ with the status at 0x401 and the interrupt controller's switch off, as watched.
 `scripts/core-watch --case BOTH` on Tabula's image gives what Sony's gave, but for:
 
 - **The list has only what there's a file for:** the image's modules, and Tabula's ROM's
-  for any of the boot list's names it has a module file under. Today it has none, so a
-  game's LOADCORE finds its own image's modules and nothing for the thirteen names the
-  image leaves. Those are milestone 4's step 4.
+  for any of the boot list's names it has a module file under. It has eleven
+  ([pieces.md](pieces.md)), and none for REBOOT and SIFINIT, so a list here is two
+  shorter than Sony's.
 - The registers the starter's caller left: the interrupt mask, and the second DMA
   controller's word.
 - An image with only one of the two is still refused by the core, with a line.

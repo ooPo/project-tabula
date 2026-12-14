@@ -3,6 +3,7 @@
 side in its emulator, and compares what the game does: milestone 3's step 7.
 
     scripts/game-test ttt
+    scripts/game-test okami --from IRX.IMS --after 30    a game with no steps: see --from
 
 The game's disc and the steps of input that take it somewhere are Project Emotion's
 (its scripts/games.toml and roms/discs). Each step waits for something the game does, so
@@ -15,6 +16,11 @@ Compared:
   - the picture a while after the last step, by how many pixels differ and in which rows.
     A picture that moves needn't be the same; one that doesn't should be.
 
+A game that needs no presses has no steps. Its picture is taken so long after a file of
+its disc is first read, and what's compared is that a picture of the same size comes both
+ways and how many pixels differ.
+
+Each run has a card of its own in slot 1, a scratch file the emulator makes.
 Nothing of the game is kept: the pictures are made in a folder that's deleted, and only
 counts are printed. Sony's BIOS goes to a disc only with a console's settings, so it's
 given a copy of the ones Project Emotion's checks use (build/checks/console.cfg), which
@@ -33,11 +39,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SECOND = 294_912_000
 
 
-def run(emulator, emotion, arguments, steps, picture, after, cycles):
+def run(emulator, emotion, arguments, steps, milestone, picture, after, cycles):
     step_arguments = [part for step in steps for part in ("--step", step)]
     return subprocess.Popen(
         [emulator, *arguments, "--software-gs", *step_arguments, "--milestone-frame",
-         f"step {len(steps)}", str(after), picture, str(cycles)],
+         milestone, str(after), picture, str(cycles)],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
         cwd=emotion)
 
@@ -64,14 +70,28 @@ def main():
     parser.add_argument("game")
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's, to compare with: 1.60 by default")
-    parser.add_argument("--after", type=float, default=10, help="seconds from the last step to the picture")
-    parser.add_argument("--seconds", type=float, default=60, help="how long each run may take, in its own time")
+    parser.add_argument("--after", type=float, help="seconds from the last step to the picture: 10, "
+                        "or for a game with no steps what its outcome says")
+    parser.add_argument("--from", dest="since", help="for a game with no steps: the disc's file whose "
+                        "first read the picture's time is counted from, the outcome's by default. A file "
+                        "the game reads itself puts both runs at the same moment: Sony's BIOS takes "
+                        "seconds of its own between SYSTEM.CNF and the game")
+    parser.add_argument("--seconds", type=float, help="how long each run may take, in its own time: 60, "
+                        "or for a game with no steps what its outcome says")
     options = parser.parse_args()
 
     games = tomllib.loads((options.emotion / "scripts/games.toml").read_text())
-    if options.game not in games or "steps" not in games[options.game]:
-        sys.exit(f"game-test: {options.game} isn't a game with steps in Project Emotion's games.toml")
-    game = games[options.game]
+    game = games.get(options.game, {})
+    if "steps" not in game and "outcome" not in game:
+        sys.exit(f"game-test: {options.game} isn't a game with steps or an outcome in Project "
+                 "Emotion's games.toml")
+    # A game that needs no presses has no steps: its picture is its outcome's, so long after
+    # the file the outcome names is read.
+    steps = game.get("steps", [])
+    outcome = game.get("outcome", {})
+    milestone = f"step {len(steps)}" if steps else options.since or outcome["picture"]
+    options.after = options.after or (10 if steps else outcome["after"])
+    options.seconds = options.seconds or (60 if steps else outcome["seconds"] + 15)
     disc = options.emotion / "roms/discs" / game["disc"]
     sony = options.bios or options.emotion / "bios/SCPH-39001_BIOS_V7_USA_160.BIN"
     emulator = options.emotion / "build/release/src/ps2emu"
@@ -85,22 +105,22 @@ def main():
         after, cycles = int(options.after * SECOND), int(options.seconds * SECOND)
         runs = {
             "Tabula": run(emulator, options.emotion,
-                          ["--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--disc", disc],
-                          game["steps"], scratch / "tabula.ppm", after, cycles),
+                          ["--bios", ROOT / "build/tabula.bin", "--iop-console-port",
+                           "--memcard", scratch / "card-tabula.ps2", "--disc", disc],
+                          steps, milestone, scratch / "tabula.ppm", after, cycles),
             "Sony's": run(emulator, options.emotion,
                           ["--bios", sony.resolve(), "--config", scratch / "console.cfg",
                            "--memcard", scratch / "card.ps2", "--disc", disc],
-                          game["steps"], scratch / "sony.ppm", after, cycles),
+                          steps, milestone, scratch / "sony.ppm", after, cycles),
         }
         logs = {name: process.communicate()[0] for name, process in runs.items()}
         failed = False
 
-        steps = {name: stepped(log) for name, log in logs.items()}
-        for name, times in steps.items():
+        for name, times in {name: stepped(log) for name, log in logs.items()}.items():
             took = ", ".join(f"{(b - a) / SECOND:.3f}" for a, b in zip(times, times[1:]))
-            print(f"game-test: {name}: {len(times)} of {len(game['steps'])} steps came; "
+            print(f"game-test: {name}: {len(times)} of {len(steps)} steps came; "
                   f"seconds from each to the next: {took or 'none'}")
-            failed |= len(times) != len(game["steps"])
+            failed |= len(times) != len(steps)
 
         stops = [line for line in printed(logs["Tabula"]) if "stops" in line]
         own = [line for line in printed(logs["Tabula"]) if line and not line.startswith("tabula:")]
@@ -114,17 +134,24 @@ def main():
 
         if all((scratch / name).exists() for name in ("tabula.ppm", "sony.ppm")):
             width, height, ours = pixels(scratch / "tabula.ppm")
-            _, _, sonys = pixels(scratch / "sony.ppm")
-            rows = [y for y in range(height)
-                    if ours[y * width * 3:(y + 1) * width * 3] != sonys[y * width * 3:(y + 1) * width * 3]]
-            differ = sum(ours[i:i + 3] != sonys[i:i + 3] for i in range(0, len(ours), 3))
-            where = f", in rows {rows[0]} to {rows[-1]}" if rows else ""
-            print(f"game-test: the picture {options.after:g} s after the last step: {width}x{height}, "
-                  f"{differ} of {width * height} pixels differ{where}")
+            sony_width, sony_height, sonys = pixels(scratch / "sony.ppm")
+            what = f"the picture {options.after:g} s after {'the last step' if steps else milestone}"
+            if (width, height) != (sony_width, sony_height) or not width * height:
+                # No picture at all is a run that never set the display up
+                print(f"game-test: {what}: {width}x{height} on Tabula, {sony_width}x{sony_height} under Sony's")
+                failed = True
+            else:
+                rows = [y for y in range(height)
+                        if ours[y * width * 3:(y + 1) * width * 3] != sonys[y * width * 3:(y + 1) * width * 3]]
+                differ = sum(ours[i:i + 3] != sonys[i:i + 3] for i in range(0, len(ours), 3))
+                where = f", in rows {rows[0]} to {rows[-1]}" if rows else ""
+                print(f"game-test: {what}: {width}x{height}, {differ} of {width * height} pixels differ{where}")
         else:
-            print("game-test: no picture after the last step from one of the runs")
+            came = [name for name, file in (("Tabula", "tabula.ppm"), ("Sony's", "sony.ppm")) if (scratch / file).exists()]
+            print(f"game-test: no picture from one of the runs: it came from {' and '.join(came) or 'neither'}")
             failed = True
-    print(f"game-test {options.game}: {'differs' if failed else 'the same by steps and modules'}")
+    same = "the same by steps and modules" if steps else "a picture of the same size both ways, and no stop"
+    print(f"game-test {options.game}: {'differs' if failed else same}")
     sys.exit(1 if failed else 0)
 
 

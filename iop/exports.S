@@ -192,13 +192,7 @@ sysmem_exports:
 
     .globl heaplib_exports
 heaplib_exports:
-    .word   0x41C00000, 0, 0x0101
-    .ascii  "heaplib\0"
-    .word   nothing, nothing, nothing, nothing
-    .word   lib_heap_create, lib_heap_delete        # 4, 5
-    .word   lib_heap_allocate, lib_heap_free        # 6, 7
-    .word   lib_heap_free_size                      # 8
-    .word   0
+#include "tables/heaplib.inc"
 
     .globl loadcore_exports
 loadcore_exports:
@@ -257,23 +251,7 @@ thsemap_exports:
 
     .globl dmacman_exports
 dmacman_exports:
-    .word   0x41C00000, 0, 0x0101
-    .ascii  "dmacman\0"
-    .word   nothing, nothing, nothing, nothing
-    .word   lib_dma_set_address, lib_dma_address    # 4, 5
-    .word   lib_dma_set_count, lib_dma_count        # 6, 7
-    .word   lib_dma_set_control, lib_dma_control    # 8, 9
-    .word   not_written, not_written, not_written, not_written   # 10 to 13
-    .word   lib_dma_set_bits, lib_dma_bits          # 14, 15
-    .word   lib_dma_set_bits_2, lib_dma_bits_2      # 16, 17
-    .word   not_written, not_written                # 18, 19
-    .word   not_written, not_written, not_written, not_written   # 20 to 23
-    .word   not_written, not_written, not_written, not_written   # 24 to 27
-    .word   lib_dma_slices                          # 28
-    .word   not_written, not_written, not_written   # 29 to 31
-    .word   lib_dma_start, lib_dma_priority         # 32, 33
-    .word   lib_dma_on, lib_dma_off                 # 34, 35
-    .word   0
+#include "tables/dmacman.inc"
 
     .globl modload_exports
 modload_exports:
@@ -288,13 +266,7 @@ modload_exports:
 
     .globl vblank_exports
 vblank_exports:
-    .word   0x41C00000, 0, 0x0101
-    .ascii  "vblank\0\0"
-    .word   nothing, nothing, nothing, nothing
-    .word   lib_vblank_wait_start, lib_vblank_wait_end    # 4, 5
-    .word   lib_vblank_wait_in, lib_vblank_wait_out       # 6, 7
-    .word   lib_vblank_handler, lib_vblank_release        # 8, 9
-    .word   0
+#include "tables/vblank.inc"
 
 # Libraries that are there by name, as a module finds when it asks, with no function written
 # yet: each comes with the piece of the boot list that Sony's comes with (boot.c).

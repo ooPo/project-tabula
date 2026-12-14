@@ -418,3 +418,16 @@ what the call will answer and whether interrupts will be on when the thread goes
 Sony's console at fixed places in Sony's modules; a piece of another size moves every
 module after it, and nothing shows. A control run, the same restart standing in for
 nothing, is what told the two apart, and it's now what such a test is held against.
+
+## A game with its own core runs on eleven small module files
+
+*Seen, 2026-12-13* ([iop/pieces.md](iop/pieces.md)): Okami's own LOADCORE loads its sixteen
+modules and, for the names its image leaves out, Tabula's module files from the ROM, and
+the game runs to its opening as it does under Sony's BIOS. It asked for nothing under
+REBOOT's name or SIFINIT's, which have no file yet.
+
+**One fault was the core's own, and no suite had found it.** The DMA controllers raise
+their line once, when the first channel's flag goes up. The core answered the flags it
+found and went back; a flag that went up meanwhile stayed up, the line stayed raised,
+and no DMA interrupt came again. Tabula's own drivers never had two channels finishing
+that close together. The game's did, at its pad module's first call.

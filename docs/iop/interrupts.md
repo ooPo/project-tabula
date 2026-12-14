@@ -2,7 +2,7 @@
 
 **State, 2026-12-13:** a module gives a line a handler and lets it through, by intrman's
 six calls, and the core's own drivers take their lines the same way. `scripts/module-test
-intr`, part of `make whole`, gets Sony's 47 lines from Tabula's image. Event flags are
+intr`, part of `make whole`, gets Sony's 59 lines from Tabula's image. Event flags are
 watched, 35 lines (`scripts/module-test events`).
 
 **Watched, not measured:** `tests/modules/intr/module.c` and `tests/modules/events/module.c`
@@ -51,6 +51,15 @@ and 45), each with 0, 0x100, 0x200 and 0x400 added:
 
 The second is how SIFCMD has the link's way in interrupt when a tag asks for it: bit 10
 of the second controller's word, for channel 10.
+
+**The DMA controllers' line is answered until no channel's flag is up.** The line is
+raised once, as the first flag goes up. A flag that goes up while another channel's
+handler runs raises nothing, and if it were left up no later one would raise anything
+either: every DMA interrupt after it would be lost. The core answered each flag it found
+once and went back, which the core's own drivers never tripped over and a game's did: its
+pad module's first call never came back, three flags up and the line quiet
+([pieces.md](pieces.md)). Not watched under Sony's as such; it's what the line's being
+raised once asks for.
 
 **ReleaseIntrHandler** answers 0, and -105 when there's none.
 

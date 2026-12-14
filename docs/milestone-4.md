@@ -1,8 +1,9 @@
 # Milestone 4: a game that brings its own core
 
-**State, 2026-12-13: steps 1 to 3 done, and step 4's first piece.** The interrupt
-manager is a module file, and it stands in for Sony's inside Sony's BIOS with every module
-test the same ([iop/pieces.md](iop/pieces.md)). Naomi took the recommendations
+**State, 2026-12-13: done, but for two names with no file.** Okami runs on Tabula to its
+opening, on its own sixteen modules and eleven module files of Tabula's
+([iop/pieces.md](iop/pieces.md)). REBOOT and SIFINIT have no file: this game came up
+without them. Naomi took the recommendations
 at the end as written (2026-12-13). The game is Okami, her choice, one of the nine census games whose image replaces
 the core's own pieces. Emulator only, as milestone 3 was.
 
@@ -83,12 +84,16 @@ copies the same way later, which is A, a step at a time.
 4. **The pieces as module files,** one at a time, each checked by being loaded under
    Sony's BIOS in its ROM module's place, from an image, with the suites' module tests run
    against it there: Tabula's INTRMAN under Sony's THREADMAN is the same cut as under
-   Okami's. *Done so far:* INTRMAN ([iop/pieces.md](iop/pieces.md)), by
-   `scripts/module-test <name> --over INTRMANP=intrman --over INTRMANI=intrman`: all
-   fifteen tests without a disc of their own print what they print over Sony's.
+   Okami's. *Done* for eleven of the thirteen names ([iop/pieces.md](iop/pieces.md)), by
+   `scripts/pieces-test`: with all eleven stood in for at once, inside BIOS 1.10 and
+   1.60, all fifteen tests without a disc of their own print what they print over Sony's.
 5. **Okami's image on Tabula:** its sixteen modules started by its own LOADCORE from
-   Tabula's list.
-6. **Okami run and compared,** by `scripts/game-test okami`.
+   Tabula's list. *Done.*
+6. **Okami run and compared,** by `scripts/game-test okami --from IRX.IMS --after 30`.
+   *Done:* a picture both ways thirty seconds after the game reads its modules' archive,
+   the same scene a frame apart. The game needs no presses, so there are no steps to
+   compare; its picture is counted from a file the game reads itself, because Sony's BIOS
+   takes seconds of its own before the game starts.
 
 ## Decisions that were Naomi's
 

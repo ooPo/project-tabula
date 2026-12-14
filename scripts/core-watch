@@ -24,7 +24,9 @@ CASES = {"SYSMEM": ["SYSMEM"], "LOADCORE": ["LOADCORE"], "BOTH": ["SYSMEM", "LOA
          # The registers late in the list, in SECRMAN's place, over Sony's own and over Tabula's
          "LATE": ["SECRMAN"], "INTRMAN+LATE": ["INTRMANP", "INTRMANI", "SECRMAN"],
          # And right after the interrupt manager's start, in SSBUSC's place
-         "EARLY": ["SSBUSC"], "INTRMAN+EARLY": ["INTRMANP", "INTRMANI", "SSBUSC"]}
+         "EARLY": ["SSBUSC"], "INTRMAN+EARLY": ["INTRMANP", "INTRMANI", "SSBUSC"],
+         # After the bus's and the DMA controller's modules, in TIMEMANP's place
+         "AFTER-DMACMAN": ["TIMEMANP"]}
 BUILD = r'''
 set -e
 out=build/corestart
@@ -42,7 +44,7 @@ mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports.c -o $out
 mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/threads.elf $out/threads.o $out/threads-wait.o $out/imports.o -nostdlib -dc -r
 mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/threads.stripped.elf $out/threads.elf
 iopfixup -o $out/threads.irx $out/threads.stripped.elf
-for image in SYSMEM LOADCORE BOTH THREADMAN INTRMAN INTRMAN+THREADMAN LATE INTRMAN+LATE EARLY INTRMAN+EARLY; do
+for image in SYSMEM LOADCORE BOTH THREADMAN INTRMAN INTRMAN+THREADMAN LATE INTRMAN+LATE EARLY INTRMAN+EARLY AFTER-DMACMAN; do
 mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -DIMAGE=\"$image\" -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 $src/loader.c -o $out/loader-$image.elf -lkernel
 done
 '''

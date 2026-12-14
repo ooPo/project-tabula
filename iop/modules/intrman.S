@@ -7,27 +7,11 @@
 # to 31 are registers 1 to 31; 32 and 33 the multiplier's two; 34 Status; 35 where to go
 # back to.
 
-    .set    noreorder
-    .set    noat
+#include "piece.inc"
 
-    .data
-    .globl  _irx_id
-_irx_id:
-    .word   name
-    .word   0x0102
-name:
-    .asciz  "Tabula_interrupt_manager"
-
-    .text
-answer_nothing:                 # First, because the tool that makes the file won't have a table there
-    jr      $31
-    move    $2, $0
-
-    .globl  exports
-exports:
-    .word   0x41C00000, 0, 0x0102
-    .ascii  "intrman\0"
-    .word   _start, answer_nothing, answer_nothing, answer_nothing
+    PIECE   Tabula_interrupt_manager, 0x0102
+    EXPORTS intrman, 0x0102
+    .word   _start, nothing, nothing, nothing
     .word   lib_register_handler, lib_release_handler       # 4, 5
     .word   lib_enable_line, lib_disable_line               # 6, 7
     .word   lib_interrupts_off, processor_interrupts_on     # 8, 9
@@ -42,13 +26,9 @@ exports:
     .word   give_should_switch, take_should_switch          # 30, 31
     .word   0
 
-    .word   0x41E00000, 0, 0x0101
-    .ascii  "loadcore"
-    .globl  register_library
-register_library:
-    jr      $31
-    addiu   $0, $0, 6
-    .word   0, 0
+    IMPORTS loadcore, 0x0101
+    IMPORT  register_library, 6
+    IMPORTS_END
 
 # CpuInvokeInKmode(a function, three arguments): by a system call, as Sony's was watched to.
 invoke:
@@ -57,21 +37,7 @@ invoke:
     jr      $31
     nop
 
-    .globl  interrupts_off
-interrupts_off:
-    mfc0    $2, $12
-    nop
-    addiu   $8, $0, -2
-    and     $8, $2, $8
-    mtc0    $8, $12
-    jr      $31
-    nop
-
-    .globl  interrupts_back
-interrupts_back:
-    mtc0    $4, $12
-    jr      $31
-    nop
+    STATUS_CALLS
 
     .globl  status_now
 status_now:

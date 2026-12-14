@@ -34,3 +34,8 @@ drive's driver in a game's image sets its transfers up with them. Watched and wr
 ## What Tabula does
 
 `iop/dmac.c`, as watched. A channel number of 13 or more does nothing.
+
+**As a module of its own** ([pieces.md](pieces.md)) its start writes 0x07777777 to both
+controllers' words of priorities: every channel at the lowest and none of them on. In
+the module's place after Sony's DMACMAN both read that, where the module before it had
+found 0x0777F777 and 0x07BB7777 (`scripts/core-watch --case AFTER-DMACMAN`).

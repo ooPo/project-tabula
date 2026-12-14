@@ -29,5 +29,9 @@ under the console's own BIOS 1.10. Names and numbers are PS2SDK's public ones (`
 the core's that calls the registered functions in order and then sets a bit of an event
 flag that the waits wait on.
 
+**As a module of its own** ([pieces.md](pieces.md)) its start also sets bit 0x200 of the
+system's flag (GetSystemStatusFlag). That was watched by its absence: inside Sony's BIOS
+with Sony's VBLANK away, the flag read 0x908 where it reads 0xB08.
+
 **Not as Sony's, or not known:** two functions of one priority are called in the order
 they were registered, which wasn't watched. Eight can be registered for each.

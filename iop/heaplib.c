@@ -7,7 +7,11 @@
 // a mark that says whether it's lent. A piece is lent from the top of the highest free
 // block that has room, in the first stretch that has one.
 
+#ifdef TABULA_PIECE // Built as a module of its own (modules/heaplib.c)
+#include "modules/piece.h"
+#else
 #include "core.h"
+#endif
 
 enum {
     HEAP_MARK = 0x48454150,  // In a heap's own header

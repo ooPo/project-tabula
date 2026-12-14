@@ -183,15 +183,17 @@ static void run(s32 line) {
     }
 }
 
-static void run_dma(volatile u32* at, s32 first) {
-    const u32 now = *at;
-    const u32 happened = (now >> 24) & (now >> 16) & 0x7F;
+// Answers one controller's channels whose flags are up, and says whether any was. A flag
+// is answered whether its channel's own bit let it through or a tag's did.
+static int run_dma(volatile u32* at, s32 first) {
+    const u32 happened = (*at >> 24) & 0x7F;
     for (u32 bit = 0; bit < 7; ++bit) {
         if (happened >> bit & 1) {
             *at = (*at & 0x00FFFFFF) | 1u << (24 + bit); // Put down before it's seen to
             run(first + (s32)bit);
         }
     }
+    return happened != 0;
 }
 
 // Every line that's raised and let through, the lowest first. A line is put down, by writing
@@ -204,8 +206,11 @@ void run_interrupts(void) {
         }
         I_STAT = ~(1u << line);
         if (1u << line == LINE_DMA) {
-            run_dma(&DICR, FIRST_DMA);
-            run_dma(&DICR2, SECOND_DMA);
+            // Until no flag is up: the controllers' line is raised once, as their first
+            // flag goes up, so a flag that goes up while another is seen to raises nothing,
+            // and left up it would keep every later one from raising anything either.
+            while (run_dma(&DICR, FIRST_DMA) | run_dma(&DICR2, SECOND_DMA)) {
+            }
         } else {
             run(line);
         }

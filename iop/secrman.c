@@ -4,7 +4,11 @@
 // cryptography. An emulated card asks for no more. On a console Sony's own module stays,
 // and a core built for one must be built with NO_SECRMAN, which leaves this out.
 
+#ifdef TABULA_PIECE // Built as SECRMAN, a module of its own (modules/secrman.c)
+#include "modules/piece.h"
+#else
 #include "core.h"
+#endif
 
 #ifndef NO_SECRMAN
 

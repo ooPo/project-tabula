@@ -148,8 +148,12 @@ def main():
             [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
              "--iop-console-port", "--host", host, *disc, "--stop-on", "all finished", "--elf",
              loader, "8000000000"], capture_output=True, text=True, errors="replace")
-        return [line.split("console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines()
-                if "console: watch:" in line]
+        log = [line for line in (run.stdout + run.stderr).splitlines() if "console: watch:" in line]
+        if options.over:
+            # The two processors' lines leave by a port each there, so which of two comes
+            # first is only their timing: each processor's are held in their own order
+            log.sort(key=lambda line: "iop console: " in line)
+        return [line.split("console: ", 1)[1] for line in log]
 
     lines = lines_with(disc)
     if options.over:  # Compared with the same restart and nothing stood in for

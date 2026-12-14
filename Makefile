@@ -48,7 +48,8 @@ build/starter.bin: iop/starter/start.S iop/starter/starter.c iop/starter/starter
 # (docs/milestone-4.md). The toolchain's link file and iopfixup make the module's file.
 PIECE_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -mno-explicit-relocs -fno-toplevel-reorder -DTABULA_PIECE -Iiop
-build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h $(wildcard iop/*.c)
+build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/modules/piece.inc \
+    iop/modules/common.c $(wildcard iop/*.c iop/tables/*.inc)
 	@mkdir -p build/modules
 	scripts/ps2dev sh -c "$(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.S -o build/modules/$*-s.o && \
 	    $(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.c -o build/modules/$*-c.o && \
@@ -84,9 +85,20 @@ build/romver: Makefile $(wildcard .git/HEAD .git/refs/heads/*)
 	@mkdir -p build
 	printf '0160%sC%s\n\0' "$(REGION)" "$(ROMVER_DATE)" > $@
 
-build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeload.elf build/osdsys.elf build/romver tools/mkrom
+# The pieces' files, each under the name the boot list has for it (docs/iop/pieces.md): what
+# a game's own LOADCORE loads for the names its image leaves out. SECRMAN's is for the
+# emulator only: an image for a console is made with NO_SECRMAN=1, and has no such file.
+ROM_PIECES := EXCEPMAN=excepman INTRMANP=intrman INTRMANI=intrman SSBUSC=ssbusc DMACMAN=dmacman \
+    TIMEMANP=leaves HEAPLIB=heaplib EECONF=leaves VBLANK=vblank IGREETING=leaves
+ifndef NO_SECRMAN
+ROM_PIECES += SECRMAN=secrman
+endif
+PIECE_FILES := $(sort $(foreach piece,$(ROM_PIECES),build/modules/$(lastword $(subst =, ,$(piece))).irx))
+
+build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeload.elf build/osdsys.elf build/romver tools/mkrom $(PIECE_FILES)
 	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
-	    IOPCORE=build/iopcore.bin EELOAD=build/eeload.elf OSDSYS=build/osdsys.elf
+	    IOPCORE=build/iopcore.bin EELOAD=build/eeload.elf OSDSYS=build/osdsys.elf \
+	    $(foreach piece,$(ROM_PIECES),$(firstword $(subst =, ,$(piece)))=build/modules/$(lastword $(subst =, ,$(piece))).irx)
 
 # The IOP's line comes after a little over a tenth of a second of the EE's time, 30 million
 # cycles, which this stopped at until the core had grown past it: twice that now.

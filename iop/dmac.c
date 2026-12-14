@@ -4,7 +4,11 @@
 // 0xBF801500, 16 bytes each: address, count, control. Each channel has four bits in one of
 // the controller's two registers: its priority in three, and whether it's on.
 
+#ifdef TABULA_PIECE // Built as a module of its own (modules/dmacman.c)
+#include "modules/piece.h"
+#else
 #include "core.h"
+#endif
 
 enum {
     CHANNELS = 13,
