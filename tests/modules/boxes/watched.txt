@@ -1,0 +1,63 @@
+watch: loading
+watch: create-returns-a-number-above-0 1, and a second is another 1
+watch: create-with-an-attribute-it-hasn't -401
+watch: poll-of-an-empty-box -424, and what it was to fill is left 1
+watch: send-returns 0 0 0
+watch: poll-returns 0 with 1
+watch: poll-returns 0 with 2
+watch: poll-returns 0 with 3
+watch: poll-returns -424 with -1
+watch: send-to-no-box -410, poll-of-no-box -410, receive-of-no-box -410, delete-of-no-box -410
+watch: receive-with-one-there 0 with 2
+watch: a box that sorts its messages gives 2 1 3
+watch: delete-returns 0, and again -410
+watch: a waiter's status and wait 405
+watch: send-with-two-waiting
+watch: waiter-1's receive-returns 0 with 1
+watch: send-again
+watch: waiter-2's receive-returns 0 with 2
+watch: send-to-a-box-that-ranks-its-waiters
+watch: waiter-2's receive-returns 0 with 1
+watch: send-again
+watch: waiter-1's receive-returns 0 with 2
+watch: waiter-3's receive-returns 0 with 99
+watch: send-from-an-alarm returned 0
+watch: delete-a-box-with-a-waiter
+watch: waiter-4's receive-returns -425 with -1
+watch: which returns 0
+watch: release-a-box's-waiter
+watch: waiter-5's receive-returns -418 with -1
+watch: which returns 0, and its status is 1600
+watch: release-one-not-waiting -416, release-oneself -406, release-none -407
+watch: waiter-6's receive-returns -418 with -1
+watch: release-from-an-alarm returned 0
+watch: the sleeper's sleep-returns -418
+watch: release-of-a-sleeper-from-an-alarm returned 0
+watch: the taker's wait-returns -418
+watch: release-of-a-semaphore's-waiter 0
+watch: the delayer's delay-returns -418
+watch: release-of-one-delayed 0
+watch: terminate-a-box's-waiter 0, and its status is 1600
+watch: terminate-it-again -413, terminate-oneself -406, terminate-none -407
+watch: start-it-again 0
+watch: waiter-8's receive-returns 0 with 3
+watch: delete-it 0
+watch: terminate-a-semaphore's-waiter 0
+watch: delete-the-semaphore-after 0
+watch: a thread ends and deletes itself
+watch: which returned, with -1
+watch: its status afterwards 1600, and deleting it 0
+watch: the next thread made has its number again 0
+watch: a clock of 0 and 0 is 0 s and 0 us
+watch: a clock of 0 and 36864 is 0 s and 1000 us
+watch: a clock of 0 and 36864000 is 1 s and 0 us
+watch: a clock of 0 and 36863999 is 0 s and 999999 us
+watch: a clock of 0 and 1 is 0 s and 0 us
+watch: a clock of 0 and 37 is 0 s and 1 us
+watch: a clock of 0 and 4294967295 is 116 s and 508444 us
+watch: a clock of 1 and 0 is 116 s and 508444 us
+watch: a clock of 154 and 305419896 is 17950 s and 585489 us
+watch: a clock of 65535 and 4294967295 is 7635497 s and 415111 us
+watch: module finished
+watch: load-returned-a-number 1
+watch: all finished

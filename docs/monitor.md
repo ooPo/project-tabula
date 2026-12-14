@@ -54,6 +54,15 @@ be watched under Sony's BIOS first, as every library has been.
 adapter's driver and lwIP need: interrupts from the expansion bay, a DMA channel no game
 uses, many threads at once with timeouts. That shows only when they run.
 
+**Written since** (each watched first, the same under BIOS 1.10 and 1.60):
+
+- `sysclib`'s ten, 2026-12-14 (`tests/modules/clib`, 72 lines).
+- `thbase`'s four and all of `thmsgbx`'s six, 2026-12-14 (`tests/modules/boxes`, 63
+  lines): a thread ended or let go of its wait from outside, the clock as seconds, and
+  message boxes.
+
+Still to write: `sifcmd`'s four, `loadcore`'s four, `cdvdman`'s one and `modload`'s one.
+
 ## What can't be tried in the emulator
 
 **Project Emotion has no network adapter.** The six can be loaded on the core there and

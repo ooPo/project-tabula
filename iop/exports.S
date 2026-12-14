@@ -126,12 +126,14 @@ thbase_exports:
     .word   lib_create_thread, lib_delete_thread, lib_start_thread    # 4 to 6
     .word   not_written                                               # 7
     .word   lib_exit_thread                                           # 8
-    .word   not_written, not_written, not_written                     # 9 to 11
+    .word   lib_exit_delete_thread, lib_terminate_thread              # 9, 10
+    .word   not_written                                               # 11
     .word   not_written, not_written                                  # 12, 13
     .word   lib_change_priority                                       # 14
     .word   lib_change_priority                                       # 15: from a handler
     .word   lib_rotate_ready                                          # 16
-    .word   not_written, not_written, not_written                     # 17 to 19
+    .word   not_written                                               # 17
+    .word   lib_release_wait, lib_release_wait                        # 18, 19: and from a handler
     .word   lib_thread_id                                             # 20
     .word   not_written                                               # 21
     .word   lib_thread_status                                         # 22
@@ -144,8 +146,20 @@ thbase_exports:
     .word   lib_set_alarm, lib_set_alarm                              # 35, 36: and from a handler
     .word   lib_cancel_alarm, lib_cancel_alarm                        # 37, 38
     .word   lib_to_clock                                              # 39
-    .word   not_written                                               # 40
+    .word   lib_from_clock                                            # 40
     .word   lib_system_flag                                           # 41
+    .word   0
+
+    .globl thmsgbx_exports
+thmsgbx_exports:
+    .word   0x41C00000, 0, 0x0101
+    .ascii  "thmsgbx\0"
+    .word   nothing, nothing, nothing, nothing
+    .word   lib_create_box, lib_delete_box          # 4, 5
+    .word   lib_send_box, lib_send_box              # 6, 7: and from a handler
+    .word   lib_receive_box, lib_poll_box           # 8, 9
+    .word   not_written                             # 10
+    .word   not_written, not_written                # 11, 12
     .word   0
 
     .globl sifcmd_exports
@@ -289,7 +303,6 @@ vblank_exports:
 
     library_to_come excepman_exports, excepman
     library_to_come ssbusc_exports, ssbusc
-    library_to_come thmsgbx_exports, thmsgbx
     library_to_come thfpool_exports, thfpool
     library_to_come thvpool_exports, thvpool
 

@@ -131,7 +131,7 @@ test: build/tabula.bin
 # which starts and prints through the IOP, and the one that sends to it.
 whole: build/tabula.bin
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
-	    scripts/module-test calls || exit 1; scripts/module-test clib || exit 1; scripts/module-test threads || exit 1; \
+	    scripts/module-test calls || exit 1; scripts/module-test clib || exit 1; scripts/module-test boxes || exit 1; scripts/module-test threads || exit 1; \
 	    scripts/module-test sifcmd || exit 1; scripts/module-test sio2 || exit 1; \
 	    scripts/module-test cdvd || exit 1; scripts/module-test intr || exit 1; scripts/module-test events || exit 1; scripts/module-test sifman || exit 1; scripts/module-test state || exit 1; scripts/module-test sema || exit 1; scripts/module-test device || exit 1; scripts/module-test memory || exit 1; scripts/module-test dmac || exit 1; scripts/module-test timers || exit 1; scripts/module-test vblank || exit 1; scripts/module-test heap || exit 1; scripts/card-test || exit 1; \
 	    scripts/disc-test || exit 1; scripts/boot-test || exit 1; scripts/restart-test || exit 1; \

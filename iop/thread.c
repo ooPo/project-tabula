@@ -20,6 +20,7 @@ enum {
     FOR_THE_CORE = 4,
     FOR_AN_EVENT = 8,
     FOR_A_SEMAPHORE = 16,
+    FOR_A_BOX = 5, // As a thread's status gives it, which a box's waiter was watched to read
     FRAME = 160 / 4, // The frame's words (start.S)
     F_ARGUMENT = (16 + 4 * 3) / 4,
     F_FUNCTION = (16 + 4 * 7) / 4,
@@ -32,6 +33,10 @@ enum {
     KE_UNKNOWN_THREAD = -407,
     KE_NOT_DORMANT = -414,
     KE_NO_MEMORY = -400,
+    KE_ILLEGAL_THREAD = -406,
+    KE_DORMANT = -413,
+    KE_NOT_WAITING = -416,
+    KE_RELEASED = -418,
 };
 
 struct Thread {
@@ -365,11 +370,12 @@ s32 lib_sleep_thread(void) {
         interrupts_back(status);
         return 0;
     }
+    current->answer = 0;
     current->state = WAITING;
     current->waits_for = SLEEPING;
     interrupts_back(status);
     give_way();
-    return 0;
+    return current->answer;
 }
 
 s32 lib_wakeup_thread(s32 number) {
@@ -438,11 +444,75 @@ s32 lib_delay_thread(u32 microseconds) {
                       microseconds % 1000 * 864 / 1000;
     current->until[0] = time[0] + ticks;
     current->until[1] = time[1] + (current->until[0] < time[0]);
+    current->answer = 0;
     current->state = WAITING;
     current->waits_for = DELAYED;
     interrupts_back(status);
     give_way();
+    return current->answer;
+}
+
+// --- A thread ended, or let go of its wait, from outside (tests/modules/boxes).
+
+// ExitDeleteThread: the ROM's hasn't got it. Under BIOS 1.10 and 1.60 it returned -1 and the
+// thread went on.
+s32 lib_exit_delete_thread(void) {
+    return -1;
+}
+
+// TerminateThread: another thread is made as it was before it was started, whatever it was
+// doing, and can be started again.
+s32 lib_terminate_thread(s32 number) {
+    const u32 status = interrupts_off();
+    struct Thread* thread = number ? thread_numbered(number) : current;
+    if (thread == current) {
+        interrupts_back(status);
+        return KE_ILLEGAL_THREAD;
+    }
+    if (!thread || thread == &threads[0]) {
+        interrupts_back(status);
+        return KE_UNKNOWN_THREAD;
+    }
+    if (thread->state == DORMANT) {
+        interrupts_back(status);
+        return KE_DORMANT;
+    }
+    thread->state = DORMANT;
+    thread->waits_for = 0;
+    interrupts_back(status);
     return 0;
+}
+
+// ReleaseWaitThread, and from a handler: a waiting thread's wait ends there, and what it
+// waited by returns -418. A wait of the core's own, in one of its drivers, isn't a
+// module's to end: chosen, not watched.
+s32 lib_release_wait(s32 number) {
+    const u32 status = interrupts_off();
+    struct Thread* thread = number ? thread_numbered(number) : 0;
+    if (!in_interrupt && (thread == current || !number)) {
+        interrupts_back(status);
+        return KE_ILLEGAL_THREAD;
+    }
+    if (!thread || thread == &threads[0]) {
+        interrupts_back(status);
+        return KE_UNKNOWN_THREAD;
+    }
+    if (thread->state != WAITING || thread->waits_for == FOR_THE_CORE) {
+        interrupts_back(status);
+        return KE_NOT_WAITING;
+    }
+    thread->answer = KE_RELEASED;
+    make_ready(thread);
+    settle(status);
+    return 0;
+}
+
+// SysClock2USec: a count of the IOP's clock, 36,864,000 a second, as seconds and what's
+// over in microseconds.
+void lib_from_clock(const u32* time, u32* seconds, u32* microseconds) {
+    const unsigned long long count = (unsigned long long)time[1] << 32 | time[0];
+    *seconds = (u32)(count / 36864000u);
+    *microseconds = (u32)(count % 36864000u * 1000000u / 36864000u);
 }
 
 // --- For the core's own use: whether a thread has ended, and its going.
@@ -863,4 +933,136 @@ void lib_to_clock(u32 microseconds, u32* time) {
     const u32 low = whole * 36864000u, part = rest * 4608u / 125u;
     time[1] = (u32)(((unsigned long long)whole * 36864000u) >> 32) + (low + part < low);
     time[0] = low + part;
+}
+
+// --- Message boxes (thmsgbx): a queue of messages that are the sender's own memory, each
+// beginning with a word for the queue's use and a byte of priority, and threads that wait
+// for one (tests/modules/boxes). A box hands its messages out in the order sent, or lowest
+// priority number first with attribute 4; and to its waiters longest first, or the thread of
+// best priority first with attribute 1.
+
+enum { BOXES = 32, BY_THREAD = 1, BY_MESSAGE = 4, NOT_A_BOX = -410, NO_MESSAGE = -424 };
+
+struct Message {
+    struct Message* next;
+    u8 priority;
+};
+
+static struct Box {
+    u32 number; // 0 when the place is free
+    u32 attribute;
+    struct Message* first;
+} boxes[BOXES];
+static u32 boxes_made;
+
+static struct Box* box_numbered(s32 number) {
+    struct Box* box = &boxes[(u32)number % BOXES];
+    return number > 0 && box->number == (u32)number ? box : 0;
+}
+
+static struct Thread* box_waiter(const struct Box* box) {
+    struct Thread* first = 0;
+    for (u32 i = 1; i < places; ++i) {
+        struct Thread* thread = &threads[i];
+        if (!thread->number || thread->state != WAITING || thread->waits_for != FOR_A_BOX ||
+            thread->flag != box->number) {
+            continue;
+        }
+        const int better = !first ? 1
+                           : (box->attribute & BY_THREAD) && thread->priority != first->priority
+                                 ? thread->priority < first->priority
+                                 : thread->asked < first->asked;
+        if (better) {
+            first = thread;
+        }
+    }
+    return first;
+}
+
+s32 lib_create_box(const u32* asked) { // Its attribute and an option
+    if (asked[0] & ~(u32)(BY_THREAD | BY_MESSAGE)) {
+        return ILLEGAL_ATTRIBUTE;
+    }
+    const u32 status = interrupts_off();
+    s32 number = NO_ROOM;
+    for (u32 i = 0; i < BOXES; ++i) {
+        if (!boxes[i].number) {
+            number = (s32)(++boxes_made * BOXES + i);
+            boxes[i] = (struct Box){(u32)number, asked[0], 0};
+            break;
+        }
+    }
+    interrupts_back(status);
+    return number;
+}
+
+s32 lib_send_box(s32 number, struct Message* message) {
+    const u32 status = interrupts_off();
+    struct Box* box = box_numbered(number);
+    if (!box) {
+        interrupts_back(status);
+        return NOT_A_BOX;
+    }
+    struct Thread* waiter = box_waiter(box);
+    if (waiter) { // Straight to who's waiting
+        *(struct Message**)waiter->got = message;
+        waiter->answer = 0;
+        make_ready(waiter);
+        settle(status);
+        return 0;
+    }
+    struct Message** at = &box->first;
+    while (*at && (!(box->attribute & BY_MESSAGE) || (*at)->priority <= message->priority)) {
+        at = &(*at)->next;
+    }
+    message->next = *at;
+    *at = message;
+    interrupts_back(status);
+    return 0;
+}
+
+static s32 take_from_box(struct Message** to, s32 number, int wait) {
+    const u32 status = interrupts_off();
+    struct Box* box = box_numbered(number);
+    if (!box) {
+        interrupts_back(status);
+        return NOT_A_BOX;
+    }
+    if (box->first) {
+        *to = box->first;
+        box->first = box->first->next;
+        interrupts_back(status);
+        return 0;
+    }
+    if (!wait) {
+        interrupts_back(status);
+        return NO_MESSAGE;
+    }
+    current->flag = box->number;
+    current->got = (u32*)to;
+    current->asked = ++order;
+    current->state = WAITING;
+    current->waits_for = FOR_A_BOX;
+    interrupts_back(status);
+    give_way();
+    return current->answer;
+}
+
+s32 lib_receive_box(struct Message** to, s32 number) { return take_from_box(to, number, 1); }
+s32 lib_poll_box(struct Message** to, s32 number) { return take_from_box(to, number, 0); }
+
+s32 lib_delete_box(s32 number) { // Its waiters go on, told it's gone
+    const u32 status = interrupts_off();
+    struct Box* box = box_numbered(number);
+    if (!box) {
+        interrupts_back(status);
+        return NOT_A_BOX;
+    }
+    for (struct Thread* waiter; (waiter = box_waiter(box)) != 0;) {
+        waiter->answer = DELETED;
+        make_ready(waiter);
+    }
+    box->number = 0;
+    settle(status);
+    return 0;
 }

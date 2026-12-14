@@ -480,3 +480,23 @@ With that the demo does on Tabula what it does under BIOS 1.60 in the emulator: 
 nine files read, the same servers bound, the same requests in the same proportions, and
 no picture in three minutes under either. That it shows nothing is the emulator's to find
 out, not a BIOS's.
+
+## Ending a thread that's ready and hasn't run stops Sony's IOP later
+
+*Watched, 2026-12-14, BIOS 1.10 in the emulator.* A module's start made a thread of
+lower priority than its own, started it, and called TerminateThread on it before it had
+run. The call returned 0 and the thread read as dormant. Everything the start did after
+that worked, and once it had returned the IOP answered nothing more: the EE's wait for
+the load never ended. With that one call left out the same module loads and returns. A
+thread ended while it waits, on a message box or a semaphore, does no such harm.
+
+Tabula's ends such a thread and goes on, which is chosen: there's nothing in what Sony's
+does there to be held to. The test of these calls leaves the case out
+(`tests/modules/boxes`).
+
+## The ROM's thread library hasn't got ExitDeleteThread
+
+*Watched, 2026-12-14, BIOS 1.10 and 1.60.* The call returns -1 and the thread goes on. A
+module written for a later library, as PS2SDK's network stack is, gets that from the ROM,
+and its thread ends by returning. Tabula answers the same.
+
