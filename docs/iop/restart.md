@@ -160,3 +160,8 @@ program's own names its image.
 - A console's own answer: the test is an ordinary program with a disc of its own, and
   restarting the IOP is what every game does, but a missing image there costs the
   console's button.
+
+**A restart's names are opened by the IOP that starts** (watched, 2026-12-14, BIOS 1.10
+and 1.60, `scripts/image-test`): with the module to run first, or the image, on a device
+a module had added, the device was never opened and the IOP didn't come back
+([../console-iop.md](../console-iop.md)).

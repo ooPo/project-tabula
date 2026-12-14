@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Asks Sony's BIOS, in the emulator, whether a restart of the IOP can take its image of
+modules from a device a module added: docs/console-iop.md's stage A, where the image can't
+come from a disc. Watched, not measured; never for a console.
+
+    scripts/image-test [--bios <image>]
+
+Five runs, each a restart and then a module that says how big the code of the first
+modules in the IOP's list is, which tells whether the image's module was taken:
+
+  - no image, and an image on a disc whose one module has a name nothing asks for: the
+    ROM's own list;
+  - an image on a disc with Tabula's interrupt manager in the ROM's place;
+  - the same image on the emulator's `host:`, which is no module's;
+  - the same image on the device a module added, `img:`.
+"""
+import argparse
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "build/imagedevice"
+BUILD = r'''
+set -e
+out=build/imagedevice
+src=tests/imagedevice
+flags="-D_IOP -fno-builtin -G0 -Os -Wall -msoft-float -mno-explicit-relocs -I$PS2SDK/iop/include -I$PS2SDK/common/include -I$src"
+mipsel-none-elf-gcc $flags -c tests/modules/over-print.c -o $out/print.o
+{ echo "#include \"irx_imports.h\""; cat $src/imports.lst; } > $out/build-imports.c
+mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports.c -o $out/imports.o
+{ echo "#include \"irx_imports.h\""; cat $src/imports-where.lst; } > $out/build-imports-where.c
+mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports-where.c -o $out/imports-where.o
+for name in device where; do
+  mipsel-none-elf-gcc $flags -c $src/$name.c -o $out/$name.o
+  extra=$out/imports-where.o; [ $name = device ] && extra=$out/imports.o
+  mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/$name.elf $out/$name.o $out/print.o $extra -nostdlib -dc -r
+  mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/$name.stripped.elf $out/$name.elf
+  iopfixup -o $out/host/$name.irx $out/$name.stripped.elf
+done
+ee="mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128"
+$ee '-DRESTART=""' $src/loader.c -o $out/loader-none.elf -lkernel
+$ee '-DRESTART="rom0:UDNL cdrom0:\\OVER.IMG;1"' $src/loader.c -o $out/loader-disc.elf -lkernel
+$ee -DDEVICE '-DRESTART="rom0:UDNL img:OVER.IMG"' $src/loader.c -o $out/loader-device.elf -lkernel
+$ee '-DRESTART="rom0:UDNL host:OVER.IMG"' $src/loader.c -o $out/loader-host.elf -lkernel
+$ee -DDEVICE '-DRESTART="img:FIRST img:OVER.IMG"' $src/loader.c -o $out/loader-first.elf -lkernel
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bios", type=pathlib.Path,
+                        default=ROOT.parent / "project-emotion/bios/SCPH-30001_BIOS_USA_110.BIN")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    options = parser.parse_args()
+    (OUT / "host").mkdir(parents=True, exist_ok=True)
+    subprocess.run(["make", "-s", "build/modules/intrman.irx"], cwd=ROOT, check=True)
+    subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD], cwd=ROOT, check=True)
+    piece = f"{ROOT / 'build/modules/intrman.irx'}@0x7fff"
+    # The ROM's list has the interrupt manager under two names, and starts one of them
+    for name, entries in (("taken", ["INTRMANP=" + piece, "INTRMANI=" + piece]), ("unasked", ["NOTHING=" + piece])):
+        folder = OUT / f"disc-{name}"
+        folder.mkdir(exist_ok=True)
+        subprocess.run([ROOT / "tools/mkrom", "--modules", "-o", folder / "OVER.IMG", *entries],
+                       check=True, capture_output=True)
+        subprocess.run([ROOT / "tools/mkiso", folder, OUT / f"{name}.iso"], check=True)
+    (OUT / "host/OVER.IMG").write_bytes((OUT / "disc-taken/OVER.IMG").read_bytes())
+
+    def run(loader, disc):
+        result = subprocess.run(
+            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+             "--iop-console-port", "--host", OUT / "host", *disc, "--stop-on", "all finished",
+             "--elf", OUT / loader, "8000000000"], capture_output=True, text=True, errors="replace")
+        return [line.split("console: ", 1)[1] for line in (result.stdout + result.stderr).splitlines()
+                if "console: image:" in line]
+
+    for title, loader, disc in (
+            ("no image", "loader-none.elf", []),
+            ("an image on a disc, its module unasked for", "loader-disc.elf", ["--disc", OUT / "unasked.iso"]),
+            ("an image on a disc, with the interrupt manager", "loader-disc.elf", ["--disc", OUT / "taken.iso"]),
+            ("the same image on the emulator's host:", "loader-host.elf", []),
+            ("the same image on a device a module added", "loader-device.elf", []),
+            ("the restart's first name on that device too", "loader-first.elf", [])):
+        print(f"{title}, under {options.bios.name}:")
+        for line in run(loader, disc):
+            print("  " + line)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
