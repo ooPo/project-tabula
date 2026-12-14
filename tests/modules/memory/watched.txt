@@ -15,5 +15,6 @@ watch: block-of-an-address-past-memory ffffffff size ffffffff; of-the-kernel's-f
 watch: the-freed-block-is-given-again 1
 watch: all-given-back, free-memory-as-before 1
 watch: the-largest-free-is-under-the-total 1
+watch: the-kernel's-printing answers 0
 watch: load-returned-a-number 1
 watch: all finished

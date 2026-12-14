@@ -189,6 +189,9 @@ sysmem_exports:
     .word   lib_memory_largest                      # 7
     .word   lib_memory_free                         # 8
     .word   lib_block_start, lib_block_size         # 9, 10
+    .word   not_written, not_written, not_written   # 11 to 13
+    .word   nothing, nothing                        # 14, 15: the kernel's printing and its
+                                                    # setting, which print nothing and answer 0
     .word   0
 
     .globl heaplib_exports

@@ -318,6 +318,40 @@ work, is gone: `git show 31a8bdf:console/back.c` has it.
 So a probe that starts itself again no longer costs the console's button, and neither does
 going back to Sony's kernel. A kernel that stops with interrupts off still does.
 
+## The next session, written 2026-12-14
+
+Nothing here has been run. It's the list for when Naomi is at the console, each try to be
+asked for as it comes, with what it does said first (decision 6).
+
+**Why:** the kernel last ran on the console early on 2026-12-13. Since then it has gained
+the start of a disc's program from the reset, Deci2Call, a handler's `$gp`, and system
+calls 10 and 11, and its code has moved with each. The emulator's suites pass, and try 7
+above is what a move of the code alone once did on the console.
+
+**What it can't show:** anything of the IOP's side, the module files, LoadExecPS2 or a
+game. Sony's IOP is kept, and no probe calls LoadExecPS2 on a console.
+
+| Try | What it does | What it risks |
+|---|---|---|
+| 1 | `PLAIN.ELF`, built from the kernel as it stands, handed the EE by ps2mcp. Nothing is written to the card or the disc | A hang at the hand-over, as tries 1 to 5 and 7 were: the console's button |
+| 2 | `scripts/probe sema --console`, the smallest probe, then ps2mcp's `stop` | None beyond try 1's, if try 1 came up: a probe that hangs is the watch's to end |
+| 3 | The other fifteen that don't start themselves again, one at a time: `thread`, `thread2`, `thread3`, `setsyscall`, `start`, `intc`, `dmac`, `tlb`, `alarm`, `vsync`, `display`, `vparam`, `modes`, `sif`, `sysregs` | A probe that stops with interrupts off costs the button; none did on 2026-12-13 |
+| 4 | `exec`, last, which ends ps2mcp's part on the EE, then ps2mcp's `reset` to bring it back by the watch | The watch brought it back in 7 s before. If it doesn't, the button |
+| 5 | ps2mcp's `reboot`, back to the console's own kernel | 23 s before, with nobody at the console. If it doesn't come back, the button |
+
+A pass is the counts of 2026-12-13: every answer the console's own but the ones the
+records list as the loader's.
+
+**Four probes that aren't for a console yet,** and would each be a decision: `handlergp`,
+`deci2`, `sbus` and `execkeep` have records watched in the emulator and never measured
+(`scripts/probe` refuses them `--console`). Each makes a call by its number that nothing
+has made on the console, so each is a hang risk to be asked about by itself, under Sony's
+kernel first, where the answer would become the record. `handlergp` asks the least: it
+adds an interrupt handler and looks at one register. `sbus` adds and removes handlers for
+the link's interrupts, which ps2mcp's own connection runs on. `deci2` makes Deci2Call,
+the debugger's. `execkeep` replaces call 0x70 and starts itself again, which ends
+ps2mcp's part on the EE as `exec` does.
+
 ## What the proof is, and isn't
 
 *Suites recorded under Tabula match the record.* Tabula's own seventeen probes are that

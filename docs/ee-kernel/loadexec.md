@@ -51,8 +51,8 @@ programs, and the memory it points into is the new program's.
 
 **The link's numbered words outlast the program, and the loader writes three of them.**
 The kernel keeps words a program's library reads and writes by SifGetReg and SifSetReg with
-0x80000000 added to a number. A word no library uses, given a mark by the first program,
-still has it in the second. As the second starts, word 0 is the address the IOP takes
+0x80000000 added to a number. Words 4 to 31, each given a mark by the first program,
+all still have them in the second; word 3 reads 0, and a number past 31 reads 0. As the second starts, word 0 is the address the IOP takes
 packets at now, word 1 is an address under the programs' memory, the loader's own, and
 word 2, which a library sets when it has started commands, is 1. A program's library
 trusts them: if word 0 isn't 0 it's where packets are sent. And so does Sony's loader:
@@ -98,7 +98,7 @@ at a time, and what a part wants cleared as nothing.
 
 The kernel also gives the first program its name, `rom0:OSDSYS`.
 
-`scripts/loadexec-test` gets Sony's 47 lines from Tabula's image, and is one of
+`scripts/loadexec-test` gets Sony's 49 lines from Tabula's image, and is one of
 `make whole`'s.
 
 ## Where Tabula's differs
@@ -118,6 +118,5 @@ The kernel also gives the first program its name, `rom0:OSDSYS`.
 - A console's own answer. A program on the card can't be started this way on BIOS 1.10, and
   one in the ROM is the browser. What's left to ask is narrow and costs the console's
   button each time, so it waits for a reason.
-- Whether the kernel's other numbered words, 3 to 31, are all kept: one was tried.
 - What a second LoadExecPS2 finds of the first's files left open on the IOP.
 - More arguments or longer ones than the kernel keeps: sixteen, in 256 bytes.

@@ -29,8 +29,8 @@ most, not a game played through.
 **The EE's kernel** answers the system calls the census's games and probes make, and no
 more: threads, semaphores, interrupt and DMA handlers, alarms, SetSyscall, ExecPS2,
 LoadExecPS2, the display's calls and the calls of the link to the IOP, with the TLB a
-console's kernel has. Twenty probes get from it the answers recorded for them
-(`make test`): seventeen asked of a console, three watched in the emulator.
+console's kernel has. Twenty-one probes get from it the answers recorded for them
+(`make test`): seventeen asked of a console, four watched in the emulator.
 
 **The IOP's core** is one piece of Tabula's own: it loads modules, gives them threads,
 and has the libraries they call ([docs/iop/modules.md](docs/iop/modules.md),

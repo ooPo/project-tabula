@@ -52,6 +52,15 @@ int main(int argc, char* argv[]) {
            "started %d, and the first's marked word has its mark %d\n",
            address != 0 && address == (u32)SifGetReg(2), ours != 0 && ours < 0x100000,
            (int)SifGetReg(0x80000002), SifGetReg(0x80000010) == 0x1A7AB004);
+    {
+        int kept = 0;
+        for (int word = 4; word < 32; ++word) {
+            kept += word != 0x10 && (u32)SifGetReg(0x80000000 | word) == 0x1A7AB100u + word;
+        }
+        printf("watch: of the link's words 4 to 31 but that one, %d of 27 have the first's marks; "
+               "word 3 is %x, and word 32 reads %x\n",
+               kept, (unsigned)SifGetReg(0x80000003), (unsigned)SifGetReg(0x80000020));
+    }
     printf("watch: call 0x70 still answers the first program's mark %d\n", call_0x70() == 0x4D41524B);
     for (int i = 0; i < argc && i < 3; ++i) {
         printf("watch: argument %d is \"%s\"\n", i, argv[i]);

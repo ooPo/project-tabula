@@ -6,6 +6,7 @@ there: the module loaded 1, and its server is found 1
 there: asking for the second program
 there: the second program starts with 6 arguments
 there: of the link's words as the second starts, the IOP's address is the IOP's own now 1, the EE's address is under the programs' memory 1, commands are marked started 1, and the first's marked word has its mark 1
+there: of the link's words 4 to 31 but that one, 27 of 27 have the first's marks; word 3 is 0, and word 32 reads 0
 there: call 0x70 still answers the first program's mark 1
 there: argument 0 is "host:second.elf"
 there: argument 1 is "one"
@@ -33,6 +34,7 @@ thread: the module loaded 1, and its server is found 1
 thread: asking for the second program, from thread 4
 thread: the second program starts with 6 arguments
 thread: of the link's words as the second starts, the IOP's address is the IOP's own now 1, the EE's address is under the programs' memory 1, commands are marked started 1, and the first's marked word has its mark 1
+thread: of the link's words 4 to 31 but that one, 27 of 27 have the first's marks; word 3 is 0, and word 32 reads 0
 thread: call 0x70 still answers the first program's mark 1
 thread: argument 0 is "host:second.elf"
 thread: argument 1 is "one"

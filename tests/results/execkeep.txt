@@ -1,0 +1,6 @@
+# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+execkeep: exec-returned 0
+execkeep: first-run-the-given-function-answered-its-mark 1
+execkeep: second-run-the-given-function-still-answers-its-mark 1
+execkeep: second-run-the-link's-marked-word-has-its-mark 1
+execkeep: finished, 4 answers

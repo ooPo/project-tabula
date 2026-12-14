@@ -62,9 +62,14 @@ One answer led to another: with InitMainThread returning 0x2A0 under the stack's
 stack pointer at the probe's ExecPS2 is where it was under Sony's kernel, on the console and
 in the emulator, so that's what Tabula's returns.
 
+**A function given with SetSyscall is kept, and so is a word of the link's.** Watched, not
+measured: `probes/execkeep.c` under BIOS 1.10 in the emulator gives a function for call
+0x70 and a mark to one of the link's numbered words, starts itself again with ExecPS2, and
+its second run finds both as they were (`tests/results/execkeep.txt`). LoadExecPS2 keeps
+them too ([loadexec.md](loadexec.md)). Tabula's kernel does the same; the probe is one of
+`make test`'s, and isn't for a console yet.
+
 ## Open
 
 - What each of the hardware's initializings leaves, register by register.
-- What becomes of functions given with SetSyscall at ExecPS2. LoadExecPS2 keeps them
-  ([loadexec.md](loadexec.md)).
 - More arguments or longer ones than the kernel keeps, and how many that is.

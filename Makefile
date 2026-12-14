@@ -34,6 +34,17 @@ build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld
 IOP_CC := mipsel-none-elf-gcc
 IOP_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -nostdlib -fno-pic -mno-abicalls -fno-tree-loop-distribute-patterns -Wl,--build-id=none
+# NO_SECRMAN=1 leaves the library under SECRMAN's name out of the core as well as out of
+# the ROM's files (docs/iop/secrman.md). build/flags remembers which way the last build
+# went, so that changing it builds the core and the image again.
+ifdef NO_SECRMAN
+IOP_CFLAGS += -DNO_SECRMAN
+endif
+FLAGS := $(if $(NO_SECRMAN),no-secrman,secrman)
+build/flags: FORCE
+	@mkdir -p build; [ "$$(cat $@ 2>/dev/null)" = "$(FLAGS)" ] || echo "$(FLAGS)" > $@
+FORCE:
+
 IOPCORE := iop/start.S iop/imports.S iop/exports.S iop/blob.S $(wildcard iop/*.c)
 
 # What starts a game's own SYSMEM and LOADCORE (iop/starter/starter.c): the core has it to
@@ -61,7 +72,7 @@ build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/mod
 	    -o build/modules/$*.stripped.elf build/modules/$*.elf && \
 	    iopfixup $(FIXUP_$*) -o $@ build/modules/$*.stripped.elf"
 
-build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/core.ld build/starter.bin
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/core.ld build/starter.bin build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
@@ -97,7 +108,7 @@ ROM_PIECES += SECRMAN=secrman
 endif
 PIECE_FILES := $(sort $(foreach piece,$(ROM_PIECES),build/modules/$(lastword $(subst =, ,$(piece))).irx))
 
-build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeload.elf build/osdsys.elf build/romver tools/mkrom $(PIECE_FILES)
+build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeload.elf build/osdsys.elf build/romver tools/mkrom $(PIECE_FILES) build/flags
 	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
 	    IOPCORE=build/iopcore.bin EELOAD=build/eeload.elf OSDSYS=build/osdsys.elf \
 	    $(foreach piece,$(ROM_PIECES),$(firstword $(subst =, ,$(piece)))=build/modules/$(lastword $(subst =, ,$(piece))).irx)
@@ -112,7 +123,7 @@ check: build/tabula.bin
 	    || { echo "check: a processor's line didn't come"; exit 1; }
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
-TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus
+TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
 

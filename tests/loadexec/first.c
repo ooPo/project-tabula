@@ -95,6 +95,12 @@ int main(int argc, char* argv[]) {
     // The link's numbered words the kernel keeps for a program's library: where the IOP takes
     // packets, and whether commands were started. And one no library uses, given a mark.
     SifSetReg(0x80000010, 0x1A7AB004);
+    // And every word from 4 to 31 a mark of its own, for the second program to count
+    for (int word = 4; word < 32; ++word) {
+        if (word != 0x10) {
+            SifSetReg(0x80000000 | word, 0x1A7AB100 + word);
+        }
+    }
     printf("watch: of the link's words, the IOP's address is kept %d, commands are marked "
            "started %d, and a word given a mark has it %d\n",
            SifGetReg(0x80000000) != 0, SifGetReg(0x80000002) != 0,

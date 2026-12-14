@@ -66,5 +66,11 @@ int _start(int argc, char* argv[]) {
     printf("watch: all-given-back, free-memory-as-before %d\n",
            free_before == (unsigned)QueryTotalFreeMemSize());
     printf("watch: the-largest-free-is-under-the-total %d\n", QueryMaxFreeMemSize() <= QueryTotalFreeMemSize());
+    // The kernel's own printing, call 14, with nothing set to take it: whether its line comes
+    // on the console is the record's to say, by the line being there or not
+    {
+        const int answered = Kprintf("watch: the-kernel's-printing-comes-out, with-its-number %d\n", 5);
+        printf("watch: the-kernel's-printing answers %d\n", answered);
+    }
     return MODULE_RESIDENT_END;
 }

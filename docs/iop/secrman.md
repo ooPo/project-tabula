@@ -18,3 +18,10 @@ was watched under Sony's: that would be watching MagicGate.
 **On a console Sony's own module stays.** Tabula's IOP core has only ever been the
 emulator's; a core built for a console is to be built with `NO_SECRMAN`, which leaves the
 library out, so a card there is authenticated by Sony's module or not at all.
+
+`make NO_SECRMAN=1` builds that image: no file under SECRMAN's name in the ROM, and no
+library of the name in the core, whose list still has the name and starts nothing for it.
+The name's bytes aren't in the core at all. `build/flags` remembers which way the last
+build went, so changing it builds the core and the image again. In the emulator
+that image boots and passes `make whole`, 2026-12-14; no game was run on it, and none
+that has a card manager of its own would get past loading it.

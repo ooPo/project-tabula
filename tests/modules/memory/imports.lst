@@ -10,4 +10,5 @@ I_QueryMaxFreeMemSize
 I_QueryTotalFreeMemSize
 I_QueryBlockTopAddress
 I_QueryBlockSize
+I_Kprintf
 sysmem_IMPORTS_end
