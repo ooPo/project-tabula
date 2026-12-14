@@ -1,0 +1,21 @@
+watch: loading
+watch: bind-returns 0, and the server is known 1, its buffer 1
+watch: bind-to-no-server returns 0, and the server is known 0
+watch: call-returns 0 and brings 7 107 707, and past what was asked for aaaa
+watch: a call that asks for less brings 3 103, and leaves 203
+watch: a call with nothing sent or brought returns 0
+watch: a call with a function for its end returns 0, the function was called 1 times with 5150, and it brings 105
+watch: a call that doesn't wait returns 0
+watch: and later its end's function was called 1 times with 6160, and it brought 109
+watch: remove-a-server returns the server 1
+watch: remove-it-again returns nothing 1
+watch: remove-one-never-registered returns nothing 1
+watch: remove-one-from-a-queue-it-isn't-on returns nothing 1
+watch: remove-the-other returns the server 1
+watch: remove-a-queue returns the queue 0, nothing 0, the other queue 0
+watch: remove-it-again returns the queue 0, nothing 1
+watch: remove-the-other-queue returns the queue 0, nothing 0
+watch: a queue set and removed with no other of this module's: returns the queue 0, nothing 0
+watch: module finished
+watch: load-returned-a-number 1, and the EE's server was called 5 times
+watch: all finished

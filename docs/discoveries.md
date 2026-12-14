@@ -500,3 +500,17 @@ does there to be held to. The test of these calls leaves the case out
 module written for a later library, as PS2SDK's network stack is, gets that from the ROM,
 and its thread ends by returning. Tabula answers the same.
 
+
+## Taking a remote-call queue away returns something that's neither the queue nor nothing
+
+*Watched, 2026-12-14, BIOS 1.10 and 1.60.* sceSifRemoveRpcQueue returns nothing for a
+queue that isn't there. For one that is, PS2SDK's header says it returns the queue; Sony's
+returned a value that was not the queue, not nothing, and not the module's other queue,
+even when the module had only the one. What it is wasn't identified, and nothing of the
+monitor's reads it. Tabula returns a queue (`tests/modules/client`).
+
+## A bind to a server the EE hasn't got returns 0, as a bind that found one does
+
+*Watched, 2026-12-14, BIOS 1.10 and 1.60.* The IOP's sceSifBindRpc returns 0 either way;
+the only sign is that the client's record has no server in it. Registering a library
+that's registered already, and releasing one that isn't, both return -1.

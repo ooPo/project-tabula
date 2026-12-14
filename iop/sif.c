@@ -188,6 +188,62 @@ static struct Served* served(u32 id, u32 token) { // By its id, or by what a bin
     return 0;
 }
 
+// --- The IOP as the caller of a server on the EE (tests/modules/client). The client's
+// record is PS2SDK's public SifRpcClientData_t: four words that are the library's own, of
+// which the third here holds the thread that waits, then a word for a command, the server's
+// two buffers on the EE, a function to call at a call's end and what to give it, and the
+// server as the EE knows it.
+
+enum { C_WAITER = 2, C_BUFFER = 5, C_SECOND_BUFFER = 6, C_END = 7, C_END_GIVEN = 8, C_SERVER = 9, NO_WAIT = 1 };
+
+static void client_ended(const u32* packet) {
+    u32* client = (u32*)packet[7];
+    if (packet[8] == BIND) {
+        client[C_SERVER] = packet[9];
+        client[C_BUFFER] = packet[10];
+        client[C_SECOND_BUFFER] = packet[11];
+    } else if (client[C_END]) {
+        ((void (*)(void*))client[C_END])((void*)client[C_END_GIVEN]);
+    }
+    const u32 waiter = client[C_WAITER];
+    client[C_WAITER] = 0;
+    if (waiter) {
+        core_wake((s32)waiter);
+    }
+}
+
+// sceSifBindRpc: the EE is asked for a server by its number, and answers with what calls to
+// it name, or nothing when it has none. It returned 0 either way.
+s32 lib_bind_server(u32* client, u32 id, u32 mode) {
+    client[C_SERVER] = 0;
+    client[C_END] = 0;
+    client[C_WAITER] = mode & NO_WAIT ? 0 : (u32)lib_thread_id();
+    const u32 words[5] = {0, 0, 0, (u32)client, id};
+    command(BIND, 0, words, 5, 0, 0, 0);
+    if (!(mode & NO_WAIT)) {
+        core_wait();
+    }
+    return 0;
+}
+
+// sceSifCallRpc: what's sent goes to the server's buffer on the EE with the call, and its
+// answer comes into `answer`. With no waiting and no function for the end, the EE is told
+// it needn't say when it's done.
+s32 lib_call_server(u32* client, u32 number, u32 mode, const void* sent, u32 size, void* answer,
+                    u32 answer_size, void* at_end, void* given) {
+    client[C_END] = (u32)at_end;
+    client[C_END_GIVEN] = (u32)given;
+    client[C_WAITER] = mode & NO_WAIT ? 0 : (u32)lib_thread_id();
+    const u32 told = !((mode & NO_WAIT) && !at_end);
+    const u32 words[10] = {0, 0, 0, (u32)client, number, size, (u32)answer, answer_size, told,
+                           client[C_SERVER]};
+    command(CALL, 0, words, 10, sent, client[C_BUFFER], size);
+    if (!(mode & NO_WAIT)) {
+        core_wait();
+    }
+    return 0;
+}
+
 // --- What comes in
 
 static void handle(u32* packet) {
@@ -211,6 +267,8 @@ static void handle(u32* packet) {
     case CALL_END:
         if (packet[8] == FETCH) {
             fetched = 1;
+        } else if (packet[8] == BIND || packet[8] == CALL) {
+            client_ended(packet);
         }
         break;
     case BIND: {
@@ -391,6 +449,38 @@ void lib_register_server(struct Served* server, u32 id, void* (*function)(s32, v
     server->link = queue->servers;
     queue->servers = server;
     interrupts_back(status);
+}
+
+// sceSifRemoveRpc: a server is taken off its queue. The server, or nothing if it wasn't there.
+struct Served* lib_remove_server(struct Served* server, struct Queue* queue) {
+    const u32 status = interrupts_off();
+    struct Served* found = 0;
+    for (struct Served** at = &queue->servers; *at; at = &(*at)->link) {
+        if (*at == server) {
+            *at = server->link;
+            found = server;
+            break;
+        }
+    }
+    interrupts_back(status);
+    return found;
+}
+
+// sceSifRemoveRpcQueue: nothing if the queue wasn't there. When it was, Sony's returned
+// something that was neither the queue nor nothing, which wasn't identified; this returns
+// the queue that was next to it, and the queue itself if it was the only one.
+struct Queue* lib_remove_queue(struct Queue* queue) {
+    const u32 status = interrupts_off();
+    struct Queue* answer = 0;
+    for (struct Queue** at = &queues; *at; at = &(*at)->next) {
+        if (*at == queue) {
+            *at = queue->next;
+            answer = queue->next ? queue->next : queues ? queues : queue;
+            break;
+        }
+    }
+    interrupts_back(status);
+    return answer;
 }
 
 // The next server on a queue with a call waiting, or none.

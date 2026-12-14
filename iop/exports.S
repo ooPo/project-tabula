@@ -175,13 +175,14 @@ sifcmd_exports:
     .word   lib_add_handler, lib_remove_handler                       # 10, 11
     .word   lib_send_command, lib_send_command                        # 12, 13
     .word   nothing                                                   # 14: the link is up already
-    .word   not_written, not_written                                  # 15, 16
+    .word   lib_bind_server, lib_call_server                          # 15, 16
     .word   lib_register_server                                       # 17
     .word   not_written                                               # 18
     .word   lib_set_queue                                             # 19
     .word   lib_next_request, lib_make_request                        # 20, 21
     .word   lib_serve_queue                                           # 22
     .word   lib_fetch                                                 # 23
+    .word   lib_remove_server, lib_remove_queue                       # 24, 25
     .word   0
 
     .globl ioman_exports

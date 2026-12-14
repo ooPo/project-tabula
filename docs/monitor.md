@@ -68,7 +68,13 @@ uses, many threads at once with timeouts. That shows only when they run.
   cache flushes the count had as unwritten were written, as nothing, which is what the
   core's caches need.
 
-Still to write: `sifcmd`'s four, the IOP as the one that calls a server on the EE.
+- `sifcmd`'s four, the IOP as the one that calls a server on the EE, and a server or a
+  queue of its own taken away, 2026-12-14 (`tests/modules/client`, 21 lines). What
+  Sony's returns from taking a queue away, when the queue was there, was neither the
+  queue nor nothing and wasn't identified; the core returns a queue.
+
+All 36 are written. Next is loading the six modules on the core in the emulator, as far
+as they go without a network adapter there.
 
 ## What can't be tried in the emulator
 
