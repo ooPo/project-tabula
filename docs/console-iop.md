@@ -152,8 +152,10 @@ device and would be gone.
 **So stage A as written has no source for its image on a console.** What a newly started
 IOP of Sony's can read is `rom0:` and a disc in the drive. That leaves:
 
-- **A disc the drive will read with the image on it.** Whether this console reads a disc
-  that isn't Sony's isn't known here, and is Naomi's to say.
+- **A disc the drive will read with the image on it.** This console has a modchip, for
+  development, and reads a CD-R; there's nothing here to write one with (Naomi,
+  2026-12-14). So stage A waits on a way to write a disc, and nothing else of it is
+  worth building until then.
 - **Not restarting at all:** Tabula's code loaded beside Sony's modules as modules of
   other names. It replaces nothing, so it shows only that the code runs on the hardware,
   which the tests' own modules would show as well.
