@@ -115,15 +115,17 @@ on Tabula's image and under BIOS 1.60 by `scripts/game-test`:
 | Game | Its image has | On Tabula and under Sony's |
 |---|---|---|
 | disgaea | LOADCORE | no steps; 20 s after its image is read, a 640x224 picture with no pixel different |
-| ffx | LOADCORE | all 105 steps both ways, 458 s of them, the times between within 0.07 s in all; the run ends at the last step, so no picture |
-| gt4 | both | the same 20 of 32 steps both ways, and the 21st under neither in 290 s |
-| jak | both | no steps; a 512x448 picture, 86,362 of 229,376 pixels different |
+| ffx | LOADCORE | all 105 steps both ways, 458 s of them into its first area, the times between within 0.07 s in all; 10 s after the last the picture is moving, 111,989 of 213,504 pixels different |
+| gt4 | both | all 32 steps both ways, into a race, the times between within 0.4 s in all; 10 s after the last the picture is moving, 247,548 of 286,720 pixels different |
+| jak | both | no steps; a 512x448 picture, 86,362 of 229,376 pixels different: looked at, the same title both ways |
 | katamari | both | all 212 steps both ways; 10 s after the last, 6,825 of 229,888 pixels different |
 | sonic | both | all 12 steps both ways, through its second program; 10 s after the last, a 704x447 picture with no pixel different |
-| sotc | both | no steps; a 512x449 picture, 157,427 of 229,888 pixels different |
-| tekken5 | not listed: its disc is a `.cue` | no steps; a 640x448 picture, 238,926 of 286,720 pixels different |
+| sotc | both | no steps; a 512x449 picture, 157,427 of 229,888 pixels different: looked at, the same moment of its opening film, a frame or so apart |
+| tekken5 | not listed: its disc is a `.cue` | no steps; a 640x448 picture, 238,926 of 286,720 pixels different: looked at, the same moment of its opening film, a frame or so apart |
 
-No run stopped. Okami again on this image: the same scene, its brush a frame apart
+The games' steps were written with a formatted card in slot 1, which `scripts/game-test`
+gives both runs: with an unformatted one gt4 stopped at its twentieth step under either
+BIOS. No run stopped. Okami again on this image: the same scene, its brush a frame apart
 (48,978 pixels in the run looked at), and the first game, which brings no core, is the
 same by its steps and its modules' lines as before.
 
@@ -141,16 +143,10 @@ Four things stood in the way, none of them a piece's own code but the first:
   Sony's loader rewrites for the new IOP and Tabula's didn't
   ([../ee-kernel/loadexec.md](../ee-kernel/loadexec.md)).
 
-Two lines Tabula's own servers print in these runs, with the games going on: the file
-service is asked for a call 0xFF (gt4, sonic), and the drive's S server for a call 3
-(tekken5). What Sony's answers to either wasn't watched.
-
 ## Not known
 
 - Whether a console's LOADCORE, or a game's on a console, takes these files: nothing here
   has run on a console.
 - What SIFINIT is for: no game missed it.
 - What Sony's REBOOT does under a game's own core.
-- The pictures of jak, sotc and tekken5 were compared by count only, at a moment when each
-  is moving: nobody looked at them.
 - The test with a disc of its own under the pieces' check.

@@ -33,7 +33,9 @@ static void* start_service_call(u32 number, void* buffer, u32 size) {
 static void* s_service_call(u32 number, void* buffer, u32 size) {
     (void)buffer, (void)size;
     answer[0] = answer[1] = answer[2] = answer[3] = 0;
-    if (number != 0x22) {
+    if (number == 3) { // The disc's type, as the drive says it
+        answer[0] = (u32)lib_cd_disc_type();
+    } else if (number != 0x22) {
         say("tabula: the drive's S server was asked for a call not written, ");
         say_hex(number);
         say("\n");

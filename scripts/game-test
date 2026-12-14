@@ -20,13 +20,17 @@ A game that needs no presses has no steps. Its picture is taken so long after a 
 its disc is first read, and what's compared is that a picture of the same size comes both
 ways and how many pixels differ.
 
-Each run has a card of its own in slot 1, a scratch file the emulator makes.
+Each run has a card of its own in slot 1: a copy of Project Emotion's formatted one
+(build/bench/formatted.ps2), which the games' steps were written with, or without that a
+scratch file the emulator makes. A step with a set wait is counted as come once the step
+before it has, so a run has to be given the seconds its steps add up to.
 Nothing of the game is kept: the pictures are made in a folder that's deleted, and only
 counts are printed. Sony's BIOS goes to a disc only with a console's settings, so it's
 given a copy of the ones Project Emotion's checks use (build/checks/console.cfg), which
 are BIOS 1.60's. Watched in the emulator, not measured; never run on a console.
 """
 import argparse
+import collections
 import pathlib
 import re
 import shutil
@@ -37,6 +41,9 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SECOND = 294_912_000
+# Tabula's lines that every start has, and say nothing is missing
+ROUTINE = ("the EE's kernel is up", "the IOP's core is up", "the IOP's reset is reached",
+           "the IOP starts again", "OSDSYS starts ", "the image has its own ")
 
 
 def run(emulator, emotion, arguments, steps, milestone, picture, after, cycles):
@@ -102,6 +109,12 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
         shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console.cfg")
+        # A game's steps were written with a formatted card in slot 1: with one that isn't,
+        # a game that looks at the card asks something the steps don't answer
+        formatted = options.emotion / "build/bench/formatted.ps2"
+        for card in ("card-tabula.ps2", "card.ps2"):
+            if formatted.exists():
+                shutil.copy(formatted, scratch / card)
         after, cycles = int(options.after * SECOND), int(options.seconds * SECOND)
         runs = {
             "Tabula": run(emulator, options.emotion,
@@ -122,13 +135,20 @@ def main():
                   f"seconds from each to the next: {took or 'none'}")
             failed |= len(times) != len(steps)
 
-        stops = [line for line in printed(logs["Tabula"]) if "stops" in line]
+        # What Tabula says of itself on either console, but for the lines of every start:
+        # a line here is something asked that it hasn't got, or a stop
+        said = collections.Counter(
+            line.split("console: ", 1)[1].strip() for line in logs["Tabula"].splitlines()
+            if "console: tabula:" in line and not any(usual in line for usual in ROUTINE))
+        for line, count in said.items():
+            print(f"game-test: Tabula says, {count} time{'s' if count > 1 else ''}: {line}")
+        stops = [line for line in said if "stops" in line]
         own = [line for line in printed(logs["Tabula"]) if line and not line.startswith("tabula:")]
         theirs = set(printed(logs["Sony's"]))
         missing = [line for line in own if line not in theirs]
         print(f"game-test: the game's modules printed {len(own)} lines on Tabula, "
               f"{len(own) - len(missing)} of them as under Sony's")
-        for line in stops + missing[:8]:
+        for line in missing[:8]:
             print(f"  on Tabula only: {line}")
         failed |= bool(stops or missing)
 

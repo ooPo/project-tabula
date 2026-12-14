@@ -446,6 +446,12 @@ static void* file_service(u32 number, void* buffer, u32 size) {
             write_from_ee((s32)given[0], given[1], given[2], given[3], (const u8*)&given[4]);
         break;
     case 4: file_answer[0] = ioman_lseek((s32)given[0], (s32)given[1], (s32)given[2]); break;
+    case 0xFF:
+        // Two games ask this of the ROM's service before they bring their own, which has
+        // it. Sony's ROM's says it doesn't know the code, and what comes back starts with 0
+        say("tabula: the file service is asked for call 0xff, which a ROM's hasn't got\n");
+        file_answer[0] = 0;
+        break;
     default:
         say("tabula: the file service has no call ");
         say_hex(number);

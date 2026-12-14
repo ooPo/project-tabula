@@ -127,7 +127,15 @@ one stops the core with a line. They're step 6's.
 **Before its restart, a game asks the ROM's own drive servers a little.** The census's
 first game makes two calls, watched on the link under BIOS 1.60, and `iop/cdvdfsv.c`
 answers those two as Sony's did: the start, and the drive's S command 0x22, for which
-nothing is sent to the drive. It also asks eighteen times for a server Sony's hasn't got,
+nothing is sent to the drive. Another game asks the S server's call 3 with nothing sent,
+and under BIOS 1.60 got 0x12 for its disc, a CD: the disc's type, which is what's answered
+here, from the drive's register. Under BIOS 1.60 that game's call to the start server came
+back as 1, 0x20B, 0x20B, 0, where Tabula's answers 1 and zeros; what the two numbers are
+wasn't looked at.
+
+**And the ROM's file service a call it hasn't got.** Two games make call 0xFF of the file
+service before their restart; their own newer one answers it. Sony's ROM's prints that it
+doesn't recognize the code, and what comes back starts with 0. So does Tabula's. It also asks eighteen times for a server Sony's hasn't got,
 0x80000596, and goes on.
 
 **A restart asked while a game's own core runs** isn't the core's to answer: nothing of
