@@ -96,6 +96,7 @@ int main(void) {
     say("tabula: the IOP's core is up\n");
     I_MASK = 0;
     I_STAT = 0;
+    set_exceptions();
     boot_first();
     I_CTRL = 1;
     interrupts_on();

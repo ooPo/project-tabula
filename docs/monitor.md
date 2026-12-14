@@ -45,7 +45,8 @@ Tabula's core has all but 36,** counting a function once for each module that as
 | `loadcore` | 11 | 4 | 3, 4, 5, 7 |
 | `cdvdman` | 1 | 1 | 29, the drive's S command by number, for the console's model |
 | `modload` | 1 | 1 | 7 |
-| the rest | 106 | none | intrman, ioman, sifman, stdio, sysmem, thevent, thsemap, timrman, dmacman, excepman, and the six's own |
+| `excepman` | 2 | 2 | 5, 6: found when the trap module was loaded, 2026-12-14, and not in the count of 36 |
+| the rest | 104 | none | intrman, ioman, sifman, stdio, sysmem, thevent, thsemap, timrman, dmacman, and the six's own |
 
 That's a list of the size of a game's, and smaller than the first game's was. Each would
 be watched under Sony's BIOS first, as every library has been.
@@ -73,8 +74,30 @@ uses, many threads at once with timeouts. That shows only when they run.
   Sony's returns from taking a queue away, when the queue was there, was neither the
   queue nor nothing and wasn't identified; the core returns a queue.
 
-All 36 are written. Next is loading the six modules on the core in the emulator, as far
-as they go without a network adapter there.
+- `excepman`'s two, 2026-12-14 (`tests/modules/traps`, 33 lines,
+  [iop/excepman.md](iop/excepman.md)). The count of 36 had missed them: it took a library
+  that was there by name alone as having its functions. The trap module registers its
+  handlers with these, and the core's vector now enters a module's handler as Sony's does.
+
+All 38 are written.
+
+## The six modules on the core, in the emulator
+
+*2026-12-14.* A program loaded the six from `host:` in the order ps2mcp's loader starts
+them, on Tabula's core and under BIOS 1.10. Each said and returned the same on both:
+
+| Module | Under 1.10 | On Tabula's core |
+|---|---|---|
+| `ps2dev9` | "unknown dev9 hardware", stays | the same |
+| `netman` | stays | the same |
+| `smap` | -200: `ps2dev9` left no library, there being no adapter | the same |
+| `ps2ip-nm` | stays | the same |
+| `ioptrap` | "ioptrap starts", stays | the same |
+| `ps2mcp` | "listening on port 19779", stays | the same |
+
+That's as far as the emulator takes them: Project Emotion has no network adapter, so the
+adapter's driver never starts and nothing can connect. Going further needs either an
+adapter there (decision 2) or the console.
 
 ## What can't be tried in the emulator
 
@@ -136,7 +159,9 @@ memory, taking the screen, already runs on Tabula's kernel.
 ## What's proposed
 
 1. **Write the 36 functions,** watched first, and load the six on the core in the
-   emulator as far as they go. It's needed by every way above but a monitor of our own,
+   emulator as far as they go. *Done, 2026-12-14: 38 as it turned out, and the six load
+   as under Sony's (above, "Written since").* It's needed by every way above but a
+   monitor of our own,
    it's emulator-only, and message boxes and the rest are things games past the census
    will ask for anyway.
 2. **Then decide on the adapter in the emulator,** with what step 1 showed of how far the

@@ -35,10 +35,10 @@ _start:
 3:  b       3b
     nop
 
-vector:
-    lui     $26, %hi(entry)
-    addiu   $26, $26, %lo(entry)
-    jr      $26
+vector:                                 # Register 26 is kept before it's used: see `entry`
+    sw      $26, 0x410($0)
+    j       entry
+    nop
     nop
 
 # An exception: an interrupt, or a thread giving way by a system call. Every register is kept
@@ -47,8 +47,32 @@ vector:
 # Status at 152. `interrupt` runs on a stack of its own, is told the cause and the frame, and
 # answers the frame to come back by, which is another thread's when it's another's turn
 # (thread.c). A new thread is begun by a frame made for it.
+#
+# Before that, a module's handlers have their turn (excepman.c), entered as Sony's were
+# watched to enter one: register 1 is kept at 0x400, where it trapped at 0x404, Status at
+# 0x408, the cause at 0x40C and register 26 at 0x410, register 26 has the handler's own
+# address, and every other register is as it was. A handler that leaves the exception to
+# the next jumps there, and the last of them is `own_entry`.
     .text
+    .set    noat
 entry:
+    sw      $1, 0x400($0)
+    mfc0    $1, $14
+    mfc0    $26, $12
+    sw      $1, 0x404($0)
+    mfc0    $1, $13
+    sw      $26, 0x408($0)
+    lui     $26, %hi(first_code)
+    sw      $1, 0x40C($0)
+    andi    $1, $1, 0x3C
+    addu    $26, $26, $1
+    lw      $26, %lo(first_code)($26)
+    nop
+    jr      $26
+    nop
+    .globl  own_entry
+own_entry:
+    lw      $1, 0x400($0)
     addiu   $29, $29, -160
     sw      $1, 16($29)
     sw      $2, 20($29)

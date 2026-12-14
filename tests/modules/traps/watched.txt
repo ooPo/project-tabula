@@ -1,0 +1,33 @@
+watch: loading
+watch: register returns 0, and the handler's first word is nothing 0, its second 0
+watch: the handler was entered 1 times
+watch: at the handler: registers not as they were: 1 (end)
+watch: after it returned: registers not as they were: 1 (end)
+watch: where it trapped is given 1, the cause's code 9, in a delay slot 0, status's low bits 04
+watch: the stack at the handler is the thread's 1
+watch: at 400 is register 1's 1, at 404 where it trapped 1, at 408 the status 1, at 40c the cause 1, at 410 register 26's 1
+watch: register 1 at the handler is the handler's code 0, its record 0; register 26 is 1 0, 27 is 0 0
+watch: a second after it by priority: returns 0; the first's word changed 1, is the second's record 0, its code 1
+watch: the second's word is what the first's was 1
+watch: with two, entered 1 times: the first 1, the second 0
+watch: a third before both: returns 0; its word is the first's record 0, its code 1
+watch: register the third again -52
+watch: release the third 0, again -51
+watch: priority 3 returns 0, 4 returns 0, -1 returns 0
+watch: exception 15 returns 0, 16 returns -50, -1 returns -50
+watch: registered with no priority given: returns 0, and it's after the first 1
+watch: registered at the first's own priority: it's after the first 0, before it 1
+watch: one at priority 4 is before the first, which is at 1: 1
+watch: one at priority -1 is after the second, which is at 2: 1
+watch: release the second 0; the first's word is as before 1
+watch: release with the wrong exception -51
+watch: a handler for any left over: returns 0; the first's word changed 1, is its code 1; its own word is what the first's was 1
+watch: the first passing it on: entered 2 times, the first 1, the one for any 2
+watch: at the one passed to: registers not as they were: 1 (end)
+watch: release it 0, again -51; the first's word is as before 1
+watch: release returns 0
+watch: a handler of system calls at priority 2, which passes each on, was entered as the thread waited: 1
+watch: a handler of system calls at priority 3, which passes each on, was entered as the thread waited: 0
+watch: module finished
+watch: load-returned-a-number 1
+watch: all finished

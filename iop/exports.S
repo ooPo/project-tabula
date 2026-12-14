@@ -305,7 +305,17 @@ vblank_exports:
     .word   0
     .endm
 
-    library_to_come excepman_exports, excepman
+    .globl excepman_exports
+excepman_exports:
+    .word   0x41C00000, 0, 0x0102
+    .ascii  "excepman"
+    .word   nothing, nothing, nothing, not_written
+    .word   lib_exception_handler, lib_exception_handler_at           # 4, 5
+    .word   lib_exception_handler_for_any                             # 6
+    .word   lib_release_exception_handler                             # 7
+    .word   lib_release_exception_handler_for_any                     # 8
+    .word   0
+
     library_to_come ssbusc_exports, ssbusc
     library_to_come thfpool_exports, thfpool
     library_to_come thvpool_exports, thvpool

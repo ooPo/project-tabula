@@ -514,3 +514,26 @@ monitor's reads it. Tabula returns a queue (`tests/modules/client`).
 *Watched, 2026-12-14, BIOS 1.10 and 1.60.* The IOP's sceSifBindRpc returns 0 either way;
 the only sign is that the client's record has no server in it. Registering a library
 that's registered already, and releasing one that isn't, both return -1.
+
+## A module's exception handler is entered with all but two registers as they were
+
+*Watched, 2026-12-14, BIOS 1.10 and 1.60.* Sony's IOP keeps register 1, where it trapped,
+Status, the cause and register 26 in five words of low memory from 0x400, and enters the
+handler with register 26 holding the handler's own address and everything else untouched,
+on the stack of what was running. A handler passes an exception on by jumping to the next
+one's code, whose address the manager wrote in its record. Sony's own handlers of
+interrupts and system calls are in the same lists at priority 2, so a module's handler at
+a lower number sees every system call the thread library makes
+([iop/excepman.md](iop/excepman.md)).
+
+Tabula's first try put a module's handlers before its own for every exception, and
+PS2SDK's trap module, which asks for system calls too, reported the core's own thread
+switch as a fault.
+
+## A count of what's missing took a library's name for its functions
+
+*2026-12-14.* The count of what ps2mcp's six modules import and Tabula's core lacks came
+to 36. It was 38: the core had `excepman` by name, with no functions, and the count looked
+no further than the name. Loading the modules found the two. `scripts/missing-imports` now makes it
+from the built files, a module's import tables against the core's export tables, function
+by function.

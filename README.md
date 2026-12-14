@@ -38,7 +38,8 @@ and has the libraries they call ([docs/iop/modules.md](docs/iop/modules.md),
 [interrupts](docs/iop/interrupts.md), [memory](docs/iop/memory.md),
 [heap](docs/iop/heap.md), [timers](docs/iop/timers.md), [vblank](docs/iop/vblank.md),
 [dmacman](docs/iop/dmacman.md), [sifman](docs/iop/sifman.md),
-[sifcmd](docs/iop/sifcmd.md), [devices](docs/iop/devices.md)). It has drivers of its own
+[sifcmd](docs/iop/sifcmd.md), [devices](docs/iop/devices.md),
+[excepman](docs/iop/excepman.md)). It has drivers of its own
 for the port the pads are on ([sio2man](docs/iop/sio2man.md)) and for reading a disc
 ([cdvdman](docs/iop/cdvdman.md)), whose files it finds by name
 ([cdrom](docs/iop/cdrom.md)), and it says what's on a memory card without writing to one
@@ -114,7 +115,7 @@ kernel and the IOP's core together, with the IOP's tests.
 | `tests/results/` | What a console's kernel answered each probe: the record |
 | `tests/` | The IOP's tests, each a module or a program with what Sony's BIOS was watched to print |
 | `tools/` | `mkrom`, which packs a ROM image and lists one |
-| `scripts/` | `probe`, which runs a probe against its record; `module-test` and `pieces-test`, for the IOP's; `game-test`, which runs a game on Tabula and under Sony's BIOS side by side; `census`, which writes the census; `ps2dev`, the toolchain's container |
+| `scripts/` | `probe`, which runs a probe against its record; `module-test` and `pieces-test`, for the IOP's; `game-test`, which runs a game on Tabula and under Sony's BIOS side by side; `census`, which writes the census; `missing-imports`, which says what modules ask for that the core hasn't; `ps2dev`, the toolchain's container |
 | `experiments/` | One-off measurements, by date, each with what a console answered |
 
 ## Relatives
