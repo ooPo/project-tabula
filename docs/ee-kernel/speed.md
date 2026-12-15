@@ -79,6 +79,11 @@ put in to make it wait.
 
 - **An interrupt still goes the long way,** in and out, with every register kept and put
   back.
+- **One game can tell how long the semaphores' calls take.** Shadow of the Colossus counts
+  turns of a loop of GetThreadId, WaitSema and SignalSema to know when to ask the time of
+  day; on Tabula the loop turns 14% more often, and twice in two minutes that made the
+  game read 72 sectors of its disc a second time ([../games.md](../games.md)). Harmless
+  there. Whether the calls should be made to take Sony's time isn't decided.
 - Whether a program anywhere leans on a remote call taking as long as Sony's: none is
   known to.
 - An exception inside a call made the short way, a bad address given to the kernel, is

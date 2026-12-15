@@ -67,14 +67,9 @@ Tabula reads less of it (below).
   Disgaea from 64 s: the same file read at other places, by turns, where each is showing
   itself off with nothing pressed. Likely chosen by the time, which is a tenth of a
   second apart by then. Not shown.
-- **The end of a stream read again, only on Tabula,** in Shadow of the Colossus at 54 s
-  and 114 s and likely in Okami at 148 s. The game reads a stream from its large file
-  for a few seconds; 36 s later, and 24 s later for the next one, on Tabula it reads the
-  stream's last 72 sectors once more (2, 64 and 6, as it read them the first time), and
-  under Sony's it reads nothing. The same both times it was run. The drive's commands are
-  the game's own modules' by then, so what differs is something they or the game were
-  told. **Not explained, and the one difference found that isn't Sony's own reading or a
-  game's choice.**
+- **A read made twice, only on Tabula,** in Shadow of the Colossus at 54 s and 114 s and
+  likely in Okami at 148 s. The cause is how long the kernel's calls take
+  ([below](#a-game-that-keeps-time-by-its-own-idling)).
 
 What Tabula said of itself, all of it known and none of it a stop: one game's modules
 import ten of ioman's functions that aren't written and never call them, and ask eighteen
@@ -113,6 +108,33 @@ every byte once more to send it.
 image's start, and then from 120 to 135 sectors in, after a sector in no file. Tabula
 reads the image whole. Not looked into.
 
+## A game that keeps time by its own idling
+
+*Watched, 2026-12-15,* in the emulator, with every message between the EE and the IOP
+kept (`ps2emu --watch-sif`) and the kernel's calls counted (`--usage`).
+
+Shadow of the Colossus reads a stream of sound from its large file, 72 sectors every
+6.0 s, and asks the drive for the time of day every so often. **When the call for the
+time comes while a read is under way, the game makes the read again.** In two minutes
+that happened twice on Tabula, to the two reads of 29 that had the call inside them, and
+never in 26 reads under Sony's.
+
+**It comes because Tabula's kernel is quicker.** While it waits the game goes round a
+loop of GetThreadId, WaitSema and SignalSema, 200,000 times a second, and asks for the
+time after so many turns. Under Sony's that's every 6.0 s, in step with the reads and a
+second behind each. Tabula's calls take less time ([ee-kernel/speed.md](ee-kernel/speed.md)),
+the loop turns 14% more often, the time is asked every 5.3 s, and it moves 0.7 s nearer
+the next read each time until it falls in one.
+
+**Shown by slowing the kernel:** with 31 instructions of nothing put in WaitSema and in
+SignalSema, and nothing else changed, the time was asked every 5.7 s, no call fell in a
+read in the first minute, and no read was made again. That build wasn't kept.
+
+**Left as it is.** The game reads the same sectors once more and goes on; nothing a
+player would see or hear was found. It's the first program known to tell how long
+Tabula's calls take, and whether the kernel should take Sony's time for them is a
+decision not made ([plan.md](plan.md)).
+
 ## What this doesn't show
 
 - **What a game does that doesn't reach the disc.** The reads say two runs went to the
@@ -130,7 +152,7 @@ reads the image whole. Not looked into.
 - A picture compared where it's still, not at a set time.
 - What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
   image from part-way in.
-- Why Shadow of the Colossus reads the end of a stream again on Tabula, and whether
-  Okami's extra read is the same thing: the first thing to find.
+- Whether Okami's read only on Tabula is the same thing as Shadow of the Colossus's.
+- Whether the kernel's calls should take as long as Sony's: one game can tell, harmlessly.
 - Whether the two Tekken demos and Disgaea choose what to show by the time.
 - What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.

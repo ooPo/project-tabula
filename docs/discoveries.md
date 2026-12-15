@@ -588,6 +588,16 @@ program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
 `SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
 never at the same place.
 
+## A game tells how quick the kernel's calls are, by counting its own idling
+
+*2026-12-15.* Shadow of the Colossus made a read of its disc twice on Tabula and never
+under Sony's. The drive, the modules and the sound were the same on both. What differed
+was when the game asked the time of day: every 5.3 s on Tabula and every 6.0 s under
+Sony's, because it asks after so many turns of a loop of three kernel calls and Tabula's
+take less time. Asked in the middle of a read, the game makes the read again. Slowing two
+of Tabula's calls by 31 instructions each put it right. Expected was something Tabula
+answered wrongly; it answers rightly, sooner ([games.md](games.md)).
+
 ## Corrected: Sony's doesn't read a DVD's program twice
 
 *2026-12-15, the same day as the entry below, which is wrong and kept for what it shows.*
