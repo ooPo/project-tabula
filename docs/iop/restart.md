@@ -5,8 +5,10 @@ when a program restarts the IOP and names an image of modules on its disc, as ni
 the census's ten do ([milestone-3.md](../history/milestone-3.md)), and what Tabula's core does.
 `scripts/restart-test` has the record, 90 lines, the same under BIOS 1.10 and 1.60 in
 Project Emotion's emulator, and Tabula's image gives all 90: it's one of `make whole`'s.
-**An image with a module for a piece the core can't yet leave out stops the core,** with a
-line that names it: the census's first game's image gets as far as its SIFCMD.
+An image may bring its own SIFCMD, CDVDMAN and FILEIO, as the census's first game's does,
+and that game runs on it; **an image with a module for any other piece of the core stops
+the core,** with a line that names it. An image that brings its own LOADCORE replaces the
+core altogether, and is [corestart.md](corestart.md)'s and [pieces.md](pieces.md)'s.
 
 **Nothing here was measured on a console,** and nothing in it is from the ROM's code: the
 image, the disc and the module in them are nobody's, made by `tools/mkrom --modules` and

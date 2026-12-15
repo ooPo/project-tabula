@@ -58,6 +58,7 @@ name inside Sony's BIOS in the emulator.
 |---|---|
 | [docs/design.md](docs/design.md) | What Tabula is, what it won't hold, and how it's specified |
 | [docs/plan.md](docs/plan.md) | Milestones, the checks, and one list of what's open |
+| [docs/glossary.md](docs/glossary.md) | The words these pages use, and the names others use for the same things |
 | [docs/discoveries.md](docs/discoveries.md) | What was found on the way that wasn't expected, as it happened |
 | [docs/census.md](docs/census.md) | What ten games and Project Emotion's probes ask of Sony's BIOS: the extent of what Tabula has to answer |
 | [docs/start-state.md](docs/start-state.md) | What a program finds in the hardware when it starts, and the table |
