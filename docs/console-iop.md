@@ -1,5 +1,8 @@
 # The IOP's side on a console: a design
 
+**Shelved, 2026-12-15:** on a console Tabula is the EE's kernel alone, and Sony's IOP stays ([design.md](design.md)). What's here is kept as it was,
+for a general replacement on hardware, if that's ever wanted.
+
 **A design, written 2026-12-14. Nothing here is built and nothing of it has run on a
 console.** Naomi read it the same day and found it reasonable; each try on a console and
 the change to ps2mcp are still asked for one at a time. It says what "Tabula's IOP on a

@@ -1,5 +1,8 @@
 # A monitor that doesn't need Sony's IOP: a design
 
+**Shelved, 2026-12-15:** Tabula has no monitor of its own: ps2mcp is the monitor, and staying through a game is its work ([design.md](design.md)). What's here is kept as it was,
+for a general replacement on hardware, if that's ever wanted.
+
 **A design, written 2026-12-14. Nothing here is built and none of it is agreed.** It's
 the first step of [console-iop.md](console-iop.md)'s stage C: before Tabula's core can
 take a console's IOP, there has to be a way to see what it does there, and today's way

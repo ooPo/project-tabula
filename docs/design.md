@@ -4,46 +4,47 @@ Started 2026-12-06, from a conversation between Naomi and Claude. Nothing here i
 part says whether it's **agreed**, a **goal**, **later** or **open**. Naomi agreed the first
 sections on 2026-12-06.
 
-## What it is
+## What it is (as agreed again, 2026-12-15)
 
-A replacement for the PlayStation 2's BIOS: the EE's kernel and program loader, the IOP's
-kernel and modules, and a monitor for debugging, in one ROM image. It keeps the interfaces
-games use, starts every program from a known state, and adds what twenty-five years have
-taught, where a game can't tell or a new program asks.
+**The PlayStation 2's BIOS, documented and written again with nothing of Sony's in it.**
+It's there so that programs and games start from a state that's known and the same every
+time: first for Project Emotion's probes, which Sony's BIOS was getting into by what it
+leaves uninitialised or undefined, and then for any emulator that wants a BIOS it can ship.
 
-## What it's for, in order (Naomi, 2026-12-15)
+- **For emulators it's one ROM image:** the EE's kernel and loader, the IOP's core and
+  modules, and a first program of its own.
+- **On a console it's the EE's kernel alone,** put in memory over Sony's by a program
+  that's launched there, for probes that need the known start. Sony's IOP stays, and with
+  it Sony's own authentication of memory cards.
+- **It has no monitor of its own.** ps2mcp is the debugger everywhere, and staying through
+  a game is ps2mcp's work, under Sony's BIOS as under Tabula (ps2mcp's `docs/games.md`).
+  Tabula's kernel gives ps2mcp's code on the EE a place that lasts, and that's all.
+- **Everything is measured on a console, or watched under Sony's BIOS in the emulator,
+  before it's written,** and what's written down of that is a product of its own.
+- **What doesn't change:** no code, data or keys of Sony's; no cryptography; none of
+  PS2SDK's libraries in the kernel or the core.
 
-It began as a way to probe more reliably for Project Emotion: Sony's BIOS leaves things
-uninitialised or undefined, and that was getting into what the probes measured. Documenting
-the BIOS and writing it again gave a start that's known. It then turned out useful as an
-open BIOS for emulators. The form it has now, each stage resting on the one before:
+It was first set down, 2026-12-06, as a replacement BIOS with a monitor of its own in the
+image, to be taken whole to a console. Naomi gave its purposes in order on 2026-12-15:
+documenting the BIOS, implementing it for emulators, the hardware so that ps2mcp survives
+during games, a general replacement if that follows, and then enhancements. The third
+turned out to be ps2mcp's to do, which leaves Tabula the form above.
 
-| | Stage | It's done when | Where it stands |
-|---|---|---|---|
-| 1 | **The BIOS documented**: what a PlayStation 2's system software does, from what's measured on a console and watched in the emulator | every interface a game or probe was seen to use has its page and its record | Largely there; grows with each library |
-| 2 | **Implemented for emulators**: an image with nothing of Sony's, and a start state that's the same every time | the probes pass, and the census's games run as they do under Sony's | The kernel's probes and the modules' tests pass; games in progress ("Measured so far") |
-| 3 | **On the hardware, so that ps2mcp survives during games**, for probing and debugging while one runs | on a console, ps2mcp still answers after a game starts another program, after it restarts the IOP with its own image, and after it crashes | The kernel runs on the console and brings ps2mcp back for probes; a game's IOP restart is the open part, and ps2mcp's work (its `docs/games.md` and `docs/game-iop.md`) |
-| 4 | **A general replacement for the BIOS**, if stage 3 gets there | not set yet | On a console the card's authentication stays with Sony's modules ("Agreed"), so there it's always the two together; in an emulator it can be whole |
-| 5 | **Enhancements** | not set yet | A list to keep, nothing built. Each is a switch that's off unless asked for, so the reference stays as watched |
-
-Staying through a game is ps2mcp's own work, under Sony's BIOS as under Tabula (Naomi,
-2026-12-15; ps2mcp's `docs/games.md`). Tabula's part in stage 3 is a kernel that runs the
-game on the console and gives ps2mcp's code on the EE a place that lasts.
-
-Work on a console is judged by whether it serves stage 3 or the known start for probes, and
-not by how much of Sony's it puts aside.
+Work on a console is judged by whether it serves the known start for probes, and not by
+how much of Sony's it puts aside.
 
 ## Agreed
 
 - **Its own repository,** beside Project Emotion and ps2mcp, under the same licence.
-- **Aligned with ps2mcp.** The monitor speaks ps2mcp's protocol where it can, so the tools
-  that work on a console today work on Tabula. Where a change to ps2mcp makes more sense
-  than bending Tabula, ps2mcp changes.
+- **Aligned with ps2mcp.** ps2mcp is the monitor, on a console and for an emulator, so the
+  tools that work on a console today work with Tabula. Where a change to ps2mcp makes more
+  sense than bending Tabula, ps2mcp changes. (Until 2026-12-15 this said Tabula would have
+  a monitor of its own that spoke ps2mcp's protocol.)
 - **A small core, with two interfaces over it.** The core is written for today: its own
   threads, memory and devices. Sony's interfaces, the EE's system calls by number and the
   IOP's exports by library and ordinal, are a compatibility layer above it. A clean
   interface for new programs sits beside that layer, not inside it.
-- **Measurement first.** The known start state and the monitor come before games.
+- **Measurement first.** The known start state comes before games.
 - **Documentation is a product,** as it is in Project Emotion ("What gets written down",
   below).
 - **Left out for good:** MagicGate's cryptography, the DVD player, PlayStation 1 games.
@@ -171,15 +172,29 @@ code is not ours to describe line by line, and no page will.
 
 ### Lockstep
 
-With the same start state and the same monitor on a console and in an emulator, a program
+With the same start state on a console and in an emulator, and ps2mcp on both, a program
 can be run to the same point on each and its memory and registers compared. A console
 becomes the judge of whole programs, and "where does the emulator first differ" a tool.
 Interrupts arrive when they like, so it holds for the stretches between them.
 
-Nothing is scheduled for it. The monitor and the start state are what it needs, and their
+Nothing is scheduled for it. ps2mcp and the start state are what it needs, and their
 design mustn't rule it out.
 
 ## Later
+
+### A general replacement on hardware
+
+Tabula's IOP on a console, and games there over the whole of it. Not set, and only if it's
+wanted. What was designed and built toward it before 2026-12-15 is shelved, not removed,
+and is where this would start: [console-iop.md](console-iop.md)'s stages,
+[iop-handover.md](iop-handover.md)'s module and core, which run in the emulator, and
+[monitor.md](monitor.md). Their tests go on passing until Naomi says to take them out. On
+a console the card's authentication stays with Sony's modules whatever comes.
+
+### Enhancements
+
+Not set. Each would be a switch that's off unless asked for, so that the image stays what
+was watched.
 
 ### A file to start after a reboot
 
@@ -197,16 +212,23 @@ one SCPH-30001's.
 Not needed until someone with another console wants to help, and where its results would be
 written is a question of its own.
 
-## Milestones
+## Milestones (as agreed again, 2026-12-15)
 
-| | What | What it proves |
-|---|---|---|
-| 0 | A census, in the emulator, of the system calls, IOP imports and ROM files that games and probes use; three measurements on a console | The specification's extent, and that loading from the card can work |
-| 1 | The EE's kernel, the loader and the least of an IOP, in the emulator | Project Emotion's hardware suites give the same results with no ROM of Sony's |
-| 2 | The same on a console, with Sony's IOP kept; the start state and the monitor | Suites recorded under Tabula match the record |
-| 3 | The IOP's core, with games' modules linked against it | A first game boots in the emulator with nothing of Sony's |
-| 4 | Games, held to runs under Sony's BIOS by what they do; games on a console | Compatibility |
-| 5 | The improvements behind the old interfaces | |
+| | What | Done when | State |
+|---|---|---|---|
+| 0 | The census: what games and probes ask of a BIOS | the extent is written down | Done |
+| 1 | The EE's kernel, the loader and the least of an IOP, in the emulator | Project Emotion's hardware suites give the same with no ROM of Sony's | Done |
+| 2 | The kernel on a console, for probing | probes run under it on the console and match the record, with ps2mcp brought back after each | Done, but for what [console.md](console.md) still lists as open |
+| 3 | The IOP's core in the emulator | every module test passes, and a first game boots with nothing of Sony's | Done: the module tests pass and all ten games start ([milestone-3.md](milestone-3.md)) |
+| 4 | **Games in the emulator** | the census's ten games run as they do under Sony's BIOS, held to it by their steps, their modules' lines and their pictures | **The main work now.** All ten start and run so, as far as each was taken: minutes at most, none played through |
+| 5 | The documentation complete for what 0 to 4 touched | every interface used has its page and its record | Goes on beside 4 |
+
+A general replacement on hardware and enhancements are under "Later", above, with no
+milestone.
+
+As first set, 2026-12-06, milestone 2 had a monitor of Tabula's own in it, 4 had games on a
+console, and 5 was "the improvements behind the old interfaces". The paragraphs below are
+of that time and say what was done when.
 
 **Milestone 0's census is made** (2026-12-07): [census.md](census.md), written by
 `scripts/census` from counts Project Emotion's emulator makes. Its three measurements are in
@@ -256,10 +278,11 @@ what's under theirs.
   exception vector on a console and give it back ([discoveries.md](discoveries.md)), so the
   kernel in memory is replaceable. The whole of it, with its other vectors, its data and its
   hold on SIF, is milestone 2's to work out.
-- **Where the monitor lives.** On the IOP it would outlast an EE program that crashes or
+- **Where the monitor lives.** Settled, 2026-12-15: it's ps2mcp, and where its parts live
+  is ps2mcp's question. As first asked: on the IOP it would outlast an EE program that crashes or
   takes the exception vectors, if the IOP can stop the EE, which isn't known. Asking a
   console could hang it.
-- **`rom0:` on a console:** served from Tabula's image in RAM, or left to Sony's ROM.
+- **`rom0:` on a console:** left to Sony's ROM, since 2026-12-15, with Sony's IOP.
 - **The clean interface's shape.** Put off until the core exists; room is kept for it.
 - **Other models.** Later consoles run the IOP's code on another processor. Yours first,
   with nothing assumed that rules them out.
