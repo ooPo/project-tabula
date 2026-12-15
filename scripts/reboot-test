@@ -8,6 +8,8 @@ three ways:
              carried: the program asks, and the console's own ROM starts again
   watched    handed the EE with a program that never asks, and the kernel told to act as if
              it had seen the reboot's bit of the link's flags go unanswered
+  both       handed the EE, and the IOP handed to Tabula's core (docs/iop-handover.md) by
+             the program, which then asks: the core gives the IOP back to the console's ROM
 
 No console's kernel has the call, so there's no record: what's held to is that the ROM is
 seen to start again. Never run on a console: scripts/probe and ps2mcp's `reboot` are for that.
@@ -68,6 +70,30 @@ def main():
         held(case, "its IOP started twice", sum("IOP Realtime Kernel" in l for l in lines) == 2)
         if case == "watched":
             held(case, "the program had run", any("sema: finished" in l for l in lines))
+    out = ROOT / "build/iophandover"
+    (out / "bothhost").mkdir(parents=True, exist_ok=True)
+    more = subprocess.run(["make", "-s", "-C", ROOT, "build/console/iopover-emulator.irx"],
+                          capture_output=True, text=True)
+    both = subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", "set -e\n"
+                           "mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
+                           "-I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib "
+                           "-Wl,-zmax-page-size=128 tests/iophandover/reboot.c -o build/iophandover/reboot.elf -lkernel\n"
+                           f"mips64r5900el-ps2-elf-gcc {FLAGS} -DFIRST='\"build/iophandover/reboot.elf\"' "
+                           "-DFIRST_NAME='\"host:reboot.elf\"' console/start.S console/takeover.c "
+                           "ee/cache.S -o build/iophandover/both.elf"], cwd=ROOT, capture_output=True, text=True)
+    if more.returncode or both.returncode:
+        sys.exit(f"reboot-test: both: not built: {(more.stderr + both.stderr)[-400:]}")
+    (out / "bothhost/iopover.irx").write_bytes((ROOT / "build/console/iopover-emulator.irx").read_bytes())
+    lines = run("--bios", images[0], "--iop-console-port", "--host", out / "bothhost", "--elf",
+                out / "both.elf", cycles=12_000_000_000)
+    asked = next((i for i, l in enumerate(lines) if "asking for the reboot" in l), len(lines))
+    held("both", "the core had the IOP", sum("the core was handed this IOP" in l for l in lines[:asked]) == 2)
+    held("both", "the program asked", asked < len(lines))
+    held("both", "the kernel said it was rebooting", "tabula: reboot" in lines[asked:])
+    held("both", "the core didn't start again", not any("the IOP's core is up" in l for l in lines[asked:]))
+    held("both", "the console's IOP started after", any("IOP Realtime Kernel" in l for l in lines[asked:]))
+    held("both", "the console's ROM started after", any("Initialize Done" in l for l in lines[asked:]))
+    held("both", "the call didn't come back", not any("both: came back" in l for l in lines))
     print("reboot: " + ("FAILED" if failed else "passed"))
     sys.exit(1 if failed else 0)
 

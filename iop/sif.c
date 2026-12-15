@@ -266,6 +266,7 @@ static void handle(u32* packet) {
             command(SET_NUMBER, 0, words, 2, 0, 0, 0);
         }
         break;
+    case GIVE_BACK: give_back(); break;
     case CALL_END:
         if (packet[8] == FETCH) {
             fetched = 1;

@@ -11,6 +11,9 @@ nothing a console's answers can be held to.
 
 ## What it does
 
+0. A core of Tabula's that was handed the IOP is first told that this restart isn't to be
+   its own again, by a command of Tabula's own, 0x8000001E
+   ([iop-handover.md](../iop-handover.md)). Sony's IOP passes it over.
 1. The IOP is asked to start again, with the command and words `EELOAD` sends for
    LoadExecPS2 ([loadexec.md](loadexec.md)), and waited for. A reset starts both processors;
    the kernel can only start its own, so it asks. In the emulator the console's ROM, started

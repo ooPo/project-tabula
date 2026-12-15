@@ -1,5 +1,11 @@
 # The IOP's hand-over: a design
 
+**Set aside, 2026-12-15, before any console try.** What Tabula is for on a console is
+ps2mcp surviving a game ([design.md](design.md), stage 3), and this doesn't give that:
+most games restart the IOP with an image that brings its own loader, and the core steps
+aside for it. It still gives probes an IOP that starts the same every time, and it's all
+kept, built and tested, for when that's wanted.
+
 **State, 2026-12-15:** the hand-over runs in the emulator: under Sony's BIOS the module
 puts the core in place, the core restarts from the image it carries, and every module
 test passes on it ("Built so far", below). Nothing has gone near the console. As first
@@ -184,6 +190,12 @@ UDNL brings in all of it, hasn't been looked at.
   the six modules and ends with ps2mcp's "listening on port 19779". A small program
   (`tests/iophandover/first.c`) stands in for the host that would ask ps2mcp to run the
   module, and hands on to the loader when it's started again.
+
+- **The way back.** The core's own restart brings the core up again, so the kernel's
+  reboot ([reboot.md](ee-kernel/reboot.md)) first sends a command of Tabula's own,
+  0x8000001E, and the core then lets the restart that follows go to the reset's address:
+  the console's ROM. An IOP of Sony's was watched to pass the number over
+  (`tests/modules/sifcmd`). `scripts/reboot-test`'s "both" holds it, and fails without it.
 
 **Found on the way:**
 

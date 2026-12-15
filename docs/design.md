@@ -11,6 +11,24 @@ kernel and modules, and a monitor for debugging, in one ROM image. It keeps the 
 games use, starts every program from a known state, and adds what twenty-five years have
 taught, where a game can't tell or a new program asks.
 
+## What it's for, in order (Naomi, 2026-12-15)
+
+It began as a way to probe more reliably for Project Emotion: Sony's BIOS leaves things
+uninitialised or undefined, and that was getting into what the probes measured. Documenting
+the BIOS and writing it again gave a start that's known. It then turned out useful as an
+open BIOS for emulators. The form it has now, each stage resting on the one before:
+
+| | Stage | It's done when | Where it stands |
+|---|---|---|---|
+| 1 | **The BIOS documented**: what a PlayStation 2's system software does, from what's measured on a console and watched in the emulator | every interface a game or probe was seen to use has its page and its record | Largely there; grows with each library |
+| 2 | **Implemented for emulators**: an image with nothing of Sony's, and a start state that's the same every time | the probes pass, and the census's games run as they do under Sony's | The kernel's probes and the modules' tests pass; games in progress ("Measured so far") |
+| 3 | **On the hardware, so that ps2mcp survives during games**, for probing and debugging while one runs | on a console, ps2mcp still answers after a game starts another program, after it restarts the IOP with its own image, and after it crashes | The kernel runs on the console and brings ps2mcp back for probes; a game's IOP restart is the open part ([console-iop.md](console-iop.md)) |
+| 4 | **A general replacement for the BIOS**, if stage 3 gets there | not set yet | On a console the card's authentication stays with Sony's modules ("Agreed"), so there it's always the two together; in an emulator it can be whole |
+| 5 | **Enhancements** | not set yet | A list to keep, nothing built. Each is a switch that's off unless asked for, so the reference stays as watched |
+
+Work on a console is judged by whether it serves stage 3 or the known start for probes, and
+not by how much of Sony's it puts aside.
+
 ## Agreed
 
 - **Its own repository,** beside Project Emotion and ps2mcp, under the same licence.

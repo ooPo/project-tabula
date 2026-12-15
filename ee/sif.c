@@ -219,6 +219,20 @@ void restart_iop(void) {
     for (u32 i = 0; i < sizeof how; ++i) {
         ((volatile char*)&out[6])[i] = how[i];
     }
+    // First, to a core of Tabula's that was handed the IOP: this restart isn't to be its own
+    // again (iop/handed.h). An IOP of Sony's was watched to pass the command over.
+    static u32 first[4] __attribute__((aligned(64)));
+    u32* give_back = (u32*)((u32)first | 0x20000000);
+    give_back[0] = 16;
+    give_back[1] = 0;
+    give_back[2] = 0x8000001E;
+    give_back[3] = 0;
+    const struct Transfer before = {(u32)first, SMCOM, 16, ATTRIBUTE_INTERRUPT_IOP | ATTRIBUTE_END};
+    set_dma((u32)&before, 1);
+    for (u32 i = 0; i < WAIT && (D6_CHCR & CHCR_START); ++i) {
+    }
+    for (volatile u32 i = 0; i < 2000000; ++i) { // The IOP takes it at an interrupt of its own
+    }
     const struct Transfer transfer = {(u32)packet, SMCOM, 16 + 22 * 4,
                                       ATTRIBUTE_INTERRUPT_IOP | ATTRIBUTE_END};
     SMFLG = 0x70000;

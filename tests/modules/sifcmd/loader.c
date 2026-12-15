@@ -141,6 +141,13 @@ int main(void) {
     printf("watch: answer came with no handler %d\n", wait_for_it());
     call(&client, 1, 0, 0);
 
+    // A command of the system's own range that nothing has a handler for: Tabula's kernel
+    // sends one before a reboot (0x8000001E, ee/sif.c), which an IOP of Sony's is to pass over.
+    packet.words[0] = 400;
+    SifSendCmd(0x8000001E, &packet, sizeof packet, NULL, NULL, 0);
+    printf("watch: after a system command nothing handles, answer came %d\n", wait_for_it());
+    call(&client, 1, 0, 0);
+
     printf("watch: all finished\n");
     SleepThread();
     return 0;

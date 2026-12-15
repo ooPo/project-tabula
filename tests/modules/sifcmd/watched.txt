@@ -37,15 +37,18 @@ watch: second server called with number 9 size 16
 watch: no more requests
 watch: call 9 sending 16 for 16 returned 0 with 005ec02d 00000022 00000000
 watch: bind for a server nobody has returned -2
-watch: server called with number 6 size 16, its own buffer 1, in-interrupt 0, words 00125c00 00000022
+watch: server called with number 6 size 16, its own buffer 1, in-interrupt 0, words 00125c80 00000022
 watch: a thread's send returned-nonzero 1, and its packet's header after is size 32 data-size 64 command 00000011
 watch: call 6 sending 16 for 0 returned 0 with 55555555 55555555 55555555
 watch: the thread's command came 1
 watch: it's size 0 data-size 64 to-landing 1 command 00000011 first 00007ead, and landed e0000000 to e000000f
-watch: server called with number 5 size 0, its own buffer 1, in-interrupt 0, words 00125c00 00000022
+watch: server called with number 5 size 0, its own buffer 1, in-interrupt 0, words 00125c80 00000022
 watch: handler removed
 watch: call 5 sending 0 for 0 returned 0 with 55555555 55555555 55555555
 watch: answer came with no handler 0
-watch: server called with number 1 size 0, its own buffer 1, in-interrupt 0, words 00125c00 00000022
+watch: server called with number 1 size 0, its own buffer 1, in-interrupt 0, words 00125c80 00000022
+watch: call 1 sending 0 for 0 returned 0 with 55555555 55555555 55555555
+watch: after a system command nothing handles, answer came 0
+watch: server called with number 1 size 0, its own buffer 1, in-interrupt 0, words 00125c80 00000022
 watch: call 1 sending 0 for 0 returned 0 with 55555555 55555555 55555555
 watch: all finished

@@ -19,6 +19,11 @@ struct Handed {
 #define HANDED ((struct Handed*)0x8001FEC0)
 enum { WAS_HANDED = 0x444E4148 };
 
+// A command of Tabula's own, which its kernel sends before a reboot (ee/sif.c): the next
+// restart gives the IOP back to whatever the reset's address holds, and isn't the core's
+// own again. An IOP of Sony's was watched to pass the number over (tests/modules/sifcmd).
+enum { GIVE_BACK = 0x8000001E };
+
 // Where the core itself takes commands: where Sony's BIOS 1.10 and 1.60 do (core.ld)
 #define COMMANDS_KEPT 0x00019600
 
