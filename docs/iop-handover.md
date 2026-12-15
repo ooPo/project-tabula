@@ -31,6 +31,11 @@ loader's cold start does what it does today on Sony's IOP: asks the IOP to resta
 for it, and loads its six modules from its own file. ps2mcp answers again, now with
 Tabula's core under its modules. **ps2mcp isn't changed.**
 
+That's the way in while the console is reached through ps2mcp. **The way Tabula is likely
+to be used on a console is a second one: a single ELF, started as any program is, with no
+ps2mcp there** (Naomi, 2026-12-15; a disc of Tabula's isn't likely). It has its own
+section below. Both use the same module and the same changes to the core.
+
 ## What's put in memory, and where
 
 One module, `IOPOVER.IRX` for now, run by ps2mcp as any `.irx` is. It carries one image in
@@ -127,6 +132,75 @@ reset's address and `rom0:` are Sony's, and the IOP is Sony's until the module r
    as stage B's rehearsal ran them over Sony's IOP.
 6. **The time limit:** a core made to stop on purpose, and the kernel's reboot after it.
 
+## The second way in: a launched ELF
+
+One ELF, `TABULA.ELF`'s successor, started from wherever a console's programs are started:
+a launcher on a memory card, say. It carries the kernel, the hand-over's module with the
+core and Tabula's files, and the first program. Nothing of ps2mcp's has to be on the
+console. Its aim is a game from the disc with Tabula under it on both processors.
+
+**The order is the IOP first, then the EE.** The EE's hand-over ends the program that
+makes it, so whatever needs Sony's kernel and Sony's IOP's services has to come before.
+
+1. **Under Sony's kernel still,** the program reads what it needs from where it was
+   started (the network's addresses, if the monitor is carried), and loads the hand-over's
+   module onto Sony's IOP from its own memory.
+2. **The module puts the core in place,** exactly as in the first way. The note says
+   there's no flag to raise: nobody on the EE is to be asked to start again.
+3. **The program waits for the core to say the IOP is up,** as a program waits after any
+   restart, with a limit. If the limit passes it shows a colour and goes to the ROM's
+   reset, as the kernel's reboot does, so a core that doesn't come up brings the
+   console's own start back and not a dead screen.
+4. **Then the EE's hand-over,** as `PLAIN.ELF` makes it, with two differences: the link
+   is fresh, so nothing of its state is carried and the kernel starts it as after a
+   reset; and the first program is the one carried, not ps2mcp's loader. For a game that's
+   Tabula's OSDSYS, which starts the disc's program, as the stage B rehearsal's
+   `tabula-disc.elf` has it today over Sony's IOP.
+5. **The game's own restart of the IOP** is then answered by the core, which reads the
+   game's image from the disc with its own drive driver and comes back from the carried
+   image.
+
+**What it changes against the first way:**
+
+| | Through ps2mcp | A launched ELF |
+|---|---|---|
+| Who runs the module | ps2mcp, as an `.irx` from the host | The ELF, from its own memory |
+| The EE's kernel when the core starts | Tabula's, handed over before | Sony's, replaced right after |
+| What the core does when it's up | Raises ps2mcp's "start again" flag | Nothing more |
+| Who brings a monitor | ps2mcp's loader, from its own file | The carried image's list, if it has one |
+| A try that fails | The kernel's time limit reboots the console | The ELF's own limit, before the EE changes hands; after that, the button |
+| What's seen | ps2mcp answering | The game's picture, or a colour |
+
+**The monitor is optional here, and is where decision 3 of monitor.md is used.** An image
+built with the monitor's modules has them at the end of the core's list, started at every
+start of the core, a game's restart included. ps2mcp's module takes the console's three
+addresses as its first arguments, which the note can carry from what the ELF read; the two
+after them are its loader's and it reads them only if they're there. What the module can
+do with no loader of ps2mcp's on the EE, and what the kernel would have to answer in the
+loader's place, isn't known and is part of what follows the hand-over, not of it.
+
+**What it needs that the first way doesn't:**
+
+- **A way to load a module from the ELF's memory onto Sony's IOP.** ps2mcp's loader does
+  it with a call Sony's loading module refuses until PS2SDK's patch has been applied to
+  it. The ELF is an ordinary program, not the kernel or the core, so it may use PS2SDK as
+  the hand-over's programs do today; or the module can be a file beside the ELF, loaded by
+  name. To be chosen when it's built.
+- **Sony's card modules for a game.** A game's own card manager needs a `secrman`
+  library, which a console's image leaves out. So for most games the card's piece of work
+  ("The card", above) comes before this way is of use, not after.
+- **The core's drive, pad and sound on a console,** none of which the first way touches:
+  ps2mcp's modules use the link, threads, timers and the adapter only.
+
+**Its rehearsal** is the emulator started with the ELF under Sony's BIOS and a game's
+disc in the drive: rehearsal step 5 above without ps2mcp's loader in it. The ten games
+of the census are the measure, as they were for stage B.
+
+**Which first.** The first way is the one to build first: it reaches a console that can
+still say what went wrong, and it tries the module and the core's changes with the least
+else new. The second adds the drive, the pads and the card to what a console has to get
+right, with only a picture to show for it.
+
 ## What the emulator can't show
 
 - **The adapter.** Its driver and the network's modules have never run on Tabula's core
@@ -148,7 +222,9 @@ core, with the time limit behind it.
   and where ps2mcp's module has to be told the console's addresses some other way than
   by its loader's arguments. That last is a matter for ps2mcp, which is Naomi's tool.
 - **The card on a console,** above.
-- **Standing without ps2mcp's loader at all:** Tabula from a memory card or a disc.
+- **What a monitor does under a game:** console output, crash reports, memory, stopping
+  and continuing. The launched ELF's section says where its modules come from; what the
+  kernel answers on the EE in ps2mcp's loader's place isn't designed.
 
 ## The order proposed
 
@@ -157,6 +233,8 @@ core, with the time limit behind it.
 3. ps2mcp's loader and the games over it, rehearsal steps 4 and 5.
 4. The time limit, rehearsal step 6.
 5. One console try, asked for on its own with what it does and what it risks.
+6. The launched ELF, in the emulator: the ten games over it. Its console try waits on
+   the card's piece of work and is asked for on its own.
 
 ## Decisions that are Naomi's
 
@@ -168,4 +246,5 @@ core, with the time limit behind it.
    it.
 4. **An adapter in Project Emotion first,** or the first console try made without one
    (monitor.md's decision 2, with this in hand).
-5. **The order above,** or another.
+5. **The order above,** or another: in particular the first way before the launched
+   ELF, though the ELF is where it's going.
