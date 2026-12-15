@@ -81,6 +81,15 @@ the core down; jump to the core's start with the note left for it.
    what those do when they find no module of Sony's to patch isn't known and is the first
    thing the rehearsal shows.
 
+**Item 5, done 2026-12-15.** The loading service's call 6 is written, watched first
+(`tests/modules/frombuffer`, 15 lines, the same under BIOS 1.10 and 1.60): Sony's names
+such a module "LBbyEE", gives it a number only if it starts, and answers -201 for memory
+that isn't a module. PS2SDK's patch finds nothing of Sony's to patch on the core, says -1
+and writes nothing, and the core's call 6 needs none. With that, ps2mcp's own loader,
+unchanged, cold-starts on Tabula's image in the emulator as it does under BIOS 1.10
+there: the restart, the six modules from its memory, the adapter's driver finding no
+adapter, and ps2mcp's "listening on port 19779". Nothing else was missing.
+
 ## The card
 
 **The first hand-over doesn't touch the card at all.** ps2mcp's loader goes to the card

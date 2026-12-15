@@ -306,6 +306,20 @@ static void* load_service(u32 number, void* buffer, u32 size) {
         load_answer[0] = load_module(load->name, load->arguments, load->size, &load_answer[1]);
     } else if (number == 1) {
         load_answer[0] = (s32)load_program(((const struct ProgramAsked*)buffer)->name);
+    } else if (number == 6) {
+        // A module that's in the IOP's memory already, where the program's library sent
+        // it: PS2SDK's public _lf_module_buffer_load_arg has where, the arguments' size,
+        // 252 bytes unused and the arguments. Sony's was watched to name it "LBbyEE", to
+        // give it a number only if it starts, and to leave the second word of its answer
+        // as the call before left it when it doesn't (tests/modules/frombuffer).
+        const struct FromMemory {
+            u32 at, size;
+            char unused[252], arguments[252];
+        }* from = buffer;
+        static s32 last_result;
+        const s32 answer = start_module((const u8*)from->at, "LBbyEE", from->arguments, from->size, &last_result);
+        load_answer[0] = answer < 0 ? answer : (s32)++loaded;
+        load_answer[1] = last_result;
     } else {
         say("tabula: the loading service was asked for a call not written, ");
         say_hex(number);

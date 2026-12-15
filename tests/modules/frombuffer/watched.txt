@@ -1,0 +1,15 @@
+watch: loading
+watch: the file was read 1
+watch:   the module is started: 1 arguments, the first of 6 letters that begins 4c 42
+watch: with no arguments: a number above 0: 1, and the start's answer 1
+watch:   the module is started: 3 arguments, the first of 6 letters that begins 4c 42
+watch:   argument 1 is 'stay'
+watch:   argument 2 is 'two'
+watch: one that stays: the next number 1, and the start's answer 0
+watch:   the module is started: 2 arguments, the first of 6 letters that begins 4c 42
+watch:   argument 1 is 'leave'
+watch: one that leaves: the number after 1, and the start's answer 1
+watch: memory that isn't a module: returns -201, and the answer 1
+watch:   the module is started: 1 arguments, the first of 15 letters that begins 68 6f
+watch: and one from its file after: its number is the one that stayed's and 2
+watch: all finished
