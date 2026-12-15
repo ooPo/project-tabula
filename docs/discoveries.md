@@ -571,4 +571,4 @@ service's call 6 until PS2SDK's patch is made, and it was taken that games' IOPs
 Nine of the ten images, IOPRP234 to 310, take the call as they are; only the oldest,
 IOPRP165, refuses it, and takes it after the patch. And after a game's image PS2SDK's
 `printf` on the EE never returned, where after the ROM's own restart it does
-([game-iop.md](game-iop.md)).
+(ps2mcp's `docs/game-iop.md`, where the measurement now lives).

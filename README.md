@@ -67,7 +67,6 @@ has asked for, which stops with a line that says what was asked.
 - [docs/design.md](docs/design.md): what's agreed and what's open.
 - [docs/start-state.md](docs/start-state.md): what a program finds in the hardware when it starts, and the table.
 - [docs/monitor.md](docs/monitor.md): a monitor that doesn't need Sony's IOP: a design, written 2026-12-14; its first step is done and two of its decisions are made.
-- [docs/game-iop.md](docs/game-iop.md): what ten games do to the IOP as they run, and whether ps2mcp's modules can be put back after: watched 2026-12-15.
 - [docs/iop-handover.md](docs/iop-handover.md): how Tabula's IOP core gets into a console's memory in place of Sony's: a design, written 2026-12-14 and not yet agreed.
 - [docs/console-iop.md](docs/console-iop.md): the IOP's side on a console: a design, written 2026-12-14 and not yet agreed.
 - [docs/console.md](docs/console.md): milestone 2, Tabula's kernel on a console: a design, agreed 2026-12-12.
