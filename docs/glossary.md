@@ -34,7 +34,7 @@ elsewhere.
 | Here | What it is |
 |---|---|
 | **The image** | `build/tabula.bin`, the 4 MB ROM file an emulator is given as its BIOS |
-| **The core** | Tabula's IOP kernel, one program in place of the two dozen modules Sony's start loads: the loader, memory, threads, interrupts, files, the link, and the drivers a game needs before it brings its own |
+| **The core** | Tabula's IOP kernel, one program in place of the modules Sony's start loads: the loader, memory, threads, interrupts, files, the link, and the drivers a game needs before it brings its own |
 | **The pieces, the module files** | Thirteen small modules in the image under Sony's names, for a game whose image brings its own loader and so replaces the core: it takes from the ROM only the names its image leaves out |
 | **The starter** | What starts an image's own memory manager and loader in the core's place |
 | **The hand-over** | Putting Tabula's kernel in memory in place of Sony's on a running console, by an ordinary program |
