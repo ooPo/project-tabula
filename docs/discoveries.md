@@ -563,3 +563,12 @@ image's name as its argument, and then UDNL opens the image on the IOP that's th
 module's device included, and restarts with it. The conclusion was wider than what had
 been watched: one way of asking was tried and taken for all of them
 ([console-iop.md](console-iop.md)).
+
+## A game's own IOP image takes a module from the EE's memory without the patch
+
+*Watched, 2026-12-15, BIOS 1.10, ten games' images.* Sony's ROM refuses the loading
+service's call 6 until PS2SDK's patch is made, and it was taken that games' IOPs would too.
+Nine of the ten images, IOPRP234 to 310, take the call as they are; only the oldest,
+IOPRP165, refuses it, and takes it after the patch. And after a game's image PS2SDK's
+`printf` on the EE never returned, where after the ROM's own restart it does
+([game-iop.md](game-iop.md)).
