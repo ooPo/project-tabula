@@ -13,9 +13,11 @@ Compared:
   - whether every step came, and the time from each to the next;
   - what the game's own modules print on the IOP's console: every line of Tabula's run
     that isn't Tabula's own has to be one Sony's run printed too;
-  - the disc's files in the order each was first read, counted from the read of the disc's
-    own program: the same files in the same order is the same way through the game, and how
-    many there are is how far it got;
+  - the disc's files in the order each was first read, with times from where the disc's
+    own program starts to load: the same files in the same order is the same way through
+    the game, and how many there are is how far it got;
+  - every run of sectors read from a file, by the file and where in it the run starts, in
+    order: the same for a game that keeps everything in a few large files;
   - the picture a while after the last step, by how many pixels differ and in which rows.
     A picture that moves needn't be the same; one that doesn't should be.
 
@@ -34,6 +36,7 @@ are BIOS 1.60's. Watched in the emulator, not measured; never run on a console.
 """
 import argparse
 import collections
+import difflib
 import pathlib
 import re
 import shutil
@@ -52,7 +55,7 @@ ROUTINE = ("the EE's kernel is up", "the IOP's core is up", "the IOP's reset is 
 def run(emulator, emotion, arguments, steps, milestone, picture, after, cycles):
     step_arguments = [part for step in steps for part in ("--step", step)]
     return subprocess.Popen(
-        [emulator, *arguments, "--software-gs", "--stats", *step_arguments, "--milestone-frame",
+        [emulator, *arguments, "--software-gs", "--stats", "--watch-disc", *step_arguments, "--milestone-frame",
          milestone, str(after), picture, str(cycles)],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
         cwd=emotion)
@@ -66,6 +69,13 @@ def files_read(log):
     """Each file of the disc with the cycle of its first read, in order."""
     return [(int(match.group(1)), match.group(2)) for match in
             re.finditer(r"^stats: disc at (\d+) cycles: (.+)$", log, re.M)]
+
+
+def runs_read(log):
+    """Each run of sectors read one after the other from a file of the disc: the cycle, the
+    file and the sector of it the run starts at."""
+    return [(int(match.group(1)), match.group(2), int(match.group(3))) for match in
+            re.finditer(r"^stats: read at (\d+) cycles: (.+) \+(\d+)$", log, re.M)]
 
 
 def program_of(emulator, emotion, disc):
@@ -177,16 +187,25 @@ def main():
 
         # The disc's files in the order each was first read, from the program's own on: how
         # far a run got, whatever its pictures were doing. Times are from the program's read.
-        read = {}
+        # Sony's first program looks at the start of the disc's program before it asks for it
+        # to be loaded, and the IOP is restarted in between; Tabula's doesn't look. So the
+        # clock starts where the program's loading does: its last read from its first sector
+        # before any other file of the disc is read.
+        read, runs = {}, {}
         for name, log in logs.items():
-            every = files_read(log)
+            every, each = files_read(log), runs_read(log)
             start = next((i for i, (_, path) in enumerate(every) if program and program in path), 0)
-            read[name] = [((at - every[start][0]) / SECOND, path) for at, path in every[start:]]
+            after = every[start + 1][0] if start + 1 < len(every) else None
+            loads = [at for at, path, sector in each if program and program in path and sector == 0
+                     and at >= every[start][0] and (after is None or at < after)] if every else []
+            zero = loads[-1] if loads else every[start][0] if every else 0
+            read[name] = [((at - zero) / SECOND, path) for at, path in every[start:]]
+            runs[name] = [((at - zero) / SECOND, path, sector) for at, path, sector in each if at >= zero]
         ours, theirs_read = read["Tabula"], read["Sony's"]
         shared = min(len(ours), len(theirs_read))
         first = next((i for i in range(shared) if ours[i][1] != theirs_read[i][1]), None)
         if first is None:
-            drift = max((abs(a[0] - b[0]) for a, b in zip(ours, theirs_read)), default=0)
+            drift = max((abs(a[0] - b[0]) for a, b in list(zip(ours, theirs_read))[1:]), default=0)
             last = ours[shared - 1] if shared else (0, "none")
             print(f"game-test: files of the disc first read, from {program}: {len(ours)} on Tabula, "
                   f"{len(theirs_read)} under Sony's, the same in order as far as both go; the last of them "
@@ -199,6 +218,23 @@ def main():
                   f"{ours[first][1]} at {ours[first][0]:.1f} s on Tabula and {theirs_read[first][1]} at "
                   f"{theirs_read[first][0]:.1f} s under Sony's")
             failed = True
+
+        # Finer: every run of sectors, by its file and where in the file it starts
+        # Where a run of the same place comes at a slightly different moment, the two lists
+        # are the same but for it: so they're matched as two texts are, and what's counted is
+        # how much of each is in the other in order, with the first places they part.
+        ours_runs, their_runs = runs["Tabula"], runs["Sony's"]
+        matcher = difflib.SequenceMatcher(None, [run[1:] for run in ours_runs],
+                                          [run[1:] for run in their_runs], autojunk=False)
+        blocks = matcher.get_matching_blocks()
+        same_runs = sum(block.size for block in blocks)
+        print(f"game-test: runs of sectors read, from the program's loading: {len(ours_runs)} on Tabula, "
+              f"{len(their_runs)} under Sony's, {same_runs} of them the same places in the same order")
+        if options.files:
+            for tag, i1, i2, j1, j2 in [code for code in matcher.get_opcodes() if code[0] != "equal"][:12]:
+                mine = ", ".join(f"{path} +{sector} at {at:.1f} s" for at, path, sector in ours_runs[i1:i2][:3])
+                theirs_text = ", ".join(f"{path} +{sector} at {at:.1f} s" for at, path, sector in their_runs[j1:j2][:3])
+                print(f"    only on Tabula ({i2 - i1}): {mine or 'none'}; only under Sony's ({j2 - j1}): {theirs_text or 'none'}")
 
         if all((scratch / name).exists() for name in ("tabula.ppm", "sony.ppm")):
             width, height, ours = pixels(scratch / "tabula.ppm")

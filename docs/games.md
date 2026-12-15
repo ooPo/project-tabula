@@ -16,11 +16,16 @@ A game's disc and its steps of input are Project Emotion's. Each step waits for 
 the game does, so the same steps mean the same thing under either BIOS.
 
 - **The steps:** whether each came, and the time from each to the next.
-- **The disc's files, in the order each was first read,** with times counted from the
-  first read of the game's own program. The same files in the same order is the same way
-  through the game; how many there are is how far it got. Times are counted from the
-  program because Sony's shows its own screens between the disc's `SYSTEM.CNF` and the
-  program, and Tabula shows none.
+- **The disc's files, in the order each was first read,** with times counted from where
+  the game's own program starts to load. The same files in the same order is the same way
+  through the game; how many there are is how far it got. Sony's shows its own screens
+  between the disc's `SYSTEM.CNF` and the program, and Tabula shows none, so nothing before
+  the program can be compared by time.
+- **Every run of sectors read one after the other,** by its file and where in the file it
+  starts, in order. This is what says two runs of a game went the same way when the game
+  keeps everything in a few large files. A run that comes at a slightly different moment
+  in one would put every later one out of step, so the two lists are matched as two texts
+  are, and what's counted is how many runs are the same places in the same order.
 - **The lines the game's own modules print** on the IOP's console: each on Tabula has to
   be one that came under Sony's.
 - **What Tabula says of itself:** a line for anything asked that it hasn't got, and a stop.
@@ -50,22 +55,34 @@ does Tabula.
 
 ## Where the times differ, and why
 
-**A program on a DVD starts about a second sooner on Tabula, and it's meant to stay so.**
-Watched for one game under BIOS 1.60, by the emulator's log of the drive's registers
-while the program loaded: Sony's reads the first sectors of the program's file, sends the
-drive the command that reads the disc's key, and then reads the file through, twice the
-sectors Tabula reads, with the DVD's own read command. Tabula reads the file once, as a
-file, and never asks for a key: it writes no cryptography ([design.md](design.md)). So
-Okami's program is at its next file 1.5 s after its first read on Tabula and 2.6 s under
-Sony's, and the games with the largest differences above are the ones on DVDs with large
-programs or more than one program to start. A game can't tell: its program isn't running
-yet. For a program on a CD, Sony's was seen to do neither.
+**The clock has to start where the program's loading does.** Sony's first program reads
+the first sectors of the disc's program, then asks for it to be loaded, and the IOP is
+restarted in between; Tabula's doesn't look first. Counted from the program's first read,
+Sony's came out 0.1 to 1.0 s behind, a different time for each disc, and a first account here put it down to Sony's reading a
+DVD's program twice and reading the disc's key. That was wrong: the emulator's log of
+each run of sectors (`ps2emu --watch-disc`) shows the first look, the gap, and then one
+pass over the file. `scripts/game-test` now counts from the program's last read from its
+first sector before any other file is read.
 
-**A program on a CD took twice as long on Tabula until 2026-12-15,** and is now within
-0.14 s ([iop/cdrom.md](iop/cdrom.md)): the first thing this comparison found.
+**A program's loading itself, from there to the game's next file:**
 
-**What's left, 0.1 to 0.4 s, isn't explained.** It's there by the game's second file,
-before the game has done much, so it's in the start of a program or the IOP's restart.
+| | Tabula | Sony's 1.60 |
+|---|---|---|
+| Tekken 5 (demo), a CD | 0.35 s | 0.42 s |
+| Okami, a DVD | 0.95 s | 1.60 s |
+
+Tabula is sooner because it reads the parts of the file that are loaded and Sony's reads
+the whole file: Okami's is 7.6 MB, of which half is loaded. A game can't tell: its program
+isn't running yet.
+
+**It took three changes to get there** (2026-12-15, [iop/cdrom.md](iop/cdrom.md)): a CD's
+program took 1.43 s before them. The core's loader read a sector at a time, at a DVD's
+speed setting on a CD, went back to the file's start for each part's header, and copied
+every byte once more to send it.
+
+**Sony's doesn't read a game's image of modules straight through.** It reads from the
+image's start, and then from 134 or so sectors in: the one place in a run of Okami where
+the two differ in what they read, of 55. Tabula reads the image whole. Not looked into.
 
 ## What this doesn't show
 
@@ -83,6 +100,5 @@ before the game has done much, so it's in the start of a program or the IOP's re
 - A finer trace than files' first reads: every read's place on the disc, in order, would
   say whether two runs of a game with large files went the same way.
 - A picture compared where it's still, not at a set time.
-- The 0.1 to 0.4 s Tabula is ahead or behind at a game's second file.
-- What Sony's BIOS 1.10, the console's, does to load a program from a DVD: the watch above
-  is 1.60's.
+- What Sony's reads of a game's image of modules, and in what order.
+- What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.

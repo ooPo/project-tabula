@@ -588,7 +588,19 @@ program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
 `SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
 never at the same place.
 
-## Sony's reads a DVD's program twice over, and Tabula's start is a second sooner
+## Corrected: Sony's doesn't read a DVD's program twice
+
+*2026-12-15, the same day as the entry below, which is wrong and kept for what it shows.*
+With a log of each run of sectors read, the second of Sony's lead turned out to be the
+clock's: Sony's first program reads the start of the disc's program before it asks for
+the load, with the IOP's restart in between, and the comparison counted from that first
+read. Sony's reads the file once, the whole of it. Twice the reads of Tabula's was Tabula
+reading only the parts that are loaded, half of that file. Naomi asked whether the
+difference might be something skipped at the start, not the loading, and it was. The
+entry below took a count of commands for an account of what they were for, with one way
+of counting ([games.md](games.md)).
+
+## Sony's reads a DVD's program twice over, and Tabula's start is a second sooner (wrong: see above)
 
 *Watched, 2026-12-15, BIOS 1.60, one game.* With a CD's program loading as fast as Sony's,
 programs on DVDs turned out to start about a second sooner on Tabula than under Sony's.

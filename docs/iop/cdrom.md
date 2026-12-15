@@ -56,9 +56,9 @@ drive's registers under BIOS 1.10 while the test ran, its disc a CD):
 - **The folders aren't read again for each open.** The volume's sector, 16, was read once
   in the whole test, and 48 reads went to the drive where Tabula, reading the volume and
   the folders afresh for every name, sent 210, each of one sector.
-- **A program for the EE is read from its file's start, eight sectors to a read,** under
-  BIOS 1.60 starting a game: sectors 25 to 32, 33 to 40, and on, whatever the program's
-  parts are.
+- **A program for the EE is read from its file's start to its end, eight sectors to a
+  read,** under BIOS 1.60 starting a game, whatever the program's parts are. Tabula reads
+  the parts that are loaded.
 
 ## How it's built
 
@@ -73,9 +73,11 @@ doesn't send the drive back over it. That's less than Sony's keeps, and it's kep
 change of disc, which nothing here has met. The loader of a program for the EE
 (`iop/module.c`) reads its file 16 KB at a time from the start, as watched.
 
-**Why it matters:** time. A game's program on a CD took 1.43 s to load on Tabula and
-0.64 s under Sony's, in the emulator, when Tabula read it a sector at a time at a DVD's
-speed setting; it takes 0.78 s now (`scripts/game-test tekken5 --files`).
+**Why it matters:** time. A game's program on a CD took 1.43 s to load on Tabula, in the
+emulator, when Tabula read it a sector at a time at a DVD's speed setting, went back to
+the file's start for each part's header and copied each byte again to send it to the EE.
+It takes 0.35 s now, to Sony's 0.42 s for the whole file
+(`scripts/game-test tekken5 --files`, [../games.md](../games.md)).
 
 ## Not known
 

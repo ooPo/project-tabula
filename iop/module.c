@@ -237,21 +237,30 @@ static u8 piece[PIECE] __attribute__((aligned(16)));
 static u8 window[WINDOW] __attribute__((aligned(16), section(".bss.after")));
 static u32 window_at, window_holds;
 
+// Where in the window the file's byte `from` is, with the window read for it, and how many
+// bytes of the file follow it there: none if the file hasn't got the byte.
+static u32 program_window(s32 file, u32 from, const u8** at) {
+    const u32 base = from & ~(u32)(WINDOW - 1);
+    if (base != window_at || !window_holds) {
+        ioman_lseek(file, (s32)base, 0);
+        const s32 got = ioman_read(file, window, WINDOW);
+        window_at = base;
+        window_holds = got > 0 ? (u32)got : 0;
+    }
+    *at = window + (from - base);
+    return from - base < window_holds ? window_holds - (from - base) : 0;
+}
+
 static int program_bytes(s32 file, u32 from, u8* to, u32 size) {
     while (size) {
-        const u32 base = from & ~(u32)(WINDOW - 1);
-        if (base != window_at || !window_holds) {
-            ioman_lseek(file, (s32)base, 0);
-            const s32 got = ioman_read(file, window, WINDOW);
-            window_at = base;
-            window_holds = got > 0 ? (u32)got : 0;
-        }
-        if (from - base >= window_holds) {
+        const u8* at;
+        const u32 here = program_window(file, from, &at);
+        if (!here) {
             return 0;
         }
-        const u32 here = window_holds - (from - base), now = size < here ? size : here;
+        const u32 now = size < here ? size : here;
         for (u32 i = 0; i < now; ++i) {
-            to[i] = window[from - base + i];
+            to[i] = at[i];
         }
         to += now;
         from += now;
@@ -265,7 +274,9 @@ static u32 word_in(const u8* at) {
 }
 
 static u32 load_program(const char* name) {
-    u8 header[52], part[32];
+    enum { PARTS_MOST = 16 };
+    u8 header[52];
+    static u8 headers[PARTS_MOST][32];
     const s32 file = ioman_open(name, 1);
     if (file < 0) {
         return 0;
@@ -276,11 +287,18 @@ static u32 load_program(const char* name) {
         entry = word_in(header + 0x18);
         const u32 parts = word_in(header + 0x1C), part_size = header[0x2A] | (u32)header[0x2B] << 8;
         const u32 count = header[0x2C] | (u32)header[0x2D] << 8;
+        // The parts' headers all at once, before any part: they're at the file's start, and
+        // going back for each one sent a CD's drive to the start and out again
+        if (count > PARTS_MOST) {
+            entry = 0;
+        }
         for (u32 i = 0; i < count && entry; ++i) {
-            if (!program_bytes(file, parts + i * part_size, part, sizeof part)) {
+            if (!program_bytes(file, parts + i * part_size, headers[i], sizeof headers[i])) {
                 entry = 0;
-                break;
             }
+        }
+        for (u32 i = 0; i < count && entry; ++i) {
+            const u8* part = headers[i];
             // Only the parts that are loaded, and that have anything: one game's program has
             // a second part of no size at address 0, and Sony's loads the program
             if (word_in(part) != 1 || !word_in(part + 20)) {
@@ -295,15 +313,31 @@ static u32 load_program(const char* name) {
             }
             u32 done = 0;
             while (done < in_file) {
-                const u32 now = in_file - done < PIECE ? in_file - done : PIECE;
-                if (!program_bytes(file, offset + done, piece, now)) {
+                // Whole quadwords go to the EE from the window itself, as much as it holds:
+                // copying each byte to send it took as long as the reading did. A part that
+                // starts off a word in its file, and a part's last bytes, go by `piece`.
+                const u8* at;
+                u32 now = program_window(file, offset + done, &at);
+                if (now > in_file - done) {
+                    now = in_file - done;
+                }
+                if (!now) {
                     entry = 0;
                     break;
                 }
-                for (u32 at = now; at & 15; ++at) {
-                    piece[at] = 0;
+                if (((u32)at & 3) == 0 && now >= 16) {
+                    now &= ~15u;
+                    send_to_ee(at, address + done, now);
+                } else {
+                    now = now < PIECE ? now : PIECE;
+                    for (u32 i = 0; i < now; ++i) {
+                        piece[i] = at[i];
+                    }
+                    for (u32 i = now; i & 15; ++i) {
+                        piece[i] = 0;
+                    }
+                    send_to_ee(piece, address + done, now);
                 }
-                send_to_ee(piece, address + done, now);
                 done += now;
             }
             done = (done + 15) & ~15u;
