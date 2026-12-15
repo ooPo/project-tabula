@@ -67,8 +67,14 @@ Tabula reads less of it (below).
   Disgaea from 64 s: the same file read at other places, by turns, where each is showing
   itself off with nothing pressed. Likely chosen by the time, which is a tenth of a
   second apart by then. Not shown.
-- **One to three reads only on Tabula,** in Shadow of the Colossus at 54 s and 114 s and
-  in Okami at 148 s: a place in the game's large file read again. Not looked into.
+- **The end of a stream read again, only on Tabula,** in Shadow of the Colossus at 54 s
+  and 114 s and likely in Okami at 148 s. The game reads a stream from its large file
+  for a few seconds; 36 s later, and 24 s later for the next one, on Tabula it reads the
+  stream's last 72 sectors once more (2, 64 and 6, as it read them the first time), and
+  under Sony's it reads nothing. The same both times it was run. The drive's commands are
+  the game's own modules' by then, so what differs is something they or the game were
+  told. **Not explained, and the one difference found that isn't Sony's own reading or a
+  game's choice.**
 
 What Tabula said of itself, all of it known and none of it a stop: one game's modules
 import ten of ioman's functions that aren't written and never call them, and ask eighteen
@@ -124,6 +130,7 @@ reads the image whole. Not looked into.
 - A picture compared where it's still, not at a set time.
 - What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
   image from part-way in.
-- The reads only Tabula makes in Shadow of the Colossus and Okami.
+- Why Shadow of the Colossus reads the end of a stream again on Tabula, and whether
+  Okami's extra read is the same thing: the first thing to find.
 - Whether the two Tekken demos and Disgaea choose what to show by the time.
 - What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.

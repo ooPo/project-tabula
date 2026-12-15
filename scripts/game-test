@@ -109,6 +109,8 @@ def main():
                         "or for a game with no steps what its outcome says")
     parser.add_argument("--files", action="store_true", help="list the disc's files as each was first read, "
                         "with its seconds from the program's own on Tabula and under Sony's")
+    parser.add_argument("--logs", type=pathlib.Path, help="a folder to keep both runs' logs in, as "
+                        "tabula.log and sony.log")
     parser.add_argument("--from", dest="since", help="for a game with no steps: the disc's file whose "
                         "first read the picture's time is counted from, the outcome's by default. A file "
                         "the game reads itself puts both runs at the same moment: Sony's BIOS takes "
@@ -160,6 +162,10 @@ def main():
                           steps, milestone, scratch / "sony.ppm", after, cycles),
         }
         logs = {name: process.communicate()[0] for name, process in runs.items()}
+        if options.logs:
+            options.logs.mkdir(parents=True, exist_ok=True)
+            for name, log in logs.items():
+                (options.logs / f"{'tabula' if name == 'Tabula' else 'sony'}.log").write_text(log)
         failed = False
 
         for name, times in {name: stepped(log) for name, log in logs.items()}.items():
