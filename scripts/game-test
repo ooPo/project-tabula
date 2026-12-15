@@ -13,6 +13,9 @@ Compared:
   - whether every step came, and the time from each to the next;
   - what the game's own modules print on the IOP's console: every line of Tabula's run
     that isn't Tabula's own has to be one Sony's run printed too;
+  - the disc's files in the order each was first read, counted from the read of the disc's
+    own program: the same files in the same order is the same way through the game, and how
+    many there are is how far it got;
   - the picture a while after the last step, by how many pixels differ and in which rows.
     A picture that moves needn't be the same; one that doesn't should be.
 
@@ -49,7 +52,7 @@ ROUTINE = ("the EE's kernel is up", "the IOP's core is up", "the IOP's reset is 
 def run(emulator, emotion, arguments, steps, milestone, picture, after, cycles):
     step_arguments = [part for step in steps for part in ("--step", step)]
     return subprocess.Popen(
-        [emulator, *arguments, "--software-gs", *step_arguments, "--milestone-frame",
+        [emulator, *arguments, "--software-gs", "--stats", *step_arguments, "--milestone-frame",
          milestone, str(after), picture, str(cycles)],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
         cwd=emotion)
@@ -57,6 +60,21 @@ def run(emulator, emotion, arguments, steps, milestone, picture, after, cycles):
 
 def stepped(log):
     return [int(match.group(1)) for match in re.finditer(r"^step \d+ at (\d+) cycles", log, re.M)]
+
+
+def files_read(log):
+    """Each file of the disc with the cycle of its first read, in order."""
+    return [(int(match.group(1)), match.group(2)) for match in
+            re.finditer(r"^stats: disc at (\d+) cycles: (.+)$", log, re.M)]
+
+
+def program_of(emulator, emotion, disc):
+    """The name of the disc's program, as Tabula's OSDSYS says it when it starts it."""
+    log = subprocess.run([emulator, "--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--disc", disc,
+                          "--software-gs", "--stop-on", "OSDSYS starts", str(20 * SECOND)],
+                         capture_output=True, text=True, errors="replace", cwd=emotion)
+    match = re.search(r"OSDSYS starts \S*?([^\\:;\s]+)(;1)?\s*$", log.stdout + log.stderr, re.M)
+    return match.group(1) if match else None
 
 
 def printed(log):
@@ -79,6 +97,8 @@ def main():
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's, to compare with: 1.60 by default")
     parser.add_argument("--after", type=float, help="seconds from the last step to the picture: 10, "
                         "or for a game with no steps what its outcome says")
+    parser.add_argument("--files", action="store_true", help="list the disc's files as each was first read, "
+                        "with its seconds from the program's own on Tabula and under Sony's")
     parser.add_argument("--from", dest="since", help="for a game with no steps: the disc's file whose "
                         "first read the picture's time is counted from, the outcome's by default. A file "
                         "the game reads itself puts both runs at the same moment: Sony's BIOS takes "
@@ -96,12 +116,15 @@ def main():
     # the file the outcome names is read.
     steps = game.get("steps", [])
     outcome = game.get("outcome", {})
-    milestone = f"step {len(steps)}" if steps else options.since or outcome["picture"]
+    disc = options.emotion / "roms/discs" / game["disc"]
+    emulator = options.emotion / "build/release/src/ps2emu"
+    # Sony's shows its own screens between the disc's SYSTEM.CNF and the disc's program, and
+    # Tabula doesn't, so times are counted from the first read of the program's own file
+    program = program_of(emulator, options.emotion, disc) if emulator.exists() and disc.exists() else None
+    milestone = f"step {len(steps)}" if steps else options.since or program or outcome["picture"]
     options.after = options.after or (10 if steps else outcome["after"])
     options.seconds = options.seconds or (60 if steps else outcome["seconds"] + 15)
-    disc = options.emotion / "roms/discs" / game["disc"]
     sony = options.bios or options.emotion / "bios/SCPH-39001_BIOS_V7_USA_160.BIN"
-    emulator = options.emotion / "build/release/src/ps2emu"
     for needed in (disc, sony, emulator, ROOT / "build/tabula.bin"):
         if not needed.exists():
             sys.exit(f"game-test: {needed} isn't there")
@@ -151,6 +174,31 @@ def main():
         for line in missing[:8]:
             print(f"  on Tabula only: {line}")
         failed |= bool(stops or missing)
+
+        # The disc's files in the order each was first read, from the program's own on: how
+        # far a run got, whatever its pictures were doing. Times are from the program's read.
+        read = {}
+        for name, log in logs.items():
+            every = files_read(log)
+            start = next((i for i, (_, path) in enumerate(every) if program and program in path), 0)
+            read[name] = [((at - every[start][0]) / SECOND, path) for at, path in every[start:]]
+        ours, theirs_read = read["Tabula"], read["Sony's"]
+        shared = min(len(ours), len(theirs_read))
+        first = next((i for i in range(shared) if ours[i][1] != theirs_read[i][1]), None)
+        if first is None:
+            drift = max((abs(a[0] - b[0]) for a, b in zip(ours, theirs_read)), default=0)
+            last = ours[shared - 1] if shared else (0, "none")
+            print(f"game-test: files of the disc first read, from {program}: {len(ours)} on Tabula, "
+                  f"{len(theirs_read)} under Sony's, the same in order as far as both go; the last of them "
+                  f"{last[1]} at {last[0]:.1f} s; times differ by {drift:.2f} s at most")
+            if options.files:
+                for (at, path), (their_at, _) in zip(ours, theirs_read):
+                    print(f"    {at:8.2f} {their_at:8.2f}  {path}")
+        else:
+            print(f"game-test: files of the disc first read, from {program}: the same for {first}, then "
+                  f"{ours[first][1]} at {ours[first][0]:.1f} s on Tabula and {theirs_read[first][1]} at "
+                  f"{theirs_read[first][0]:.1f} s under Sony's")
+            failed = True
 
         if all((scratch / name).exists() for name in ("tabula.ppm", "sony.ppm")):
             width, height, ours = pixels(scratch / "tabula.ppm")

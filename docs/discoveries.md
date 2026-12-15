@@ -572,3 +572,19 @@ Nine of the ten images, IOPRP234 to 310, take the call as they are; only the old
 IOPRP165, refuses it, and takes it after the patch. And after a game's image PS2SDK's
 `printf` on the EE never returned, where after the ROM's own restart it does
 (ps2mcp's `docs/game-iop.md`, where the measurement now lives).
+
+## A CD's program took twice as long to load, a sector at a time
+
+*Watched, 2026-12-15.* The first longer comparison of games counted the disc's files as
+each was first read, with times from the read of the game's own program, and two games on
+CDs came 0.75 s late to their second file on Tabula where a game on a DVD came 0.1 s late.
+Three things, each seen in the emulator's log of the drive's registers: Tabula's loader
+read the program 2,048 bytes at a time from where a part happened to start, which the
+disc's layer turned into 1,962 reads of one sector, where Sony's sent 359 reads of eight;
+it told the drive a DVD's speed, 0x83, where Sony's tells it 0x85 for a CD; and it read
+the volume's sector and the folders again for every open. With all three changed the
+program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
+[iop/cdvdman.md](iop/cdvdman.md)). A picture taken so many seconds after the disc's
+`SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
+never at the same place.
+

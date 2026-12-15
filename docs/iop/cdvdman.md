@@ -63,9 +63,22 @@ past them is left alone. A read of no sectors is sent as one. A read past the di
 is sent too, returns 1 and ends with no error, and what it leaves in the buffer isn't a
 sector of the disc's.
 
-**The speed's byte,** with a DVD in the drive: asked for 0, the drive is told 0x03; for 1,
-0x83; 2, 0x01; 3, 0x02; 4 and 5, 0x03; 10, 0x40; and for 6, 11, 20 and 255, 0x83. The tries
-are passed as they are.
+**The speed's byte** depends on the disc. The tries are passed as they are.
+
+| Asked for | With a DVD (the disc's type reads 0x14) | With a CD (0x12) |
+|---|---|---|
+| 0 | 0x03 | 0x05 |
+| 1 | 0x83 | 0x85 |
+| 2 | 0x01 | 0x01 |
+| 3 | 0x02 | 0x02 |
+| 4 | 0x03 | 0x03 |
+| 5 | 0x03 | 0x04 |
+| 10 | 0x40 | 0x40 |
+| 6, 11, 20, 255 | 0x83 | 0x85 |
+
+The CD's column was watched on 2026-12-15, under BIOS 1.10 and 1.60, with the same test
+and a disc of 330,000 sectors, which the emulator's drive takes for a CD. The command is 6
+for both.
 
 **sceCdGetToc** does as a read does, with 0x84 written to 0x06, 129 blocks of 4 words,
 2,064 bytes, one parameter of 0, and command 9. It returns 1 with the contents there.
@@ -84,8 +97,8 @@ the watch began.
 
 ## Open
 
-- **A CD.** Every watch here had a DVD in the drive: which command a CD's read is, its
-  sector sizes of 2,328 and 2,340 bytes, and its speeds aren't known.
+- **A CD's other sector sizes,** 2,328 and 2,340 bytes. The record is of a DVD; a CD was
+  watched for the speed's byte alone, above.
 - **No disc, and the tray.** The watch always had a disc in.
 - sceCdInit, sceCdBreak, sceCdCallback, and the calls that send S commands: the clock, the
   settings, the tray. The streaming calls.

@@ -226,8 +226,39 @@ static s32 load_answer[2];
 // cleared after is sent as nothing. A part goes by whole quadwords, so one has to start on a
 // sixteenth byte, and up to fifteen bytes after its end are cleared with it.
 
-enum { PIECE = 2048, EE_FIRST = 0x00080000, EE_END = 0x02000000 };
+enum { PIECE = 2048, WINDOW = 16384, EE_FIRST = 0x00080000, EE_END = 0x02000000 };
 static u8 piece[PIECE] __attribute__((aligned(16)));
+
+// The file is read 16 KB at a time from places that are multiples of that, whatever part of
+// it is wanted: Sony's was watched to read a program from a disc so, eight sectors to a
+// read, from the file's start on. A read of the size of a part's piece, from where the part
+// happens to start, went to the drive a sector at a time, and took a CD's program three
+// quarters of a second longer than Sony's.
+static u8 window[WINDOW] __attribute__((aligned(16), section(".bss.after")));
+static u32 window_at, window_holds;
+
+static int program_bytes(s32 file, u32 from, u8* to, u32 size) {
+    while (size) {
+        const u32 base = from & ~(u32)(WINDOW - 1);
+        if (base != window_at || !window_holds) {
+            ioman_lseek(file, (s32)base, 0);
+            const s32 got = ioman_read(file, window, WINDOW);
+            window_at = base;
+            window_holds = got > 0 ? (u32)got : 0;
+        }
+        if (from - base >= window_holds) {
+            return 0;
+        }
+        const u32 here = window_holds - (from - base), now = size < here ? size : here;
+        for (u32 i = 0; i < now; ++i) {
+            to[i] = window[from - base + i];
+        }
+        to += now;
+        from += now;
+        size -= now;
+    }
+    return 1;
+}
 
 static u32 word_in(const u8* at) {
     return (u32)at[0] | (u32)at[1] << 8 | (u32)at[2] << 16 | (u32)at[3] << 24;
@@ -240,14 +271,13 @@ static u32 load_program(const char* name) {
         return 0;
     }
     u32 entry = 0;
-    if (ioman_read(file, header, sizeof header) == (s32)sizeof header
-        && word_in(header) == 0x464C457F) {
+    window_holds = 0;
+    if (program_bytes(file, 0, header, sizeof header) && word_in(header) == 0x464C457F) {
         entry = word_in(header + 0x18);
         const u32 parts = word_in(header + 0x1C), part_size = header[0x2A] | (u32)header[0x2B] << 8;
         const u32 count = header[0x2C] | (u32)header[0x2D] << 8;
         for (u32 i = 0; i < count && entry; ++i) {
-            ioman_lseek(file, (s32)(parts + i * part_size), 0);
-            if (ioman_read(file, part, sizeof part) != (s32)sizeof part) {
+            if (!program_bytes(file, parts + i * part_size, part, sizeof part)) {
                 entry = 0;
                 break;
             }
@@ -263,11 +293,10 @@ static u32 load_program(const char* name) {
                 entry = 0;
                 break;
             }
-            ioman_lseek(file, (s32)offset, 0);
             u32 done = 0;
             while (done < in_file) {
                 const u32 now = in_file - done < PIECE ? in_file - done : PIECE;
-                if (ioman_read(file, piece, (s32)now) != (s32)now) {
+                if (!program_bytes(file, offset + done, piece, now)) {
                     entry = 0;
                     break;
                 }

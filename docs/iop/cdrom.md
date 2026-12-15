@@ -47,17 +47,35 @@ standard) from a folder that `scripts/disc-test` fills: a text of 31 bytes, a fi
 - Fourteen files can be open at once, numbers 2 to 15, and the next answers -24. That's the
   file service's limit, not the disc's.
 
+**What the drive is sent for it** (*watched,* 2026-12-15, the emulator's log of the
+drive's registers under BIOS 1.10 while the test ran, its disc a CD):
+
+- Every read is command 6 with sixteen tries and the speed's byte 0x85, a CD's for the
+  speed a module names with 1 ([cdvdman.md](cdvdman.md)).
+- **A read of whole sectors goes eight at a time:** 48 KB was six reads of eight.
+- **The folders aren't read again for each open.** The volume's sector, 16, was read once
+  in the whole test, and 48 reads went to the drive where Tabula, reading the volume and
+  the folders afresh for every name, sent 210, each of one sector.
+- **A program for the EE is read from its file's start, eight sectors to a read,** under
+  BIOS 1.60 starting a game: sectors 25 to 32, 33 to 40, and on, whatever the program's
+  parts are.
+
 ## How it's built
 
 `iop/disc.c` reads the volume descriptor at sector 16 for the root folder, and walks a
 folder's records for each name of the path; a file is then its first sector and its size.
-Whole sectors go straight to the caller's memory when a word starts there, 64 at a time, and
-the rest through one sector's buffer. `iop/files.c` gives a disc's file a number among the
+Whole sectors go straight to the caller's memory when a word starts there, eight at a time
+with sixteen tries as watched, and the rest through one sector's buffer. `iop/files.c` gives a disc's file a number among the
 ROM's, and passes reads on.
 
-Each look-up reads the volume descriptor and the folders again: nothing of the disc is kept
-between calls, so a changed disc needs nothing done. That's slower than a console's, which
-isn't measured.
+The last sector read of the volume's or a folder's is kept, so a run of opens in one folder
+doesn't send the drive back over it. That's less than Sony's keeps, and it's kept across a
+change of disc, which nothing here has met. The loader of a program for the EE
+(`iop/module.c`) reads its file 16 KB at a time from the start, as watched.
+
+**Why it matters:** time. A game's program on a CD took 1.43 s to load on Tabula and
+0.64 s under Sony's, in the emulator, when Tabula read it a sector at a time at a DVD's
+speed setting; it takes 0.78 s now (`scripts/game-test tekken5 --files`).
 
 ## Not known
 

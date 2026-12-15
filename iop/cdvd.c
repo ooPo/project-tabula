@@ -90,16 +90,17 @@ s32 lib_cd_seek(u32 sector) {
 }
 
 // What the drive is told for each speed a read may ask for, as Sony's was seen to tell it
-// with a DVD in the drive.
-static u8 speed_byte(u8 asked) {
+// with a DVD in the drive, the disc's type 0x14, and with a CD, type 0x12
+// (docs/iop/cdvdman.md). Any type but a DVD's is taken as a CD's here.
+static u8 speed_byte(u8 asked, int dvd) {
     switch (asked) {
-    case 0: return 0x03;
+    case 0: return dvd ? 0x03 : 0x05;
     case 2: return 0x01;
     case 3: return 0x02;
     case 4: return 0x03;
-    case 5: return 0x03;
+    case 5: return dvd ? 0x03 : 0x04;
     case 10: return 0x40;
-    default: return 0x83;
+    default: return dvd ? 0x83 : 0x85;
     }
 }
 
@@ -108,12 +109,12 @@ s32 lib_cd_read(u32 sector, u32 count, void* to, const struct ReadMode* mode) {
     if (on_its_way) { // Sony's set the DMA up again here, and the read on its way never ended
         return 0;
     }
-    (void)DRIVE(DISC_TYPE);
+    const u8 type = DRIVE(DISC_TYPE);
     DRIVE(ERROR) = FOR_SECTORS;
     to_memory(to, count * 16, 32);
     const u8 bytes[11] = {(u8)sector, (u8)(sector >> 8), (u8)(sector >> 16), (u8)(sector >> 24),
                           (u8)count,  (u8)(count >> 8),  (u8)(count >> 16),  (u8)(count >> 24),
-                          mode->tries, speed_byte(mode->speed), 0};
+                          mode->tries, speed_byte(mode->speed, type == 0x14 || type == 0xFE), 0};
     return send(N_READ, bytes, sizeof bytes);
 }
 
