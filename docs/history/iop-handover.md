@@ -1,9 +1,9 @@
 # The IOP's hand-over: a design
 
-**Set aside, 2026-12-15, before any console try.** What Tabula is for on a console is
-ps2mcp surviving a game ([design.md](design.md), stage 3), and this doesn't give that:
-most games restart the IOP with an image that brings its own loader, and the core steps
-aside for it. It still gives probes an IOP that starts the same every time, and it's all
+**Set aside, 2026-12-15, before any console try.** It was written so that a debugger could outlast Sony's IOP on a console. It doesn't give
+that under a game: most games restart the IOP with an image that brings its own loader,
+and the core steps aside for it. And on a console Tabula is now the EE's kernel alone
+([../design.md](../design.md)). It still gives probes an IOP that starts the same every time, and it's all
 kept, built and tested, for when that's wanted.
 
 **State, 2026-12-15:** the hand-over runs in the emulator: under Sony's BIOS the module
@@ -119,7 +119,7 @@ cryptography), comes after and is its own piece of work.
 A core that doesn't come up is silent: ps2mcp is on the IOP. But the EE is still running
 Tabula's kernel, and the kernel can already send the console back to Sony's ROM, where the
 memory card's launcher starts ps2mcp again 23 seconds later with nobody there
-([ee-kernel/reboot.md](ee-kernel/reboot.md)).
+([ee-kernel/reboot.md](../ee-kernel/reboot.md)).
 
 **Proposed: a time limit in the kernel's watch.** A program arms it before the hand-over
 is asked for. If nothing disarms it within a minute, the kernel reboots the console. The
@@ -192,7 +192,7 @@ UDNL brings in all of it, hasn't been looked at.
   module, and hands on to the loader when it's started again.
 
 - **The way back.** The core's own restart brings the core up again, so the kernel's
-  reboot ([reboot.md](ee-kernel/reboot.md)) first sends a command of Tabula's own,
+  reboot ([reboot.md](../ee-kernel/reboot.md)) first sends a command of Tabula's own,
   0x8000001E, and the core then lets the restart that follows go to the reset's address:
   the console's ROM. An IOP of Sony's was watched to pass the number over
   (`tests/modules/sifcmd`). `scripts/reboot-test`'s "both" holds it, and fails without it.
@@ -202,7 +202,7 @@ UDNL brings in all of it, hasn't been looked at.
 - **Where commands arrive.** The EE goes on sending commands to the old IOP's address
   until its library asks the link again, and that address, 0x00019600 under BIOS 1.10
   and 1.60, is inside the core. The core's own buffer is now there
-  ([discoveries.md](discoveries.md)). An IOP of another version may take them elsewhere;
+  ([discoveries.md](../discoveries.md)). An IOP of another version may take them elsewhere;
   the module passes that on if it's in what the core lends, and refuses otherwise.
 - **The first start can't speak to the EE.** The core doesn't know where the EE takes
   commands until the EE tells it, which a program does after a restart. So the hand-over

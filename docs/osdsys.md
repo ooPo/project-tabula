@@ -42,4 +42,4 @@ its program from the disc and starts it. The program opens a socket of the devel
 link's ([ee-kernel/deci2.md](ee-kernel/deci2.md)), asks the drive's servers two things, and
 restarts the IOP naming its module image, which the core reads
 ([iop/restart.md](iop/restart.md)). The core stops at the image's SIFCMD, a piece it can't
-leave out yet: [milestone-3.md](milestone-3.md)'s step 4.
+leave out yet: [milestone-3.md](history/milestone-3.md)'s step 4.

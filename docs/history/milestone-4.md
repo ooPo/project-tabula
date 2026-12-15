@@ -1,12 +1,14 @@
 # Milestone 4: a game that brings its own core
 
+**Finished, 2026-12-13.** What it built is described in [../iop/corestart.md](../iop/corestart.md) and [../iop/pieces.md](../iop/pieces.md); the plan is [../plan.md](../plan.md), whose milestones are numbered differently. Kept as it stood.
+
 **State, 2026-12-13: done, and the other eight census games that bring a LOADCORE run
-too ([iop/pieces.md](iop/pieces.md)), on thirteen names' files; SIFINIT has none and no
+too ([iop/pieces.md](../iop/pieces.md)), on thirteen names' files; SIFINIT has none and no
 game missed it. What follows is as it stood when Okami first ran, with eleven.**
 
 Okami runs on Tabula to its
 opening, on its own sixteen modules and eleven module files of Tabula's
-([iop/pieces.md](iop/pieces.md)). REBOOT and SIFINIT have no file: this game came up
+([iop/pieces.md](../iop/pieces.md)). REBOOT and SIFINIT have no file: this game came up
 without them. Naomi took the recommendations
 at the end as written (2026-12-13). The game is Okami, her choice, one of the nine census games whose image replaces
 the core's own pieces. Emulator only, as milestone 3 was.
@@ -73,22 +75,22 @@ copies the same way later, which is A, a step at a time.
 
 ## Proposed steps
 
-1. **What's handed over, watched.** *Done* ([iop/corestart.md](iop/corestart.md)).
+1. **What's handed over, watched.** *Done* ([iop/corestart.md](../iop/corestart.md)).
 2. **The inside calls, watched,** each by a module of ours under Sony's BIOS: `intrman`
    14, 28 and 30 and whatever else the pieces' own libraries have that a THREADMAN uses;
    `heaplib` 4 to 8; `dmacman`'s register calls; `excepman`'s. This is where a stop is most
    likely, and it comes before anything is built on it. *Done:* the thread manager's three
-   calls ([iop/corestart.md](iop/corestart.md)), which turned out to be readable from
-   outside in full; the heap ([iop/heap.md](iop/heap.md)) and the DMA controller's register
+   calls ([iop/corestart.md](../iop/corestart.md)), which turned out to be readable from
+   outside in full; the heap ([iop/heap.md](../iop/heap.md)) and the DMA controller's register
    calls, both now written in the core; and no game's module calls `excepman` or `ssbusc`.
 3. **The starter,** checked with `scripts/core-watch`: the watching module in SYSMEM's
    place and LOADCORE's, on Tabula's image, finds what it found under Sony's. *Done*
-   ([iop/corestart.md](iop/corestart.md)): Okami's own SYSMEM and LOADCORE start on
+   ([iop/corestart.md](../iop/corestart.md)): Okami's own SYSMEM and LOADCORE start on
    Tabula, with a list that has its sixteen modules and none of the thirteen yet.
 4. **The pieces as module files,** one at a time, each checked by being loaded under
    Sony's BIOS in its ROM module's place, from an image, with the suites' module tests run
    against it there: Tabula's INTRMAN under Sony's THREADMAN is the same cut as under
-   Okami's. *Done* for eleven of the thirteen names ([iop/pieces.md](iop/pieces.md)), by
+   Okami's. *Done* for eleven of the thirteen names ([iop/pieces.md](../iop/pieces.md)), by
    `scripts/pieces-test`: with all eleven stood in for at once, inside BIOS 1.10 and
    1.60, all fifteen tests without a disc of their own print what they print over Sony's.
 5. **Okami's image on Tabula:** its sixteen modules started by its own LOADCORE from

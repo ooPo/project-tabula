@@ -341,7 +341,7 @@ char* lib_strcpy(char* to, const char* from) {
     return to;
 }
 
-// --- Ten more of the C library's, which the network's modules ask for (docs/monitor.md).
+// --- Ten more of the C library's, which the network's modules ask for (docs/history/monitor.md).
 // Each does what Sony's was watched to do (tests/modules/clib).
 
 void* lib_memmove(void* to, const void* from, u32 bytes) {

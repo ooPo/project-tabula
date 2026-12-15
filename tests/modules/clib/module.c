@@ -1,6 +1,6 @@
 // What ten more of the IOP's C library's functions do, seen in the emulator under Sony's
 // BIOS: watched, not measured (docs/design.md). They're the ones the network's modules
-// ask for that no game of the census had (docs/monitor.md). The calls are made through
+// ask for that no game of the census had (docs/history/monitor.md). The calls are made through
 // pointers so that the compiler can't answer any of them itself.
 
 #include <ctype.h>

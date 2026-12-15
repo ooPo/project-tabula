@@ -1,7 +1,7 @@
 // The IOP's end of the link to the EE: the registers both read, the two DMA channels, and
 // what a program's library sends over them, commands and remote calls. The packets' layouts
 // are PS2SDK's public ones (sifcmd.h, sifrpc-common.h), and what Sony's modules send back was
-// watched with scripts/wire (docs/sif-and-iop.md).
+// watched with scripts/wire (docs/history/sif-and-iop.md).
 //
 // A command from the EE arrives in `incoming`, whose address the EE reads from the link, and
 // is answered in the interrupt it raises, as a module's command handlers expect. A remote
@@ -28,7 +28,7 @@
 #define DMACEN REGISTER(0xBF801578)
 
 enum {
-    // The registers' values are as Sony's IOP was watched writing them (docs/sif-and-iop.md)
+    // The registers' values are as Sony's IOP was watched writing them (docs/history/sif-and-iop.md)
     CHANNELS_ON = 0x00008800,      // DPCR2: the link's two channels
     INTERRUPTS_ON = 0x00800000,    // DICR: the DMA controller's interrupts at all
     TAG_INTERRUPT = 0x00000400,    // DICR2: the way in interrupts when a tag asks for it

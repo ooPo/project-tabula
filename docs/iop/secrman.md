@@ -1,7 +1,7 @@
 # SECRMAN's name, in the emulator only
 
 **State, 2026-12-13:** agreed by Naomi that day as decision 3 of
-[milestone-3.md](../milestone-3.md). Tabula's image has a library under `secrman`'s name
+[milestone-3.md](../history/milestone-3.md). Tabula's image has a library under `secrman`'s name
 with three calls. **It computes nothing and sends nothing.**
 
 A game's own card manager asks `secrman` whether a card is a real one before it uses it,

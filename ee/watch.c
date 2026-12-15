@@ -13,8 +13,7 @@
 // A third bit, if the kernel is told one, asks for more: the whole machine started again from
 // its ROM (reboot.c), for when the first program itself is no longer to be trusted.
 //
-// It's the first of the kernel's monitor (docs/design.md), and the only part of ps2mcp's
-// protocol the kernel knows. With nothing handed over, there's no watch.
+// It's the only part of ps2mcp's protocol the kernel knows. With nothing handed over, there's no watch.
 
 #include "kernel.h"
 

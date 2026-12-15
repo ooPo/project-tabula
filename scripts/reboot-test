@@ -8,7 +8,7 @@ three ways:
              carried: the program asks, and the console's own ROM starts again
   watched    handed the EE with a program that never asks, and the kernel told to act as if
              it had seen the reboot's bit of the link's flags go unanswered
-  both       handed the EE, and the IOP handed to Tabula's core (docs/iop-handover.md) by
+  both       handed the EE, and the IOP handed to Tabula's core (docs/history/iop-handover.md) by
              the program, which then asks: the core gives the IOP back to the console's ROM
 
 No console's kernel has the call, so there's no record: what's held to is that the ROM is

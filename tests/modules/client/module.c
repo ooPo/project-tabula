@@ -1,6 +1,6 @@
 // What Sony's IOP does when a module calls a server on the EE, and when it takes a server
 // or a queue of its own away again, seen in the emulator: watched, not measured
-// (docs/design.md). The network's manager asks for these (docs/monitor.md). The EE's half,
+// (docs/design.md). The network's manager asks for these (docs/history/monitor.md). The EE's half,
 // loader.c, has the server: it answers what it was sent with the call's number added to
 // each word.
 

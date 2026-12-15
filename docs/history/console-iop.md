@@ -1,6 +1,6 @@
 # The IOP's side on a console: a design
 
-**Shelved, 2026-12-15:** on a console Tabula is the EE's kernel alone, and Sony's IOP stays ([design.md](design.md)). What's here is kept as it was,
+**Shelved, 2026-12-15:** on a console Tabula is the EE's kernel alone, and Sony's IOP stays ([../design.md](../design.md)). What's here is kept as it was,
 for a general replacement on hardware, if that's ever wanted.
 
 **A design, written 2026-12-14. Nothing here is built and nothing of it has run on a
@@ -21,7 +21,7 @@ ours is.
   console, without the button.
 - **The IOP's core and its thirteen module files have run only in the emulator.** There
   they start ten games, and twelve of the files pass the module tests standing in for
-  Sony's modules inside Sony's BIOS ([iop/pieces.md](iop/pieces.md)).
+  Sony's modules inside Sony's BIOS ([iop/pieces.md](../iop/pieces.md)).
 - **ps2mcp is how the console is reached, and it lives on the IOP.** Its module, the
   network's modules under it and the adapter's driver are all loaded on Sony's IOP by its
   loader, from the loader's own file. An IOP that starts again loses all of them, and
@@ -39,7 +39,7 @@ Tabula's own code is what answers the request.
 
 **A restart with an image is the console's own way to replace modules.** Sony's ROM takes
 a restart whose text names an image and loads the image's modules in place of its own of
-the same names ([iop/restart.md](iop/restart.md)). Every game does it. It's what
+the same names ([iop/restart.md](../iop/restart.md)). Every game does it. It's what
 `scripts/pieces-test` does in the emulator with Tabula's module files, from a disc made
 for the test. On a console there's no disc of ours to put in the drive, so the image has to
 come from a device that's there when the image is read: ps2mcp's `host:`, or memory,

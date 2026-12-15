@@ -90,5 +90,4 @@ the watch began.
 - sceCdInit, sceCdBreak, sceCdCallback, and the calls that send S commands: the clock, the
   settings, the tray. The streaming calls.
 - What an error looks like: every command here ended with none.
-- **The files on a disc,** `cdrom0:`, which is milestone 3's.
 - The EE's side, CDVDFSV's remote calls, which a game's library makes.

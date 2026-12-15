@@ -2,7 +2,7 @@
 
 The file in the ROM that says which BIOS this is. Every program reads it: all ten games of
 the census open `rom0:ROMVER`, and PS2SDK's start-up asks the IOP's heap service to load
-`rom:ROMVER` ([census.md](census.md), [sif-and-iop.md](sif-and-iop.md)).
+`rom:ROMVER` ([census.md](census.md), [sif-and-iop.md](history/sif-and-iop.md)).
 
 **The form** is 16 bytes: a version in four digits, a letter for the region, a letter for
 the kind of machine, a date as year, month and day, a new line and a zero. The SCPH-30001's

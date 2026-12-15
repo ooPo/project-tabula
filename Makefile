@@ -56,7 +56,7 @@ build/starter.bin: iop/starter/start.S iop/starter/starter.c iop/starter/starter
 	    mipsel-none-elf-objcopy -O binary build/starter.elf $@"
 
 # The pieces of the core that are modules of their own, for a game's LOADCORE to load
-# (docs/milestone-4.md). The toolchain's link file and iopfixup make the module's file.
+# (docs/history/milestone-4.md). The toolchain's link file and iopfixup make the module's file.
 # SYSMEM's table is the first thing in its code, where LOADCORE's place is told to find it
 FIXUP_sysmem := --allow-zero-text
 PIECE_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
@@ -149,7 +149,7 @@ build/console/tabula-%.elf: $(HANDOVER) build/probes/%.elf
 	    -DFIRST_NAME='\"host:$*.elf\"' console/start.S console/takeover.c ee/cache.S -o $@"
 
 # The hand-over whose first program is Tabula's OSDSYS, which starts the disc's: a game over
-# Tabula's kernel with Sony's IOP, for the emulator (docs/console-iop.md, stage B).
+# Tabula's kernel with Sony's IOP, for the emulator (docs/history/console-iop.md, stage B).
 build/console/tabula-disc.elf: $(HANDOVER) build/osdsys.elf
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/osdsys.elf\"' \
 	    -DFIRST_NAME='\"rom0:OSDSYS\"' console/start.S console/takeover.c ee/cache.S -o $@"
@@ -181,7 +181,7 @@ build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) t
 startstate: build/tabula.bin
 	scripts/start-state-test
 
-# The IOP's hand-over (docs/iop-handover.md): the image the module carries, which is the
+# The IOP's hand-over (docs/history/iop-handover.md): the image the module carries, which is the
 # core and the pieces' files and nothing of the EE's, and the module around it. The one
 # for the emulator's rehearsal has the core print to the emulator's port and raise no flag;
 # IOPOVER.IRX, for a console through ps2mcp, has it silent and raise ps2mcp's "start again".
@@ -199,7 +199,7 @@ build/console/IOPOVER.IRX: $(IOPOVER)
 	scripts/ps2dev scripts/build-iopover $@ 0x200 0
 
 # Every module test on a core that was handed the IOP under Sony's BIOS, by the hand-over's
-# module, and restarted once from the image it carries (docs/iop-handover.md). SONY names
+# module, and restarted once from the image it carries (docs/history/iop-handover.md). SONY names
 # the BIOS; it's the console's own, 1.10, unless given.
 SONY ?= ../project-emotion/bios/SCPH-30001_BIOS_USA_110.BIN
 iophandover: build/tabula.bin

@@ -2,7 +2,7 @@
 
 **State, 2026-12-13: built, for the pieces the core has nothing of.** What Sony's BIOS does
 when a program restarts the IOP and names an image of modules on its disc, as nine games of
-the census's ten do ([milestone-3.md](../milestone-3.md)), and what Tabula's core does.
+the census's ten do ([milestone-3.md](../history/milestone-3.md)), and what Tabula's core does.
 `scripts/restart-test` has the record, 90 lines, the same under BIOS 1.10 and 1.60 in
 Project Emotion's emulator, and Tabula's image gives all 90: it's one of `make whole`'s.
 **An image with a module for a piece the core can't yet leave out stops the core,** with a
@@ -78,7 +78,7 @@ a module finds what it found under Sony's at the same place in the list.
 **Pieces an image can take the place of so far:** IGREETING, CDVDFSV, SIFINIT and SECRMAN,
 the ones the core does nothing for or can do without, and **SIFCMD, CDVDMAN and FILEIO.** For any other the
 core says which and stops. Lifting that, piece by piece, is
-[milestone-3.md](../milestone-3.md)'s step 4.
+[milestone-3.md](../history/milestone-3.md)'s step 4.
 
 **SIFCMD, the first real cut.** The core's own servers (loading, memory, files, the card,
 the drive's two) and its answer to the restart's request no longer touch the link: they're
@@ -89,7 +89,7 @@ census's first game's image brings Sony's SIFCMD, CDVDMAN, CDVDFSV and FILEIO. A
 start on Tabula's core, the core's servers register with that SIFCMD, and the game's
 commands, binds and calls are answered through it: its first drive call gets the answer it
 gets under Sony's BIOS. The game then loads its six modules from the disc, by Sony's
-drive driver, and runs ([milestone-3.md](../milestone-3.md), step 6).
+drive driver, and runs ([milestone-3.md](../history/milestone-3.md), step 6).
 
 **What it took, each watched first:** a module's device comes before the core's own of its
 name ([devices.md](devices.md)), so the image's `cdrom` is the one that's read; memory,
@@ -164,4 +164,4 @@ program's own names its image.
 **A restart's names are opened by the IOP that starts** (watched, 2026-12-14, BIOS 1.10
 and 1.60, `scripts/image-test`): with the module to run first, or the image, on a device
 a module had added, the device was never opened and the IOP didn't come back
-([../console-iop.md](../console-iop.md)).
+([../console-iop.md](../history/console-iop.md)).

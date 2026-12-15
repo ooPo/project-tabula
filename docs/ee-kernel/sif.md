@@ -3,7 +3,7 @@
 The kernel's side of the link to the IOP. The calls: SifStopDma 0x6B, SifDmaStat 0x76,
 SifSetDma 0x77, SifSetDChain 0x78, SifSetReg 0x79 and SifGetReg 0x7A. What goes over the link,
 commands and remote calls, is a program's library's and not the kernel's
-([sif-and-iop.md](../sif-and-iop.md)).
+([sif-and-iop.md](../history/sif-and-iop.md)).
 
 *Measured, 2026-12-12,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/sif.c` (25
 answers, nothing sent) and `probes/sifdma.c` (9, a transfer made twice). Project Emotion's
@@ -62,7 +62,7 @@ second tag from where it is. The first form, the IOP's tag by one tag and the da
 next, worked in the emulator and not on the console
 ([discoveries.md](../discoveries.md)). `scripts/probe sif --tabula` gets the
 console's answers but for what the loader left. `sifdma` needs an IOP, and gets the console's
-answers from Tabula's own (`make whole`, [sif-and-iop.md](../sif-and-iop.md)).
+answers from Tabula's own (`make whole`, [sif-and-iop.md](../history/sif-and-iop.md)).
 
 **One thing is its own way.** Sony's kernel takes a transfer while another goes and sends it
 after. Tabula's waits in the call, with interrupts off, for the one before to end, and then

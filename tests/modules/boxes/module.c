@@ -1,6 +1,6 @@
 // What Sony's IOP does with message boxes, and with a thread that's ended or let go of its
 // wait from outside, seen in the emulator: watched, not measured (docs/design.md). They're
-// what the network's modules ask for that no game of the census had (docs/monitor.md): the
+// what the network's modules ask for that no game of the census had (docs/history/monitor.md): the
 // stack keeps its messages in boxes and ends a wait on one from an alarm.
 
 #include <loadcore.h>

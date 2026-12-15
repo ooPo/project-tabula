@@ -1,6 +1,6 @@
 # A monitor that doesn't need Sony's IOP: a design
 
-**Shelved, 2026-12-15:** Tabula has no monitor of its own: ps2mcp is the monitor, and staying through a game is its work ([design.md](design.md)). What's here is kept as it was,
+**Shelved, 2026-12-15:** Tabula has no monitor of its own: ps2mcp is the monitor, and staying through a game is its work ([../design.md](../design.md)). What's here is kept as it was,
 for a general replacement on hardware, if that's ever wanted.
 
 **A design, written 2026-12-14. Nothing here is built and none of it is agreed.** It's
@@ -78,7 +78,7 @@ uses, many threads at once with timeouts. That shows only when they run.
   queue nor nothing and wasn't identified; the core returns a queue.
 
 - `excepman`'s two, 2026-12-14 (`tests/modules/traps`, 33 lines,
-  [iop/excepman.md](iop/excepman.md)). The count of 36 had missed them: it took a library
+  [iop/excepman.md](../iop/excepman.md)). The count of 36 had missed them: it took a library
   that was there by name alone as having its functions. The trap module registers its
   handlers with these, and the core's vector now enters a module's handler as Sony's does.
 

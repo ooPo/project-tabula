@@ -1,6 +1,6 @@
 // What Sony's IOP does when a program has it load a module from the program's own memory,
 // seen in the emulator: watched, not measured (docs/design.md). ps2mcp's loader loads its
-// six modules this way (docs/iop-handover.md). The calls are PS2SDK's: its library lends
+// six modules this way (docs/history/iop-handover.md). The calls are PS2SDK's: its library lends
 // memory on the IOP, sends the file there, asks the loading service's call 6 and gives the
 // memory back. Sony's refuses call 6 until PS2SDK's patch has been made to its module in
 // memory, which is made here first, as ps2mcp's loader makes it.

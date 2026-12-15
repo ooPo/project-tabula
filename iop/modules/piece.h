@@ -1,4 +1,4 @@
-// What a piece of the core that's a module of its own is built with (docs/milestone-4.md):
+// What a piece of the core that's a module of its own is built with (docs/history/milestone-4.md):
 // the same sources as the core's, with this in core.h's place. A piece asks the rest only
 // through import tables, as any module does, so it runs under whoever's LOADCORE loads it:
 // Tabula's own, a game's, or Sony's in the emulator.

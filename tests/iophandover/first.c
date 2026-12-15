@@ -1,6 +1,6 @@
 // For scripts/iop-handover-test: the whole way through ps2mcp, in the emulator, with this
 // program standing in for the one thing the emulator hasn't got, a host to ask ps2mcp to
-// run the hand-over's module (docs/iop-handover.md).
+// run the hand-over's module (docs/history/iop-handover.md).
 //
 // It's the first program of Tabula's kernel, handed the EE under Sony's BIOS with the
 // kernel's watch on. Started the first time, it has Sony's IOP load the hand-over's

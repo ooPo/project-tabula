@@ -43,7 +43,7 @@ def main():
     parser.add_argument("--case", type=int, action="append")
     parser.add_argument("--handover", action="store_true",
                         help="with --bios, one of Sony's: the IOP is first handed to Tabula's core by the "
-                        "hand-over's module and restarted (docs/iop-handover.md)")
+                        "hand-over's module and restarted (docs/history/iop-handover.md)")
     options = parser.parse_args()
 
     out, source = ROOT / "build/restart", ROOT / "tests/restart"

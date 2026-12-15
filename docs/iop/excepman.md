@@ -3,7 +3,7 @@
 **State, 2026-12-14:** written, in the core (`iop/excepman.c`, and the first steps of the
 vector in `iop/start.S`). `scripts/module-test traps`, part of `make whole`, gets Sony's 33
 lines from Tabula's image. No game of the census calls it. PS2SDK's trap module does, which
-ps2mcp's module catches a module's fault with ([monitor.md](../monitor.md)).
+ps2mcp's module catches a module's fault with ([monitor.md](../history/monitor.md)).
 
 **Watched, not measured:** `tests/modules/traps/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10, and the same under 1.60. Names and numbers are PS2SDK's

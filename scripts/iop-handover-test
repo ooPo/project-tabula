@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The whole way through ps2mcp, rehearsed in the emulator (docs/iop-handover.md): under
+"""The whole way through ps2mcp, rehearsed in the emulator (docs/history/iop-handover.md): under
 Sony's BIOS, Tabula's kernel is handed the EE, the hand-over's module puts Tabula's core in
 Sony's IOP's place, the core raises ps2mcp's "start again" flag, the kernel's watch starts
 the first program again, and ps2mcp's own loader, unchanged, makes its cold start on the

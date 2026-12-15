@@ -1,6 +1,6 @@
 // What the IOP's core's files share. The core is Tabula's own program for the IOP: C and a
 // little assembly for an R3000, with nothing of PS2SDK's and nothing of Sony's. What it
-// answers is what a program's library asks of Sony's modules (docs/sif-and-iop.md).
+// answers is what a program's library asks of Sony's modules (docs/history/sif-and-iop.md).
 
 #pragma once
 

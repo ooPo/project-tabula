@@ -1,5 +1,5 @@
 // The starter: what starts the IOP when a restart's image has its own SYSMEM and LOADCORE
-// (docs/iop/corestart.md, docs/milestone-4.md). The core copies it to 0x00100000 and jumps
+// (docs/iop/corestart.md, docs/history/milestone-4.md). The core copies it to 0x00100000 and jumps
 // to it, with the image; from there nothing of the core is used, because the first module
 // is loaded where the core lies. It does what Sony's start was watched to do, with its
 // places for things:

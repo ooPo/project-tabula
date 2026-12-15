@@ -1,6 +1,6 @@
 // INTRMAN as a module of its own: the interrupt manager a game's own LOADCORE loads from
 // Tabula's ROM when its image has no INTRMAN, as none of the census's has
-// (docs/milestone-4.md). The lines and their handlers are ../intr.c, the core's own source.
+// (docs/history/milestone-4.md). The lines and their handlers are ../intr.c, the core's own source.
 // What's here is what only a module needs: its start, the processor's vector, and the
 // calls a thread manager that isn't Tabula's makes to have threads switched
 // (docs/iop/corestart.md).

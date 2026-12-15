@@ -81,7 +81,7 @@ def main():
                         "<piece>.irx) in the place of the BIOS's module of that name")
     parser.add_argument("--handover", action="store_true",
                         help="with --bios: first hand the IOP to Tabula's core by the hand-over's "
-                        "module, and restart it (docs/iop-handover.md)")
+                        "module, and restart it (docs/history/iop-handover.md)")
     options = parser.parse_args()
 
     source = ROOT / "tests/modules" / options.name

@@ -1,6 +1,6 @@
 // The heap library: heaps of small pieces inside memory that sysmem lends, as a thread
 // manager keeps its records in (docs/iop/heap.md). It asks only sysmem's two calls of the
-// rest, so that it can be a module of its own (docs/milestone-4.md).
+// rest, so that it can be a module of its own (docs/history/milestone-4.md).
 //
 // A heap is a chain of stretches of sysmem's memory. Each stretch is a run of blocks, one
 // after another, every block with a header of eight bytes: its size, header included, and

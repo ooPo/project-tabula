@@ -1,6 +1,6 @@
 // For scripts/module-test --over: before a test's own loader runs, the IOP is restarted
 // with an image that has Tabula's modules in the places of Sony's own, so that the test's
-// module then runs over them (docs/milestone-4.md). The loader's main is renamed to
+// module then runs over them (docs/history/milestone-4.md). The loader's main is renamed to
 // test_main by the build, and its printf to over_printf: the emulator reads Sony's console
 // at fixed places in Sony's modules, which move when a piece of another size is in the
 // list, so the loader's lines go to the EE's own console port.

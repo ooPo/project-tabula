@@ -292,7 +292,7 @@ copies of fifteen or sixteen of the ROM's modules, the module loader, the thread
 layer, the SIF's two layers and the drive's among them, and in the later images the memory
 manager too. No image has a boot list: the ROM's is used, each name taken from the image if
 it's there. The tenth, with the earliest image, replaces four. What a game leaves of the ROM's on the
-IOP is its lowest modules and the restart itself ([milestone-3.md](milestone-3.md)).
+IOP is its lowest modules and the restart itself ([milestone-3.md](history/milestone-3.md)).
 
 The census counted two modules of that game's own where it has ten: it tells a module by a
 hash of its imports, and a copy on a disc that imports what the ROM's does counts as the
@@ -384,7 +384,7 @@ way in is open before any SIFCMD starts.
 
 *Seen, 2026-12-13,* in the emulator: the Tekken Tag Tournament demo starts from its disc on
 Tabula's image, restarts the IOP with its own image of modules, loads its six drivers, and
-plays its demonstration's fight ([milestone-3.md](milestone-3.md)). Its own SIFCMD,
+plays its demonstration's fight ([milestone-3.md](history/milestone-3.md)). Its own SIFCMD,
 CDVDMAN, CDVDFSV, FILEIO, pad, card and sound modules are Sony's, from its disc, running on
 Tabula's IOP core and talking to Tabula's EE kernel.
 
@@ -550,7 +550,7 @@ had the core look in its own buffer, find nothing, and say it had no answer to c
 The core's buffer for commands is now at that address, by its link script, so it's the
 same place before and after. A hand-over from an IOP that takes them elsewhere is taken
 only if the place is in what the core lends, and refused by the module otherwise
-([iop-handover.md](iop-handover.md)).
+([iop-handover.md](history/iop-handover.md)).
 
 ## Sony's UDNL takes an image from any device, when it's loaded as a module
 
@@ -562,7 +562,7 @@ starts. But a program can have the running IOP load `rom0:UDNL` as a module with
 image's name as its argument, and then UDNL opens the image on the IOP that's there, a
 module's device included, and restarts with it. The conclusion was wider than what had
 been watched: one way of asking was tried and taken for all of them
-([console-iop.md](console-iop.md)).
+([console-iop.md](history/console-iop.md)).
 
 ## A game's own IOP image takes a module from the EE's memory without the patch
 

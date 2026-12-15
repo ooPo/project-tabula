@@ -1,5 +1,7 @@
 # SIF and the least of an IOP
 
+**Finished, 2026-12-12.** The core it began is described by the pages of [../iop/](../iop/) and the link by [../ee-kernel/sif.md](../ee-kernel/sif.md). Kept as it stood.
+
 **Agreed by Naomi, 2026-12-12,** all four decisions at the end as recommended: an IOP of
 kind B, the stages in this order, the wire watched in the emulator, and a port for the
 IOP's printing. Nothing of it is built yet. It's what milestone 1 still wants after the EE's
@@ -7,7 +9,7 @@ kernel: the kernel's SIF calls, the IOP they talk to, and LoadExecPS2.
 
 ## What's wanted, by the census
 
-[census.md](census.md), ten games and Project Emotion's 83 probe programs under BIOS 1.60:
+[census.md](../census.md), ten games and Project Emotion's 83 probe programs under BIOS 1.60:
 
 - **Every probe talks to the IOP,** before `main`: PS2SDK's start-up opens `rom0:ROMVER` and
   sets up printing. All 83 make SifSetDma, SifSetDChain and SifGetReg, and on the IOP the
@@ -85,7 +87,7 @@ it's the only one of the three where the second stage builds on the first.
 Not in any stage here: the pad's and the card's drivers. The card's is where MagicGate
 lives, which Tabula doesn't write ([design.md](design.md)). *Since, 2026-12-12:* the 15
 probes that ask for `rom0:MCMAN` are answered by a card module of Tabula's own that reads a
-card and sends nothing of MagicGate's ([iop/card.md](iop/card.md)).
+card and sends nothing of MagicGate's ([iop/card.md](../iop/card.md)).
 
 ## What the emulator's form needs of Project Emotion
 
@@ -110,7 +112,7 @@ Two things the emulator does today by knowing Sony's ROM:
   the reset, most of them the BIOS's own on the way.
 
 - **The kernel's SIF calls** (2026-12-12): asked of the console by two probes, with the rest
-  watched, and written in `ee/sif.c` ([ee-kernel/sif.md](ee-kernel/sif.md)). The one that
+  watched, and written in `ee/sif.c` ([ee-kernel/sif.md](../ee-kernel/sif.md)). The one that
   makes a transfer, `sifdma`, waits for an IOP that answers a program's library.
 
 - **The IOP's core, as far as a program's start and its printing** (2026-12-12): `iop/`,
@@ -126,7 +128,7 @@ Two things the emulator does today by knowing Sony's ROM:
 
 - **LoadExecPS2 and the IOP's restart** (2026-12-12), stage 3: a program starts another
   from `rom0:` or `host:`, through an `EELOAD` of Tabula's own in the image, the core's
-  restart and its call that loads a program ([ee-kernel/loadexec.md](ee-kernel/loadexec.md)).
+  restart and its call that loads a program ([ee-kernel/loadexec.md](../ee-kernel/loadexec.md)).
   `scripts/loadexec-test` gets the 37 lines Sony's BIOS was watched to give. The three
   stages are built.
 
@@ -161,30 +163,30 @@ others stopped at, each a thing the kernel has yet to do:
 - **The GS's first page of registers,** 0x12000000: the TLB's record has it not valid,
   Tabula copied that, and a program's first write there was an exception with no answer.
   *Done the same day:* it's ps2mcp's doing and not the kernel's
-  ([ee-kernel/gs-page.md](ee-kernel/gs-page.md)), and Tabula has the kernel's own entry.
+  ([ee-kernel/gs-page.md](../ee-kernel/gs-page.md)), and Tabula has the kernel's own entry.
 - **What the kernel leaves the hardware as.** The VIFs' CYCLE reads 0x404 on a console and
   read 0x101 under Tabula, which set nothing up. *Done the same day:*
-  [ee-kernel/hardware.md](ee-kernel/hardware.md), and the 23 VIF suites give 18 as the
+  [ee-kernel/hardware.md](../ee-kernel/hardware.md), and the 23 VIF suites give 18 as the
   console, as under BIOS 1.60.
 - **SetVCommonHandler and SetVTLBRefillHandler,** which the suite of exceptions' causes
-  asks for. *Done the same day:* [ee-kernel/vhandlers.md](ee-kernel/vhandlers.md), and
+  asks for. *Done the same day:* [ee-kernel/vhandlers.md](../ee-kernel/vhandlers.md), and
   that suite gives all 44 of the console's answers.
 - **Loading a module,** stage 2: all fifteen IOP suites, and the two that time the IOP and
-  the link, bring one. *Begun the same day:* [iop/modules.md](iop/modules.md). A module
-  loads and runs, with threads of its own ([iop/threads.md](iop/threads.md)), and the suite
+  the link, bring one. *Begun the same day:* [iop/modules.md](../iop/modules.md). A module
+  loads and runs, with threads of its own ([iop/threads.md](../iop/threads.md)), and the suite
   that times the IOP gives what it gives under Sony's. The one that times the link runs
   to its end: its mailbox's round trip takes what it takes under Sony's, a command's 6,118
   cycles for a console's 5,738, and a remote call's 14,311 for 18,330, once the EE kernel's
-  own slowness was seen to ([ee-kernel/speed.md](ee-kernel/speed.md)). The remote call is
+  own slowness was seen to ([ee-kernel/speed.md](../ee-kernel/speed.md)). The remote call is
   quicker than Sony's now, so that suite still counts it as not the console's: Tabula does
   less on the way, and nothing is put in to make it wait. *Done the same day:* the fifteen
   load a module that calls SIO2MAN and CDVDMAN, after a loader that asks about the memory
-  cards; with drivers of Tabula's own for the three ([iop/sio2man.md](iop/sio2man.md),
-  [iop/cdvdman.md](iop/cdvdman.md), [iop/card.md](iop/card.md)), the twelve that need no
+  cards; with drivers of Tabula's own for the three ([iop/sio2man.md](../iop/sio2man.md),
+  [iop/cdvdman.md](../iop/cdvdman.md), [iop/card.md](../iop/card.md)), the twelve that need no
   game's disc give the console's answers: the pad's, the card's, the drive's and the SPU2's.
 - A few results of the two timing suites. *Looked into the same day:* one test times a load
   from a cache just emptied, and Tabula's FlushCache emptied nothing; it does now
-  ([ee-kernel/start.md](ee-kernel/start.md)), and that suite gives what it gives under
+  ([ee-kernel/start.md](../ee-kernel/start.md)), and that suite gives what it gives under
   Sony's. The other suite, of the performance counters, has three results more than under
   Sony's that differ: a loop of 776 cycles there takes 818 here, round after round. That
   is about what one miss of the instruction cache costs, and the likely cause is that
@@ -244,7 +246,7 @@ the link's registers to bring the link up, by the emulator's log of device write
 
 - PS2SDK's start asks the heap's service to load `rom:ROMVER`, twice, and not `rom0:`. The
   core takes both names. Tabula's image had no ROMVER then, and the start went on without;
-  it has one now ([romver.md](romver.md)).
+  it has one now ([romver.md](../romver.md)).
 - An interrupt line has to be put down before what raised it is served: letting the next
   command in raises it again at once, and putting it down afterwards lost the second
   command of a program's first two.

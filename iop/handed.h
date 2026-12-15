@@ -1,6 +1,6 @@
 // The note the hand-over's module leaves the core when it has put it in memory in place of
 // another IOP's kernel, on a console or under another BIOS in the emulator
-// (docs/iop-handover.md, console/iopover.c). It's kept across the core's own restarts. With
+// (docs/history/iop-handover.md, console/iopover.c). It's kept across the core's own restarts. With
 // it the reset's address isn't the core's: its files are in an image carried at the top of
 // memory, and a restart copies the core in afresh from there.
 

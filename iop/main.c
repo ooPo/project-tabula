@@ -2,14 +2,14 @@
 // flow and its interrupts, with no threads: it brings up the link to the EE and then answers
 // what comes over it, one thing at a time (sif.c), which is what a program's start and its
 // printing need. Threads and loaded modules come with the first thing that needs them
-// (docs/sif-and-iop.md).
+// (docs/history/sif-and-iop.md).
 
 #include "core.h"
 #include "handed.h"
 
 extern const u8 again_copy[], again_copy_end[];
 
-#define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port (docs/sif-and-iop.md)
+#define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port (docs/history/sif-and-iop.md)
 
 // Handed an IOP that isn't an emulator's, there's no such port, and nothing is written.
 static int quiet(void) {

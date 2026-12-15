@@ -2,7 +2,7 @@
 // module loads and starts another, and what a command sent to the drive by its number
 // answers, seen in the emulator: watched, not measured (docs/design.md). They're what
 // ps2mcp's module and the network's ask for that no game of the census had
-// (docs/monitor.md). The list's layout is PS2SDK's public one (loadcore.h): each library's
+// (docs/history/monitor.md). The list's layout is PS2SDK's public one (loadcore.h): each library's
 // table of exports begins with a word that joins it to the one registered before it, and a
 // word that heads the tables of the modules that call it.
 

@@ -1,4 +1,4 @@
-// The IOP's hand-over (docs/iop-handover.md): a module that another IOP's kernel loads, and
+// The IOP's hand-over (docs/history/iop-handover.md): a module that another IOP's kernel loads, and
 // that puts Tabula's core in that kernel's place. It carries an image of Tabula's files, the
 // core among them (tools/mkrom). With interrupts off it stops every DMA channel, copies
 // the image to the top of memory, leaves the core a note of it (iop/handed.h), copies the

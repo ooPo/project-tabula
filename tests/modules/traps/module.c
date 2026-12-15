@@ -1,7 +1,7 @@
 // How Sony's exception manager enters a module's handler for one of the processor's
 // exceptions, how it joins handlers to each other, and what it refuses, seen in the
 // emulator: watched, not measured (docs/design.md). PS2SDK's trap module, which ps2mcp's
-// catches a module's fault with, registers handlers this way (docs/monitor.md). The
+// catches a module's fault with, registers handlers this way (docs/history/monitor.md). The
 // exception used is a break instruction's, 9.
 #include <excepman.h>
 #include <stdio.h>

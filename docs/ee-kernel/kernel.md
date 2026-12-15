@@ -4,12 +4,13 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-12:** the seventeen probes in `make test` (semaphores, threads three times, interrupt
-handlers, DMA handlers, SetSyscall, what a started program finds, ExecPS2, the TLB, alarms,
-the display's four, and [the SIF calls](sif.md) as far as they go with nothing sent) get from Tabula's kernel
-every answer the SCPH-30001's kernel gave, but the numbers that depend on what ran before
-the probe. `make test` runs them. It's the emulator's form of the image only, and it runs
-one program, the one packed into the image.
+**State, 2026-12-15:** the 22 probes in `make test` get from Tabula's kernel every answer
+on record, but the numbers that depend on what ran before the probe. Twenty of the
+records are the SCPH-30001's own kernel's, one is watched in the emulator
+([deci2.md](deci2.md)) and one is of a choice of Tabula's own. The kernel runs from the
+reset in an emulator, where it starts the image's `OSDSYS` and then a disc's program
+([../osdsys.md](../osdsys.md)), and on a console in place of Sony's
+([../console.md](../console.md)).
 
 ## How it runs a program
 

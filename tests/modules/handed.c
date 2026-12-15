@@ -1,5 +1,5 @@
 // For scripts/module-test --handover: before a test's own loader runs, the IOP is handed to
-// Tabula's core by the hand-over's module (console/iopover, docs/iop-handover.md), under
+// Tabula's core by the hand-over's module (console/iopover, docs/history/iop-handover.md), under
 // whatever BIOS the emulator was given, and then restarted as ps2mcp's loader restarts it
 // at a cold start. The test's module then runs on the core. The loader's main is renamed
 // to test_main by the build. What's said here goes to the EE's own console port, with a

@@ -3,7 +3,7 @@
 A module is a program for the IOP in a file: a driver, or the IOP's half of a probe. A
 program on the EE asks for one to be loaded by name, and the IOP puts it in memory wherever
 there's room, makes it right for where it was put, joins it to the libraries it calls, and
-runs its start. This is stage 2 of [sif-and-iop.md](../sif-and-iop.md), begun with the
+runs its start. This is stage 2 of [sif-and-iop.md](../history/sif-and-iop.md), begun with the
 smallest of Project Emotion's modules: the one that times the IOP, which calls four
 libraries and has no threads.
 

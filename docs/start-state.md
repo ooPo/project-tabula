@@ -1,8 +1,7 @@
 # The start state
 
 What a program finds in the EE's hardware when Tabula's kernel starts it, the first program
-and every one after: the same each time, whatever ran before. It's milestone 2's step 6
-([console.md](console.md)), and the first place Tabula's kernel differs from Sony's on
+and every one after: the same each time, whatever ran before. It's what Tabula was first made for, and the first place Tabula's kernel differs from Sony's on
 purpose ([design.md](design.md)).
 
 **Status, 2026-12-13:** the table below is written, the kernel sets it, and a program that

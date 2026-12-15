@@ -59,7 +59,7 @@ public ones (`thbase.h`).
 ## The design
 
 One scheduler in the core, of the core's own, with Sony's calls as a layer over it
-([sif-and-iop.md](../sif-and-iop.md), kind B): `iop/thread.c`, the exception's way in,
+([sif-and-iop.md](../history/sif-and-iop.md), kind B): `iop/thread.c`, the exception's way in,
 `iop/start.S`, and the link, `iop/sif.c`.
 
 - **A thread is a stack and a place in it.** Every exception keeps all of the processor's

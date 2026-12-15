@@ -3,7 +3,7 @@
 # branch nothing is used that the IOP's R3000 hasn't got.
 #
 # The IOP says it got here, through the port the emulator's form has for it
-# (docs/sif-and-iop.md), which a console hasn't, then finds its core in the ROM, copies it
+# (docs/history/sif-and-iop.md), which a console hasn't, then finds its core in the ROM, copies it
 # into its RAM and goes on there. The EE gets a stack and goes on in C.
 # Memory is taken to work as it stands and the caches to be fit to use, which is so in an
 # emulator and isn't on a console, where a ROM has both to see to first: this image is the

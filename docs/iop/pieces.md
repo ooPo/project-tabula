@@ -4,7 +4,7 @@
 LOADCORE run on them.** A game whose image brings its own LOADCORE has it load
 everything, and for the names its image leaves out it takes the ROM's module files
 ([corestart.md](corestart.md)). So those have to be module files in Tabula's ROM
-too ([../milestone-4.md](../milestone-4.md)). The rest of the core stays one piece.
+too ([../milestone-4.md](../history/milestone-4.md)). The rest of the core stays one piece.
 
 | Name in the boot list | Module file (`iop/modules/`) | What it is |
 |---|---|---|
@@ -14,7 +14,7 @@ too ([../milestone-4.md](../milestone-4.md)). The rest of the core stays one pie
 | HEAPLIB | `heaplib` | the core's `iop/heaplib.c`, on SYSMEM's memory by import ([heap.md](heap.md)) |
 | VBLANK | `vblank` | the core's `iop/vblank.c`, on INTRMAN's lines and the thread manager's flag by import ([vblank.md](vblank.md)) |
 | SECRMAN | `secrman` | the core's `iop/secrman.c`: **the emulator only** ([secrman.md](secrman.md)). An image made with `NO_SECRMAN=1` has no such file |
-| EXCEPMAN | `excepman` | written, for the monitor's trap module ([excepman.md](excepman.md)); the census has no game that asks it anything |
+| EXCEPMAN | `excepman` | written, for the trap module ps2mcp loads ([excepman.md](excepman.md)); the census has no game that asks it anything |
 | SSBUSC | `ssbusc` | there by name; a call stops the IOP with a line. No call came in any run, and the census has no game that asks it anything |
 | TIMEMANP, EECONF, IGREETING | `leaves` | starts and leaves, with nothing kept |
 | REBOOT | `reboot` | answers a restart asked under a game's own core: leaves the request as a note for Tabula's core and goes to the reset ([restart.md](restart.md)). Not one of the pieces' check: only Tabula's core reads the note |

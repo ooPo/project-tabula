@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Asks Sony's BIOS, in the emulator, whether a restart of the IOP can take its image of
-modules from a device a module added: docs/console-iop.md's stage A, where the image can't
+modules from a device a module added: docs/history/console-iop.md's stage A, where the image can't
 come from a disc. Watched, not measured; never for a console.
 
     scripts/image-test [--bios <image>]

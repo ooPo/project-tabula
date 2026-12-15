@@ -1,6 +1,6 @@
 // For scripts/image-test: a device a module adds, which holds an image of modules in memory
 // and serves it as a file, so that a restart of Sony's IOP can be told to take its image
-// from there (docs/console-iop.md, stage A). On a console the image can't come from a disc
+// from there (docs/history/console-iop.md, stage A). On a console the image can't come from a disc
 // of ours, and every device but the ROM and the drive is one a module added, which is gone
 // when the IOP stops. The question is whether the image is read before that.
 //

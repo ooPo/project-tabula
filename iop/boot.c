@@ -232,7 +232,7 @@ static void start_cdvdman(void) {
 
 // `first` are started before there are threads or interrupts, and the rest on a thread. A
 // piece with `whole` set is one the core can do without, so an image's module can take its
-// place; the others can't be left out yet (docs/milestone-3.md's step 4).
+// place; the others can't be left out yet (docs/history/milestone-3.md's step 4).
 // SIFINIT's place, just before FILEIO's. Sony's FILEIO was seen to wait in its start for the
 // EE's side of remote calls, and a program waits to be told the IOP is up before it starts
 // that side: so when an image brings a FILEIO, the EE is told here and not at the list's end.

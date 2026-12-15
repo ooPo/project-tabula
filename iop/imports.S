@@ -5,7 +5,7 @@
 # The core could call its own functions directly. It goes this way because Project Emotion's
 # emulator answers the `host:` device at IOMAN's imports, by the library's name and these
 # numbers, so a program's files on `host:` are the emulator's and the rest are the core's
-# (docs/sif-and-iop.md). The numbers are IOMAN's public ones (PS2SDK's ioman.h).
+# (docs/history/sif-and-iop.md). The numbers are IOMAN's public ones (PS2SDK's ioman.h).
 
     .set noreorder
     .text

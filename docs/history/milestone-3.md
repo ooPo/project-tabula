@@ -1,5 +1,7 @@
 # Milestone 3: a first game, reviewed
 
+**Finished, 2026-12-13.** All ten of the census's games start on Tabula since; the plan is [../plan.md](../plan.md), whose milestones are numbered differently. Kept as it stood.
+
 **State, 2026-12-13: agreed,** the steps and the five proposals under "Decisions" as written, by Naomi the same day. Steps 1 to 3 are done, step 5 for the pieces the core can do
 without, step 4 for SIFCMD, CDVDMAN and FILEIO, and step 6 as far as ttt asks: **the game
 runs on Tabula in the emulator,** and step 7 finds it the same as under Sony's BIOS as far
@@ -9,8 +11,8 @@ threads among them (`scripts/asked-of-iop` lists each one's), which ttt's doesn'
 as a sketch to look at again after 2, with the census in hand. This is that look for
 milestone 3: what the ten games of the census bring and ask for, which should be first, the
 steps to it, and the decisions that are Naomi's. Two steps that every version of the plan
-needs are built already: a disc's files by name ([iop/cdrom.md](iop/cdrom.md)) and a disc's
-program started from the reset ([osdsys.md](osdsys.md)).
+needs are built already: a disc's files by name ([iop/cdrom.md](../iop/cdrom.md)) and a disc's
+program started from the reset ([osdsys.md](../osdsys.md)).
 
 Everything here is from Project Emotion's emulator under Sony's BIOS 1.60, counted by its
 `scripts/usage` and read by `scripts/asked-of-iop`, new with this review. Nothing was run on
@@ -104,11 +106,11 @@ From the emulator's log of its start under BIOS 1.60, the BIOS's own screens lef
 Each is its own piece of work, checked in the emulator against Sony's BIOS running the same
 thing, and none needs a console.
 
-1. **A disc's files by name.** *Done* ([iop/cdrom.md](iop/cdrom.md)).
-2. **A program started from a disc.** *Done* ([osdsys.md](osdsys.md)): `OSDSYS` reads
+1. **A disc's files by name.** *Done* ([iop/cdrom.md](../iop/cdrom.md)).
+2. **A program started from a disc.** *Done* ([osdsys.md](../osdsys.md)): `OSDSYS` reads
    `SYSTEM.CNF` and starts what it names, and LoadExecPS2 takes `cdrom0:`. ttt's own program
    is loaded and started this way already, and stops where step 5 begins.
-3. **What crosses at the cut, watched.** *Done* ([iop/restart.md](iop/restart.md)): a
+3. **What crosses at the cut, watched.** *Done* ([iop/restart.md](../iop/restart.md)): a
    module of ours started by Sony's restart from an image of nobody's. It's handed nothing:
    no arguments, a thread, and the libraries of the list's modules before it. An image's
    file is taken only at a version no lower than the ROM's. What the image's modules then
@@ -120,15 +122,15 @@ thing, and none needs a console.
    ttt's SIFCMD, CDVDMAN, CDVDFSV and FILEIO start and answer the game.
 5. **The restart with an image:** the request names a file on the disc; Tabula reads it,
    and starts each of the list's names from the image or from its own. *Built*
-   ([iop/restart.md](iop/restart.md)) for the pieces the core can do without; ttt's image is
+   ([iop/restart.md](../iop/restart.md)) for the pieces the core can do without; ttt's image is
    read, its modules start, and the game loads its six modules from the disc; see step 6.
 6. **The libraries ttt's modules ask for,** a family at a time, each watched under Sony's
    first as the threads were: event flags and the rest of semaphores, the interrupt
    manager's own calls, the DMA controller's, the timers', the vertical blank's, the module
    loader's. *So far:* event flags, semaphores, alarms, interrupt handlers, devices, memory,
    the DMA controller's five calls, the timers', and `secrman` for the emulator
-   ([iop/secrman.md](iop/secrman.md)). the vertical blank's handlers and waits, and in the EE's kernel the `$gp` a handler
-   runs with ([ee-kernel/interrupts.md](ee-kernel/interrupts.md)). **ttt's six disc modules
+   ([iop/secrman.md](../iop/secrman.md)). the vertical blank's handlers and waits, and in the EE's kernel the `$gp` a handler
+   runs with ([ee-kernel/interrupts.md](../ee-kernel/interrupts.md)). **ttt's six disc modules
    load and start, and the game runs:** it polls the pads, drives its sound driver, and
    plays the fight of its demonstration, as it does under Sony's BIOS.
 7. **ttt, run and compared** with its run under Sony's BIOS by what it does: the files it

@@ -6,7 +6,7 @@ what goes with it, where that goes, the command's number and its option, then it
 
     scripts/wire <bios image> [<program.elf>] [--seconds 8] [--from <text>]
 
-It's how the wire is watched (docs/sif-and-iop.md): what Sony's modules send back to a
+It's how the wire is watched (docs/history/sif-and-iop.md): what Sony's modules send back to a
 program's library, which a console can't be asked for from outside. --from starts at the
 first console line holding the text.
 """
