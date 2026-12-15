@@ -135,6 +135,29 @@ player would see or hear was found. It's the first program known to tell how lon
 Tabula's calls take, and whether the kernel should take Sony's time for them is a
 decision not made ([plan.md](plan.md)).
 
+## The memory card after a run
+
+*Watched, 2026-12-15:* each run starts with a formatted card of its own, and
+`scripts/game-test` compares the two afterwards. Five games, the ones with steps of input.
+
+| Game | Pages changed on Tabula | Under Sony's |
+|---|---|---|
+| Gran Turismo 4 | 3,031 | 3,047 |
+| Katamari Damacy, Final Fantasy X, Sega Genesis Collection, Tekken Tag Tournament (demo) | 0 | 26 |
+
+- **Sony's first program writes to the card at every game's start:** a folder
+  `BADATA-SYSTEM` with a `history` of 462 bytes and an `icon.sys`. That's the 26 pages.
+  **Tabula's `OSDSYS` doesn't** ([osdsys.md](osdsys.md)).
+- **Gran Turismo 4 saves on both,** through its own card modules from its disc: the same
+  folder, the same five files, the same sizes. Three files are the same byte for byte.
+  Two, the game's data and its garage, differ in what they hold. Not looked into: the
+  two runs reach the save at different times of the drive's clock, and Sony's run has a
+  `history` on its card first.
+- The other four don't write in the steps they have.
+
+So a game's own modules do write a card on Tabula. Whether what's written loads again
+hasn't been tried.
+
 ## What this doesn't show
 
 - **What a game does that doesn't reach the disc.** The reads say two runs went to the
@@ -145,7 +168,7 @@ decision not made ([plan.md](plan.md)).
   for the Sega Genesis Collection, two thirds for Jak, and nearly all for the rest. The
   runs are a fraction of a second apart by then and the pictures move, so that says
   little either way.
-- **Sound, the memory card being written, and anything past the first minutes.**
+- **Sound, a save loaded again, and anything past the first minutes.**
 
 ## Open
 

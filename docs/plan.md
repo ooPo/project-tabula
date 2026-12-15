@@ -47,8 +47,10 @@ One list, collected from the pages. Each page has its own in more detail.
   game, and a game's own.
 - `OSDSYS` starts the disc's program and has nothing else: no browser, no settings
   ([osdsys.md](osdsys.md)).
-- The memory card: formatting, the newer protocol (`XMCMAN`), and whether a game saves
-  and loads on Tabula as under Sony's, which no run has reached ([iop/card.md](iop/card.md)).
+- The memory card: formatting and the newer protocol (`XMCMAN`) in Tabula's own module
+  ([iop/card.md](iop/card.md)); and in games, why two of Gran Turismo 4's saved files
+  differ from Sony's run, a save loaded again, and the `history` Sony's first program
+  writes at each game's start, which Tabula's doesn't ([games.md](games.md)).
 - `scripts/pieces-test` fails on the two newest module tests, found 2026-12-15 when it
   was next run: `frombuffer` doesn't build in that form, and `traps` prints 1 line of 33
   over Tabula's pieces inside Sony's BIOS. Both pass on Tabula's own image. Not looked into.
