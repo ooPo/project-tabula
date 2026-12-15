@@ -5,6 +5,10 @@ Project Emotion's emulator, for design.md's stage 3. The image's name is what th
 seen to ask for (scripts/game-iop).
 
     scripts/game-iop-load <game> '<the restart's text>'
+    scripts/game-iop-load <game> ''      no restart: the ROM's own modules
+
+Between the modules a small one says how much of the IOP's memory is free, so that what each
+takes, its size and what it asks for as it starts, can be read off.
 
 ps2mcp's modules are taken as it takes them: PS2SDK's from the toolchain's image, its own
 from its build beside this repository. Nothing of the disc is kept. Never run on a console.
@@ -21,6 +25,14 @@ set -e
 out=build/gameiop
 mkdir -p $out/host
 for module in ps2dev9 netman smap ps2ip-nm ioptrap; do cp $PS2SDK/iop/irx/$module.irx $out/host/; done
+src=tests/gameiop/free
+flags="-D_IOP -fno-builtin -G0 -Os -Wall -msoft-float -mno-explicit-relocs -I$PS2SDK/iop/include -I$PS2SDK/common/include -I$src"
+mipsel-none-elf-gcc $flags -c $src/module.c -o $out/free.o
+{ echo "#include \"irx_imports.h\""; cat $src/imports.lst; } > $out/free-imports.c
+mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/free-imports.c -o $out/free-imports.o
+mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/free.elf $out/free.o $out/free-imports.o -nostdlib -dc -r
+mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/free.stripped.elf $out/free.elf
+iopfixup -o $out/host/free.irx $out/free.stripped.elf
 mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 tests/gameiop/after.c -o $out/after.elf -lpatches -lkernel
 '''
 
@@ -46,8 +58,8 @@ def main():
     if "--show" in sys.argv:
         print("\n".join(lines))
     for line in lines:
-        if line.startswith("after: ") or "listening" in line:
-            print("  " + line)
+        if "after: " in line or "listening" in line:
+            print("  " + line[line.index("after: "):] if "after: " in line else "  " + line)
 
 
 main()

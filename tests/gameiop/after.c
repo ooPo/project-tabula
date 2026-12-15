@@ -19,8 +19,8 @@
 #include <string.h>
 #include <unistd.h>
 
-static const char* const names[] = {"small", "ps2dev9", "netman", "smap", "ps2ip-nm", "ioptrap", "ps2mcp"};
-enum { COUNT = sizeof names / sizeof names[0] };
+static const char* const names[] = {"small", "ps2dev9", "netman", "smap", "ps2ip-nm", "ioptrap", "ps2mcp", "free"};
+enum { COUNT = sizeof names / sizeof names[0], FREE = COUNT - 1 };
 static unsigned char files[COUNT][262144] __attribute__((aligned(64)));
 static int sizes[COUNT];
 static char image[256];
@@ -30,6 +30,12 @@ static void say(const char* text) {
     for (; *text; ++text) {
         *(volatile unsigned char*)0x1000F180 = (unsigned char)*text;
     }
+}
+
+// The module that says how much is free, with a word for when.
+static void free_now(const char* when) {
+    int result;
+    SifExecModuleBuffer(files[FREE], sizes[FREE], strlen(when) + 1, when, &result);
 }
 
 int main(void) {
@@ -48,12 +54,14 @@ int main(void) {
         close(fd);
     }
     printf("after: the image asked for is '%s'\n", image);
-    while (!SifIopReset(image, 0)) {
+    if (image[0]) { // With no image named, the IOP is left as it is: the ROM's own modules
+        while (!SifIopReset(image, 0)) {
+        }
+        say("after: asked\n");
+        while (!SifIopSync()) {
+        }
+        say("after: the IOP says it has started\n");
     }
-    say("after: asked\n");
-    while (!SifIopSync()) {
-    }
-    say("after: the IOP says it has started\n");
     SifInitRpc(0);
     say("after: calls are set up\n");
     SifLoadFileInit();
@@ -74,12 +82,17 @@ int main(void) {
     id = SifExecModuleBuffer(files[0], sizes[0], 0, NULL, &result);
     sprintf(line, "after: a small module from memory, patched: returns %d, its start's answer %d\n", id, result);
     say(line);
-    for (int i = 1; i < COUNT; ++i) {
+    free_now("before any of the six");
+    for (int i = 1; i < FREE; ++i) {
         result = 0x1234;
         id = SifExecModuleBuffer(files[i], sizes[i], 0, NULL, &result);
         sprintf(line, "after: %s, %d bytes: returns %d, its start's answer %d\n", names[i], sizes[i], id, result);
         say(line);
+        free_now(names[i]);
     }
+    for (volatile int i = 0; i < 400000000; ++i) { // Some seconds, for what their threads ask for
+    }
+    free_now("some seconds later");
     sprintf(line, "after: all finished\n");
     say(line);
     SleepThread();

@@ -35,9 +35,10 @@ itself restarts the IOP three times before a disc's program runs; those are left
   runs isn't in the list, so the true figure is lower. Two games' sound drivers take over
   1,100 KB each and leave under 430 KB.
 - **ps2mcp's six modules take about 250 KB** of code, data and zeroed memory (ps2ip 149,
-  ps2mcp's own 70, the rest 32), before what they ask for as they run, which hasn't been
-  measured. So they fit beside eight of the ten with a great deal to spare, and beside the
-  two with big sound drivers only if what they ask for at run time is under about 100 KB.
+  ps2mcp's own 70, the rest 32), and more once started ("What the six take once started",
+  below): 276 KB in the emulator with two of them not staying, so about 300 KB or more on
+  a console. They fit beside eight of the ten with a great deal to spare. Beside the two
+  with big sound drivers, 347 and 427 KB at most, it's too close to call from here.
 - **One game of ten brings the adapter's driver and a network stack of its own.** There
   ps2mcp's and the game's can't both have the adapter.
 
@@ -64,12 +65,41 @@ has no adapter. Everything else loads and stays.
 - **Found on the way:** after a game's image, PS2SDK's `printf` on the EE waited for ever,
   where after the ROM's own restart it prints. The test prints by the EE's own port.
 
+## What the six take once started
+
+*Watched, 2026-12-15, BIOS 1.10's own modules, `scripts/game-iop-load <game> ''`.* A small
+module that asks SYSMEM how much is free was loaded before the six and after each, and
+again some seconds later.
+
+| | Free in all after it | Taken | Its code, data and zeroed memory | Beyond that |
+|---|---|---|---|---|
+| before any | 1,762,816 | | | |
+| ps2dev9 | 1,762,816 | 0: it didn't stay | 8,389 | |
+| netman | 1,751,040 | 11,776 | 10,058 | 1,718 |
+| smap | 1,751,040 | 0: it didn't stay | 11,265 | |
+| ps2ip | 1,596,928 | 154,112 | 152,501 | 1,611 |
+| ioptrap | 1,593,600 | 3,328 | 3,207 | 121 |
+| ps2mcp | 1,480,704 | 112,896 | 71,425 | 41,471 |
+| some seconds later | 1,480,704 | 0 more | | |
+
+- **282,112 bytes, 276 KB, for the four that stayed.** Only ps2mcp's own module asks for
+  much beyond its size, 41 KB as it starts, and nothing more came in the seconds after.
+- **The largest free piece fell by more, 318 KB:** what they ask for is spread about.
+- **Not seen here, and only a console can say:** the emulator has no network adapter, so
+  ps2dev9 and smap left again, about 20 KB of size between them, and nothing was asked for
+  that an adapter in use or a connection asks for. On a console the six take at least
+  about 296 KB.
+- After a game's image the same module's lines never reached the emulator's console, so
+  this is under the ROM's own modules only; the six are the same files either way.
+
 ## What it says for the design
 
 1. A resident on the EE that sees the restart, waits for the new IOP and loads the six
    again has a route that works, on Sony's IOP and on every game's.
-2. Room is the question for games with large sound drivers; what the six ask for as they
-   run is the next number to get.
+2. Room is the question for games with large sound drivers: the six want about 300 KB,
+   and those two games leave 347 and 427 KB at most. Two numbers would settle it: what the
+   six take on a console with the adapter in use, and what such a game truly leaves free
+   as it runs. A smaller monitor for a game, without all of ps2ip, is the other way out.
 3. A game with its own network stack needs something else, or goes without.
 4. Under Tabula's kernel the resident's place on the EE is the kernel's to keep. Under
    Sony's kernel it's lost when a program starts another ([console.md](console.md)); how to
