@@ -21,8 +21,9 @@ same documented state. It does three things, in this order
 - **In an emulator** the image boots with nothing of Sony's: the reset loads the EE's
   kernel and the IOP's core, and the first program starts the one a disc names. The ten
   games of the census all start and run on it, each held against the same game under
-  Sony's BIOS by its steps of input, its modules' lines and its picture. That's as far as
-  each was taken, minutes at most, not a game played through.
+  Sony's BIOS by its steps of input, the order it reads its disc's files in and its
+  modules' lines, for two to twelve minutes each ([docs/games.md](docs/games.md)). None
+  was played through.
 - **On a console,** an SCPH-30001, the kernel takes the EE from Sony's with the console's
   own IOP kept, and seventeen probes got there the answers the console's own kernel gave
   ([docs/console.md](docs/console.md)). The IOP's side has run on no console.
@@ -61,6 +62,7 @@ name inside Sony's BIOS in the emulator.
 | [docs/glossary.md](docs/glossary.md) | The words these pages use, and the names others use for the same things |
 | [docs/discoveries.md](docs/discoveries.md) | What was found on the way that wasn't expected, as it happened |
 | [docs/census.md](docs/census.md) | What ten games and Project Emotion's probes ask of Sony's BIOS: the extent of what Tabula has to answer |
+| [docs/games.md](docs/games.md) | The ten games on Tabula against Sony's: how they're compared, and where they differ |
 | [docs/start-state.md](docs/start-state.md) | What a program finds in the hardware when it starts, and the table |
 | [docs/console.md](docs/console.md) | The kernel on a console: how it gets there, what was measured, how the console is got back |
 | [docs/osdsys.md](docs/osdsys.md), [docs/romver.md](docs/romver.md) | The first program, and what the image says of its version and region |

@@ -588,3 +588,15 @@ program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
 `SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
 never at the same place.
 
+## Sony's reads a DVD's program twice over, and Tabula's start is a second sooner
+
+*Watched, 2026-12-15, BIOS 1.60, one game.* With a CD's program loading as fast as Sony's,
+programs on DVDs turned out to start about a second sooner on Tabula than under Sony's.
+The emulator's log of the drive's registers has why: Sony's reads the first of the
+program's file, sends the drive the command that reads a disc's key, and reads the file
+through with the DVD's own read command, twice the sectors a plain read of the file takes.
+For a CD's program it did neither. Tabula has no cryptography and reads the file once, so
+this difference stays, and a game can't see it: its program isn't running yet
+([games.md](games.md)). Before the CD's fix the two had been the same to a tenth of a
+second on a DVD, which was Tabula's slow reading cancelling what it leaves out.
+
