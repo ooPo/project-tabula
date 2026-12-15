@@ -21,7 +21,7 @@ same documented state. It does three things, in this order
 - **In an emulator** the image boots with nothing of Sony's: the reset loads the EE's
   kernel and the IOP's core, and the first program starts the one a disc names. The ten
   games of the census all start and run on it, each held against the same game under
-  Sony's BIOS by its steps of input, the order it reads its disc's files in and its
+  Sony's BIOS by its steps of input, every read of its disc in order and its
   modules' lines, for two to twelve minutes each ([docs/games.md](docs/games.md)). None
   was played through.
 - **On a console,** an SCPH-30001, the kernel takes the EE from Sony's with the console's

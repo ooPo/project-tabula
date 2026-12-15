@@ -38,8 +38,10 @@ One list, collected from the pages. Each page has its own in more detail.
 **Games (milestone 4):**
 
 - How far each of the ten runs before it first differs from the same game under Sony's:
-  no difference in two to twelve minutes each, by a comparison that says little about
-  games with a few large files ([games.md](games.md)).
+  in two to twelve minutes each, five read their discs the same way but for the BIOS's
+  own reads, three choose something else to show after a minute, likely by the time,
+  and two have a few reads only Tabula makes, not explained
+  ([games.md](games.md)).
 - What the census can't tell apart: the files the BIOS's own programs open on the way to a
   game, and a game's own.
 - `OSDSYS` starts the disc's program and has nothing else: no browser, no settings

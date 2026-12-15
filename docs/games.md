@@ -4,8 +4,9 @@
 Sony's BIOS 1.60 side by side in Project Emotion's emulator, for two to twelve minutes of
 the game's own time. **On all ten, every step of input came on both, the disc's files were
 first read in the same order, the games' modules printed the same lines, and Tabula
-stopped nowhere.** Nothing was played through. This is milestone 4 of
-[plan.md](plan.md), and where it stands.
+stopped nowhere.** By every read of the disc, five went the same way but for reads of
+the BIOS's own, three chose something different to show after a minute, and two had one
+to three reads on Tabula that Sony's run hadn't. Nothing was played through. This is milestone 4 of [plan.md](plan.md), and where it stands.
 
 *Watched, not measured:* everything here is in the emulator. Nothing of a game is kept:
 names of files and counts only.
@@ -22,10 +23,12 @@ the game does, so the same steps mean the same thing under either BIOS.
   between the disc's `SYSTEM.CNF` and the program, and Tabula shows none, so nothing before
   the program can be compared by time.
 - **Every run of sectors read one after the other,** by its file and where in the file it
-  starts, in order. This is what says two runs of a game went the same way when the game
-  keeps everything in a few large files. A run that comes at a slightly different moment
-  in one would put every later one out of step, so the two lists are matched as two texts
-  are, and what's counted is how many runs are the same places in the same order.
+  starts, in order; a sector in no file, where a game keeps its data outside the disc's
+  file system or a folder is read, counts by its place on the disc. This is what says two
+  runs of a game went the same way when the game keeps everything in a few large files. A
+  run that comes at a slightly different moment in one would put every later one out of
+  step, so the two lists are matched as two texts are, and what's counted is how many
+  runs are the same places in the same order.
 - **The lines the game's own modules print** on the IOP's console: each on Tabula has to
   be one that came under Sony's.
 - **What Tabula says of itself:** a line for anything asked that it hasn't got, and a stop.
@@ -34,18 +37,38 @@ the game does, so the same steps mean the same thing under either BIOS.
 
 ## The runs of 2026-12-15
 
-| Game | Disc | Steps come, both | Files first read, both, in the same order | Times differ by at most | Run past the last step, or the program |
-|---|---|---|---|---|---|
-| Tekken Tag Tournament (demo) | CD | 3 of 3 | 9 | 0.29 s | 60 s |
-| Tekken 5 (demo) | CD | none to make | 4 | 0.14 s | 120 s |
-| Disgaea | CD | none | 6 | 0.42 s | 120 s |
-| Okami | DVD | none | 7 | 1.15 s | 120 s |
-| Shadow of the Colossus | DVD | none | 16 | 0.30 s | 120 s |
-| Jak: The Lost Frontier | DVD | none | 23 | 0.41 s | 120 s |
-| Sega Genesis Collection | DVD | 12 of 12 | 10 | 1.57 s | 30 s |
-| Gran Turismo 4 | DVD | 32 of 32 | 28 | 0.33 s | 30 s |
-| Katamari Damacy | DVD | 212 of 212 | 5 | 1.82 s | 30 s |
-| Final Fantasy X | DVD | 105 of 105 | 9 | 1.19 s | 30 s |
+| Game | Disc | Steps come, both | Files first read, both, in the same order | Runs of sectors: Tabula, Sony's, the same in order | Times differ by at most | Run past the last step, or the program |
+|---|---|---|---|---|---|---|
+| Tekken Tag Tournament (demo) | CD | 3 of 3 | 9 | 34, 36, 30 | 0.12 s | 60 s |
+| Tekken 5 (demo) | CD | none to make | 4 | 30, 30, 22 | 0.11 s | 120 s |
+| Disgaea | CD | none | 6 | 206, 199, 185 | 0.31 s | 120 s |
+| Okami | DVD | none | 7 | 67, 68, 65 | 0.75 s | 120 s |
+| Shadow of the Colossus | DVD | none | 16 | 98, 97, 95 | 0.34 s | 120 s |
+| Jak: The Lost Frontier | DVD | none | 23 | 49, 50, 49 | 0.29 s | 120 s |
+| Sega Genesis Collection | DVD | 12 of 12 | 10 | 39, 44, 37 | 1.58 s | 30 s |
+| Gran Turismo 4 | DVD | 32 of 32 | 28 | 271, 276, 271 | 0.35 s | 30 s |
+| Katamari Damacy | DVD | 212 of 212 | 5 | 30, 32, 30 | 1.25 s | 30 s |
+| Final Fantasy X | DVD | 105 of 105 | 9 | 261, 263, 261 | 0.76 s | 30 s |
+
+The times are of files' first reads, and the largest are where a program is loaded:
+Tabula reads less of it (below).
+
+**Where the reads differ,** all of it (`scripts/game-test <game> --files`):
+
+- **Sony's own reads at a restart of the IOP,** on every game, at each restart with an
+  image: a sector in no file, 257 of the disc on most, and the image again from 120 to
+  135 sectors in. Tabula reads the image once through, and on three discs a nearby
+  sector, 261, where Sony's read 257. For Gran Turismo 4, Katamari Damacy, Final Fantasy
+  X and Jak these are the only differences: every read the game itself makes, 261 runs of
+  them in Final Fantasy X's twelve minutes, is the same place in the same order.
+- **Sony's look at a program before it loads it,** in the Sega Genesis Collection, where
+  one program starts another: the same first look as at a game's start.
+- **Something else chosen to show,** in the two Tekken demos from 52 s and 78 s and in
+  Disgaea from 64 s: the same file read at other places, by turns, where each is showing
+  itself off with nothing pressed. Likely chosen by the time, which is a tenth of a
+  second apart by then. Not shown.
+- **One to three reads only on Tabula,** in Shadow of the Colossus at 54 s and 114 s and
+  in Okami at 148 s: a place in the game's large file read again. Not looked into.
 
 What Tabula said of itself, all of it known and none of it a stop: one game's modules
 import ten of ioman's functions that aren't written and never call them, and ask eighteen
@@ -58,8 +81,8 @@ does Tabula.
 **The clock has to start where the program's loading does.** Sony's first program reads
 the first sectors of the disc's program, then asks for it to be loaded, and the IOP is
 restarted in between; Tabula's doesn't look first. Counted from the program's first read,
-Sony's came out 0.1 to 1.0 s behind, a different time for each disc, and a first account here put it down to Sony's reading a
-DVD's program twice and reading the disc's key. That was wrong: the emulator's log of
+Sony's came out 0.1 to 1.0 s behind, a different time for each disc, and a first account
+here put it down to Sony's reading a DVD's program twice and reading the disc's key. That was wrong: the emulator's log of
 each run of sectors (`ps2emu --watch-disc`) shows the first look, the gap, and then one
 pass over the file. `scripts/game-test` now counts from the program's last read from its
 first sector before any other file is read.
@@ -81,24 +104,26 @@ speed setting on a CD, went back to the file's start for each part's header, and
 every byte once more to send it.
 
 **Sony's doesn't read a game's image of modules straight through.** It reads from the
-image's start, and then from 134 or so sectors in: the one place in a run of Okami where
-the two differ in what they read, of 55. Tabula reads the image whole. Not looked into.
+image's start, and then from 120 to 135 sectors in, after a sector in no file. Tabula
+reads the image whole. Not looked into.
 
 ## What this doesn't show
 
-- **Little about games that keep everything in a few large files.** Final Fantasy X reads
-  its last new file 2.2 s in, of twelve minutes. For those the steps are the evidence, and
-  many of a game's steps are waits of a set time, which come whatever the game does.
+- **What a game does that doesn't reach the disc.** The reads say two runs went to the
+  same places in the same order; they don't say what was drawn or played. Many of a
+  game's steps are waits of a set time, which come whatever the game does.
 - **The pictures.** A while after the last step the two runs' pictures differed in 3% of
-  pixels for Katamari Damacy, 8% for Shadow of the Colossus, 15% for Final Fantasy X, a
-  third for Jak, and nearly all for the rest. The runs are a fraction of a second apart
-  by then and the pictures move, so that says little either way.
+  pixels for Katamari Damacy, 6% for Shadow of the Colossus, 7% for Final Fantasy X, 9%
+  for the Sega Genesis Collection, two thirds for Jak, and nearly all for the rest. The
+  runs are a fraction of a second apart by then and the pictures move, so that says
+  little either way.
 - **Sound, the memory card being written, and anything past the first minutes.**
 
 ## Open
 
-- A finer trace than files' first reads: every read's place on the disc, in order, would
-  say whether two runs of a game with large files went the same way.
 - A picture compared where it's still, not at a set time.
-- What Sony's reads of a game's image of modules, and in what order.
+- What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
+  image from part-way in.
+- The reads only Tabula makes in Shadow of the Colossus and Okami.
+- Whether the two Tekken demos and Disgaea choose what to show by the time.
 - What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.
