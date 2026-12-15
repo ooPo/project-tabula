@@ -242,6 +242,22 @@ def main():
                 theirs_text = ", ".join(f"{path} +{sector} at {at:.1f} s" for at, path, sector in their_runs[j1:j2][:3])
                 print(f"    only on Tabula ({i2 - i1}): {mine or 'none'}; only under Sony's ({j2 - j1}): {theirs_text or 'none'}")
 
+        # The cards after the run, against the formatted one each started as and against
+        # each other, by pages of 528 bytes: 512 of the card's and 16 beside them
+        if formatted.exists():
+            PAGE = 528
+            def pages(path):
+                data = path.read_bytes()
+                return [data[i:i + PAGE] for i in range(0, len(data), PAGE)]
+            start, ours_card, their_card = pages(formatted), pages(scratch / "card-tabula.ps2"), pages(scratch / "card.ps2")
+            written = [sum(a != b for a, b in zip(start, card)) for card in (ours_card, their_card)]
+            apart = sum(a != b for a, b in zip(ours_card, their_card))
+            print(f"game-test: the card afterwards: {written[0]} pages changed on Tabula, {written[1]} under "
+                  f"Sony's, {apart} different between the two")
+            if options.logs:
+                shutil.copy(scratch / "card-tabula.ps2", options.logs / "card-tabula.ps2")
+                shutil.copy(scratch / "card.ps2", options.logs / "card-sony.ps2")
+
         if all((scratch / name).exists() for name in ("tabula.ppm", "sony.ppm")):
             width, height, ours = pixels(scratch / "tabula.ppm")
             sony_width, sony_height, sonys = pixels(scratch / "sony.ppm")

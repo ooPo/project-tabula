@@ -106,6 +106,11 @@ ROM_PIECES := SYSMEM=sysmem EXCEPMAN=excepman INTRMANP=intrman INTRMANI=intrman 
 ifndef NO_SECRMAN
 ROM_PIECES += SECRMAN=secrman
 endif
+# The cards' module is the ROM's MCMAN in an image that stands alone. It's written for an
+# emulator's card (docs/iop/card.md), so an image for a console is made without it too.
+ifndef NO_SECRMAN
+ROM_PIECES += MCMAN=mcman
+endif
 PIECE_FILES := $(sort $(foreach piece,$(ROM_PIECES),build/modules/$(lastword $(subst =, ,$(piece))).irx))
 
 build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeload.elf build/osdsys.elf build/romver tools/mkrom $(PIECE_FILES) build/flags

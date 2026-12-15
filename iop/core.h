@@ -138,7 +138,6 @@ s32 lib_wakeup_thread(s32 number);
 void core_wait(void);        // A wait that isn't sleep, for the core's drivers
 void core_wake(s32 number);
 void start_sio2(void);
-void start_card(void);
 
 // A transfer through SIO2, in the layout of PS2SDK's public sio2_transfer_data_t.
 struct Transfer {

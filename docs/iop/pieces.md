@@ -14,6 +14,7 @@ too ([../milestone-4.md](../history/milestone-4.md)). The rest of the core stays
 | HEAPLIB | `heaplib` | the core's `iop/heaplib.c`, on SYSMEM's memory by import ([heap.md](heap.md)) |
 | VBLANK | `vblank` | the core's `iop/vblank.c`, on INTRMAN's lines and the thread manager's flag by import ([vblank.md](vblank.md)) |
 | SECRMAN | `secrman` | the core's `iop/secrman.c`: **the emulator only** ([secrman.md](secrman.md)). An image made with `NO_SECRMAN=1` has no such file |
+| MCMAN | `mcman` | the memory cards' module ([card.md](card.md)): not a piece of the core, and not one of the pieces' check. **The emulator only,** left out with `NO_SECRMAN=1` too. Loaded when a program asks for `rom0:MCMAN` |
 | EXCEPMAN | `excepman` | written, for the trap module ps2mcp loads ([excepman.md](excepman.md)); the census has no game that asks it anything |
 | SSBUSC | `ssbusc` | there by name; a call stops the IOP with a line. No call came in any run, and the census has no game that asks it anything |
 | TIMEMANP, EECONF, IGREETING | `leaves` | starts and leaves, with nothing kept |

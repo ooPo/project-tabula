@@ -79,12 +79,17 @@ static void run_start(void) {
     starting.answer = enter_module(starting.entry, starting.gp, starting.count, pointers);
 }
 
+// MCSERV has nothing of its own to start: the cards' server is in the ROM's MCMAN, a
+// module file (modules/mcman.c).
+static void no_start(void) {
+}
+
 // The modules of the ROM that the core has its own of, built in: asking for one to be loaded
 // starts it if it wasn't, and is answered with a module's number, as a load is.
 static const struct BuiltIn {
     const char* name;
     void (*start)(void);
-} built_in[] = {{"rom0:SIO2MAN", start_sio2}, {"rom0:MCMAN", start_card}, {"rom0:MCSERV", start_card}};
+} built_in[] = {{"rom0:SIO2MAN", start_sio2}, {"rom0:MCSERV", no_start}};
 
 s32 load_module(const char* name, const char* arguments, u32 size, s32* result) {
     for (u32 i = 0; i < sizeof built_in / sizeof built_in[0]; ++i) {

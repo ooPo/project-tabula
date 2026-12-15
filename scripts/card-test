@@ -12,11 +12,21 @@ holds nothing but its format (Project Emotion's build/bench/formatted.ps2, from 
 scripts/benchmark). On Tabula's image two more things are held: a card is byte for byte what
 it was after it has been asked about, and nothing of MagicGate's is sent to it.
 
-A record, tests/card/watched.txt, is of the console's own BIOS 1.10, read out and run in the
-emulator: watched, not measured (docs/design.md).
+Then the card's files: tests/card/files.c lists, makes, writes, reads and deletes on a copy
+of the formatted card, and what it prints is held to tests/card/files-watched.txt. The card
+it leaves is held too, to tests/card/files-card.txt: each page that Sony's modules changed,
+by a sum of its 512 bytes. A folder's entry keeps the second it was made and changed, and
+the two runs don't take the same time, so the seconds are left out of both: of the lines,
+and bytes 9 and 25 of every page summed. On Tabula's image the card's error-correcting
+bytes are held to the rule for them as well.
+
+The records are of the console's own BIOS 1.10, read out and run in the emulator: watched,
+not measured (docs/design.md).
 """
 import argparse
+import hashlib
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -27,7 +37,82 @@ import cards  # noqa: E402
 BUILD = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
          "-I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib "
          "-Wl,-zmax-page-size=128 tests/card/watch.c -o build/card/watch.elf -lmc -lkernel")
+BUILD_FILES = BUILD.replace("watch.c", "files.c").replace("watch.elf", "files.elf")
 MAGICGATE = {"f0", "f3", "f7"}
+PAGE, SPARE = 512, 16
+
+
+def magicgate(log):
+    """The commands of MagicGate's that a log of SIO2's registers shows sent. A command to a
+    card is 0x81 and then its number, the first two bytes sent after each start of a
+    transfer."""
+    found, sent = set(), 0
+    for line in log:
+        if "write32 0x1f808268" in line:
+            sent = 0
+        elif "write8 0x1f808260" in line:
+            sent += 1
+            if sent == 2 and line.rsplit("0x", 1)[1].strip() in MAGICGATE:
+                found.add(line.rsplit("0x", 1)[1].strip())
+    return found
+
+
+def changed_pages(before, after):
+    """Each page that isn't what it was, with a sum of its bytes but for the two seconds a
+    folder's entry keeps."""
+    lines = []
+    for number in range(len(after) // (PAGE + SPARE)):
+        at = number * (PAGE + SPARE)
+        if after[at:at + PAGE + SPARE] != before[at:at + PAGE + SPARE]:
+            page = bytearray(after[at:at + PAGE])
+            page[9] = page[25] = 0
+            lines.append(f"page {number}: {hashlib.sha256(page).hexdigest()[:32]}")
+    return lines
+
+
+def files(options, tabula, out, formatted):
+    """The card's files: what tests/card/files.c prints and the card it leaves."""
+    program, source = out / "files.elf", ROOT / "tests/card/files.c"
+    if not program.exists() or program.stat().st_mtime < source.stat().st_mtime:
+        subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD_FILES], cwd=ROOT, check=True)
+    used = out / "files-in-the-slot.ps2"
+    used.write_bytes(formatted)
+    command = [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+               "--iop-console-port", "--stop-on", "all finished", "--memcard", used]
+    if tabula:
+        command.append("--trace-io")
+    run = subprocess.run([*command, "--elf", program, "90000000000"], capture_output=True, text=True,
+                         errors="replace")
+    log = (run.stdout + run.stderr).splitlines()
+    said = [re.sub(r"00:00:\d\d", "00:00:--", line.split("console: files: ", 1)[1]) for line in log
+            if "console: files: " in line]
+    card = used.read_bytes()
+    pages = changed_pages(formatted, card)
+    records = ROOT / "tests/card/files-watched.txt", ROOT / "tests/card/files-card.txt"
+    if options.record:
+        records[0].write_text("".join(line + "\n" for line in said))
+        records[1].write_text("".join(line + "\n" for line in pages))
+        print(f"card-test: {len(said)} lines and {len(pages)} pages kept of the card's files")
+        return True
+    good = True
+    for what, here, record in (("lines", said, records[0]), ("pages of the card", pages, records[1])):
+        wanted = record.read_text().splitlines()
+        differ = [(a, b) for a, b in zip(wanted, here) if a != b]
+        for a, b in differ[:8]:
+            print(f"  watched: {a}\n  here:    {b}")
+        if len(here) != len(wanted):
+            print(f"  {len(here)} {what} here, {len(wanted)} watched")
+        same = len(wanted) - len(differ) - max(0, len(wanted) - len(here))
+        print(f"card-test: the card's files: {same} of {len(wanted)} {what} as watched")
+        good &= not differ and len(here) == len(wanted)
+    if tabula:
+        wrong, sent = cards.check(card), magicgate(log)
+        if wrong:
+            print(f"  {wrong} pages' error-correcting bytes aren't as the rule gives")
+        if sent:
+            print(f"  commands of MagicGate's were sent: {sorted(sent)}")
+        good &= not wrong and not sent
+    return good
 
 
 def main():
@@ -68,19 +153,10 @@ def main():
         if tabula and name != "none":
             if used.read_bytes() != card.read_bytes():
                 faults.append(f"{name}: the card isn't what it was")
-            # A command to a card is 0x81 and then its number, the first two bytes sent after
-            # each start of a transfer
-            sent, number = 0, None
-            for line in log:
-                if "write32 0x1f808268" in line:
-                    sent = 0
-                elif "write8 0x1f808260" in line:
-                    sent += 1
-                    if sent == 2:
-                        number = line.rsplit("0x", 1)[1].strip()
-                        if number in MAGICGATE:
-                            faults.append(f"{name}: a command of MagicGate's was sent, {number}")
+            for number in sorted(magicgate(log)):
+                faults.append(f"{name}: a command of MagicGate's was sent, {number}")
 
+    files_good = files(options, tabula, out, formatted.read_bytes())
     record = ROOT / "tests/card/watched.txt"
     if options.record:
         record.write_text("".join(line + "\n" for line in lines))
@@ -97,7 +173,7 @@ def main():
     same = len(wanted) - len(differ) - max(0, len(wanted) - len(lines))
     print(f"card-test: {same} of {len(wanted)} lines as watched" +
           (", cards unchanged, nothing of MagicGate's sent" if tabula and not faults else ""))
-    sys.exit(1 if differ or faults or len(lines) != len(wanted) else 0)
+    sys.exit(1 if differ or faults or len(lines) != len(wanted) or not files_good else 0)
 
 
 if __name__ == "__main__":

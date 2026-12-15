@@ -588,6 +588,24 @@ program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
 `SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
 never at the same place.
 
+## A freed cluster keeps its link, and the core is full
+
+*2026-12-15,* writing the memory card's files ([iop/card.md](iop/card.md)).
+
+- **Sony's frees a cluster by clearing one bit.** The entry keeps the number of the
+  cluster that came next, so a card that's had files deleted has free entries that aren't
+  the "free" value, and Sony's counts them free. Tabula's count, held to seven cards made
+  by hand, had been wrong for any card with a deleted file: none of the seven had one.
+- **Tabula's card, after sixty calls, is Sony's card byte for byte** but for the seconds
+  in the times, the backup block included. Expected was a card that read the same; the
+  rules watched (lowest free cluster, first empty entry, whole blocks rewritten) turned
+  out to be all there is to it.
+- **The IOP's core had 3 KB left** under the address where commands arrive. The card's
+  files didn't fit, so they're a module of their own in the ROM, which is where Sony's
+  has them too.
+- A time field written four bytes wide where it's two ran over the next field, the file's
+  first cluster, and every file started in cluster 0. Found by a print, not by reading.
+
 ## A game tells how quick the kernel's calls are, by counting its own idling
 
 *2026-12-15.* Shadow of the Colossus made a read of its disc twice on Tabula and never

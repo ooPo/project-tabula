@@ -27,7 +27,7 @@ same documented state. It does three things, in this order
 - **On a console,** an SCPH-30001, the kernel takes the EE from Sony's with the console's
   own IOP kept, and seventeen probes got there the answers the console's own kernel gave
   ([docs/console.md](docs/console.md)). The IOP's side has run on no console.
-- **What it hasn't got:** a browser or settings in `OSDSYS`; writing to a memory card;
+- **What it hasn't got:** a browser or settings in `OSDSYS`; formatting a memory card;
   card authentication, which it won't have; sound, network or USB modules, which games
   bring themselves; and whatever no game of the census and no probe has asked for, which
   stops with a line that says what was asked.

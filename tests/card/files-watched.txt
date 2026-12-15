@@ -1,0 +1,128 @@
+starting
+mcInit returned 0
+first: info -1, type 2, free 8000, format 1
+again: info 0, type 2, free 8000, format 1
+list /*: 0
+make /TABULA: 0
+make it again: -4
+list /*: 1
+  TABULA       size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+list /TABULA/*: 2
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+after a folder: info 0, type 2, free 7998, format 1
+open /TABULA/A.BIN mode 202: 0
+write 100 bytes: 100
+write 3000 bytes: 3000
+close: 0
+list /TABULA/*: 3
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  A.BIN        size 3100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+after a file: info 0, type 2, free 7993, format 1
+open /TABULA/A.BIN mode 1: 0
+read 50 bytes: 50, sum 1d0ef8c5
+seek 1000 from 0: 1000
+read 200 bytes: 200, sum a6162e50
+seek -10 from 2: 3090
+read 200 bytes: 10, sum 74f3d418
+read 200 bytes: 0, sum 00000000
+seek 0 from 0: 0
+read 4000 bytes: 3100, sum 56a299a0
+close: 0
+open /TABULA/BIG.BIN mode 202: 0
+write 70000 bytes: 70000
+close: 0
+after a big file: info 0, type 2, free 7924, format 1
+open /TABULA/BIG.BIN mode 1: 0
+read 70000 bytes: 70000, sum de24aa23
+seek 65000 from 0: 65000
+read 1000 bytes: 1000, sum 12512f00
+close: 0
+open /TABULA/A.BIN mode 3: 0
+seek 50 from 0: 50
+write 20 bytes: 20
+seek 0 from 0: 0
+read 4000 bytes: 3100, sum b23f7278
+close: 0
+open /TABULA/NONE.BIN mode 1: -4
+open /NOWHERE/A.BIN mode 202: -4
+go to /TABULA: 0, from /TABULA
+list *: 4
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  A.BIN        size 3100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  BIG.BIN      size 70000 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+open A.BIN mode 1: 0
+close: 0
+go to /: 0, from /TABULA
+delete /TABULA with files in it: -6
+delete A.BIN: 0
+delete it again: -4
+list /TABULA/*: 3
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  BIG.BIN      size 70000 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+after a delete: info 0, type 2, free 7928, format 1
+open /TABULA/C.BIN mode 202: 0
+write 1500 bytes: 1500
+close: 0
+list /TABULA/*: 4
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  C.BIN        size 1500 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  BIG.BIN      size 70000 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+make /TABULA/SUB: 0
+make /NOWHERE/SUB: -4
+open /TABULA/SUB/D.BIN mode 202: 0
+write 10 bytes: 10
+close: 0
+list /TABULA/SUB/*: 3
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  D.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+list /TABULA/*: 5
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  C.BIN        size 1500 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  BIG.BIN      size 70000 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  SUB          size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+after a folder in a folder: info 0, type 2, free 7922, format 1
+open /TABULA/C.BIN mode 202: 0
+write 40 bytes: 40
+close: 0
+list /TABULA/C*: 1
+  C.BIN        size 40 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+open /TABULA/C.BIN mode 1: 0
+read 4000 bytes: 40, sum 0bb5d9c4
+close: 0
+after making a file again: info 0, type 2, free 7923, format 1
+open /TABULA/E.BIN mode 203: 0
+write 200 bytes from an odd address: 200
+seek 0 from 0: 0
+read 150 bytes to an odd address: 150, sum f9559eb4, before ee, after ee
+seek 0 from 0: 0
+read 5 bytes to an odd address: 5, sum 224e2a8d
+open /TABULA/BIG.BIN mode 1: 1
+read 100 bytes: 100, sum e0df45de
+read 100 bytes: 100, sum 9b2c1bf5
+close: 0
+close: 0
+close: -5
+read 10 bytes: -5, sum 00000000
+list two of /TABULA: 2, . and ..
+and two more: 2, C.BIN and BIG.BIN
+and the rest: 2, SUB
+delete /TABULA/SUB with a file in it: -6
+delete D.BIN: 0
+delete /TABULA/SUB: 0
+list /TABULA/*: 5
+  .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  C.BIN        size 40 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  BIG.BIN      size 70000 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+  E.BIN        size 200 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+list /*: 1
+  TABULA       size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+at the end: info 0, type 2, free 7925, format 1
+all finished
