@@ -173,6 +173,18 @@ UDNL brings in all of it, hasn't been looked at.
   restarts it as ps2mcp's loader does and waits again. All 22 give the lines watched
   under Sony's: rehearsal steps 1 and 2, for a restart with no image.
 
+- **`scripts/restart-test --handover`:** the five restarts with an image from a disc, as a
+  game asks them, on a core handed the IOP: all 90 lines as watched under Sony's. The rest
+  of rehearsal step 2.
+- **`scripts/iop-handover-test`:** the whole way through ps2mcp, rehearsal steps 3 and 4.
+  Under BIOS 1.10, Tabula's kernel is handed the EE with its watch on; the module is
+  loaded on Sony's IOP; the core comes up and raises ps2mcp's "start again" flag; the
+  watch, finding it unanswered, starts the first program again; and ps2mcp's own loader,
+  unchanged, makes its cold start on the core, which restarts from the carried image, takes
+  the six modules and ends with ps2mcp's "listening on port 19779". A small program
+  (`tests/iophandover/first.c`) stands in for the host that would ask ps2mcp to run the
+  module, and hands on to the loader when it's started again.
+
 **Found on the way:**
 
 - **Where commands arrive.** The EE goes on sending commands to the old IOP's address

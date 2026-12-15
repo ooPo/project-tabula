@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""The whole way through ps2mcp, rehearsed in the emulator (docs/iop-handover.md): under
+Sony's BIOS, Tabula's kernel is handed the EE, the hand-over's module puts Tabula's core in
+Sony's IOP's place, the core raises ps2mcp's "start again" flag, the kernel's watch starts
+the first program again, and ps2mcp's own loader, unchanged, makes its cold start on the
+core: a restart, its six modules, and its module saying it listens. The emulator has no
+network adapter, so that's where it ends. tests/iophandover/first.c stands in for the host.
+
+    scripts/iop-handover-test [--bios <Sony's>] [--show]
+
+Never for a console."""
+import argparse
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+# What has to come, in this order, each after the one before
+WANTED = ["first: asking the IOP to load the hand-over's module",
+          "tabula: the core was handed this IOP",
+          "first: started again with the flag up: ps2mcp's loader takes over",
+          "tabula: the IOP starts again",
+          "tabula: the core was handed this IOP",
+          "ioptrap starts.",
+          "listening on port"]
+# And what mustn't: Sony's IOP starting again, which is its ROM's own line
+NEVER = ["Soft reboot", "tabula: the IOP's core stops", "tabula: the kernel stops"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--bios", type=pathlib.Path,
+                        default=ROOT.parent / "project-emotion/bios/SCPH-30001_BIOS_USA_110.BIN")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp/build/console/ps2mcp.elf")
+    parser.add_argument("--show", action="store_true", help="print every console line")
+    options = parser.parse_args()
+    out = ROOT / "build/iophandover"
+    (out / "host").mkdir(parents=True, exist_ok=True)
+    subprocess.run(["make", "-s", "build/console/iopover-emulator-flag.irx", "build/console/image.bin"],
+                   cwd=ROOT, check=True, capture_output=True)
+    (out / "host/iopover.irx").write_bytes((ROOT / "build/console/iopover-emulator-flag.irx").read_bytes())
+    (out / "ps2mcp.elf").write_bytes(options.ps2mcp.read_bytes())
+    gp = subprocess.run([ROOT / "tools/elfsym", options.ps2mcp, "_gp"], check=True, capture_output=True,
+                        text=True).stdout.strip()
+    flags = subprocess.run(["make", "-s", "--eval", "show:\n\t@echo '$(CC)|$(CFLAGS)|$(LDFLAGS)'", "show"],
+                           cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip().split("|")
+    cc, cflags, ldflags = flags
+    ee = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include -I$PS2SDK/common/include "
+          "-T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128")
+    subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", "set -e\n"
+                    f"{ee} -DLOADER_GP={gp} '-DLOADER_FILE=\"build/iophandover/ps2mcp.elf\"' "
+                    "tests/iophandover/first.c tests/iophandover/loader.S -o build/iophandover/first.elf -lkernel\n"
+                    f"{cc} {cflags} {ldflags} -T console/console.ld -DWATCH=0x300 -DREBOOT=0x800 "
+                    "-DFIRST='\"build/iophandover/first.elf\"' -DFIRST_NAME='\"host:first.elf\"' "
+                    "console/start.S console/takeover.c ee/cache.S -o build/iophandover/handed.elf"],
+                   cwd=ROOT, check=True)
+    run = subprocess.run(
+        [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(), "--software-gs",
+         "--iop-console-port", "--host", out / "host", "--stop-on", "listening on port", "--elf",
+         out / "handed.elf", "9000000000"], capture_output=True, text=True, errors="replace",
+        cwd=options.emotion)
+    log = [line.split("console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines() if "console: " in line]
+    if options.show:
+        print("\n".join(log))
+    at, came = 0, 0
+    for wanted in WANTED:
+        found = next((i for i in range(at, len(log)) if wanted in log[i]), None)
+        if found is None:
+            print(f"  didn't come: {wanted}")
+            break
+        at, came = found + 1, came + 1
+    never = [line for line in log if any(text in line for text in NEVER)
+             and log.index(line) > next((i for i, l in enumerate(log) if WANTED[1] in l), len(log))]
+    for line in never[:6]:
+        print(f"  came and shouldn't have: {line}")
+    print(f"iop-handover-test: {came} of {len(WANTED)} steps came in order"
+          + (f", and {len(never)} lines that shouldn't have" if never else ""))
+    sys.exit(0 if came == len(WANTED) and not never else 1)
+
+
+main()
