@@ -1,8 +1,9 @@
 # Design
 
-Started 2026-12-06, from a conversation between Naomi and Claude. Nothing here is built. Each
-part says whether it's **agreed**, a **goal**, **later** or **open**. Naomi agreed the first
-sections on 2026-12-06.
+Started 2026-12-06, from a conversation between Naomi and Claude, when nothing was built.
+Each part says whether it's **agreed**, a **goal**, **later** or **open**. Naomi agreed the
+first sections on 2026-12-06, and what it is and its milestones again on 2026-12-15;
+"Milestones" has what's built.
 
 ## What it is (as agreed again, 2026-12-15)
 
