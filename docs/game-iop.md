@@ -5,6 +5,10 @@ built from it yet, nothing on a console. It's the ground for [design.md](design.
 stage 3: ps2mcp surviving a game on a console, under Tabula's kernel and, Naomi asked
 the same day, under Sony's too.
 
+**The work these findings lead to is ps2mcp's, not Tabula's** (Naomi, 2026-12-15): it's
+listed in ps2mcp's `docs/games.md`. The measurements and their scripts stay here, where
+the tools they use are.
+
 What ps2mcp doesn't survive today is the game's own restart of the IOP, which clears
 every module there, the monitor's six with the rest. Whatever is to put them back lives on
 the EE. Two things had to be known before designing that: whether a game's IOP has room

@@ -26,6 +26,10 @@ open BIOS for emulators. The form it has now, each stage resting on the one befo
 | 4 | **A general replacement for the BIOS**, if stage 3 gets there | not set yet | On a console the card's authentication stays with Sony's modules ("Agreed"), so there it's always the two together; in an emulator it can be whole |
 | 5 | **Enhancements** | not set yet | A list to keep, nothing built. Each is a switch that's off unless asked for, so the reference stays as watched |
 
+Staying through a game is ps2mcp's own work, under Sony's BIOS as under Tabula (Naomi,
+2026-12-15; ps2mcp's `docs/games.md`). Tabula's part in stage 3 is a kernel that runs the
+game on the console and gives ps2mcp's code on the EE a place that lasts.
+
 Work on a console is judged by whether it serves stage 3 or the known start for probes, and
 not by how much of Sony's it puts aside.
 
