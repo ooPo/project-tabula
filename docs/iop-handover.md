@@ -1,6 +1,9 @@
 # The IOP's hand-over: a design
 
-**State, 2026-12-14:** a design, nothing built. It's step 3 of [monitor.md](monitor.md)
+**State, 2026-12-15:** the hand-over runs in the emulator: under Sony's BIOS the module
+puts the core in place, the core restarts from the image it carries, and every module
+test passes on it ("Built so far", below). Nothing has gone near the console. As first
+written, 2026-12-14: a design, nothing built. It's step 3 of [monitor.md](monitor.md)
 and stage C of [console-iop.md](console-iop.md): how Tabula's IOP core gets into a
 console's memory in place of Sony's, with ps2mcp answering again afterwards. Every step
 but the last is emulator-only. The decisions at the end are Naomi's.
@@ -140,6 +143,65 @@ reset's address and `rom0:` are Sony's, and the IOP is Sony's until the module r
 5. **A game** from a disc over the handed-over core and kernel: the ten of the census,
    as stage B's rehearsal ran them over Sony's IOP.
 6. **The time limit:** a core made to stop on purpose, and the kernel's reboot after it.
+
+## Why not the ROM's own way of taking an image
+
+Sony's UDNL takes an image of modules from any device the running IOP has, when it's
+loaded as a module ([console-iop.md](console-iop.md), the third watch; the design's first
+reasoning had this wrong, from a watch of the link's restart command only). That's a
+second road onto a console's IOP, and it's stage A's: Tabula's module files in the places
+of Sony's, under Sony's start. This design is still needed for the core itself, which
+isn't a set of modules under the ROM's names, and for answering a game's restart with
+Tabula's code and not the ROM's. Whether the core could be built as such modules, so that
+UDNL brings in all of it, hasn't been looked at.
+
+## Built so far
+
+*2026-12-15, emulator only.*
+
+- **The module,** `console/iopover/`, built by `make build/console/IOPOVER.IRX` (silent,
+  and the core raises ps2mcp's flag) and `build/console/iopover-emulator.irx` (the core
+  prints to the emulator's port, no flag). It carries `build/console/carried.bin`, the
+  core and the pieces' files, 105 KB. It refuses, and says why, if it lies where the core
+  or the image goes or if the IOP takes commands somewhere the core can't.
+- **The core's changes** (`iop/handed.h` has the note): files looked for in the carried
+  image and then the ROM; what it lends ends under the image; a restart copies the core
+  in afresh by a few instructions put outside it; the flag raised once; nothing written
+  to the emulator's console port unless the note says there is one.
+- **`make iophandover`:** each of the 22 module tests, under BIOS 1.10, with a loader
+  that first has Sony's IOP load the module, waits for the core to say it has started,
+  restarts it as ps2mcp's loader does and waits again. All 22 give the lines watched
+  under Sony's: rehearsal steps 1 and 2, for a restart with no image.
+
+**Found on the way:**
+
+- **Where commands arrive.** The EE goes on sending commands to the old IOP's address
+  until its library asks the link again, and that address, 0x00019600 under BIOS 1.10
+  and 1.60, is inside the core. The core's own buffer is now there
+  ([discoveries.md](discoveries.md)). An IOP of another version may take them elsewhere;
+  the module passes that on if it's in what the core lends, and refuses otherwise.
+- **The first start can't speak to the EE.** The core doesn't know where the EE takes
+  commands until the EE tells it, which a program does after a restart. So the hand-over
+  is always followed by a restart the EE asks for, as the design has it, and nothing
+  should be asked of the core between the two.
+- **One printf's characters go out together now,** with no other thread's among them: the
+  handed-over core showed two lines mixed that the image's timing had kept apart.
+
+**Seen while writing it, for a console, and not settled:**
+
+- **The instruction cache.** The emulator has none on the IOP; a console has. The module
+  copies the core over code that may be in the cache, so before it enters the core it
+  runs through 16 KB of instructions that do nothing, which leaves a cache of 4 KB,
+  mapped directly, holding only those. That the IOP's cache is so is taken from what's
+  commonly said of it and isn't measured here. And the core's own two cache calls do
+  nothing, which is right in the emulator and wrong on a console whenever a module is
+  loaded where another's code was: a core for a console needs a real one. A probe on the
+  console could measure both; it would be asked for on its own.
+- **Other prints to the emulator's port.** The pieces' files and the starter have their
+  own, which a game's start reaches. They'd have to be silenced for a console before a
+  game is tried; the way through ps2mcp doesn't reach them.
+- **The starter and REBOOT's piece take the ROM's address for Tabula's,** as the core did.
+  They matter for a game that brings its own loader, not for the way through ps2mcp.
 
 ## The second way in: a launched ELF
 

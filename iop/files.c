@@ -7,6 +7,7 @@
 // emulator's own (imports.S).
 
 #include "core.h"
+#include "handed.h"
 
 enum { HEAP_SERVICE = 0x80000003, FILE_SERVICE = 0x80000001 };
 // What a console's file service answered (probes/file.c), but for the last, not measured
@@ -26,8 +27,7 @@ struct Entry {
     u32 size;
 };
 
-static const u8* rom_file(const char* name, u32* size) {
-    const u8* const rom = (const u8*)0xBFC00000;
+static const u8* file_in(const u8* rom, const char* name, u32* size) {
     const struct Entry* entry = (const struct Entry*)rom;
     while (!same_text(entry->name, "RESET")) {
         ++entry;
@@ -41,6 +41,17 @@ static const u8* rom_file(const char* name, u32* size) {
         }
     }
     return 0;
+}
+
+// Handed an IOP (handed.h), Tabula's own files are in the image carried in memory, and the
+// ROM is another's: a name is looked for in the first and then in the second.
+const u8* carried_file(const char* name, u32* size) {
+    return HANDED->magic == WAS_HANDED ? file_in((const u8*)HANDED->at, name, size) : 0;
+}
+
+static const u8* rom_file(const char* name, u32* size) {
+    const u8* file = carried_file(name, size);
+    return file ? file : file_in((const u8*)0xBFC00000, name, size);
 }
 
 static const char* after(const char* text, const char* start) {

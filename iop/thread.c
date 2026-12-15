@@ -58,7 +58,7 @@ struct Thread {
 };
 
 int in_interrupt;
-static struct Thread threads[THREADS];
+static struct Thread threads[THREADS] __attribute__((section(".bss.after"))); // core.ld: after where commands arrive
 static struct Thread* current = &threads[0];
 static u32 order, made;
 static u32 places = 1; // One past the highest place in use: what a look through them goes to

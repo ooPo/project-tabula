@@ -12,6 +12,7 @@
 // off, since the interrupt sends too.
 
 #include "core.h"
+#include "handed.h"
 
 #define SMCOM REGISTER(0xBD000010)
 #define SMFLG REGISTER(0xBD000030)
@@ -52,7 +53,8 @@ enum {
     SYSTEM = 0x80000000, SYSTEM_HANDLERS = 32,
 };
 
-static u32 incoming[PACKET_WORDS] __attribute__((aligned(16)));
+static u32 own_incoming[PACKET_WORDS] __attribute__((aligned(16), section(".bss.incoming"))); // core.ld
+static u32* incoming = own_incoming; // But see set_commands
 
 static u32 ee_buffer;   // Where the EE takes commands
 static u32 numbers[32]; // What SET_NUMBER sets
@@ -553,6 +555,17 @@ void set_commands(void) {
     DICR2 = (DICR2 & 0x00FFFFFF) | TAG_INTERRUPT;
     lib_register_handler(43, 1, sif_interrupt, 0);
     lib_enable_line(43);
+    if (((u32)own_incoming & 0x00FFFFFF) != COMMANDS_KEPT) {
+        stop("the core's place for commands isn't where it was built to be");
+    }
+    if (HANDED->magic == WAS_HANDED && HANDED->commands && HANDED->commands != COMMANDS_KEPT) {
+        // Where the EE still sends them (handed.h), when that's in what the core lends
+        const u32 at = 0x80000000 | HANDED->commands;
+        if (!lib_allocate(2, (at & 0xFF) + sizeof own_incoming, (void*)(at & ~0xFFu))) {
+            stop("handed an IOP whose place for commands the core can't keep");
+        }
+        incoming = (u32*)at;
+    }
     SMCOM = (u32)incoming & 0x00FFFFFF;
     SMFLG = COMMANDS_UP;
 }

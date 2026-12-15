@@ -44,6 +44,8 @@ $ee '-DRESTART="rom0:UDNL cdrom0:\\OVER.IMG;1"' $src/loader.c -o $out/loader-dis
 $ee -DDEVICE '-DRESTART="rom0:UDNL img:OVER.IMG"' $src/loader.c -o $out/loader-device.elf -lkernel
 $ee '-DRESTART="rom0:UDNL host:OVER.IMG"' $src/loader.c -o $out/loader-host.elf -lkernel
 $ee -DDEVICE '-DRESTART="img:FIRST img:OVER.IMG"' $src/loader.c -o $out/loader-first.elf -lkernel
+$ee -DDEVICE '-DRESTART=""' '-DAS_MODULE="img:OVER.IMG"' $src/loader.c -o $out/loader-module.elf -lkernel
+$ee '-DRESTART=""' '-DAS_MODULE="host:OVER.IMG"' $src/loader.c -o $out/loader-module-host.elf -lkernel
 '''
 
 
@@ -80,7 +82,9 @@ def main():
             ("an image on a disc, with the interrupt manager", "loader-disc.elf", ["--disc", OUT / "taken.iso"]),
             ("the same image on the emulator's host:", "loader-host.elf", []),
             ("the same image on a device a module added", "loader-device.elf", []),
-            ("the restart's first name on that device too", "loader-first.elf", [])):
+            ("the restart's first name on that device too", "loader-first.elf", []),
+            ("UDNL loaded as a module, the image on the emulator's host:", "loader-module-host.elf", []),
+            ("UDNL loaded as a module, the image on the device a module added", "loader-module.elf", [])):
         print(f"{title}, under {options.bios.name}:")
         for line in run(loader, disc):
             print("  " + line)

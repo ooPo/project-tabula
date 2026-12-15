@@ -35,6 +35,27 @@ _start:
 3:  b       3b
     nop
 
+# Copies the core in afresh and enters it, for a restart where the reset's address isn't the
+# core's (handed.h): again_copy(from, bytes). It's put outside the core before it's run,
+# so it goes by nothing but its own place.
+    .globl  again_copy
+    .globl  again_copy_end
+again_copy:
+    lui     $8, 0x8000
+    ori     $8, $8, 0x1000
+    addu    $10, $8, $0
+1:  blez    $5, 2f
+    nop
+    lw      $9, 0($4)
+    addiu   $4, $4, 4
+    sw      $9, 0($8)
+    addiu   $8, $8, 4
+    b       1b
+    addiu   $5, $5, -4
+2:  jr      $10
+    nop
+again_copy_end:
+
 vector:                                 # Register 26 is kept before it's used: see `entry`
     sw      $26, 0x410($0)
     j       entry

@@ -125,8 +125,14 @@ struct Note {
     u32 magic, at, size;
 };
 #include "again.h"
+#include "handed.h"
 #define NOTE ((struct Note*)0x8001FFF0) // Above the core and under what it lends
-enum { NOTED = 0x474D4954, HEAP_TOP = 0x801F0000 };
+enum { NOTED = 0x474D4954 };
+
+// Where what the core lends ends: under the image carried for it, when it was handed an IOP.
+static u32 heap_top(void) {
+    return HANDED->magic == WAS_HANDED ? HANDED->at : 0x801F0000;
+}
 
 static const u8* image;
 static u32 image_size;
@@ -184,7 +190,7 @@ extern const u32 sysmem_exports[], loadcore_exports[], excepman_exports[], intrm
     stdio_exports[], sifman_exports[], sifcmd_exports[], cdvdman_exports[];
 
 static void start_sysmem(void) {
-    set_heap(image ? (u32)image : HEAP_TOP);
+    set_heap(image ? (u32)image : heap_top());
     add_library(sysmem_exports);
 }
 static void start_loadcore(void) { add_library(loadcore_exports); }
@@ -315,9 +321,14 @@ static void rest(void) {
     }
     if (image) { // Its memory is lent with the rest from here on
         image = 0;
-        heap_grows_to(HEAP_TOP);
+        heap_grows_to(heap_top());
     }
     system_flag(0x001, 0x008);
+    if (HANDED->magic == WAS_HANDED && HANDED->flag) { // Once: the first start after the hand-over
+        const u32 flag = HANDED->flag;
+        HANDED->flag = 0;
+        lib_sif_set_flags(flag);
+    }
     lib_exit_thread();
 }
 
@@ -331,6 +342,9 @@ const u32* lib_boot_mode(s32 mode) {
 }
 
 void boot_first(void) {
+    if (HANDED->magic == WAS_HANDED) {
+        say("tabula: the core was handed this IOP\n");
+    }
     if (NOTE->magic == NOTED) {
         boot_mode = 0x00040003;
         image = (const u8*)NOTE->at;
@@ -382,7 +396,7 @@ void restart_with(const char* text) {
             say("\n");
             stop("a restart with an image it can't read, as Sony's stops");
         }
-        const u32 at = (HEAP_TOP - (u32)size) & ~0xFFFu;
+        const u32 at = (heap_top() - (u32)size) & ~0xFFFu;
         // Nothing else runs from here on: what's loaded may lie where the image goes
         hold_threads = 1;
         I_MASK = LINE_CDVD;

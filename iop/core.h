@@ -97,6 +97,8 @@ struct Server {
 void restart(void) __attribute__((noreturn)); // main.c: the core goes back to the reset
 void set_sif(void);
 void set_exceptions(void); // excepman.c: before the first interrupt or system call
+const u8* carried_file(const char* name, u32* size); // files.c: 0 unless handed an IOP
+void lib_sif_set_flags(u32 bits);
 void set_commands(void);
 void system_flag(u32 set, u32 clear); // thread.c: the kernel's own event flag
 void set_heap_service(void);

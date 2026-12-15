@@ -537,3 +537,29 @@ to 36. It was 38: the core had `excepman` by name, with no functions, and the co
 no further than the name. Loading the modules found the two. `scripts/missing-imports` now makes it
 from the built files, a module's import tables against the core's export tables, function
 by function.
+
+## After a hand-over the EE still sends its commands to the old IOP's address
+
+*Seen in the emulator, 2026-12-15, BIOS 1.10 and 1.60.* An IOP tells the EE where it takes
+commands by a register of the link, and a program's library reads that once, when it
+starts the link. So when Tabula's core is put in Sony's place without the EE being told,
+the EE's next command, the very request to restart, is sent to where Sony's SIFCMD took
+them: 0x00019600 under both versions, which is inside the core's own 120 KB. The first try
+had the core look in its own buffer, find nothing, and say it had no answer to command 0.
+
+The core's buffer for commands is now at that address, by its link script, so it's the
+same place before and after. A hand-over from an IOP that takes them elsewhere is taken
+only if the place is in what the core lends, and refused by the module otherwise
+([iop-handover.md](iop-handover.md)).
+
+## Sony's UDNL takes an image from any device, when it's loaded as a module
+
+*Watched, 2026-12-15, BIOS 1.10 and 1.60, after Naomi said so.* The day before, a restart
+asked by the link's command with a text naming an image on a module's own device never
+opened the device, and the conclusion written was that an image can only come from the
+ROM or the drive. That holds for the command: its names are opened by the IOP that
+starts. But a program can have the running IOP load `rom0:UDNL` as a module with the
+image's name as its argument, and then UDNL opens the image on the IOP that's there, a
+module's device included, and restarts with it. The conclusion was wider than what had
+been watched: one way of asking was tried and taken for all of them
+([console-iop.md](console-iop.md)).

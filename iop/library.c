@@ -138,7 +138,10 @@ s32 lib_printf(const char* text, ...) {
     struct Out out = {0, 0};
     __builtin_va_list list;
     __builtin_va_start(list, text);
+    // One call's characters go out together, with no other thread's between them
+    const u32 status = interrupts_off();
     const s32 count = format(&out, text, list);
+    interrupts_back(status);
     __builtin_va_end(list);
     return count;
 }

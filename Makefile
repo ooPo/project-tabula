@@ -181,6 +181,31 @@ build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) t
 startstate: build/tabula.bin
 	scripts/start-state-test
 
+# The IOP's hand-over (docs/iop-handover.md): the image the module carries, which is the
+# core and the pieces' files and nothing of the EE's, and the module around it. The one
+# for the emulator's rehearsal has the core print to the emulator's port and raise no flag;
+# IOPOVER.IRX, for a console through ps2mcp, has it silent and raise ps2mcp's "start again".
+build/console/carried.bin: build/iopcore.bin tools/mkrom $(PIECE_FILES) build/flags
+	@mkdir -p build/console
+	tools/mkrom --modules -o $@ IOPCORE=build/iopcore.bin \
+	    $(foreach piece,$(ROM_PIECES),$(firstword $(subst =, ,$(piece)))=build/modules/$(lastword $(subst =, ,$(piece))).irx)
+
+IOPOVER := build/console/carried.bin $(wildcard console/iopover/*) iop/handed.h iop/again.h scripts/build-iopover
+build/console/iopover-emulator.irx: $(IOPOVER)
+	scripts/ps2dev scripts/build-iopover $@ 0 1
+build/console/iopover-emulator-flag.irx: $(IOPOVER)
+	scripts/ps2dev scripts/build-iopover $@ 0x200 1
+build/console/IOPOVER.IRX: $(IOPOVER)
+	scripts/ps2dev scripts/build-iopover $@ 0x200 0
+
+# Every module test on a core that was handed the IOP under Sony's BIOS, by the hand-over's
+# module, and restarted once from the image it carries (docs/iop-handover.md). SONY names
+# the BIOS; it's the console's own, 1.10, unless given.
+SONY ?= ../project-emotion/bios/SCPH-30001_BIOS_USA_110.BIN
+iophandover: build/tabula.bin
+	@for test in $(sort $(notdir $(patsubst %/,%,$(wildcard tests/modules/*/)))); do \
+	    scripts/module-test $$test --bios $(SONY) --handover || exit 1; done; echo "iophandover: passed"
+
 handover:
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --handover || exit 1; done; \
 	    echo "handover: passed"
@@ -192,7 +217,7 @@ clean:
 reboot: build/tabula.bin
 	@scripts/reboot-test
 
-.PHONY: all check test whole handover startstate reboot clean
+.PHONY: all check test whole handover iophandover startstate reboot clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.

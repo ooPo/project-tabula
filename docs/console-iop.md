@@ -143,6 +143,10 @@ list and says how big the first modules' code is.
 | `rom0:UDNL img:OVER.IMG` | never | no | |
 | `img:FIRST img:OVER.IMG` | never | no | |
 
+**Corrected, 2026-12-15: that's true of a restart asked by the link's command, and not of
+UDNL itself** ("What a third watch found", below). Naomi said the ROM's UDNL takes an image
+from any device, and it does when it's loaded as a module. As first written:
+
 **Neither name in a restart's text is opened by the IOP that's asked.** Both are opened
 by the one that starts, which has the ROM and the drive and nothing a module added, and
 when it can't open them it doesn't come up. The emulator's `host:` works because it's the
@@ -163,6 +167,30 @@ IOP of Sony's can read is `rom0:` and a disc in the drive. That leaves:
   That's the IOP's hand-over, with all it needs.
 
 Stage B needs none of this: its restart names no image of ours.
+
+## What a third watch found: UDNL loaded as a module reads any device
+
+*Watched, 2026-12-15, under BIOS 1.10 and 1.60, by two more runs of `scripts/image-test`.*
+The first watch asked for the restart the way a program's library does, by the link's
+command with a text. A program can also have the running IOP load `rom0:UDNL` as it loads
+any module, with the image's name as the module's argument. Then UDNL runs on the IOP
+that's there, with every device that IOP has:
+
+| How | The image | The device is opened | The IOP comes back | The interrupt manager's code |
+|---|---|---|---|---|
+| UDNL loaded as a module | the emulator's `host:` | | yes | 4,736: Tabula's |
+| UDNL loaded as a module | `img:`, a module's own device | yes: opened, its size asked | yes | 4,736: Tabula's |
+
+**So stage A has a source for its image on a console after all:** any device a module
+has added, which on the console includes ps2mcp's `host:` and a device of our own that
+holds the image in memory. No disc is needed. What stage A still needs is ps2mcp back
+afterwards without undoing it: its loader's cold start asks for a plain restart, which
+would put the ROM's modules back, so decision 2 below, or the monitor's modules brought
+by some other way, still stands.
+
+It doesn't put the core on a console: the image stands in for modules of the ROM's list
+by name, under Sony's start, and the core isn't built as those
+([iop-handover.md](iop-handover.md)).
 
 ## What the second watch found
 
