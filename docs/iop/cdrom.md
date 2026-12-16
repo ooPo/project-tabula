@@ -1,11 +1,15 @@
 # `cdrom0:`: a disc's files by name
 
+A disc's files found by name and read, for a program and for the loader.
+
 **State, 2026-12-13:** the core finds a disc's files by name and reads them, through its own
 driver for the drive ([cdvdman.md](cdvdman.md)). `scripts/disc-test`, part of `make whole`,
 asks for files 63 ways on Tabula's image and gets what Sony's BIOS gave, every line. It's
 what `OSDSYS` needs to read a disc's `SYSTEM.CNF`, and what the loader needs to bring a
 disc's program and its module image into memory, before any module of the game's own is
 there to do it.
+
+**Held by:** `make whole` (`scripts/disc-test`).
 
 **Nothing here was measured on a console.** It's *watched:* `tests/disc/watch.c`, an EE
 program that asks through the file service as PS2SDK's library does, run in Project

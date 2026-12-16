@@ -4,6 +4,11 @@ Nothing asked this until a remote call was timed. Project Emotion's suite of the
 round trips has one take 18,330 of the EE's cycles on a console; under Tabula's image it
 took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
 
+**State, 2026-12-15:** the calls were made quicker than they were, and are now quicker than
+Sony's in places. Open, below.
+
+**Held by:** nothing: the times are taken by hand (`experiments/2026-12-12/calltime`).
+
 ## What was watched
 
 *Watched,* 2026-12-12, in Project Emotion's emulator: the least of 16 tries of each, in the

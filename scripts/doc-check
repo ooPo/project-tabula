@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Holds the documentation to the tree, so that a page can't go on saying what's no longer so.
+Part of `make check`.
+
+    scripts/doc-check
+
+What it fails on:
+
+  - a link from one page to another that leads nowhere;
+  - a file, a script or a `make` target named in backticks that isn't there;
+  - a count of a record's lines or answers that isn't the record's;
+  - a count written out in the README or the plan that isn't what the tree has (FACTS);
+  - a page without its opening: a dated state, and what holds it (docs/README.md);
+  - a page with a list of what's open that the plan doesn't lead to.
+
+And one thing it only says: that sources have changed since the checks that need a BIOS of
+Sony's were last run (`make sony`, tests/sony-checked.txt).
+
+The pages in docs/history are as they were when finished, and docs/discoveries.md is a
+log: both name things that have since moved, and only their links are checked.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TOPS = ("scripts", "tests", "iop", "ee", "eeload", "osdsys", "probes", "tools", "console", "rom", "docs",
+        "experiments")
+# Pages that aren't about one thing with a state of its own
+NO_OPENING = {"README.md", "docs/README.md", "docs/glossary.md", "docs/discoveries.md", "docs/design.md",
+              "docs/census.md", "docs/plan.md"}
+WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+         "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+         "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "twenty-one": 21, "twenty-two": 22,
+         "twenty-three": 23, "twenty-four": 24}
+
+
+def number(text):
+    text = text.lower().replace(",", "")
+    return int(text) if text.isdigit() else WORDS.get(text)
+
+
+def makefile():
+    return (ROOT / "Makefile").read_text()
+
+
+def probes_tested():
+    return len(re.search(r"^TESTS := (.*)$", makefile(), re.M).group(1).split())
+
+
+def module_files():
+    # The names the ROM has module files under, in an image for the emulator
+    return len(set(re.findall(r"\b([A-Z0-9]+)=[a-z]+\b", "\n".join(
+        line for line in makefile().splitlines() if line.startswith(("ROM_PIECES", "    TIMEMANP")))))) 
+
+
+# A count written out in words or digits, where, and what the tree has
+FACTS = [
+    ("README.md", r"(\S+) probes get from it the answers on record", probes_tested),
+    ("docs/plan.md", r"The kernel gives (\S+) probes the answers on record", probes_tested),
+]
+
+
+def main():
+    faults, notes = [], []
+    targets = set(re.findall(r"^([a-z][a-z0-9-]*):", makefile(), re.M))
+    pages = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
+    for page in pages:
+        name = str(page.relative_to(ROOT))
+        text = page.read_text()
+        old = name.startswith("docs/history/") or name == "docs/discoveries.md"
+
+        for target in re.findall(r"\]\(([^)\s]+)\)", text):
+            if "://" in target or target.startswith("#") or target.startswith("mailto:"):
+                continue
+            if not (page.parent / target.split("#")[0]).exists():
+                faults.append(f"{name}: a link to {target}, which isn't there")
+        if old:
+            continue
+
+        for quoted in re.findall(r"`([^`\n]+)`", text):
+            first = quoted.split()[0]
+            made = re.fullmatch(r"make ([a-z][a-z0-9-]*)", quoted)
+            if made and made.group(1) not in targets:
+                faults.append(f"{name}: `{quoted}`, and the Makefile has no such target")
+            if first.split("/")[0] in TOPS and "/" in first and not re.search(r"[<>*$%{]", first):
+                at = first.rstrip(".,:;)")
+                if not (ROOT / at).exists() and not (page.parent / at).exists():
+                    faults.append(f"{name}: `{first}`, which isn't there")
+
+        # "128 lines ... `tests/card/files-watched.txt`": a count, then its record, with no
+        # other count or record between
+        for match in re.finditer(r"\b([\d,]+) (lines|answers)\b([^`\d]{0,60})`(tests/[\w./-]+\.txt)`", text):
+            record = ROOT / match.group(4)
+            if record.exists() and "results" not in match.group(4):
+                has = len([line for line in record.read_text().splitlines() if line.strip()])
+                if has != number(match.group(1)):
+                    faults.append(f"{name}: {match.group(1)} {match.group(2)} in `{match.group(4)}`, which has {has}")
+
+        if name not in NO_OPENING:
+            opening = "\n".join(text.splitlines()[:40])
+            if not re.search(r"^\*\*State, \d{4}-\d\d-\d\d", opening, re.M):
+                faults.append(f"{name}: no dated state in its opening")
+            if not re.search(r"^\*\*Held by:\*\*", opening, re.M):
+                faults.append(f"{name}: its opening doesn't say what holds it")
+
+    plan = (ROOT / "docs/plan.md").read_text()
+    plan = plan[plan.index("## Open"):]
+    for page in pages:
+        name = str(page.relative_to(ROOT))
+        if (name.startswith("docs/") and not name.startswith("docs/history/") and name != "docs/plan.md" and
+                re.search(r"^## (Open|Not there yet)$", page.read_text(), re.M) and
+                f"]({name[5:]}" not in plan):
+            faults.append(f"{name}: has a list of what's open, and the plan's doesn't lead to it")
+
+    for where, pattern, has in FACTS:
+        found = re.search(pattern, (ROOT / where).read_text())
+        if not found:
+            faults.append(f"{where}: the sentence a count is checked in has gone: {pattern}")
+        elif number(found.group(1)) != has():
+            faults.append(f"{where}: says {found.group(1)}, and the tree has {has()}")
+
+    checked = ROOT / "tests/sony-checked.txt"
+    if checked.exists():
+        first = checked.read_text().splitlines()[0].split()
+        changed = subprocess.run(["git", "diff", "--name-only", first[1], "--", "iop", "ee", "eeload", "osdsys",
+                                  "scripts", "tests", "Makefile"], cwd=ROOT, capture_output=True, text=True)
+        files = [line for line in changed.stdout.splitlines() if line != "tests/sony-checked.txt"]
+        if changed.returncode or files:
+            notes.append(f"{len(files)} files have changed since the checks that need Sony's BIOS were run, "
+                         f"{first[0]}: `make sony` runs them again")
+    else:
+        notes.append("the checks that need Sony's BIOS have no result kept: `make sony` runs them")
+
+    for fault in faults:
+        print(f"  {fault}")
+    for note in notes:
+        print(f"doc-check: {note}")
+    print(f"doc-check: {'failed, ' + str(len(faults)) + ' faults' if faults else 'passed'}, {len(pages)} pages")
+    sys.exit(1 if faults else 0)
+
+
+if __name__ == "__main__":
+    main()

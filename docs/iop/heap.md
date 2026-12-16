@@ -1,8 +1,12 @@
 # The heap library: heaplib
 
+The library a module makes a heap of its own with.
+
 **State, 2026-12-13:** written, in the core (`iop/heaplib.c`). `scripts/module-test heap`,
 part of `make whole`, gets Sony's 82 lines from Tabula's image. Nine of the census's ten
 games call it, from their own thread managers, which keep their records in a heap of its.
+
+**Held by:** `make whole` (`scripts/module-test heap`).
 
 **Watched, not measured:** `tests/modules/heap/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10, and the same under 1.60. Names and numbers are PS2SDK's

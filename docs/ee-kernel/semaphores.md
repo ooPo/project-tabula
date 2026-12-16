@@ -3,6 +3,12 @@
 What Sony's kernel does with semaphores, asked of a console, and what Tabula's has to do to
 be taken for it.
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe sema --tabula`), against the console's answers in
+`tests/results/`.
+
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/sema.c`, whose 70
 answers are the record in `tests/results/sema.txt`. Project Emotion's emulator running BIOS
 1.60 gives the same 68 of them, and the other two are numbers the loader leaves free.

@@ -1,10 +1,16 @@
 # OSDSYS: starting a disc's program
 
+The first program the kernel starts: on Tabula it starts the program a disc names, and keeps
+the play history on the memory card.
+
 **State, 2026-12-13:** Tabula's OSDSYS starts the program a disc names, and has nothing
 else: no browser, no settings, no logo. `scripts/boot-test`, part of `make whole`, starts
 Tabula's image from the reset with a disc of nobody's in the drive, and the disc's program
 finds what it found under Sony's BIOS 1.60: one argument, its own name as the disc's
 `SYSTEM.CNF` gives it; thread 1; and its own disc's files.
+
+**Held by:** `make whole` (`scripts/boot-test`, `tests/history/watch.py --tabula`). Sony's
+side of the history: `make sony`.
 
 **Watched, not measured:** in Project Emotion's emulator. Sony's 1.60 was given a console's
 settings, since without them it stops at its first screen, as the console's own 1.10 did.
@@ -107,11 +113,11 @@ the rules above, and writes it back. With no card, or one not formatted, it does
   title Sony's has and nothing else. Sony's is 1,776 bytes, and its contents are Sony's.
 - It adds about a second before a game's program is loaded.
 
-## The first game, today
+## Open
 
-Started with the census's first game's disc, Tabula's image reads its `SYSTEM.CNF`, loads
-its program from the disc and starts it. The program opens a socket of the development
-link's ([ee-kernel/deci2.md](ee-kernel/deci2.md)), asks the drive's servers two things, and
-restarts the IOP naming its module image, which the core reads
-([iop/restart.md](iop/restart.md)). The core stops at the image's SIFCMD, a piece it can't
-leave out yet: [milestone-3.md](history/milestone-3.md)'s step 4.
+- The disc's logo, the check of the disc, the browser, the settings: not built
+  ([features.md](features.md)).
+- A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.
+- In the play history: how Sony's draws an entry and a bit; the modes of its folder and
+  files, set by card modules not yet watched; whether the day follows a time zone; and
+  whether BIOS 1.10 keeps one at all.

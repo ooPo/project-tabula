@@ -4,6 +4,12 @@ What Sony's kernel does when a program gives it a function for a number. PS2SDK'
 code does this in every program, so Tabula's kernel has to take it before anything of
 PS2SDK's runs on it ([census.md](../census.md) has the numbers replaced).
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe setsyscall --tabula`), against the console's
+answers in `tests/results/`.
+
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/setsyscall.c`,
 whose 22 answers are the record in `tests/results/setsyscall.txt`. Project Emotion's emulator
 running BIOS 1.60 gives all 22. `scripts/probe setsyscall` runs it again. The probe replaces

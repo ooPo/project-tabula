@@ -1,11 +1,17 @@
 # The exception manager: excepman
 
+A module's handlers for the processor's exceptions: how Sony's enters and orders them, and
+Tabula's.
+
 **State, 2026-12-15:** written, in the core (`iop/excepman.c`, and the first steps of the
 vector in `iop/start.S`), and as a module file for a game's own LOADCORE to load, from
 the same source ([pieces.md](pieces.md)). Sony's 33 lines come from that one too, inside
 Sony's BIOS, with Tabula's interrupt manager, with Sony's, and with every piece. `scripts/module-test traps`, part of `make whole`, gets Sony's 33
 lines from Tabula's image. No game of the census calls it. PS2SDK's trap module does, which
 ps2mcp's module catches a module's fault with ([monitor.md](../history/monitor.md)).
+
+**Held by:** `make whole` (`scripts/module-test traps`). As a module file inside Sony's
+BIOS: `make sony`.
 
 **Watched, not measured:** `tests/modules/traps/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10, and the same under 1.60. Names and numbers are PS2SDK's

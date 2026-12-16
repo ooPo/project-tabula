@@ -1,10 +1,16 @@
 # The pieces as module files
 
+The parts of Tabula's IOP core that are also module files in the ROM, for a game that brings
+its own core and takes the rest from the ROM.
+
 **State, 2026-12-13: thirteen names, and the nine census games that bring their own
 LOADCORE run on them.** A game whose image brings its own LOADCORE has it load
 everything, and for the names its image leaves out it takes the ROM's module files
 ([corestart.md](corestart.md)). So those have to be module files in Tabula's ROM
 too ([../milestone-4.md](../history/milestone-4.md)). The rest of the core stays one piece.
+
+**Held by:** `scripts/pieces-test`, which needs a BIOS of Sony's: `make sony`. And the games
+that load them (`scripts/game-test`).
 
 | Name in the boot list | Module file (`iop/modules/`) | What it is |
 |---|---|---|

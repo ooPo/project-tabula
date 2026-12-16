@@ -2,6 +2,12 @@
 
 What a program can see of SetGsCrt and SetVSyncFlag without looking at the screen.
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe display --tabula`, `scripts/probe vsync --tabula`),
+against the console's answers in `tests/results/`.
+
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/display.c` (29
 answers) and `probes/vsync.c` (6), kept in `tests/results`. `scripts/probe display` and
 `scripts/probe vsync` run them again.
@@ -152,7 +158,7 @@ is marked *watched*. `experiments/2026-12-07/gscrt/watch` does the watching, and
 output from BIOS 1.60 is kept beside it. Every register Tabula writes comes out the same
 as that kernel's.
 
-The registers' layouts are PS2SDK's (`ee/libgs/include/libgs.h` for SMODE1 and SMODE2) and,
+The registers' layouts are PS2SDK's (its `libgs.h` for SMODE1 and SMODE2) and,
 for SYNCH1, SYNCH2 and SYNCV, the layout under which the standards' numbers below fall out
 of the watched values whole: that agreement is the evidence for it.
 

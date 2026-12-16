@@ -1,10 +1,14 @@
 # The link's lower layer for modules: sifman
 
+How a module sends memory to the EE and learns that it went.
+
 **State, 2026-12-13:** a module can send memory to the EE's, ask whether a send has ended,
 read and set the two words of flags and the two buffer addresses, and ask whether the link
 is up. `scripts/module-test sifman`, part of `make whole`, gets Sony's 18 lines from
 Tabula's image. Written so that a game's own SIFCMD module can sit on it; the core's own
 layer of commands doesn't go through it yet.
+
+**Held by:** `make whole` (`scripts/module-test sifman`).
 
 **Watched, not measured:** `tests/modules/sifman/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10. The calls' names and numbers are PS2SDK's public ones

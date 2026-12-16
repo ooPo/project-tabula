@@ -131,8 +131,13 @@ check: build/tabula.bin
 	@$(EMULATOR) --bios build/tabula.bin --software-gs --iop-console-port 60000000 2>&1 \
 	    | grep -a "tabula:" | tee build/check.log
 	@grep -q "the EE's kernel is up" build/check.log \
-	    && grep -q "the IOP's core is up" build/check.log && echo "check: passed" \
+	    && grep -q "the IOP's core is up" build/check.log \
 	    || { echo "check: a processor's line didn't come"; exit 1; }
+	@scripts/doc-check && echo "check: passed"
+
+# Every check that needs a BIOS of Sony's, with its date and result kept (scripts/sony-check).
+sony: build/tabula.bin
+	@scripts/sony-check
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
 TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign
@@ -229,7 +234,7 @@ clean:
 reboot: build/tabula.bin
 	@scripts/reboot-test
 
-.PHONY: all check test whole handover iophandover startstate reboot clean
+.PHONY: all check test whole handover iophandover startstate reboot sony clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.

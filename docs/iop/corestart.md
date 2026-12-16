@@ -1,11 +1,17 @@
 # The IOP's start with an image's own SYSMEM and LOADCORE
 
+How the IOP starts when a game's image brings its own first two modules, and Tabula's
+starter for it.
+
 **State, 2026-12-13: watched, and the starter built.** Nine of the census's ten games restart
 the IOP with an image that has its own SYSMEM and LOADCORE, the two modules the IOP's start
 runs before there's a loader, a thread or a library. This is what Sony's start hands a
 module in either place. Tabula's starter (`iop/starter/starter.c`) now does the same, and the watching module finds
 on Tabula what it found under Sony's, but for a shorter list: see the end. What's built
 from this is [milestone-4.md](../history/milestone-4.md)'s.
+
+**Held by:** `scripts/core-watch`, by hand, for what Sony's hands over; the starter itself
+by the games that use it (`scripts/game-test`).
 
 **Watched, not measured:** `scripts/core-watch`, in Project Emotion's emulator, under BIOS
 1.10 and 1.60, which gave the same lines but for addresses. The module, the images and the

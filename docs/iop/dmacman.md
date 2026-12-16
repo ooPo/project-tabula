@@ -1,9 +1,13 @@
 # The DMA controller's library: dmacman
 
+The library a driver sets up a DMA channel with.
+
 **State, 2026-12-13:** the five calls a driver makes to set a channel up and start it.
 `scripts/module-test dmac`, part of `make whole`, gets Sony's 38 lines from Tabula's image.
 The getters and setters of single registers (4 to 27) and the three calls for the link's
 channels (29 to 31) aren't written: nothing has asked for them.
+
+**Held by:** `make whole` (`scripts/module-test dmac`).
 
 **Watched, not measured:** `tests/modules/dmac/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10, on channels 5, 8 and 12, each put back as it was. Names

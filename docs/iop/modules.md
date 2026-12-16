@@ -7,6 +7,11 @@ runs its start. This is stage 2 of [sif-and-iop.md](../history/sif-and-iop.md), 
 smallest of Project Emotion's modules: the one that times the IOP, which calls four
 libraries and has no threads.
 
+**State, 2026-12-13:** watched in the emulator, and built: the core loads modules and joins
+them to its libraries.
+
+**Held by:** `make whole` (`scripts/module-test calls`).
+
 **Nothing here was measured on a console.** A console's IOP can be asked only through a
 module, and loading one there waits for Naomi's say ([design.md](../design.md)). What's here
 is *watched:* a module of our own, `tests/modules/calls/module.c`, loaded in Project Emotion's

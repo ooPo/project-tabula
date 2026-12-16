@@ -3,6 +3,12 @@
 What Sony's kernel does with the handlers a program adds for an interrupt, asked with the
 start of the vertical blank.
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe intc --tabula`, `scripts/probe handlergp --tabula`,
+`scripts/probe sbus --tabula`), against the console's answers in `tests/results/`.
+
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/intc.c`, whose
 23 answers are the record in `tests/results/intc.txt`. Project Emotion's emulator running
 BIOS 1.60 gives the same 21, and the other two are the loader's: whether the interrupt was

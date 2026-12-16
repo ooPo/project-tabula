@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Runs every check that needs a BIOS of Sony's, and keeps when they were run and what they
+said in tests/sony-checked.txt, which scripts/doc-check reads. `make sony`. About 40 minutes.
+In Project Emotion's emulator: never for a console.
+
+    scripts/sony-check
+
+These can't be part of `make whole`, which runs with nothing of Sony's. Left to be run by
+hand they went stale once: two module tests were added and the pieces' check wasn't run
+again (docs/discoveries.md). So they're one command, and the documentation's check says
+when sources have changed since.
+
+What's run, with Project Emotion's BIOS images (1.10 and 1.60) and its games' discs:
+
+  - the pieces: each module file standing in for Sony's of its name (scripts/pieces-test);
+  - the card's records, made again under Sony's and held to what's kept (scripts/card-test);
+  - the play history's record, the same way (tests/history/watch.py);
+  - a save made and loaded on both (scripts/save-test);
+  - two games side by side, a short one and one with a restart (scripts/game-test).
+"""
+import datetime
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EMOTION = ROOT.parent / "project-emotion"
+OLD, NEW = EMOTION / "bios/SCPH-30001_BIOS_USA_110.BIN", EMOTION / "bios/SCPH-39001_BIOS_V7_USA_160.BIN"
+CHECKS = [
+    ("the pieces inside Sony's BIOS", [ROOT / "scripts/pieces-test", "--bios", NEW]),
+    ("the card's records under Sony's", [ROOT / "scripts/card-test", "--bios", OLD]),
+    ("the play history's record under Sony's", [ROOT / "tests/history/watch.py", "--check"]),
+    ("a save made and loaded on both", [ROOT / "scripts/save-test"]),
+    ("a game side by side: Sega Genesis Collection", [ROOT / "scripts/game-test", "sonic", "--after", "30", "--seconds", "150"]),
+    ("a game side by side: Tekken Tag Tournament's demo", [ROOT / "scripts/game-test", "ttt", "--after", "60", "--seconds", "120"]),
+]
+
+
+def main():
+    for needed in (OLD, NEW):
+        if not needed.exists():
+            sys.exit(f"sony-check: {needed} isn't there")
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True,
+                           text=True).stdout.strip()
+    lines, failed = [], False
+    for what, command in CHECKS:
+        run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
+        last = (run.stdout.strip().splitlines() or ["nothing said"])[-1]
+        failed |= run.returncode != 0
+        lines.append(f"{'passed' if run.returncode == 0 else 'FAILED'}: {what}: {last[:160]}")
+        print(lines[-1], flush=True)
+    if dirty:
+        print("sony-check: the tree has changes that aren't committed, so no result is kept")
+    elif failed:
+        print("sony-check: failed, so no result is kept")
+    else:
+        (ROOT / "tests/sony-checked.txt").write_text(
+            f"{datetime.date.today().isoformat()} {commit}\n" + "".join(line + "\n" for line in lines))
+        print("sony-check: passed, and kept in tests/sony-checked.txt: commit it")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

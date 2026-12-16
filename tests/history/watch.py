@@ -3,7 +3,8 @@
 Project Emotion's emulator (docs/osdsys.md). Never for a console.
 
     tests/history/watch.py            prints what's watched; tests/history/watched.txt is its record
-    tests/history/watch.py --tabula   the same on Tabula's image, held to that record
+    tests/history/watch.py --check    the same, held to the record
+    tests/history/watch.py --tabula   on Tabula's image, held to that record
 
 A game's disc is started on cards whose history file was filled in beforehand, and the file
 is read afterwards. The first card is a formatted one the BIOS wrote its history to itself;
@@ -86,6 +87,7 @@ def main():
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 1.60 without this")
     parser.add_argument("--tabula", action="store_true", help="on Tabula's image, held to the record")
+    parser.add_argument("--check", action="store_true", help="under Sony's: held to the record, not printed")
     parser.add_argument("--lines", action="store_true", help="with --tabula: print its lines too")
     parser.add_argument("--game", default="gt4", help="the game of Project Emotion's scripts/games.toml to start")
     options = parser.parse_args()
@@ -174,8 +176,13 @@ def main():
             gone = [line.split()[1] for line in before if line not in after and own_name not in line]
             said.append(f"{name}: {', '.join(new) or 'nothing new'}" + (f"; gone: {', '.join(gone)}" if gone else ""))
 
-    if not options.tabula or options.lines:
+    if (not options.tabula and not options.check) or options.lines:
         print("\n".join(said))
+    if options.check and not options.tabula:
+        wanted = (ROOT / "tests/history/watched.txt").read_text().splitlines()
+        same = sum(1 for a, b in zip(wanted, said) if a == b)
+        print(f"history: {same} of {len(wanted)} lines as watched")
+        sys.exit(0 if same == len(wanted) == len(said) else 1)
     if not options.tabula:
         return
     # Held to the record, but for the two things chosen by a number

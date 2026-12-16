@@ -3,6 +3,12 @@
 What Sony's kernel tells a program about its memory and its first thread once PS2SDK's
 start-up code has run, asked with calls that change nothing.
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe start --tabula`), against the console's answers in
+`tests/results/`.
+
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/start.c`, whose
 19 answers are the record in `tests/results/start.txt`. Project Emotion's emulator running
 BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader left it.

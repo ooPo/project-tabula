@@ -1,5 +1,8 @@
 # The ten games, against Sony's
 
+The census's ten games on Tabula and under Sony's BIOS, side by side: how each is held to
+the other, and where they part.
+
 **State, 2026-12-15:** each of the census's ten games was run on Tabula's image and under
 Sony's BIOS 1.60 side by side in Project Emotion's emulator, for two to twelve minutes of
 the game's own time. **On all ten, every step of input came on both, the disc's files were
@@ -7,6 +10,9 @@ first read in the same order, the games' modules printed the same lines, and Tab
 stopped nowhere.** By every read of the disc, five went the same way but for reads of
 the BIOS's own, three chose something different to show after a minute, and two had one
 to three reads on Tabula that Sony's run hadn't. Nothing was played through. This is milestone 4 of [plan.md](plan.md), and where it stands.
+
+**Held by:** `scripts/game-test` and `scripts/save-test`, which need a BIOS of Sony's and
+the games' discs: `make sony` runs a short set.
 
 *Watched, not measured:* everything here is in the emulator. Nothing of a game is kept:
 names of files and counts only.
@@ -220,3 +226,7 @@ first, and no steps were written for it.
 - Whether the kernel's calls should take as long as Sony's: one game can tell, harmlessly.
 - Whether the two Tekken demos and Disgaea choose what to show by the time.
 - What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.
+- What the census can't tell apart: the files the BIOS's own programs open on the way to
+  a game, and a game's own.
+- A save loaded again in any game but Gran Turismo 4, and there past the game's start.
+- A PAL game: all ten are NTSC.

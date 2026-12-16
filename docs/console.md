@@ -1,11 +1,17 @@
 # Tabula's kernel on a console
 
+Tabula's kernel put in the place of Sony's on a console, with the console's own IOP kept:
+how it gets there, what was measured there, and how the console comes back.
+
 **State, 2026-12-14:** done. On an SCPH-30001 with BIOS 1.10, Tabula's kernel takes the EE
 from Sony's, ps2mcp answers again over it, and seventeen probes give there the answers the
 console's own kernel gave. ps2mcp can bring its loader back after a program that started
 itself again, and can send the console back to its own BIOS, without the console's button.
 Sony's IOP is kept throughout. The design this was built from, with every try on the
 console in order, is [history/console.md](history/console.md).
+
+**Held by:** `make handover`, in the emulator. On the console nothing runs by itself: each
+try is asked for, and its answers are kept in `tests/results/`.
 
 It's for probing: a program started under Tabula's kernel finds the hardware in the state
 of [start-state.md](start-state.md), whatever ran before.

@@ -1,10 +1,14 @@
 # CDVDMAN: the disc drive, read
 
+The driver for the disc drive, and the calls a module makes of it to read a disc.
+
 **State, 2026-12-12:** the core has a driver of its own for the disc drive, under the name
 and numbers of Sony's CDVDMAN, with the eleven calls that read a disc. The watching module
 prints on Tabula's image what it printed under Sony's, all 37 lines
 (`scripts/module-test cdvd`, part of `make whole`), and the drive's registers and the DMA's
 are read and written the same, in the same order: 639 reads and writes.
+
+**Held by:** `make whole` (`scripts/module-test cdvd`).
 
 **It sends none of the drive's S commands:** not the clock's, not the settings', and none of
 MagicGate's. It sends six N commands, the ones below.

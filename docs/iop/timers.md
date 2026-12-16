@@ -1,9 +1,13 @@
 # The timers' library: timrman
 
+The library a module takes one of the IOP's timers with.
+
 **State, 2026-12-13:** a module can ask for a timer, give it back, ask which interrupt's
 line it has, and find the timer that's always going. `scripts/module-test timers`, part of
 `make whole`, gets Sony's 30 lines from Tabula's image; AllocHardTimer, SetTimerMode and
 GetTimerCounter were watched before ([modules.md](modules.md)).
+
+**Held by:** `make whole` (`scripts/module-test timers`).
 
 **Watched, not measured:** `tests/modules/timers/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10. Names and numbers are PS2SDK's public ones

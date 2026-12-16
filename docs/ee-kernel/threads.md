@@ -3,6 +3,12 @@
 What Sony's kernel does with threads, asked of a console, as far as the calls the probes
 themselves make and a few more to see them by.
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe thread --tabula`, and the same for `thread2` and
+`thread3`), against the console's answers in `tests/results/`.
+
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/thread.c` and
 `probes/thread2.c`, whose 59 and 35 answers are the records in `tests/results`. Project
 Emotion's emulator running BIOS 1.60 gives the same answers but three of the first probe's,

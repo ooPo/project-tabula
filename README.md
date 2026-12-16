@@ -16,32 +16,31 @@ same documented state. It does three things, in this order
 
 ## Where it stands
 
-**Ten games start and run on it in an emulator, and its kernel has run on a console.**
+**Ten games start and run on it in an emulator, and its kernel has run on a console.** In
+an emulator the image boots with nothing of Sony's, and each game of the census is held
+against the same game under Sony's BIOS for two to twelve minutes. On an SCPH-30001 the
+kernel takes the EE from Sony's, and probes get there the answers the console's own gave.
 
-- **In an emulator** the image boots with nothing of Sony's: the reset loads the EE's
-  kernel and the IOP's core, and the first program starts the one a disc names. The ten
-  games of the census all start and run on it, each held against the same game under
-  Sony's BIOS by its steps of input, every read of its disc in order and its
-  modules' lines, for two to twelve minutes each ([docs/games.md](docs/games.md)). None
-  was played through.
-- **On a console,** an SCPH-30001, the kernel takes the EE from Sony's with the console's
-  own IOP kept, and seventeen probes got there the answers the console's own kernel gave
-  ([docs/console.md](docs/console.md)). The IOP's side has run on no console.
-- **What it hasn't got:** a browser or settings in `OSDSYS`, which keeps the card's play history and no more;
-  formatting a memory card;
-  card authentication, which it won't have; sound, network or USB modules, which games
-  bring themselves; and whatever no game of the census and no probe has asked for, which
-  stops with a line that says what was asked.
-
+**[docs/features.md](docs/features.md) has every part of a BIOS with where Tabula is on
+it and what holds that,** and is the one place the state is kept.
 [docs/plan.md](docs/plan.md) has the milestones, what's checked and what's open.
 
 ## How it's made
 
-Nothing is written before the real thing has been asked. A fact is **measured** when a
-console answered a small program kept here, and **watched** when it was seen in Project
-Emotion's emulator running Sony's BIOS. Every page says which, and Tabula is held to the
-kept answers by its tests. No code, data or keys of Sony's are here, and nothing taken
-from disassembling Sony's BIOS.
+Nothing is written before the real thing has been asked. No code, data or keys of Sony's
+are here, and nothing taken from disassembling Sony's BIOS. Every page says how each fact
+was come by, and Tabula is held to the kept answers by its tests.
+
+**Six words these pages lean on** ([docs/glossary.md](docs/glossary.md) has the rest):
+
+| | |
+|---|---|
+| **Measured** | A console answered a small program kept here |
+| **Watched** | Seen in Project Emotion's emulator running Sony's BIOS: weaker than measured |
+| **A record** | The kept answers, which Tabula is held to |
+| **The census** | What ten games and the probes were counted asking of Sony's BIOS: the extent of what Tabula answers |
+| **A piece** | A part of Tabula's IOP core that's also a module file in the ROM, for a game that brings its own core |
+| **The hand-over** | Putting Tabula's kernel in the place of Sony's on a running console |
 
 **The EE's kernel** answers the system calls the census's games and probes make, and no
 more. Twenty-two probes get from it the answers on record (`make test`).
@@ -59,7 +58,9 @@ name inside Sony's BIOS in the emulator.
 | | |
 |---|---|
 | [docs/design.md](docs/design.md) | What Tabula is, what it won't hold, and how it's specified |
-| [docs/plan.md](docs/plan.md) | Milestones, the checks, and one list of what's open |
+| [docs/features.md](docs/features.md) | Every part of a BIOS, where Tabula is on it, and what holds that |
+| [docs/plan.md](docs/plan.md) | Milestones, the checks, and the way to what's open on each page |
+| [docs/README.md](docs/README.md) | How these pages are kept true: what each opens with, and the check that holds them |
 | [docs/glossary.md](docs/glossary.md) | The words these pages use, and the names others use for the same things |
 | [docs/discoveries.md](docs/discoveries.md) | What was found on the way that wasn't expected, as it happened |
 | [docs/census.md](docs/census.md) | What ten games and Project Emotion's probes ask of Sony's BIOS: the extent of what Tabula has to answer |

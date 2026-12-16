@@ -3,6 +3,11 @@
 SetVTLBRefillHandler (0x0D) and SetVCommonHandler (0x0E) give the kernel a function of the
 program's to send one cause of exception to, in place of the kernel's own.
 
+**State, 2026-12-12:** built, from a measurement of Project Emotion's and what was watched.
+
+**Held by:** nothing in this tree. Project Emotion's cause probe, run on Tabula's image by
+hand, gives the console's 44 answers.
+
 **Nothing here was measured by a probe of Tabula's.** Two things stand for it:
 
 - *Measured, by Project Emotion:* its `cause_probe` sets a handler for every cause but

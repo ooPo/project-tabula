@@ -1,9 +1,13 @@
 # Threads on the IOP
 
+Threads for modules: making, starting, waiting and waking them.
+
 **State, 2026-12-12:** the core has threads, and the twelve calls of `thbase` that the watch
 makes. The watching module prints on Tabula's image what it printed under Sony's, all 36
 lines but for the threads' numbers (`scripts/module-test threads`, part of `make whole`).
 The link's commands are answered in the interrupt, and remote calls made on threads.
+
+**Held by:** `make whole` (`scripts/module-test threads`).
 
 A module's work that waits for something is a thread: Project Emotion's module that times
 the link has two, one that polls a flag and one that serves remote calls. This is what

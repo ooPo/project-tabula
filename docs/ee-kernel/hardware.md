@@ -3,6 +3,11 @@
 A program finds the EE's hardware as the kernel left it, and some depend on it without
 knowing: Project Emotion's VIF suites unpack with the cycle they find.
 
+**State, 2026-12-12:** measured on the console, and built into the start state.
+
+**Held by:** `make startstate`, for what the kernel sets. The record itself,
+`tests/results/hardware.txt`, is held by nothing: it has the loader's doing in it.
+
 *Measured, 2026-12-12,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/hardware.c`:
 102 registers a program can read in user mode, each read once before the program touches
 anything, in `tests/results/hardware.txt`. Nothing is written. **A loader's doing shows

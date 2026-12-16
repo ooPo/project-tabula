@@ -26,49 +26,57 @@ Agreed 2026-12-15. An earlier table numbered them differently; the designs in
 | `make handover` | The probes under Sony's BIOS 1.10 with Tabula's kernel handed the EE, as on a console |
 | `make startstate`, `make reboot` | The start state, and the reboot |
 | `scripts/game-test <game>` | A game on Tabula and under Sony's BIOS, side by side |
-| `scripts/pieces-test` | Each module file standing in for Sony's of its name, inside Sony's BIOS |
+| `make sony` | Everything that needs a BIOS of Sony's, in one go: the pieces each standing in for Sony's module, the card's and the history's records made again, a save loaded on both, two games side by side. Its result and date are kept in `tests/sony-checked.txt` |
+| `scripts/doc-check`, in `make check` | The pages against the tree: links, files and targets named, counts of records, and each page's opening ([README.md](README.md)) |
 
-All run in Project Emotion's emulator. Nothing here runs on a console by itself: each try
+`make whole` includes the card's module and the play history. All run in Project Emotion's emulator. Nothing here runs on a console by itself: each try
 there is asked for ([console.md](console.md)).
 
 ## Open
 
-One list, collected from the pages. Each page has its own in more detail.
+**What's open is on each page, under its own "Open", and nowhere else.** This is the way
+to them, with what each is about. `scripts/doc-check` holds that every page with such a
+list is here.
 
 **Games (milestone 4):**
 
-- How far each of the ten runs before it first differs from the same game under Sony's:
-  in two to twelve minutes each, five read their discs the same way but for the BIOS's
-  own reads, three choose something else to show after a minute, likely by the time,
-  and two make a read twice, one of them shown to be because Tabula's kernel calls are
-  quicker than Sony's: whether they should take Sony's time is to decide
-  ([games.md](games.md)).
-- What the census can't tell apart: the files the BIOS's own programs open on the way to a
-  game, and a game's own.
-- `OSDSYS` starts the disc's program and has nothing else: no browser, no settings
-  ([osdsys.md](osdsys.md)).
-- The memory card: formatting and the newer protocol (`XMCMAN`) in Tabula's own module
-  ([iop/card.md](iop/card.md)); and in games, a save loaded again in more than
-  Gran Turismo 4, which `scripts/save-test` covers as far as the game's start, and in the play history ([osdsys.md](osdsys.md)), how Sony's
-  draws an entry and a bit, the modes of its folder, and whether the day follows a time
-  zone.
-- What SIFINIT is for, and what Sony's REBOOT does under a game's own core: no game
-  missed either ([iop/pieces.md](iop/pieces.md)).
+- [games.md](games.md#open): where each game first parts from Sony's and why, saves, a
+  PAL game, and whether the kernel's calls should take Sony's time, which is to decide.
+- [osdsys.md](osdsys.md#open): the logo, the browser, the settings, and what isn't known
+  of the play history.
+- [iop/card.md](iop/card.md#open): formatting, the newer protocol, a console's card.
+- [iop/pieces.md](iop/pieces.md): SIFINIT, Sony's REBOOT, the pieces on a console.
+- [features.md](features.md): what a BIOS does that isn't built at all.
 
 **The kernel:**
 
-- An interrupt's way in and out is slower than Sony's ([ee-kernel/speed.md](ee-kernel/speed.md)).
-- What a console does with a write to file 2 when no file has that number.
+- [ee-kernel/kernel.md](ee-kernel/kernel.md#not-there-yet) and
+  [ee-kernel/speed.md](ee-kernel/speed.md#open): an interrupt's way in and out, and what
+  the calls' times touch.
+- Each family of calls has what wasn't asked of the console:
+  [threads](ee-kernel/threads.md#open), [semaphores](ee-kernel/semaphores.md#open),
+  [interrupts](ee-kernel/interrupts.md#open), [alarms](ee-kernel/alarms.md#open),
+  [SetSyscall](ee-kernel/setsyscall.md#open), [ExecPS2](ee-kernel/exec.md#open),
+  [LoadExecPS2](ee-kernel/loadexec.md#open), [the display](ee-kernel/display.md#open),
+  [the link](ee-kernel/sif.md#open), [a program's start](ee-kernel/start.md#open),
+  [its exception handlers](ee-kernel/vhandlers.md#open),
+  [the hardware as left](ee-kernel/hardware.md#open) and
+  [the GS's first page](ee-kernel/gs-page.md#open).
+- [ee-kernel/recovery.md](ee-kernel/recovery.md#open): a plan put off, with what's to agree.
+
+**The IOP's core:**
+
+- [iop/modules.md](iop/modules.md#open), [iop/threads.md](iop/threads.md#open),
+  [iop/sifcmd.md](iop/sifcmd.md#open), [iop/sio2man.md](iop/sio2man.md#open) and
+  [iop/cdvdman.md](iop/cdvdman.md#open): what no module has asked yet.
 
 **On a console:**
 
-- One probe's record is watched and never measured: `deci2`, whose calls stopped Sony's
-  kernel in the emulator ([console.md](console.md)).
-- What each loader leaves after the kernel has set the start state: only ps2mcp's marks
-  are read ([start-state.md](start-state.md)).
-- Why one probe, `thread`, stopped once under the plain build and never again
-  ([console.md](console.md)).
-- Other consoles: everything measured is one SCPH-30001 with BIOS 1.10.
+- [console.md](console.md#open): a probe never measured, one that stopped once, other
+  consoles.
+- [start-state.md](start-state.md#open): the reset on real hardware, and what each loader
+  leaves.
+- [romver.md](romver.md#open): what programs do with the version.
 
 **Shelved with the console's IOP** ([history/](history/README.md)): the IOP's
 instruction cache at a hand-over, a game's restart of the IOP watched on a console, and

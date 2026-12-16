@@ -1,8 +1,12 @@
 # Semaphores and alarms
 
+Semaphores and alarms for a module's threads.
+
 **State, 2026-12-13:** the core has thsemap's six calls and thbase's alarms, as Sony's were
 watched to behave. `scripts/module-test sema`, part of `make whole`, gets Sony's 26 lines
 from Tabula's image.
+
+**Held by:** `make whole` (`scripts/module-test sema`).
 
 **Watched, not measured:** `tests/modules/sema/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10. Names and numbers are PS2SDK's public ones (`thsemap.h`,

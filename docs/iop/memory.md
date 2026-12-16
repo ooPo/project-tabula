@@ -1,10 +1,14 @@
 # The IOP's memory for modules: sysmem
 
+The memory the IOP lends modules, in blocks.
+
 **State, 2026-12-13:** the core lends memory in blocks of 256 bytes, at plain addresses,
 from the bottom, from the top or at an address, as Sony's was watched to.
 `scripts/module-test memory`, part of `make whole`, gets Sony's 20 lines from Tabula's
 image. The heap's service for the EE, the core's own stacks and the modules it loads are
 lent the same way.
+
+**Held by:** `make whole` (`scripts/module-test memory`).
 
 **Watched, not measured:** `tests/modules/memory/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10. Names and numbers are PS2SDK's public ones
@@ -43,7 +47,7 @@ under the console's own BIOS 1.10. Names and numbers are PS2SDK's public ones
 up to 256 of them, and nothing in the memory itself. From the bottom the first free
 stretch that's big enough is used, from the top the last.
 
-**SYSMEM as a module file** (`iop/modules/sysmem`, [pieces.md](pieces.md)) is the same
+**SYSMEM as a module file** (`iop/modules/sysmem.c`, [pieces.md](pieces.md)) is the same
 `iop/heap.c` with all of memory to lend from 0, for a game whose image has LOADCORE and no
 SYSMEM. Its start takes what it lies in itself, from 0 to the end of its own file's
 memory, and answers that end, which is where the starter puts LOADCORE. Calls 11 to 13,

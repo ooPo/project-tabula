@@ -4,10 +4,12 @@ What a program finds in the EE's hardware when Tabula's kernel starts it, the fi
 and every one after: the same each time, whatever ran before. It's what Tabula was first made for, and the first place Tabula's kernel differs from Sony's on
 purpose ([design.md](design.md)).
 
-**Status, 2026-12-13:** the table below is written, the kernel sets it, and a program that
+**State, 2026-12-13:** the table below is written, the kernel sets it, and a program that
 leaves its marks everywhere leaves none for the next, in the emulator (`make startstate`)
 and on the SCPH-30001 (below). Still open: the GIF's tag registers, three registers of the
 VIFs' that a reset doesn't reach, and the cost in time.
+
+**Held by:** `make startstate` (`scripts/start-state-test`).
 
 ## What Sony's kernel leaves
 

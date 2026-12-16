@@ -5,11 +5,15 @@ Tabula's does. LoadExecPS2 is system call 6: the file's name, the count of its a
 and the arguments. Every game in the census makes it twice on its way up
 ([census.md](../census.md)).
 
+**State, 2026-12-13:** watched in the emulator, and built.
+
+**Held by:** `make whole` (`scripts/loadexec-test`).
+
 *Watched, 2026-12-12,* under the console's own BIOS 1.10, read out and run in Project
 Emotion's emulator, and under 1.60, which agree in every line: `tests/loadexec/first.c`
 leaves a module with a server on the IOP, a semaphore, a thread and three words in memory,
 and asks for `second.c`'s program from `host:`, which says what it finds. Three cases: the
-file is there, it isn't, and it's a second thread that asks. 37 lines in
+file is there, it isn't, and it's a second thread that asks, and more since. 49 lines in
 `tests/loadexec/watched.txt`; `scripts/loadexec-test` runs it.
 
 **Not measured, and it won't be this way.** On this console, with BIOS 1.10, a LoadExecPS2

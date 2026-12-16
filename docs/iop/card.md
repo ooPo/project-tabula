@@ -1,11 +1,16 @@
 # The memory card
 
+The memory card's module: what a program asks of a card and its files, what Sony's leaves on
+the card, and Tabula's own.
+
 **State, 2026-12-15:** Tabula's image has a card module of its own, the ROM's `MCMAN`, that
 says what's in a slot, lists folders, and makes, reads, writes and deletes files and
 folders. `scripts/card-test`, part of `make whole`, holds it to Sony's modules three ways:
 what a program is told (126 lines about ten cards, 128 about files), and **the card it
 leaves, which is byte for byte the card Sony's leaves** after the same 60 or so calls, but
 for the seconds in the times. Nothing of MagicGate's is sent.
+
+**Held by:** `make whole` (`scripts/card-test`). Sony's side: `make sony`.
 
 **It's for an emulator's card.** Writing has been watched in the emulator only: no write
 has been made to a console's card, and none will be without Naomi's say. An image for a

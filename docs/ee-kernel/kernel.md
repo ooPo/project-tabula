@@ -12,6 +12,8 @@ reset in an emulator, where it starts the image's `OSDSYS` and then a disc's pro
 ([../osdsys.md](../osdsys.md)), and on a console in place of Sony's
 ([../console.md](../console.md)).
 
+**Held by:** `make test`.
+
 ## How it runs a program
 
 1. The reset (`rom/`) copies the kernel from the ROM to 0x80001000 and starts it.
@@ -111,6 +113,7 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 - **An interrupt's way in and out is the long one still:** [speed.md](speed.md) has what the
   kernel's calls take against Sony's, and what was done about it.
+- What a console does with a write to file 2 when no file has that number.
 
 SetGsCrt and the rest of the display's calls,
 RotateThreadReadyQueue and ReleaseWaitThread, the TLB's calls, and everything a

@@ -1,15 +1,19 @@
 # A module's commands and servers
 
+How a module takes commands from a program and serves its remote calls.
+
 **State, 2026-12-12:** the core has the thirteen calls of `sifcmd` that the watch makes. The
 watching module and its EE half print on Tabula's image what they printed under Sony's, all
-51 lines (`scripts/module-test sifcmd`, part of `make whole`).
+54 lines (`scripts/module-test sifcmd`, part of `make whole`).
+
+**Held by:** `make whole` (`scripts/module-test sifcmd`).
 
 A driver talks to a program through `sifcmd`: it takes commands of its own in a handler, and
 it serves remote calls on a thread. This is what Sony's IOP was seen to do with both.
 
 **Nothing here was measured on a console** ([modules.md](modules.md) says why). It's
 *watched:* `tests/modules/sifcmd/module.c` with its EE half `loader.c`, in Project Emotion's
-emulator under the console's own BIOS 1.10 and under 1.60, which gave the same 51 lines
+emulator under the console's own BIOS 1.10 and under 1.60, which gave the same 54 lines
 (`tests/modules/sifcmd/watched.txt`). The calls' names, numbers and structures are PS2SDK's
 public ones (`sifcmd.h`, `sifrpc.h`). A handler runs where printing isn't safe, so the
 module writes down what its handler saw and prints it from a server's call.

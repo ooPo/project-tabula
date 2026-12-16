@@ -1,9 +1,13 @@
 # Devices a module adds
 
+A module's own device for files, as `host:` or a driver's, and the calls that reach it.
+
 **State, 2026-12-13:** a module can add a device to the core's files and take it off
 (ioman's AddDrv and DelDrv), and open, read, write, seek and close go to its functions.
 `scripts/module-test device`, part of `make whole`, gets Sony's 42 lines from Tabula's
 image. This is what lets a game's own CDVDMAN bring its `cdrom:`.
+
+**Held by:** `make whole` (`scripts/module-test device`).
 
 **Watched, not measured:** `tests/modules/device/module.c` in Project Emotion's emulator,
 under the console's own BIOS 1.10, and the same under 1.60. The layouts are PS2SDK's

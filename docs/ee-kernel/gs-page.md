@@ -5,6 +5,12 @@ in user mode. The record of the kernel's TLB, `tests/results/tlb.txt`, has the e
 that page **not valid.** That turned out to be the loader's doing, not the kernel's, and
 this page is how it was found.
 
+**State, 2026-12-12:** measured on the console, and settled: the page is the loader's doing,
+and Tabula's kernel maps it.
+
+**Held by:** `make test` (`scripts/probe tlb --tabula`), against the console's answers in
+`tests/results/`.
+
 ## What a console showed
 
 *Measured, 2026-12-12,* on the SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/gspage.c`, 10

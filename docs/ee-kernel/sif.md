@@ -5,6 +5,12 @@ SifSetDma 0x77, SifSetDChain 0x78, SifSetReg 0x79 and SifGetReg 0x7A. What goes 
 commands and remote calls, is a program's library's and not the kernel's
 ([sif-and-iop.md](../history/sif-and-iop.md)).
 
+**State, 2026-12-12:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe sif --tabula`) and `make whole` (`scripts/probe
+sifdma --tabula --whole`).
+
 *Measured, 2026-12-12,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/sif.c` (25
 answers, nothing sent) and `probes/sifdma.c` (9, a transfer made twice). Project Emotion's
 emulator running BIOS 1.60 gives the same but for what the loader left. **Every case uses the

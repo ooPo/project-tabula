@@ -5,6 +5,12 @@ kernel's end of the link to Sony's development tool. A console as sold has nothi
 other end. A game's library opens a socket there at its start all the same, and the census's
 first game stopped Tabula's kernel doing it.
 
+**State, 2026-12-13:** watched in the emulator, never measured, and built: Tabula's kernel
+gives the answers on record.
+
+**Held by:** `make test` (`scripts/probe deci2 --tabula`), against the console's answers in
+`tests/results/`.
+
 **Watched, not measured,** 2026-12-13: `probes/deci2.c` under the console's own BIOS 1.10
 in Project Emotion's emulator, 16 answers in `tests/results/deci2.txt`, whose first line
 says where they're from. `scripts/probe` won't run it on a console: it's a kernel call made

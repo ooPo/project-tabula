@@ -4,6 +4,12 @@ What Sony's kernel does when a program asks it to start another in its place, an
 Tabula's does. ExecPS2 is system call 7: where the program starts, its `gp`, the count of
 its arguments, and the arguments.
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe exec --tabula`, `scripts/probe execkeep --tabula`),
+against the console's answers in `tests/results/`.
+
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/exec.c`, which
 runs itself a second time through ExecPS2 and says what the second run was given and what
 was left of the first: 27 answers in `tests/results/exec.txt`. Project Emotion's emulator

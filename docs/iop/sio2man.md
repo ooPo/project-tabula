@@ -1,11 +1,15 @@
 # SIO2MAN: the port the pads and the cards are on
 
+The driver for the port the controllers and the memory cards are on.
+
 **State, 2026-12-12:** the core has a driver of its own for SIO2, under the name and
 numbers of Sony's SIO2MAN: taking the port for a pad's transfer, the transfer, and the
 calls that read the port's registers. The watching module prints on Tabula's image what it
 printed under Sony's, all 35 lines (`scripts/module-test sio2`, part of `make whole`), and
 the port's registers are read and written the same, in the same order. Transfers by DMA,
 which a memory card's driver makes, aren't there.
+
+**Held by:** `make whole` (`scripts/module-test sio2`).
 
 **It carries bytes and nothing more.** What the bytes mean belongs to whoever sends them: a
 pad's driver, or a card's. Nothing here is a card's or MagicGate's.

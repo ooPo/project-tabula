@@ -1,8 +1,13 @@
 # SECRMAN's name, in the emulator only
 
+Why Tabula has the card-authentication library's name and none of its work.
+
 **State, 2026-12-13:** agreed by Naomi that day as decision 3 of
 [milestone-3.md](../history/milestone-3.md). Tabula's image has a library under `secrman`'s name
 with three calls. **It computes nothing and sends nothing.**
+
+**Held by:** `make whole`: the image boots with the name there, and `scripts/card-test`
+holds that nothing of MagicGate's is sent.
 
 A game's own card manager asks `secrman` whether a card is a real one before it uses it,
 and Sony's answers by MagicGate, which Tabula doesn't write: no cryptography, no keys, and

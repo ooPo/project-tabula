@@ -1,5 +1,8 @@
 # The IOP's restart with an image of modules
 
+The IOP started again by a program with an image of newer modules, as nearly every game
+does.
+
 **State, 2026-12-13: built, for the pieces the core has nothing of.** What Sony's BIOS does
 when a program restarts the IOP and names an image of modules on its disc, as nine games of
 the census's ten do ([milestone-3.md](../history/milestone-3.md)), and what Tabula's core does.
@@ -9,6 +12,8 @@ An image may bring its own SIFCMD, CDVDMAN and FILEIO, as the census's first gam
 and that game runs on it; **an image with a module for any other piece of the core stops
 the core,** with a line that names it. An image that brings its own LOADCORE replaces the
 core altogether, and is [corestart.md](corestart.md)'s and [pieces.md](pieces.md)'s.
+
+**Held by:** `make whole` (`scripts/restart-test`).
 
 **Nothing here was measured on a console,** and nothing in it is from the ROM's code: the
 image, the disc and the module in them are nobody's, made by `tools/mkrom --modules` and
@@ -141,7 +146,7 @@ doesn't recognize the code, and what comes back starts with 0. So does Tabula's.
 0x80000596, and goes on.
 
 **A restart asked while a game's own core runs** isn't the core's to answer: nothing of
-Tabula's is running but its module files. REBOOT's file (`iop/modules/reboot`) registers
+Tabula's is running but its module files. REBOOT's file (`iop/modules/reboot.c`) registers
 for the request's command with whichever SIFCMD is there, and when it comes leaves the
 request's text as a note in the last bytes under 0x20000 (`iop/again.h`) and jumps to the
 ROM's reset. Tabula's core starts as from a reset, and at the end of its list, before it

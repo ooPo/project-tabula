@@ -1,9 +1,14 @@
 # Interrupt handlers and event flags
 
+A module's handlers for the IOP's interrupt lines, and the event flags they wake threads
+with.
+
 **State, 2026-12-13:** a module gives a line a handler and lets it through, by intrman's
 six calls, and the core's own drivers take their lines the same way. `scripts/module-test
 intr`, part of `make whole`, gets Sony's 59 lines from Tabula's image. Event flags are
 watched, 35 lines (`scripts/module-test events`).
+
+**Held by:** `make whole` (`scripts/module-test intr`, `scripts/module-test events`).
 
 **Watched, not measured:** `tests/modules/intr/module.c` and `tests/modules/events/module.c`
 in Project Emotion's emulator, under the console's own BIOS 1.10; the first gave the same

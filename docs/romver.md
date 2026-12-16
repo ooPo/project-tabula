@@ -4,6 +4,12 @@ The file in the ROM that says which BIOS this is. Every program reads it: all te
 the census open `rom0:ROMVER`, and PS2SDK's start-up asks the IOP's heap service to load
 `rom:ROMVER` ([census.md](census.md), [sif-and-iop.md](history/sif-and-iop.md)).
 
+**State, 2026-12-12:** agreed and built: the image has the file, with the date of the
+source's last commit.
+
+**Held by:** nothing of its own. Every game of the census reads the file on its way up
+(`scripts/game-test`).
+
 **The form** is 16 bytes: a version in four digits, a letter for the region, a letter for
 the kind of machine, a date as year, month and day, a new line and a zero. The SCPH-30001's
 is `0110AC20000727`, and the bytes after it are 0x0A and 0x00.

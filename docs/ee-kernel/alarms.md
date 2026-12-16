@@ -4,6 +4,12 @@ A program asks for a function of its own to be called once, a number of the disp
 from now. The calls: SetAlarm 0xFC (the lines, the function, an argument for it), ReleaseAlarm
 0xFE (the alarm's number), and their forms made with interrupts off, -0xFD and -0xFF.
 
+**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
+on record.
+
+**Held by:** `make test` (`scripts/probe alarm --tabula`), against the console's answers in
+`tests/results/`.
+
 **These aren't Sony's kernel's own alarms.** A program's library replaces them at start-up
 with code of its own, copied into the kernel's memory ([kernel.md](kernel.md)): PS2SDK's
 here, as Sony's library does in a game. So what's recorded is that code on that kernel,
