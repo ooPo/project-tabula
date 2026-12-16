@@ -682,3 +682,25 @@ this difference stays, and a game can't see it: its program isn't running yet
 ([games.md](games.md)). Before the CD's fix the two had been the same to a tenth of a
 second on a DVD, which was Tabula's slow reading cancelling what it leaves out.
 
+## The card's second protocol, and what a full card keeps
+
+*Watched, 2026-12-16, BIOS 1.10 and 1.60 in the emulator* ([iop/card.md](iop/card.md)).
+
+- **Sony's goes on writing the card after it has answered.** A run stopped as soon as the
+  program printed its line kept a card caught mid-write: a table of clusters whose block
+  was erased and not yet written back, read as every cluster being a file's last. The
+  watch now waits two seconds before and after the line it stops on. The earlier record
+  wasn't hurt by it: that run ends in a sleep.
+- **A write that runs out of room leaves more written than the file says.** The piece of
+  8,192 bytes that doesn't fit is written as far as there are clusters, the clusters stay
+  the file's, and the length stops at the piece before. Expected was a short count; the
+  answer is -3 and the file is closed.
+- **Renaming is a flag of the call that sets an entry's times,** not a call of its own, and
+  the older protocol takes the flag, answers 0 and renames nothing.
+- **Two answers that say a name isn't there aren't errors by their sign:** 1 and 2, from the
+  call that sets what an entry says.
+- **The newer protocol's answer to "what's there" carries whatever was on the module's
+  stack** in most of its 192 bytes. The word that looked like "formatted", the third, isn't:
+  it was 1 for an empty slot. The one a program's library reads is at 0x90.
+- **The newer modules won't format or unformat a card twice running:** -14 until the card
+  has been asked about again. The older ones will.

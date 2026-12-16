@@ -1,0 +1,994 @@
+newer, whole: starting
+newer, whole: mcInit returned 0
+newer, whole: first: info -1, type 2, free 8000, format 1
+newer, whole: again: info 0, type 2, free 8000, format 1
+newer, whole: empty slot: info -11, type 0, free 0, format 0
+newer, whole: empty slot: open -12
+newer, whole: empty slot: make a folder -12
+newer, whole: empty slot: list -12
+newer, whole: empty slot: delete -12
+newer, whole: make /MORE: 0
+newer, whole: open /MORE/A.BIN mode 202: 0
+newer, whole: write 300 bytes: 300
+newer, whole: list /MORE/*: 3
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: flush: 0
+newer, whole: list /MORE/*: 3
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: flush a file that isn't open: -5
+newer, whole: close: 0
+newer, whole: list /MORE/*: 3
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: open /MORE/A.BIN mode 1: 0
+newer, whole: read 20 bytes: 20, sum 5332b9e0
+newer, whole: close: 0
+newer, whole: entries free in /MORE: 1
+newer, whole: entries free in /: 1
+newer, whole: entries free in /NONE: -4
+newer, whole: open /MORE/D.BIN mode 202: 0
+newer, whole: write 10 bytes: 10
+newer, whole: close: 0
+newer, whole: entries free in /MORE: 0
+newer, whole: open /MORE/E.BIN mode 202: 0
+newer, whole: write 10 bytes: 10
+newer, whole: close: 0
+newer, whole: entries free in /MORE: 1
+newer, whole: delete D.BIN: 0
+newer, whole: entries free in /MORE: 2
+newer, whole: set nothing: 0
+newer, whole: set when it was made: 0
+newer, whole: list /MORE/*: 4
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2002-01-01 00:00:--
+newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: set when it was changed: 0
+newer, whole: list /MORE/*: 4
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: set its mode to 8437: 0
+newer, whole: list /MORE/*: 4
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: open /MORE/A.BIN mode 1: 0
+newer, whole: close: 0
+newer, whole: list /MORE/*: 4
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: open /MORE/A.BIN mode 2: 0
+newer, whole: close: 0
+newer, whole: list /MORE/*: 4
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: open /MORE/C.BIN mode 202: 0
+newer, whole: write 10 bytes: 10
+newer, whole: close: 0
+newer, whole: set a mode to ffff: 0
+newer, whole: set a mode to 0: 0
+newer, whole: list /MORE/*: 5
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: set three of E.BIN: 0
+newer, whole: list /MORE/*: 5
+newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole: set the folder's mode to a427: 0
+newer, whole: set when the folder was made and changed: 0
+newer, whole: list /*: 1
+newer, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole: list /MORE/*: 5
+newer, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole: set one that isn't there: 1
+newer, whole: set one in a folder that isn't there: 2
+newer, whole: rename A.BIN to B.BIN: 0
+newer, whole: list /MORE/*: 5
+newer, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole: rename one that isn't there: 1
+newer, whole: rename one in a folder that isn't there: 2
+newer, whole: rename to a name that's taken: -4
+newer, whole: rename to the name of one deleted: 0
+newer, whole: rename and set the rest: 0
+newer, whole: rename the folder: 0
+newer, whole: list /*: 1
+newer, whole:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole: list /LESS/*: 5
+newer, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   D.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   F.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole: list /MORE/*: -4
+newer, whole: open /EMPTY.BIN mode 202: 0
+newer, whole: close: 0
+newer, whole: list /*: 2
+newer, whole:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: open /EXACT.BIN mode 202: 0
+newer, whole: write 2048 bytes: 2048
+newer, whole: close: 0
+newer, whole: open /TWICE.BIN mode 202: 0
+newer, whole: write 1024 bytes: 1024
+newer, whole: write 1024 bytes: 1024
+newer, whole: close: 0
+newer, whole: before the big write: info 0, type 2, free 7988, format 1
+newer, whole: open /BIG.BIN mode 202: 0
+newer, whole: write 70000 bytes: 70000
+newer, whole: write 100 bytes: 100
+newer, whole: close: 0
+newer, whole: after the big write: info 0, type 2, free 7918, format 1
+newer, whole: list /*: 5
+newer, whole:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   BIG.BIN      size 70100 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: open /BIG.BIN mode 1: 0
+newer, whole: read 40000 bytes: 40000, sum c736e81d
+newer, whole: close: 0
+newer, whole: open /SMALL.BIN mode 202: 0
+newer, whole: write 100 bytes: 100
+newer, whole: close: 0
+newer, whole: make /LAST: 0
+newer, whole: list /*: 7
+newer, whole:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   BIG.BIN      size 70100 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   SMALL.BIN    size 100 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: before the unformat: info 0, type 2, free 7915, format 1
+newer, whole: paused with files
+newer, whole: unformat: 0
+newer, whole: unformatted: info -2, type 2, free 0, format 0
+newer, whole: again: info 0, type 2, free 0, format 0
+newer, whole: paused unformatted
+newer, whole: list an unformatted card: -2
+newer, whole: open /X.BIN mode 202: -2
+newer, whole: make a folder on it: -2
+newer, whole: format: 0
+newer, whole: formatted: info 0, type 2, free 8000, format 1
+newer, whole: again: info 0, type 2, free 8000, format 1
+newer, whole: list /*: 0
+newer, whole: open /Y.BIN mode 202: 0
+newer, whole: write 3000 bytes: 3000
+newer, whole: close: 0
+newer, whole: list /*: 1
+newer, whole:   Y.BIN        size 3000 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: format a card with a file: 0
+newer, whole: formatted twice: info 0, type 2, free 8000, format 1
+newer, whole: list /*: 0
+newer, whole: unformat: 0
+newer, whole: unformat it again: -14
+newer, whole: unformatted twice: info -2, type 2, free 0, format 0
+newer, whole: again: info 0, type 2, free 0, format 0
+newer, whole: format: 0
+newer, whole: formatted: info 0, type 2, free 8000, format 1
+newer, whole: unformat: 0
+newer, whole: format with nothing asked between: -14
+newer, whole: after it: info -2, type 2, free 0, format 0
+newer, whole: again: info 0, type 2, free 0, format 0
+newer, whole: format: 0
+newer, whole: formatted: info 0, type 2, free 8000, format 1
+newer, whole: list /*: 0
+newer, whole: format an empty slot: -12
+newer, whole: unformat an empty slot: -12
+newer, whole: all finished
+newer, full: starting
+newer, full: mcInit returned 0
+newer, full: first: info -1, type 2, free 40, format 1
+newer, full: again: info 0, type 2, free 40, format 1
+newer, full: empty slot: info -11, type 0, free 0, format 0
+newer, full: empty slot: open -12
+newer, full: empty slot: make a folder -12
+newer, full: empty slot: list -12
+newer, full: empty slot: delete -12
+newer, full: make /MORE: 0
+newer, full: open /MORE/A.BIN mode 202: 0
+newer, full: write 300 bytes: 300
+newer, full: list /MORE/*: 3
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: flush: 0
+newer, full: list /MORE/*: 3
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: flush a file that isn't open: -5
+newer, full: close: 0
+newer, full: list /MORE/*: 3
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: open /MORE/A.BIN mode 1: 0
+newer, full: read 20 bytes: 20, sum 5332b9e0
+newer, full: close: 0
+newer, full: entries free in /MORE: 1
+newer, full: entries free in /: 1
+newer, full: entries free in /NONE: -4
+newer, full: open /MORE/D.BIN mode 202: 0
+newer, full: write 10 bytes: 10
+newer, full: close: 0
+newer, full: entries free in /MORE: 0
+newer, full: open /MORE/E.BIN mode 202: 0
+newer, full: write 10 bytes: 10
+newer, full: close: 0
+newer, full: entries free in /MORE: 1
+newer, full: delete D.BIN: 0
+newer, full: entries free in /MORE: 2
+newer, full: set nothing: 0
+newer, full: set when it was made: 0
+newer, full: list /MORE/*: 4
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2002-01-01 00:00:--
+newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: set when it was changed: 0
+newer, full: list /MORE/*: 4
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: set its mode to 8437: 0
+newer, full: list /MORE/*: 4
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: open /MORE/A.BIN mode 1: 0
+newer, full: close: 0
+newer, full: list /MORE/*: 4
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: open /MORE/A.BIN mode 2: 0
+newer, full: close: 0
+newer, full: list /MORE/*: 4
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: open /MORE/C.BIN mode 202: 0
+newer, full: write 10 bytes: 10
+newer, full: close: 0
+newer, full: set a mode to ffff: 0
+newer, full: set a mode to 0: 0
+newer, full: list /MORE/*: 5
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: set three of E.BIN: 0
+newer, full: list /MORE/*: 5
+newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full: set the folder's mode to a427: 0
+newer, full: set when the folder was made and changed: 0
+newer, full: list /*: 1
+newer, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full: list /MORE/*: 5
+newer, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full: set one that isn't there: 1
+newer, full: set one in a folder that isn't there: 2
+newer, full: rename A.BIN to B.BIN: 0
+newer, full: list /MORE/*: 5
+newer, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full: rename one that isn't there: 1
+newer, full: rename one in a folder that isn't there: 2
+newer, full: rename to a name that's taken: -4
+newer, full: rename to the name of one deleted: 0
+newer, full: rename and set the rest: 0
+newer, full: rename the folder: 0
+newer, full: list /*: 1
+newer, full:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full: list /LESS/*: 5
+newer, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   D.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   F.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full: list /MORE/*: -4
+newer, full: open /EMPTY.BIN mode 202: 0
+newer, full: close: 0
+newer, full: list /*: 2
+newer, full:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: open /EXACT.BIN mode 202: 0
+newer, full: write 2048 bytes: 2048
+newer, full: close: 0
+newer, full: open /TWICE.BIN mode 202: 0
+newer, full: write 1024 bytes: 1024
+newer, full: write 1024 bytes: 1024
+newer, full: close: 0
+newer, full: before the big write: info 0, type 2, free 28, format 1
+newer, full: open /BIG.BIN mode 202: 0
+newer, full: write 70000 bytes: -3
+newer, full: write 100 bytes: -5
+newer, full: close: -5
+newer, full: after the big write: info 0, type 2, free 0, format 1
+newer, full: list /*: 5
+newer, full:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: open /BIG.BIN mode 1: 0
+newer, full: read 40000 bytes: 24576, sum f1fd3789
+newer, full: close: 0
+newer, full: open /SMALL.BIN mode 202: 0
+newer, full: write 100 bytes: -3
+newer, full: close: -5
+newer, full: make /LAST: -3
+newer, full: list /*: 6
+newer, full:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   SMALL.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: before the unformat: info 0, type 2, free 0, format 1
+newer, full: paused with files
+newer, blank: starting
+newer, blank: mcInit returned 0
+newer, blank: first: info -2, type 2, free 0, format 0
+newer, blank: again: info 0, type 2, free 0, format 0
+newer, blank: empty slot: info -11, type 0, free 0, format 0
+newer, blank: empty slot: open -12
+newer, blank: empty slot: make a folder -12
+newer, blank: empty slot: list -12
+newer, blank: empty slot: delete -12
+newer, blank: make /MORE: -2
+newer, blank: open /MORE/A.BIN mode 202: -2
+newer, blank: write 300 bytes: -5
+newer, blank: list /MORE/*: -2
+newer, blank: flush: -5
+newer, blank: list /MORE/*: -2
+newer, blank: flush a file that isn't open: -5
+newer, blank: close: -5
+newer, blank: list /MORE/*: -2
+newer, blank: open /MORE/A.BIN mode 1: -2
+newer, blank: read 20 bytes: -5, sum 00000000
+newer, blank: close: -5
+newer, blank: entries free in /MORE: -2
+newer, blank: entries free in /: -2
+newer, blank: entries free in /NONE: -2
+newer, blank: open /MORE/D.BIN mode 202: -2
+newer, blank: write 10 bytes: -5
+newer, blank: close: -5
+newer, blank: entries free in /MORE: -2
+newer, blank: open /MORE/E.BIN mode 202: -2
+newer, blank: write 10 bytes: -5
+newer, blank: close: -5
+newer, blank: entries free in /MORE: -2
+newer, blank: delete D.BIN: -2
+newer, blank: entries free in /MORE: -2
+newer, blank: set nothing: -2
+newer, blank: set when it was made: -2
+newer, blank: list /MORE/*: -2
+newer, blank: set when it was changed: -2
+newer, blank: list /MORE/*: -2
+newer, blank: set its mode to 8437: -2
+newer, blank: list /MORE/*: -2
+newer, blank: open /MORE/A.BIN mode 1: -2
+newer, blank: close: -5
+newer, blank: list /MORE/*: -2
+newer, blank: open /MORE/A.BIN mode 2: -2
+newer, blank: close: -5
+newer, blank: list /MORE/*: -2
+newer, blank: open /MORE/C.BIN mode 202: -2
+newer, blank: write 10 bytes: -5
+newer, blank: close: -5
+newer, blank: set a mode to ffff: -2
+newer, blank: set a mode to 0: -2
+newer, blank: list /MORE/*: -2
+newer, blank: set three of E.BIN: -2
+newer, blank: list /MORE/*: -2
+newer, blank: set the folder's mode to a427: -2
+newer, blank: set when the folder was made and changed: -2
+newer, blank: list /*: -2
+newer, blank: list /MORE/*: -2
+newer, blank: set one that isn't there: -2
+newer, blank: set one in a folder that isn't there: -2
+newer, blank: rename A.BIN to B.BIN: -2
+newer, blank: list /MORE/*: -2
+newer, blank: rename one that isn't there: -2
+newer, blank: rename one in a folder that isn't there: -2
+newer, blank: rename to a name that's taken: -2
+newer, blank: rename to the name of one deleted: -2
+newer, blank: rename and set the rest: -2
+newer, blank: rename the folder: -2
+newer, blank: list /*: -2
+newer, blank: list /LESS/*: -2
+newer, blank: list /MORE/*: -2
+newer, blank: open /EMPTY.BIN mode 202: -2
+newer, blank: close: -5
+newer, blank: list /*: -2
+newer, blank: open /EXACT.BIN mode 202: -2
+newer, blank: write 2048 bytes: -5
+newer, blank: close: -5
+newer, blank: open /TWICE.BIN mode 202: -2
+newer, blank: write 1024 bytes: -5
+newer, blank: write 1024 bytes: -5
+newer, blank: close: -5
+newer, blank: before the big write: info 0, type 2, free 0, format 0
+newer, blank: open /BIG.BIN mode 202: -2
+newer, blank: write 70000 bytes: -5
+newer, blank: write 100 bytes: -5
+newer, blank: close: -5
+newer, blank: after the big write: info 0, type 2, free 0, format 0
+newer, blank: list /*: -2
+newer, blank: open /BIG.BIN mode 1: -2
+newer, blank: read 40000 bytes: -5, sum 00000000
+newer, blank: close: -5
+newer, blank: open /SMALL.BIN mode 202: -2
+newer, blank: write 100 bytes: -5
+newer, blank: close: -5
+newer, blank: make /LAST: -2
+newer, blank: list /*: -2
+newer, blank: before the unformat: info 0, type 2, free 0, format 0
+newer, blank: paused with files
+newer, blank: unformat: 0
+newer, blank: unformatted: info -2, type 2, free 0, format 0
+newer, blank: again: info 0, type 2, free 0, format 0
+newer, blank: paused unformatted
+newer, blank: list an unformatted card: -2
+newer, blank: open /X.BIN mode 202: -2
+newer, blank: make a folder on it: -2
+newer, blank: format: 0
+newer, blank: formatted: info 0, type 2, free 8000, format 1
+newer, blank: again: info 0, type 2, free 8000, format 1
+newer, blank: list /*: 0
+newer, blank: open /Y.BIN mode 202: 0
+newer, blank: write 3000 bytes: 3000
+newer, blank: close: 0
+newer, blank: list /*: 1
+newer, blank:   Y.BIN        size 3000 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, blank: format a card with a file: 0
+newer, blank: formatted twice: info 0, type 2, free 8000, format 1
+newer, blank: list /*: 0
+newer, blank: unformat: 0
+newer, blank: unformat it again: -14
+newer, blank: unformatted twice: info -2, type 2, free 0, format 0
+newer, blank: again: info 0, type 2, free 0, format 0
+newer, blank: format: 0
+newer, blank: formatted: info 0, type 2, free 8000, format 1
+newer, blank: unformat: 0
+newer, blank: format with nothing asked between: -14
+newer, blank: after it: info -2, type 2, free 0, format 0
+newer, blank: again: info 0, type 2, free 0, format 0
+newer, blank: format: 0
+newer, blank: formatted: info 0, type 2, free 8000, format 1
+newer, blank: list /*: 0
+newer, blank: format an empty slot: -12
+newer, blank: unformat an empty slot: -12
+newer, blank: all finished
+older, whole: starting
+older, whole: mcInit returned 0
+older, whole: first: info -1, type 2, free 8000, format 1
+older, whole: again: info 0, type 2, free 8000, format 1
+older, whole: empty slot: info -11, type 0, free 0, format 0
+older, whole: empty slot: open -11
+older, whole: empty slot: make a folder -11
+older, whole: empty slot: list -11
+older, whole: empty slot: delete -11
+older, whole: make /MORE: 0
+older, whole: open /MORE/A.BIN mode 202: 0
+older, whole: write 300 bytes: 300
+older, whole: list /MORE/*: 3
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: flush: 0
+older, whole: list /MORE/*: 3
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: flush a file that isn't open: -5
+older, whole: close: 0
+older, whole: list /MORE/*: 3
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: open /MORE/A.BIN mode 1: 0
+older, whole: read 20 bytes: 20, sum 5332b9e0
+older, whole: close: 0
+older, whole: open /MORE/D.BIN mode 202: 0
+older, whole: write 10 bytes: 10
+older, whole: close: 0
+older, whole: open /MORE/E.BIN mode 202: 0
+older, whole: write 10 bytes: 10
+older, whole: close: 0
+older, whole: delete D.BIN: 0
+older, whole: set nothing: 0
+older, whole: set when it was made: 0
+older, whole: list /MORE/*: 4
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2002-01-01 00:00:--
+older, whole:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: set when it was changed: 0
+older, whole: list /MORE/*: 4
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: set its mode to 8437: 0
+older, whole: list /MORE/*: 4
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: open /MORE/A.BIN mode 1: 0
+older, whole: close: 0
+older, whole: list /MORE/*: 4
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: open /MORE/A.BIN mode 2: 0
+older, whole: close: 0
+older, whole: list /MORE/*: 4
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: open /MORE/C.BIN mode 202: 0
+older, whole: write 10 bytes: 10
+older, whole: close: 0
+older, whole: set a mode to ffff: 0
+older, whole: set a mode to 0: 0
+older, whole: list /MORE/*: 5
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: set three of E.BIN: 0
+older, whole: list /MORE/*: 5
+older, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole: set the folder's mode to a427: 0
+older, whole: set when the folder was made and changed: 0
+older, whole: list /*: 1
+older, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole: list /MORE/*: 5
+older, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole: set one that isn't there: 1
+older, whole: set one in a folder that isn't there: 2
+older, whole: rename A.BIN to B.BIN: 0
+older, whole: list /MORE/*: 5
+older, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole: rename one that isn't there: 1
+older, whole: rename one in a folder that isn't there: 2
+older, whole: rename to a name that's taken: 0
+older, whole: rename to the name of one deleted: 0
+older, whole: rename and set the rest: 0
+older, whole: rename the folder: 0
+older, whole: list /*: 1
+older, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole: list /LESS/*: -4
+older, whole: list /MORE/*: 5
+older, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   E.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole: open /EMPTY.BIN mode 202: 0
+older, whole: close: 0
+older, whole: list /*: 2
+older, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: open /EXACT.BIN mode 202: 0
+older, whole: write 2048 bytes: 2048
+older, whole: close: 0
+older, whole: open /TWICE.BIN mode 202: 0
+older, whole: write 1024 bytes: 1024
+older, whole: write 1024 bytes: 1024
+older, whole: close: 0
+older, whole: before the big write: info 0, type 2, free 7988, format 1
+older, whole: open /BIG.BIN mode 202: 0
+older, whole: write 70000 bytes: 70000
+older, whole: write 100 bytes: 100
+older, whole: close: 0
+older, whole: after the big write: info 0, type 2, free 7918, format 1
+older, whole: list /*: 5
+older, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   BIG.BIN      size 70100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: open /BIG.BIN mode 1: 0
+older, whole: read 40000 bytes: 40000, sum c736e81d
+older, whole: close: 0
+older, whole: open /SMALL.BIN mode 202: 0
+older, whole: write 100 bytes: 100
+older, whole: close: 0
+older, whole: make /LAST: 0
+older, whole: list /*: 7
+older, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   BIG.BIN      size 70100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   SMALL.BIN    size 100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: before the unformat: info 0, type 2, free 7915, format 1
+older, whole: paused with files
+older, whole: unformat: 0
+older, whole: unformatted: info -2, type 2, free 0, format 0
+older, whole: again: info -2, type 2, free 0, format 0
+older, whole: paused unformatted
+older, whole: list an unformatted card: -2
+older, whole: open /X.BIN mode 202: -2
+older, whole: make a folder on it: -2
+older, whole: format: 0
+older, whole: formatted: info 0, type 2, free 8000, format 1
+older, whole: again: info 0, type 2, free 8000, format 1
+older, whole: list /*: 0
+older, whole: open /Y.BIN mode 202: 0
+older, whole: write 3000 bytes: 3000
+older, whole: close: 0
+older, whole: list /*: 1
+older, whole:   Y.BIN        size 3000 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: format a card with a file: 0
+older, whole: formatted twice: info 0, type 2, free 8000, format 1
+older, whole: list /*: 0
+older, whole: unformat: 0
+older, whole: unformat it again: 0
+older, whole: unformatted twice: info -2, type 2, free 0, format 0
+older, whole: again: info -2, type 2, free 0, format 0
+older, whole: format: 0
+older, whole: formatted: info 0, type 2, free 8000, format 1
+older, whole: unformat: 0
+older, whole: format with nothing asked between: 0
+older, whole: after it: info 0, type 2, free 8000, format 1
+older, whole: again: info 0, type 2, free 8000, format 1
+older, whole: format: 0
+older, whole: formatted: info 0, type 2, free 8000, format 1
+older, whole: list /*: 0
+older, whole: format an empty slot: -11
+older, whole: unformat an empty slot: -11
+older, whole: all finished
+older, full: starting
+older, full: mcInit returned 0
+older, full: first: info -1, type 2, free 40, format 1
+older, full: again: info 0, type 2, free 40, format 1
+older, full: empty slot: info -11, type 0, free 0, format 0
+older, full: empty slot: open -11
+older, full: empty slot: make a folder -11
+older, full: empty slot: list -11
+older, full: empty slot: delete -11
+older, full: make /MORE: 0
+older, full: open /MORE/A.BIN mode 202: 0
+older, full: write 300 bytes: 300
+older, full: list /MORE/*: 3
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: flush: 0
+older, full: list /MORE/*: 3
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: flush a file that isn't open: -5
+older, full: close: 0
+older, full: list /MORE/*: 3
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: open /MORE/A.BIN mode 1: 0
+older, full: read 20 bytes: 20, sum 5332b9e0
+older, full: close: 0
+older, full: open /MORE/D.BIN mode 202: 0
+older, full: write 10 bytes: 10
+older, full: close: 0
+older, full: open /MORE/E.BIN mode 202: 0
+older, full: write 10 bytes: 10
+older, full: close: 0
+older, full: delete D.BIN: 0
+older, full: set nothing: 0
+older, full: set when it was made: 0
+older, full: list /MORE/*: 4
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2002-01-01 00:00:--
+older, full:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: set when it was changed: 0
+older, full: list /MORE/*: 4
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: set its mode to 8437: 0
+older, full: list /MORE/*: 4
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: open /MORE/A.BIN mode 1: 0
+older, full: close: 0
+older, full: list /MORE/*: 4
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: open /MORE/A.BIN mode 2: 0
+older, full: close: 0
+older, full: list /MORE/*: 4
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: open /MORE/C.BIN mode 202: 0
+older, full: write 10 bytes: 10
+older, full: close: 0
+older, full: set a mode to ffff: 0
+older, full: set a mode to 0: 0
+older, full: list /MORE/*: 5
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   E.BIN        size 10 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: set three of E.BIN: 0
+older, full: list /MORE/*: 5
+older, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full: set the folder's mode to a427: 0
+older, full: set when the folder was made and changed: 0
+older, full: list /*: 1
+older, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full: list /MORE/*: 5
+older, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full: set one that isn't there: 1
+older, full: set one in a folder that isn't there: 2
+older, full: rename A.BIN to B.BIN: 0
+older, full: list /MORE/*: 5
+older, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full: rename one that isn't there: 1
+older, full: rename one in a folder that isn't there: 2
+older, full: rename to a name that's taken: 0
+older, full: rename to the name of one deleted: 0
+older, full: rename and set the rest: 0
+older, full: rename the folder: 0
+older, full: list /*: 1
+older, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full: list /LESS/*: -4
+older, full: list /MORE/*: 5
+older, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   E.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full: open /EMPTY.BIN mode 202: 0
+older, full: close: 0
+older, full: list /*: 2
+older, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: open /EXACT.BIN mode 202: 0
+older, full: write 2048 bytes: 2048
+older, full: close: 0
+older, full: open /TWICE.BIN mode 202: 0
+older, full: write 1024 bytes: 1024
+older, full: write 1024 bytes: 1024
+older, full: close: 0
+older, full: before the big write: info 0, type 2, free 28, format 1
+older, full: open /BIG.BIN mode 202: 0
+older, full: write 70000 bytes: -3
+older, full: write 100 bytes: -5
+older, full: close: -5
+older, full: after the big write: info 0, type 2, free 0, format 1
+older, full: list /*: 5
+older, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: open /BIG.BIN mode 1: 0
+older, full: read 40000 bytes: 24576, sum f1fd3789
+older, full: close: 0
+older, full: open /SMALL.BIN mode 202: 0
+older, full: write 100 bytes: -3
+older, full: close: -5
+older, full: make /LAST: -3
+older, full: list /*: 6
+older, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   SMALL.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: before the unformat: info 0, type 2, free 0, format 1
+older, full: paused with files
+older, blank: starting
+older, blank: mcInit returned 0
+older, blank: first: info -2, type 2, free 0, format 0
+older, blank: again: info -2, type 2, free 0, format 0
+older, blank: empty slot: info -11, type 0, free 0, format 0
+older, blank: empty slot: open -11
+older, blank: empty slot: make a folder -11
+older, blank: empty slot: list -11
+older, blank: empty slot: delete -11
+older, blank: make /MORE: -2
+older, blank: open /MORE/A.BIN mode 202: -2
+older, blank: write 300 bytes: -5
+older, blank: list /MORE/*: -2
+older, blank: flush: -5
+older, blank: list /MORE/*: -2
+older, blank: flush a file that isn't open: -5
+older, blank: close: -5
+older, blank: list /MORE/*: -2
+older, blank: open /MORE/A.BIN mode 1: -2
+older, blank: read 20 bytes: -5, sum 00000000
+older, blank: close: -5
+older, blank: open /MORE/D.BIN mode 202: -2
+older, blank: write 10 bytes: -5
+older, blank: close: -5
+older, blank: open /MORE/E.BIN mode 202: -2
+older, blank: write 10 bytes: -5
+older, blank: close: -5
+older, blank: delete D.BIN: -2
+older, blank: set nothing: -2
+older, blank: set when it was made: -2
+older, blank: list /MORE/*: -2
+older, blank: set when it was changed: -2
+older, blank: list /MORE/*: -2
+older, blank: set its mode to 8437: -2
+older, blank: list /MORE/*: -2
+older, blank: open /MORE/A.BIN mode 1: -2
+older, blank: close: -5
+older, blank: list /MORE/*: -2
+older, blank: open /MORE/A.BIN mode 2: -2
+older, blank: close: -5
+older, blank: list /MORE/*: -2
+older, blank: open /MORE/C.BIN mode 202: -2
+older, blank: write 10 bytes: -5
+older, blank: close: -5
+older, blank: set a mode to ffff: -2
+older, blank: set a mode to 0: -2
+older, blank: list /MORE/*: -2
+older, blank: set three of E.BIN: -2
+older, blank: list /MORE/*: -2
+older, blank: set the folder's mode to a427: -2
+older, blank: set when the folder was made and changed: -2
+older, blank: list /*: -2
+older, blank: list /MORE/*: -2
+older, blank: set one that isn't there: -2
+older, blank: set one in a folder that isn't there: -2
+older, blank: rename A.BIN to B.BIN: -2
+older, blank: list /MORE/*: -2
+older, blank: rename one that isn't there: -2
+older, blank: rename one in a folder that isn't there: -2
+older, blank: rename to a name that's taken: -2
+older, blank: rename to the name of one deleted: -2
+older, blank: rename and set the rest: -2
+older, blank: rename the folder: -2
+older, blank: list /*: -2
+older, blank: list /LESS/*: -2
+older, blank: list /MORE/*: -2
+older, blank: open /EMPTY.BIN mode 202: -2
+older, blank: close: -5
+older, blank: list /*: -2
+older, blank: open /EXACT.BIN mode 202: -2
+older, blank: write 2048 bytes: -5
+older, blank: close: -5
+older, blank: open /TWICE.BIN mode 202: -2
+older, blank: write 1024 bytes: -5
+older, blank: write 1024 bytes: -5
+older, blank: close: -5
+older, blank: before the big write: info -2, type 2, free 0, format 0
+older, blank: open /BIG.BIN mode 202: -2
+older, blank: write 70000 bytes: -5
+older, blank: write 100 bytes: -5
+older, blank: close: -5
+older, blank: after the big write: info -2, type 2, free 0, format 0
+older, blank: list /*: -2
+older, blank: open /BIG.BIN mode 1: -2
+older, blank: read 40000 bytes: -5, sum 00000000
+older, blank: close: -5
+older, blank: open /SMALL.BIN mode 202: -2
+older, blank: write 100 bytes: -5
+older, blank: close: -5
+older, blank: make /LAST: -2
+older, blank: list /*: -2
+older, blank: before the unformat: info -2, type 2, free 0, format 0
+older, blank: paused with files
+older, blank: unformat: 0
+older, blank: unformatted: info -2, type 2, free 0, format 0
+older, blank: again: info -2, type 2, free 0, format 0
+older, blank: paused unformatted
+older, blank: list an unformatted card: -2
+older, blank: open /X.BIN mode 202: -2
+older, blank: make a folder on it: -2
+older, blank: format: 0
+older, blank: formatted: info 0, type 2, free 8000, format 1
+older, blank: again: info 0, type 2, free 8000, format 1
+older, blank: list /*: 0
+older, blank: open /Y.BIN mode 202: 0
+older, blank: write 3000 bytes: 3000
+older, blank: close: 0
+older, blank: list /*: 1
+older, blank:   Y.BIN        size 3000 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, blank: format a card with a file: 0
+older, blank: formatted twice: info 0, type 2, free 8000, format 1
+older, blank: list /*: 0
+older, blank: unformat: 0
+older, blank: unformat it again: 0
+older, blank: unformatted twice: info -2, type 2, free 0, format 0
+older, blank: again: info -2, type 2, free 0, format 0
+older, blank: format: 0
+older, blank: formatted: info 0, type 2, free 8000, format 1
+older, blank: unformat: 0
+older, blank: format with nothing asked between: 0
+older, blank: after it: info 0, type 2, free 8000, format 1
+older, blank: again: info 0, type 2, free 8000, format 1
+older, blank: format: 0
+older, blank: formatted: info 0, type 2, free 8000, format 1
+older, blank: list /*: 0
+older, blank: format an empty slot: -11
+older, blank: unformat an empty slot: -11
+older, blank: all finished

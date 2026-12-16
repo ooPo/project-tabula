@@ -93,17 +93,30 @@ enum {
     CALL_LIST = 0x76,
     CALL_WHATS_THERE = 0x78,
     CALL_DELETE = 0x79,
+    CALL_FORMAT = 0x77,
+    CALL_FLUSH = 0x7A,
     CALL_GO_TO = 0x7B,
+    CALL_SET = 0x7C,
+    CALL_UNFORMAT = 0x80,
     CALL_ANSWERED_0 = 0x0A, // Watched of Sony's: this one is answered 0, and the others -5
+    // The newer protocol's two that the older hasn't got, by numbers of this file's own
+    CALL_ENTRIES_FREE = 0x100,
+    CALL_NEWER_START = 0x101,
+    SERVER_VERSION = 0x208, // What Sony's newer modules were watched to answer with
+    MANAGER_VERSION = 0x20B,
 
     NOTHING_THERE = -11,
+    NEWER_NOTHING_THERE = -12, // The newer protocol's, for all but the question what's there
+    NOT_ASKED = -14,           // The newer protocol's: formatting a card not asked about since it changed
     NEW_CARD = -1,
     NOT_FORMATTED = -2,
     NOT_WRITTEN = -5,
     NOT_FOUND = -4, // And a folder that's there already, made again
     BAD_FILE = -5,
     NOT_EMPTY = -6,
-    NO_ROOM = -3,   // Not watched: a full card, and every file's number in use
+    NO_ROOM = -3,   // A full card. Not watched: every file's number in use
+    NO_SUCH_NAME = 1,   // Setting what an entry says: these two aren't below 0
+    NO_SUCH_FOLDER = 2,
     TYPE_PS2 = 2,
 
     // What a console's card driver was measured to set the cards' ports to
@@ -156,11 +169,29 @@ enum {
     FOLDER = 0x0020,
     MODE_FOLDER = 0x8427, // What Sony's gives a folder it makes, and a file
     MODE_FILE = 0x8417,
+    CLOSED = 0x0080,    // The newer protocol adds it to a file's mode when it's flushed or closed
+    MODE_KEPT = 0x8030, // What setting a mode leaves as it was: there, and file or folder
+    MODE_ABOVE = 0xA426, // The first folder's second entry
+    SET_MADE = 1,
+    SET_CHANGED = 2,
+    SET_MODE = 4,
+    SET_NAME = 0x10, // The newer protocol's only
+
+    // A card as Sony's formats it. Only the one size was watched: 8 megabytes
+    CARD_BLOCKS = 1024,
+    FORMAT_BLOCKS = 6,           // What a format writes: the first six
+    FORMAT_BACKUP = 0x3FF,
+    FORMAT_TABLES = 8,           // The cluster that lists the table's clusters
+    FORMAT_TABLE = 9,            // The table's first cluster, of 32
+    FORMAT_FIRST = 41,           // The cluster the table's cluster 0 is
+    FORMAT_CLUSTERS = 0x1FC7,    // The table's entries that are clusters
+    FORMAT_LIMIT = 0x1F41,
 
     OPEN_READ = 1,
     OPEN_MAKE = 0x200,
     OPEN_FOLDER = 0x40,
     FILES = 3, // Open at once: not watched past two
+    WRITE_PIECE = 8192,
     HELD = 3,  // Blocks kept: the table's, a folder's and a file's
 };
 static const char format[] = "Sony PS2 Memory Card Format ";
@@ -172,11 +203,13 @@ static u8 held[HELD][BLOCK * PAGE] __attribute__((aligned(16)));
 static u8 staging[2048] __attribute__((aligned(16)));
 static struct Slot {
     s32 known; // A card was there when last asked, and this is what it was
+    s32 told;  // The newer protocol's: it's been said once that the card isn't formatted
     s32 result, free;
     u32 first, root, backup, table, limit; // From its first page
     u32 here, here_owner, here_index;      // The folder a name without a `/` first is in
     char path[64];
 } slots[2];
+static int newer; // Started as XMCMAN: the newer protocol's numbers and answers
 
 // One command to a card and its reply, `length` bytes each way. Returns whether the card
 // acknowledged at `ack`.
@@ -297,6 +330,7 @@ static s32 whats_there(u32 slot, u32* type, u32* free) {
     const u8 terminator[1] = {TERMINATOR};
     command(slot, 5, 3, SET_TERMINATOR, terminator, sizeof terminator);
     known->known = 1;
+    known->told = 0;
     known->free = 0;
     known->result = NOT_FORMATTED;
     int formatted = read_page(slot, 0, page);
@@ -381,10 +415,14 @@ static int write_piece(u32 slot, const u8* from, u32 size) {
     return command(slot, size + 6, size + 4, WRITE, sent, size + 2);
 }
 
+static int erase_block(u32 slot, u32 block) {
+    return address(slot, SET_ERASE_ADDRESS, block * BLOCK) && command(slot, 4, 2, ERASE, 0, 0) &&
+           command(slot, 4, 2, ERASE_END, 0, 0);
+}
+
 static int write_block(u32 slot, u32 block, const u8* from) {
     u8 spare[SPARE];
-    if (!address(slot, SET_ERASE_ADDRESS, block * BLOCK) || !command(slot, 4, 2, ERASE, 0, 0) ||
-        !command(slot, 4, 2, ERASE_END, 0, 0)) {
+    if (!erase_block(slot, block)) {
         return 0;
     }
     for (u32 i = 0; i < BLOCK; ++i) {
@@ -791,6 +829,7 @@ static struct CardFile {
     u32 folder, index; // Its entry
     u32 at;
     u32 near_index, near; // A cluster of it lately reached, to go on from
+    int wrote;            // Made by this opening, or written to since
 } files[FILES];
 
 static s32 open_file(u32 slot, const char* path, u32 flags) {
@@ -818,7 +857,7 @@ static s32 open_file(u32 slot, const char* path, u32 flags) {
     }
     for (u32 i = 0; i < FILES; ++i) {
         if (!files[i].open) {
-            files[i] = (struct CardFile){1, slot, flags, folder.first, (u32)index, 0, 0, LAST};
+            files[i] = (struct CardFile){1, slot, flags, folder.first, (u32)index, 0, 0, LAST, (flags & OPEN_MAKE) != 0};
             return (s32)i;
         }
     }
@@ -888,6 +927,7 @@ static s32 file_bytes(struct CardFile* file, u8* memory, u32 size, int write) {
         file->at += piece;
     }
     if (write && done) {
+        file->wrote = 1;
         if (file->at > length) {
             set_entry_word(file->slot, file->folder, file->index, E_LENGTH, file->at);
         }
@@ -977,17 +1017,74 @@ static s32 write_asked(const struct CardAsked* asked) {
     }
     const u32 memory = asked->memory, size = (u32)asked->size, first_size = (u32)asked->origin;
     s32 total = first_size ? file_bytes(file, first, first_size, 1) : 0;
-    u32 done = 0;
-    while (done < size) {
-        const u32 piece = size - done < sizeof staging ? size - done : sizeof staging;
-        fetch_from_ee(memory + done, staging, piece);
-        const s32 wrote = file_bytes(file, staging, piece, 1);
-        total += wrote;
-        if ((u32)wrote < piece) {
-            break;
+    for (u32 done = 0; done < size;) {
+        // A piece that the card has no room for is written as far as it goes, and isn't
+        // counted in the file's length; and the file is closed. So Sony's was watched to
+        // leave a card with too little room, whose pieces are of 8,192 bytes
+        const u32 piece = size - done < WRITE_PIECE ? size - done : WRITE_PIECE;
+        const u32 length = entry_word(file->slot, file->folder, file->index, E_LENGTH);
+        for (u32 at = 0; at < piece;) {
+            const u32 part = piece - at < sizeof staging ? piece - at : sizeof staging;
+            fetch_from_ee(memory + done + at, staging, part);
+            const s32 wrote = file_bytes(file, staging, part, 1);
+            if ((u32)wrote < part) {
+                set_entry_word(file->slot, file->folder, file->index, E_LENGTH, length);
+                file->open = 0;
+                return NO_ROOM;
+            }
+            total += wrote;
+            at += part;
         }
         done += piece;
     }
+    return total;
+}
+
+// The newer protocol's read goes by sixty-fours where the older goes by sixteens, and a
+// read of under sixty-four bytes goes back whole beside the answer. What goes back is cut
+// by what the file has, not by what was asked.
+static struct NewerEnds {
+    s32 first_size, last_size;
+    u32 first_at, last_at;
+    u8 first[64], last[64];
+    u32 pad[12];
+} newer_ends __attribute__((aligned(16)));
+
+static s32 read_newer(const struct CardAsked* asked) {
+    struct CardFile* file = file_of(asked->file);
+    for (u32 i = 0; i < sizeof newer_ends / 4; ++i) {
+        ((u32*)&newer_ends)[i] = 0;
+    }
+    s32 total = BAD_FILE;
+    if (file && (file->flags & OPEN_READ) && asked->size >= 0) {
+        const u32 length = entry_word(file->slot, file->folder, file->index, E_LENGTH);
+        const u32 left = file->at < length ? length - file->at : 0;
+        const u32 asked_size = (u32)asked->size, there = asked_size < left ? asked_size : left;
+        // With nothing to read the places are those of what was asked
+        const u32 size = there ? there : asked_size;
+        const u32 to_round = (64 - (asked->memory & 63)) & 63;
+        const u32 first = asked_size < 64 || to_round > size ? size : to_round;
+        const u32 last = (size - first) & 63, whole = size - first - last;
+        total = 0;
+        if (first) {
+            newer_ends.first_size = there ? file_bytes(file, newer_ends.first, first, 0) : 0;
+            newer_ends.first_at = asked->memory;
+            total += newer_ends.first_size;
+        }
+        for (u32 done = 0; there && done < whole;) {
+            const u32 piece = whole - done < sizeof staging ? whole - done : sizeof staging;
+            const s32 got = file_bytes(file, staging, piece, 0);
+            send_to_ee(staging, asked->memory + first + done, piece);
+            total += got;
+            done += piece;
+        }
+        if (last) {
+            newer_ends.last_size = there ? file_bytes(file, newer_ends.last, last, 0) : 0;
+            newer_ends.last_at = asked->memory + first + whole;
+            total += newer_ends.last_size;
+        }
+    }
+    send_to_ee(&newer_ends, asked->answer_at, sizeof newer_ends);
     return total;
 }
 
@@ -1133,14 +1230,214 @@ static s32 go_to(u32 slot, const struct CardNamed* named) {
     return 0;
 }
 
-// Whether the slot's card is one whose files can be reached: there, and read through.
-static int card_ready(u32 slot) {
-    u32 type, free;
-    if (slot > 1) {
+// --- What an entry says, set: when it was made and changed, its mode and, by the newer
+// protocol, its name. What's wanted comes as a listing's entry, in the program's memory.
+
+static s32 set_named(u32 slot, const struct CardNamed* named) {
+    static u8 wanted[64] __attribute__((aligned(16)));
+    struct CardFolder folder;
+    const char* name = folder_of(slot, named->name, &folder);
+    if (!name) {
+        return NO_SUCH_FOLDER;
+    }
+    const u32 length = name_length(name);
+    const s32 index = length ? find(slot, &folder, name, length) : -1;
+    if (index < 0) {
+        return NO_SUCH_NAME;
+    }
+    fetch_from_ee(named->answer_at, wanted, sizeof wanted);
+    const u32 what = newer ? named->flags : named->flags & ~(u32)SET_NAME;
+    const char* to = (const char*)wanted + 32;
+    u32 to_length = 0;
+    while (to_length < NAME && to[to_length]) {
+        ++to_length;
+    }
+    if ((what & SET_NAME) && find(slot, &folder, to, to_length) >= 0) {
+        return NOT_FOUND;
+    }
+    if (!(what & (SET_MADE | SET_CHANGED | SET_MODE | SET_NAME))) {
         return 0;
     }
-    whats_there(slot, &type, &free);
-    return slots[slot].known && slots[slot].result == 0;
+    u8* entry = entry_page(slot, folder.first, (u32)index, 1, 0);
+    if (!entry) {
+        return NOT_WRITTEN;
+    }
+    for (u32 i = 0; i < 8; ++i) {
+        if (what & SET_MADE) {
+            entry[E_MADE + i] = wanted[i];
+        }
+        if (what & SET_CHANGED) {
+            entry[E_CHANGED + i] = wanted[8 + i];
+        }
+    }
+    if (what & SET_MODE) {
+        const u32 mode = word_at(entry + E_MODE), asked = word_at(wanted + 20) & 0xFFFF;
+        put_word(entry + E_MODE, (mode & ~0xFFFFu) | (mode & MODE_KEPT) | (asked & ~(u32)MODE_KEPT));
+    }
+    if (what & SET_NAME) {
+        for (u32 i = 0; i < NAME; ++i) {
+            entry[E_NAME + i] = i < to_length ? (u8)to[i] : 0;
+        }
+    }
+    return 0;
+}
+
+// How many more entries a folder has room for in the clusters it has.
+static s32 entries_free(u32 slot, const char* path) {
+    struct CardFolder folder;
+    const char* name = folder_of(slot, path, &folder);
+    if (!name) {
+        return NOT_FOUND;
+    }
+    const u32 length = name_length(name);
+    u32 first = folder.first, count = folder_length(slot, &folder);
+    if (length && !(length == 1 && name[0] == '.')) {
+        const s32 index = find(slot, &folder, name, length);
+        if (index < 0 || !(entry_word(slot, folder.first, (u32)index, E_MODE) & FOLDER)) {
+            return NOT_FOUND;
+        }
+        first = entry_word(slot, folder.first, (u32)index, E_CLUSTER);
+        count = entry_word(slot, folder.first, (u32)index, E_LENGTH);
+    }
+    s32 room = 0;
+    for (u32 number = first; number != LAST; number = after(slot, number)) {
+        room += CLUSTER / PAGE;
+    }
+    for (u32 i = 0; i < count; ++i) {
+        room -= (entry_word(slot, first, i, E_MODE) & THERE) != 0;
+    }
+    return room;
+}
+
+// --- Formatting, and its undoing.
+
+// Whether a card answers in the slot, without what's known of it changing.
+static int card_answers(u32 slot) {
+    return slot <= 1 && command(slot, 4, 2, ASK, 0, 0);
+}
+
+// The card is another card from here on: nothing kept is its, no file is open on it, and
+// it's read through when next asked about.
+static void card_changed(u32 slot) {
+    card_forget();
+    slots[slot].known = 0;
+    slots[slot].told = 0;
+    for (u32 i = 0; i < FILES; ++i) {
+        if (files[i].slot == slot) {
+            files[i].open = 0;
+        }
+    }
+}
+
+// Every block erased: each byte 0xFF, the first page's too.
+static s32 unformat_card(u32 slot) {
+    card_changed(slot);
+    for (u32 block = 0; block < CARD_BLOCKS; ++block) {
+        if (!erase_block(slot, block)) {
+            return NOT_WRITTEN;
+        }
+    }
+    return 0;
+}
+
+// A page of a card as Sony's formats it, as it was watched to leave the emulator's: the
+// first page's fields, the cluster that lists the table's, the table with the first
+// folder's cluster taken, and the first folder's two entries. The fields past 0x150 have
+// no names here: they're the numbers Sony's left.
+static void format_page(u32 number, u8* to) {
+    for (u32 i = 0; i < PAGE; ++i) {
+        to[i] = 0xFF;
+    }
+    if (number == 0) {
+        for (u32 i = 0; i < 0xD0; ++i) {
+            to[i] = 0;
+        }
+        for (u32 i = 0x150; i < 0x180; ++i) {
+            to[i] = 0;
+        }
+        for (u32 i = 0; i < sizeof format - 1; ++i) {
+            to[i] = (u8)format[i];
+        }
+        const char* version = newer ? "1.2.0.0" : "1.1.0.0";
+        for (u32 i = 0; version[i]; ++i) {
+            to[sizeof format - 1 + i] = (u8)version[i];
+        }
+        put_word(to + AT_PAGE_SIZE, PAGE | (CLUSTER / PAGE) << 16);
+        put_word(to + 0x2C, BLOCK | 0xFF000000);
+        put_word(to + 0x30, CARD_BLOCKS * BLOCK / (CLUSTER / PAGE));
+        put_word(to + AT_FIRST, FORMAT_FIRST);
+        put_word(to + 0x38, FORMAT_CLUSTERS);
+        put_word(to + AT_ROOT, 0);
+        put_word(to + AT_BACKUP, FORMAT_BACKUP);
+        put_word(to + AT_BACKUP + 4, FORMAT_BACKUP - 1);
+        put_word(to + AT_TABLES, FORMAT_TABLES);
+        put_word(to + 0x150, 0x2B02); // A PlayStation 2's card, and what it can do
+        put_word(to + 0x154, CLUSTER);
+        put_word(to + 0x158, ENTRIES);
+        put_word(to + 0x15C, FORMAT_TABLES);
+        put_word(to + 0x160, 0xFFFFFFFF);
+        put_word(to + AT_LIMIT, FORMAT_LIMIT);
+        put_word(to + 0x17C, 0xFFFFFFFF);
+    } else if (number == FORMAT_TABLES * 2) {
+        for (u32 i = 0; i < 32; ++i) {
+            put_word(to + i * 4, FORMAT_TABLE + i);
+        }
+    } else if (number >= FORMAT_TABLE * 2 && number < FORMAT_FIRST * 2) {
+        for (u32 i = 0; i < PAGE / 4; ++i) {
+            const u32 entry = (number - FORMAT_TABLE * 2) * (PAGE / 4) + i;
+            put_word(to + i * 4, entry == 0 || entry >= FORMAT_CLUSTERS ? LAST : FREE);
+        }
+    } else if (number == FORMAT_FIRST * 2 || number == FORMAT_FIRST * 2 + 1) {
+        const int above = number & 1;
+        for (u32 i = 0; i < PAGE; ++i) {
+            to[i] = 0;
+        }
+        put_word(to + E_MODE, above ? MODE_ABOVE : MODE_FOLDER);
+        put_word(to + E_LENGTH, above ? 0 : 2);
+        now(to + E_MADE);
+        now(to + E_CHANGED);
+        to[E_NAME] = '.';
+        to[E_NAME + 1] = above ? '.' : 0;
+    }
+}
+
+// A format erases every block and writes the first six, the highest first, each to the
+// backup block before its own place: which leaves the backup block a copy of the first.
+static s32 format_card(u32 slot) {
+    if (unformat_card(slot) < 0) {
+        return NOT_WRITTEN;
+    }
+    for (u32 block = FORMAT_BLOCKS; block-- > 0;) {
+        for (u32 i = 0; i < BLOCK; ++i) {
+            format_page(block * BLOCK + i, held[0] + i * PAGE);
+        }
+        if (!write_block(slot, FORMAT_BACKUP, held[0]) || !write_block(slot, block, held[0])) {
+            return NOT_WRITTEN;
+        }
+    }
+    u32 type, free;
+    whats_there(slot, &type, &free); // It's a card that's known from here on, and not a new one
+    return 0;
+}
+
+// --- The server.
+
+// What a slot's card answers a call that reaches for its files: 0 when they can be.
+static s32 card_ready(u32 slot) {
+    u32 type, free;
+    if (slot > 1 || whats_there(slot, &type, &free) == NOTHING_THERE) {
+        return newer ? NEWER_NOTHING_THERE : NOTHING_THERE;
+    }
+    return slots[slot].result;
+}
+
+// The newer protocol's file that was made or written, when it's flushed or closed, is
+// marked so in its mode.
+static void mark_closed(const struct CardFile* file) {
+    const u32 mode = entry_word(file->slot, file->folder, file->index, E_MODE);
+    if (newer && file->wrote && !(mode & CLOSED)) {
+        set_entry_word(file->slot, file->folder, file->index, E_MODE, mode | CLOSED);
+    }
 }
 
 struct Question {
@@ -1152,60 +1449,110 @@ struct Question {
 };
 static u32 card_buffer[0x420 / 4];
 static s32 card_answer[4];
-static u32 about[16] __attribute__((aligned(16)));
+static u32 about[48] __attribute__((aligned(16))); // The older protocol's is its first 16
+static s32 versions[2]; // The newer protocol's, from its start on
+
+// The newer protocol's numbers, and the older's for the same
+static const u16 newer_calls[][2] = {
+    {0x01, CALL_WHATS_THERE}, {0x02, CALL_OPEN}, {0x03, CALL_CLOSE},    {0x04, CALL_SEEK},
+    {0x05, CALL_READ},        {0x06, CALL_WRITE}, {0x0A, CALL_FLUSH},   {0x0C, CALL_GO_TO},
+    {0x0D, CALL_LIST},        {0x0E, CALL_SET},   {0x0F, CALL_DELETE},  {0x10, CALL_FORMAT},
+    {0x11, CALL_UNFORMAT},    {0x12, CALL_ENTRIES_FREE}, {0xFE, CALL_NEWER_START},
+};
 
 static void* card_service(s32 number, void* buffer, s32 size) {
     const struct Question* question = buffer;
     const struct CardAsked* asked = buffer;
     struct CardNamed* named = buffer;
     (void)size;
+    if (newer) {
+        s32 older = 0;
+        for (u32 i = 0; i < sizeof newer_calls / sizeof newer_calls[0]; ++i) {
+            if (newer_calls[i][0] == number) {
+                older = newer_calls[i][1];
+            }
+        }
+        number = older;
+    } else if (number >= CALL_ENTRIES_FREE) {
+        number = 0;
+    }
     card_answer[0] = NOT_WRITTEN;
-    card_answer[1] = card_answer[2] = card_answer[3] = 0;
+    card_answer[3] = 0;
     switch (number) {
+    case CALL_NEWER_START:
+        versions[0] = SERVER_VERSION;
+        versions[1] = MANAGER_VERSION;
+        card_answer[0] = 0;
+        break;
     case CALL_START:
     case CALL_ANSWERED_0:
         card_answer[0] = 0;
         break;
     case CALL_WHATS_THERE: {
-        for (u32 i = 0; i < 16; ++i) {
+        for (u32 i = 0; i < sizeof about / 4; ++i) {
             about[i] = 0;
         }
-        const s32 known = question->port <= 1 ? slots[question->port].known : 0;
-        card_answer[0] = whats_there(question->port, &about[0], &about[1]);
-        if (question->port <= 1 && !slots[question->port].known && known) {
-            card_forget(); // Taken out: nothing held is this slot's card any more
+        const u32 port = question->port;
+        const s32 known = port <= 1 ? slots[port].known : 0;
+        card_answer[0] = whats_there(port, &about[0], &about[1]);
+        if (port <= 1 && !slots[port].known && known) {
+            card_changed(port); // Taken out: nothing held is this slot's card any more
         }
-        send_to_ee(about, question->answer_at, sizeof about);
+        if (newer && card_answer[0] == NOT_FORMATTED) {
+            // Said once of a card; from then on the answer is 0
+            card_answer[0] = slots[port].told ? 0 : NOT_FORMATTED;
+            slots[port].told = 1;
+        }
+        about[36] = newer && port <= 1 && slots[port].known && slots[port].result == 0; // Formatted
+        send_to_ee(about, question->answer_at, newer ? sizeof about : 64);
         break;
     }
     case CALL_OPEN:
     case CALL_LIST:
     case CALL_DELETE:
     case CALL_GO_TO:
+    case CALL_SET:
+    case CALL_ENTRIES_FREE:
         named->name[sizeof named->name - 1] = 0;
-        if (!card_ready(named->port)) {
-            card_answer[0] = slots[named->port & 1].known ? NOT_FOUND : NOTHING_THERE; // Not watched
+        card_answer[0] = card_ready(named->port);
+        if (card_answer[0] != 0) {
         } else if (number == CALL_LIST) {
             card_answer[0] = list_asked(named->port, named);
         } else if (number == CALL_DELETE) {
             card_answer[0] = delete_named(named->port, named->name);
         } else if (number == CALL_GO_TO) {
             card_answer[0] = go_to(named->port, named);
+        } else if (number == CALL_SET) {
+            card_answer[0] = set_named(named->port, named);
+        } else if (number == CALL_ENTRIES_FREE) {
+            card_answer[0] = entries_free(named->port, named->name);
         } else if (named->flags & OPEN_FOLDER) {
             card_answer[0] = make_folder(named->port, named->name);
         } else {
             card_answer[0] = open_file(named->port, named->name, named->flags);
         }
         break;
+    case CALL_FORMAT:
+    case CALL_UNFORMAT:
+        if (!card_answers(question->port)) {
+            card_answer[0] = newer ? NEWER_NOTHING_THERE : NOTHING_THERE;
+        } else if (newer && !slots[question->port].known) {
+            card_answer[0] = NOT_ASKED;
+        } else {
+            card_answer[0] = number == CALL_FORMAT ? format_card(question->port) : unformat_card(question->port);
+        }
+        break;
     case CALL_CLOSE:
+    case CALL_FLUSH:
         card_answer[0] = BAD_FILE;
         if (file_of(asked->file)) {
-            files[asked->file].open = 0;
+            mark_closed(&files[asked->file]);
+            files[asked->file].open = number == CALL_FLUSH;
             card_answer[0] = 0;
         }
         break;
     case CALL_READ:
-        card_answer[0] = read_asked(asked);
+        card_answer[0] = newer ? read_newer(asked) : read_asked(asked);
         break;
     case CALL_WRITE:
         card_answer[0] = write_asked(asked);
@@ -1216,6 +1563,8 @@ static void* card_service(s32 number, void* buffer, s32 size) {
     default:
         break;
     }
+    card_answer[1] = versions[0];
+    card_answer[2] = versions[1];
     if (!card_flush()) {
         card_forget();
     }
@@ -1231,8 +1580,12 @@ static void serve(void) {
     lib_serve_queue(&queue);
 }
 
-// The server is there once the module has started, on a thread of its own.
-s32 _start(void) {
+// The server is there once the module has started, on a thread of its own. Started as the
+// ROM's XMCMAN, it's the newer protocol's.
+s32 _start(s32 count, char** texts) {
+    for (const char* name = count > 0 ? texts[0] : ""; *name; ++name) {
+        newer |= name[0] == 'X' && name[1] == 'M' && name[2] == 'C';
+    }
     const struct ThreadAsked asked = {0x02000000, 0, (u32)serve, 0x2000, 40};
     const s32 thread = lib_create_thread(&asked);
     if (thread < 0 || lib_start_thread(thread, 0) < 0) {

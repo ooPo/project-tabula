@@ -20,10 +20,21 @@ the two runs don't take the same time, so the seconds are left out of both: of t
 and bytes 9 and 25 of every page summed. On Tabula's image the card's error-correcting
 bytes are held to the rule for them as well.
 
+Then the rest of the card's calls, by both of the ROM's protocols: tests/card/more.c sets
+what entries say, renames, counts a folder's free entries, flushes, writes more than there's
+room for, unformats and formats. It's run five ways for each protocol: on the formatted card
+to its end, and stopped before its unformat to keep the card with files; on a card with 40
+clusters free, stopped there too; stopped once the card is unformatted; and on a card with
+nothing on it, every byte 0xFF. What it prints is held to tests/card/more-watched.txt and the
+cards to tests/card/more-card.txt, each changed page by a sum and whether its spare bytes
+were written. The backup block is left out of these: it's a copy of the block written last,
+and Sony's order within a call isn't always Tabula's (docs/iop/card.md).
+
 The records are of the console's own BIOS 1.10, read out and run in the emulator: watched,
 not measured (docs/design.md).
 """
 import argparse
+import concurrent.futures
 import hashlib
 import pathlib
 import re
@@ -38,7 +49,10 @@ BUILD = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
          "-I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib "
          "-Wl,-zmax-page-size=128 tests/card/watch.c -o build/card/watch.elf -lmc -lkernel")
 BUILD_FILES = BUILD.replace("watch.c", "files.c").replace("watch.elf", "files.elf")
+BUILD_MORE = BUILD.replace("watch.c", "more.c").replace("watch.elf", "more.elf")
+BUILD_OLDER = BUILD_MORE.replace("-D_EE", "-D_EE -DOLDER").replace("more.elf", "more-older.elf")
 MAGICGATE = {"f0", "f3", "f7"}
+BACKUP = 1023 * 16  # The backup block's first page, on a card formatted as Sony's formats it
 PAGE, SPARE = 512, 16
 
 
@@ -115,6 +129,78 @@ def files(options, tabula, out, formatted):
     return good
 
 
+def more(options, tabula, out, formatted):
+    """The rest of the card's calls, by both protocols: what tests/card/more.c prints and the
+    cards it leaves."""
+    source = ROOT / "tests/card/more.c"
+    for build, name in ((BUILD_MORE, "more.elf"), (BUILD_OLDER, "more-older.elf")):
+        if not (out / name).exists() or (out / name).stat().st_mtime < source.stat().st_mtime:
+            subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", build], cwd=ROOT, check=True)
+    full, blank = cards.taken(formatted, range(40, 8000)), b"\xff" * len(formatted)
+    # Each way it's run: the card it starts with, where it stops, and whether its lines are kept
+    ways = {"whole": (formatted, "all finished", True),
+            "with files": (formatted, "paused with files", False),
+            "full": (full, "paused with files", True),
+            "unformatted": (formatted, "paused unformatted", False),
+            "blank": (blank, "all finished", True)}
+
+    def run(case):
+        protocol, way = case
+        used = out / f"more-{protocol}-{way.replace(' ', '-')}.ps2"
+        used.write_bytes(ways[way][0])
+        command = [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+                   "--iop-console-port", "--stop-on", ways[way][1], "--memcard", used]
+        if tabula:
+            command.append("--trace-io")
+        program = out / ("more.elf" if protocol == "newer" else "more-older.elf")
+        result = subprocess.run([*command, "--elf", program, "150000000000"], capture_output=True,
+                                text=True, errors="replace")
+        return (result.stdout + result.stderr).splitlines(), used.read_bytes()
+
+    cases = [(protocol, way) for protocol in ("newer", "older") for way in ways]
+    with concurrent.futures.ThreadPoolExecutor(len(cases)) as pool:
+        results = list(pool.map(run, cases))
+    said, pages, good = [], [], True
+    for (protocol, way), (log, card) in zip(cases, results):
+        before = ways[way][0]
+        if ways[way][2]:
+            said += [f"{protocol}, {way}: " + re.sub(r"00:00:\d\d", "00:00:--", line.split("console: files: ", 1)[1])
+                     for line in log if "console: files: " in line]
+        if way == "unformatted":
+            pages.append(f"{protocol}, {way}: every byte 0xFF: {'yes' if card == blank else 'no'}")
+        for number in range(BACKUP):
+            at = number * (PAGE + SPARE)
+            if card[at:at + PAGE + SPARE] != before[at:at + PAGE + SPARE] and way != "unformatted":
+                page = bytearray(card[at:at + PAGE])
+                page[9] = page[25] = 0
+                spare = "erased" if card[at + PAGE:at + PAGE + SPARE] == b"\xff" * SPARE else "written"
+                pages.append(f"{protocol}, {way}: page {number}: {hashlib.sha256(page).hexdigest()[:32]} {spare}")
+        if tabula:
+            wrong, sent = cards.check(card), magicgate(log)
+            if wrong:
+                print(f"  {protocol}, {way}: {wrong} pages' error-correcting bytes aren't as the rule gives")
+            if sent:
+                print(f"  {protocol}, {way}: commands of MagicGate's were sent: {sorted(sent)}")
+            good &= not wrong and not sent
+    records = ROOT / "tests/card/more-watched.txt", ROOT / "tests/card/more-card.txt"
+    if options.record:
+        records[0].write_text("".join(line + "\n" for line in said))
+        records[1].write_text("".join(line + "\n" for line in pages))
+        print(f"card-test: {len(said)} lines and {len(pages)} pages kept of the rest of the card's calls")
+        return True
+    for what, here, record in (("lines", said, records[0]), ("pages of the cards", pages, records[1])):
+        wanted = record.read_text().splitlines()
+        differ = [(a, b) for a, b in zip(wanted, here) if a != b]
+        for a, b in differ[:8]:
+            print(f"  watched: {a}\n  here:    {b}")
+        if len(here) != len(wanted):
+            print(f"  {len(here)} {what} here, {len(wanted)} watched")
+        same = len(wanted) - len(differ) - max(0, len(wanted) - len(here))
+        print(f"card-test: the rest of the card's calls: {same} of {len(wanted)} {what} as watched")
+        good &= not differ and len(here) == len(wanted)
+    return good
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
@@ -157,6 +243,7 @@ def main():
                 faults.append(f"{name}: a command of MagicGate's was sent, {number}")
 
     files_good = files(options, tabula, out, formatted.read_bytes())
+    files_good &= more(options, tabula, out, formatted.read_bytes())
     record = ROOT / "tests/card/watched.txt"
     if options.record:
         record.write_text("".join(line + "\n" for line in lines))

@@ -44,7 +44,7 @@ list is here.
   PAL games, and whether the kernel's calls should take Sony's time, which is to decide.
 - [osdsys.md](osdsys.md#open): the logo, the browser, the settings, and what isn't known
   of the play history.
-- [iop/card.md](iop/card.md#open): formatting, the newer protocol, a console's card.
+- [iop/card.md](iop/card.md#open): a console's card, the backup block's order, cards of other sizes.
 - [iop/pieces.md](iop/pieces.md): SIFINIT, Sony's REBOOT, the pieces on a console.
 - [features.md](features.md): what a BIOS does that isn't built at all.
 

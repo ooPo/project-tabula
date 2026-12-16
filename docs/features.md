@@ -26,8 +26,7 @@ line that says what was asked.
 | The disc drive, and files read from a disc | Done | `make whole` | Games' reads are held to Sony's one by one ([iop/cdrom.md](iop/cdrom.md), [games.md](games.md)) |
 | The controllers' port | Done | `make whole` | Games take steps of input through it |
 | A module's handlers for exceptions | Done | `make whole`, `make sony` | ([iop/excepman.md](iop/excepman.md)) |
-| The memory card: what's there, reading, writing, deleting | Done, for an emulator's card | `make whole`, `make sony` | Leaves the card Sony's leaves, byte for byte but for the seconds in its times; the first protocol only ([iop/card.md](iop/card.md)) |
-| The memory card: formatting, the newer protocol, renaming | Not built |  | Most later programs ask for the newer protocol |
+| The memory card: what's there, reading, writing, renaming, deleting, formatting | Done, for an emulator's card | `make whole`, `make sony` | Both of the ROM's protocols. Leaves the cards Sony's leaves, byte for byte but for the seconds in the times and, after some calls, the backup block ([iop/card.md](iop/card.md)) |
 | The memory card's authentication (MagicGate) | Never | `make whole`: nothing of it is sent | Tabula has no cryptography of the card's; on a console Sony's own modules keep doing it ([iop/secrman.md](iop/secrman.md)) |
 | The first program: starting a disc's program | Done | `make whole` | ([osdsys.md](osdsys.md)) |
 | The first program: the play history kept on the card | Done, for an emulator's card | `make whole`, `make sony` | By the rules watched of Sony's; the folder's `icon.sys` is Tabula's own ([osdsys.md](osdsys.md)) |

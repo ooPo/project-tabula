@@ -80,7 +80,9 @@ static void run_start(void) {
 }
 
 // MCSERV has nothing of its own to start: the cards' server is in the ROM's MCMAN, a
-// module file (modules/mcman.c).
+// module file (modules/mcman.c). The newer protocol's three names are served the same way:
+// XMCMAN is MCMAN's file, which goes by the name it's started under: the ROM has it once,
+// because the image has to fit under a console's programs when it's carried in (console/takeover.c).
 static void no_start(void) {
 }
 
@@ -89,7 +91,10 @@ static void no_start(void) {
 static const struct BuiltIn {
     const char* name;
     void (*start)(void);
-} built_in[] = {{"rom0:SIO2MAN", start_sio2}, {"rom0:MCSERV", no_start}};
+} built_in[] = {{"rom0:SIO2MAN", start_sio2},
+               {"rom0:MCSERV", no_start},
+               {"rom0:XSIO2MAN", start_sio2},
+               {"rom0:XMCSERV", no_start}};
 
 s32 load_module(const char* name, const char* arguments, u32 size, s32* result) {
     for (u32 i = 0; i < sizeof built_in / sizeof built_in[0]; ++i) {
@@ -101,7 +106,8 @@ s32 load_module(const char* name, const char* arguments, u32 size, s32* result) 
             return (s32)++loaded;
         }
     }
-    const s32 number = ioman_open(name, 1);
+    // The newer card module is the older one's file, which goes by the name it's started under
+    const s32 number = ioman_open(same_text(name, "rom0:XMCMAN") ? "rom0:MCMAN" : name, 1);
     if (number < 0) {
         return KE_NOFILE;
     }

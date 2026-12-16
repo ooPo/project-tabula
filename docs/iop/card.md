@@ -3,12 +3,14 @@
 The memory card's module: what a program asks of a card and its files, what Sony's leaves on
 the card, and Tabula's own.
 
-**State, 2026-12-15:** Tabula's image has a card module of its own, the ROM's `MCMAN`, that
-says what's in a slot, lists folders, and makes, reads, writes and deletes files and
-folders. `scripts/card-test`, part of `make whole`, holds it to Sony's modules three ways:
-what a program is told (126 lines about ten cards, 128 about files), and **the card it
-leaves, which is byte for byte the card Sony's leaves** after the same 60 or so calls, but
-for the seconds in the times. Nothing of MagicGate's is sent.
+**State, 2026-12-16:** Tabula's image has a card module of its own, the ROM's `MCMAN`, that
+answers both of the ROM's protocols: it says what's in a slot, lists
+folders, makes, reads, writes, renames and deletes files and folders, sets what their
+entries say, and formats and unformats a card. `scripts/card-test`, part of `make whole`,
+holds it to Sony's modules: what a program is told (126 lines about ten cards, 128 about
+files, 994 about the rest of the calls by both protocols), and **the cards it leaves, which
+are byte for byte the cards Sony's leaves** after the same calls, but for the seconds in the
+times and, in three of ten cases, the backup block. Nothing of MagicGate's is sent.
 
 **Held by:** `make whole` (`scripts/card-test`). Sony's side: `make sony`.
 
@@ -17,7 +19,7 @@ has been made to a console's card, and none will be without Naomi's say. An imag
 console is built without the module.
 
 **No census game uses it.** All ten bring card modules of their own on their discs. It's
-for programs that ask for the ROM's: PS2SDK's `libmc` in its first form, as here, and
+for programs that ask for the ROM's: PS2SDK's `libmc` in either of its forms, and
 Tabula's own OSDSYS, which keeps the play history with it ([../osdsys.md](../osdsys.md)).
 
 What's settled already ([design.md](../design.md)): Tabula writes no cryptography. On a
@@ -179,15 +181,95 @@ was in a reused cluster past the file's end stays there.
 - The first folder's listing leaves out its `.` and `..`. Another's has them: `.` as the
   folder's own entry, and `..` as the entry of the folder above.
 
+## The newer protocol
+
+A later ROM has a second set of modules, `XSIO2MAN`, `XMCMAN` and `XMCSERV`, and `libmc`
+asks for them when it's started as `MC_TYPE_XMC`. *Watched, 2026-12-16:* `tests/card/files.c`
+built for them and `tests/card/more.c`, under BIOS 1.10 and 1.60 in the emulator, which
+answer alike. The server's number is the same, 0x80000400; the calls' numbers aren't:
+
+| Newer | Older | Asks |
+|---|---|---|
+| 0xFE | 0x70 | the start |
+| 0x01 | 0x78 | what's in a slot |
+| 0x02 | 0x71 | open a file, or with flag 0x40 make a folder |
+| 0x03 to 0x06 | 0x72, 0x75, 0x73, 0x74 | close, seek, read, write |
+| 0x0A | 0x7A | flush a file |
+| 0x0C | 0x7B | go to a folder |
+| 0x0D | 0x76 | list a folder |
+| 0x0E | 0x7C | set what an entry says |
+| 0x0F | 0x79 | delete |
+| 0x10 | 0x77 | format |
+| 0x11 | 0x80 | unformat |
+| 0x12 | none | how many more entries a folder has room for |
+
+What else differs, each watched:
+
+- **The start is answered with two more words,** 0x208 and 0x20B, and so is every call
+  after it. The older protocol's answers have 0 there.
+- **Each module answers the other's start with -5.** `libmc` tries 0x0A, 0x7A and 0xFE
+  before it knows which it has: the older answers 0, -5, -5 and the newer -5, -5, 0.
+- **What's in a slot comes back as 192 bytes,** not 64: the kind, what's free, and at
+  0x90 whether it's formatted. Sony's leaves what its stack held in the rest; Tabula sends
+  zeros.
+- **A read goes by sixty-fours** where the older goes by sixteens, and the block beside
+  the answer is 192 bytes, with room for 64 first bytes and 64 last. A read of under 64
+  bytes goes back whole in the first of them. The cut is made on what the file has, not
+  on what was asked.
+- **A file made or written is marked when it's flushed or closed:** 0x0080 is added to its
+  mode, so a file is 0x8497 where the older protocol leaves 0x8417. A file opened and
+  closed without a write isn't marked, and nor is one whose write ran out of room.
+- **An empty slot is -12** for everything but the question what's there, which is -11
+  still. The older protocol answers -11 for all.
+- **A card that isn't formatted is -2 once,** then 0, where the older answers -2 each
+  time.
+
+## The rest of the calls
+
+*Watched, 2026-12-16:* `tests/card/more.c`, by both protocols.
+
+- **Setting what an entry says** (`mcSetFileInfo`) sends the name and, in the program's
+  memory, an entry as a listing gives one. Flags say what's taken from it: 1 when it was
+  made, 2 when it was changed, 4 its mode. A mode keeps the three bits 0x8030 it had,
+  that it's there and whether it's a file or a folder, and takes the rest as asked. The
+  answer for a name that isn't there is 1, and for a folder on the way that isn't there 2:
+  neither is below 0.
+- **Renaming is that call with flag 0x10,** and the new name in the entry sent. Only the
+  newer protocol does it: -4 if the name is taken, 0 if it was a deleted file's. **The
+  older answers 0 and renames nothing.**
+- **A folder's free entries** (the newer protocol's only) are the entries its clusters
+  have room for, less those in use: a folder isn't made longer to answer. -4 for one that
+  isn't there.
+- **A write with too little room is -3,** and the file is closed by it: the next write and
+  the close are -5. Sony's writes in pieces of 8,192 bytes. The piece that runs out is
+  written as far as the card has clusters, and those clusters stay the file's, but the
+  piece isn't counted in the file's length. So with 28 clusters free, a write of 70,000
+  bytes leaves a file of 24,576 bytes with 27 clusters and nothing free. Making a file
+  or a folder on a card with nothing free is -3 too.
+- **Unformatting erases every block:** each byte of the card is 0xFF after it, the first
+  page's too.
+- **Formatting erases every block and writes the first six:** the first page, the cluster
+  that lists the table's clusters, the table, and the first folder's two entries, with the
+  time. The older protocol's first page says format 1.1.0.0 and the newer's 1.2.0.0, and
+  nothing else differs. The backup block is left a copy of the first block. Afterwards the
+  card is known: the question what's there is answered 0, not -1.
+- **The newer protocol formats and unformats only a card it has been asked about** since
+  the card changed: right after an unformat, another unformat or a format is -14, until
+  the question what's there has been asked. The older has no such rule.
+
 ## How Tabula does it
 
 `iop/modules/mcman.c`, a module file in the ROM under the name `MCMAN`, loaded when a
-program asks for `rom0:MCMAN` as any module is. It imports what it needs from the core's
+program asks for `rom0:MCMAN` or `rom0:XMCMAN`. **It's one file for both protocols:** the
+core loads it for either name, and started under the second it turns the newer calls'
+numbers into the older's and answers as the newer modules do. The ROM has no file named
+`XMCMAN`: a second copy made the image too big to be carried in under a console's
+programs, so a game's own loader that looked for that file wouldn't find it. It imports what it needs from the core's
 libraries: SIO2's transfers, the link's sends and fetches, a thread, and the drive's S
 command for the clock (command 8, not one of MagicGate's). **It's a module and not part
 of the core because the core has no room:** the core has to stay under the address where the EE's commands arrive, 0x00019600
-(`iop/core.ld`), and was within 3 KB of it. Asking for `rom0:MCSERV`
-starts nothing more.
+(`iop/core.ld`), and was within 3 KB of it. Asking for `rom0:MCSERV` or `rom0:XMCSERV`
+starts nothing more, and `rom0:XSIO2MAN` starts the core's SIO2 as `rom0:SIO2MAN` does.
 
 - **Asking what's there** is as before: whether a card answers (0x11), then for a card
   not seen, its terminator set (0x27), its first page read and its table counted. -1 the
@@ -202,13 +284,15 @@ starts nothing more.
   ones Sony's was watched to queue; the numbers for writing and erasing are the ones the
   emulator's card takes, since Sony's sends its bytes by DMA and the watch doesn't see
   them.
+- **A format writes the one layout that was watched,** an 8 megabyte card's, which is what
+  the emulator's card is. The card isn't asked its size.
 - **Nothing is sent of 0xF0, 0xF3 or 0xF7,** and the test holds that.
 
 ## The stages
 
 1. **Asking what's there:** built, 2026-12-12.
 2. **Reading,** and 3. **writing:** built, 2026-12-15, in an emulator.
-4. Formatting: not built.
+4. **Formatting, and the newer protocol:** built, 2026-12-16, in an emulator.
 
 ## Open
 
@@ -218,9 +302,20 @@ starts nothing more.
 - **Sony's second backup block,** which it writes and erases around each block's write so
   that a write cut short can be finished: Tabula doesn't use it, and doesn't look for an
   unfinished write when it first reads a card. The card left is the same either way.
-- Formatting and unformatting a card, a card that's full, renaming, a file's own
-  information set, `..` in a path, and more than two files open at once: not watched, not
-  built. A full card and no free file number are answered -3, a guess.
+- **The backup block after some calls.** It's a copy of the block written last. After a
+  folder is made, and after a write that runs out of room, Sony's last is the block of the
+  folder's entry and Tabula's is another: Tabula writes the blocks furthest in first.
+  `scripts/card-test` leaves the backup block out of the cards of `tests/card/more.c`.
+- A card of another size than 8 megabytes, formatted: not watched, and Tabula writes the
+  8 megabyte layout whatever the card.
+- Where a write's pieces of 8,192 bytes start was watched for a write from a file's start
+  only. Tabula counts them from where each write starts.
+- `..` in a path, more than two files open at once, renaming a file to its own name, and
+  the newer protocol's format of a card never asked about since the program started: not
+  watched. No free file number is answered -3, a guess.
+- A later ROM's `XSIO2MAN` has functions under other numbers than `SIO2MAN`
+  ([sio2man.md](sio2man.md)), and its `XPADMAN` and `XMTAPMAN` aren't written. Tabula's
+  card module doesn't need them; a program's own modules might.
 - A card's files asked about before the slot was ever asked about: Tabula reads the card
   then, and a later question about the slot is answered 0, not -1.
 - The times assume the drive's clock is the time to keep. Sony's gave the clock's own
@@ -229,5 +324,3 @@ starts nothing more.
 - A card of another kind, a PlayStation 1's: not watched. Tabula says nothing's there.
 - A card taken out and another put in between two questions: the emulator can't do it yet.
 - Sony's reads each page's error-correcting bytes and Tabula doesn't: it writes them.
-- The newer protocol, `XMCMAN` and `XMCSERV`, which most later programs ask for: not
-  watched.
