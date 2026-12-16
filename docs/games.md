@@ -173,7 +173,8 @@ the bytes can't say: only loading it again can.
 
 ## A save loaded again
 
-*Watched, 2026-12-16:* `scripts/save-test`, Gran Turismo 4, about five minutes.
+*Watched, 2026-12-16:* `scripts/save-test`, two games, about eight minutes. Gran Turismo 4
+first.
 
 The game looks at the card as it starts, with no press asked for, and does one of three
 things, each a picture of its own:
@@ -200,8 +201,21 @@ file says which of the three happened.
   and going on means the data passed.
 - The question's and the damage's pictures are the same on Tabula as under Sony's.
 
-What this doesn't reach: the 1.28 MB garage file, which the game doesn't read as it
-starts; a save made later in a game, over an older one; and any other game. Going into
+**Sega Genesis Collection** saves its settings from its options, by four presses after
+the five that reach its list of games (`scripts/save-test sonic`). As it starts it does
+one of the same three things: with no save it says none is present, with a damaged one
+that the data is corrupt, and with a good one it goes on to its opening.
+
+- **Its four saved files are the same on Tabula as under Sony's, byte for byte:** 56,856
+  bytes of settings, a record of the pad of 103,424, an icon and its `icon.sys`. Gran
+  Turismo 4's can't be held that way, since it scrambles its data by timing; here the
+  whole save is.
+- Each BIOS goes on with either one's save, says none is present with the formatted
+  card, and says it's corrupt with the damaged one, by the same pictures to the pixel.
+
+What this doesn't reach: Gran Turismo 4's 1.28 MB garage file, which the game doesn't
+read as it starts; a save made later in a game, over an older one; and the eight other
+games. Going into
 Gran Turismo Mode to use what was loaded wants sixteen pages of thanks pressed through
 first, and no steps were written for it.
 
@@ -249,5 +263,6 @@ version file. The build remembers the region now, as it does `NO_SECRMAN`.
 - What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.
 - What the census can't tell apart: the files the BIOS's own programs open on the way to
   a game, and a game's own.
-- A save loaded again in any game but Gran Turismo 4, and there past the game's start.
+- A save loaded again in the eight games but Gran Turismo 4 and Sega Genesis Collection,
+  and in those two past the game's start.
 - A second PAL game: the European demo of Tekken Tag Tournament is the only one.

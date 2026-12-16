@@ -48,8 +48,9 @@ side by side ([games.md](games.md)).
 - Three show something else after about a minute. That's likely chosen by the time, and
   not shown to be.
 - Two make a read twice. One is explained: Tabula's kernel calls are quicker than Sony's.
-- One saves, Gran Turismo 4, and what it saves on either loads on the other. No other
-  game's save has been tried.
+- Two save, Gran Turismo 4 and Sega Genesis Collection, and what each saves on either
+  loads on the other. The second's files are the same byte for byte on both. The other
+  eight games' saves haven't been tried.
 - None was played through.
 
 ## What all of it rests on

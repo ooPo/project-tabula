@@ -2,25 +2,31 @@
 """Has a game save to a memory card and then load what it saved, on Tabula and under a BIOS
 of Sony's, in Project Emotion's emulator (docs/games.md). Never for a console.
 
-    scripts/save-test            Gran Turismo 4, the one game whose steps save
+    scripts/save-test            each game that saves: Gran Turismo 4, Sega Genesis Collection
+    scripts/save-test sonic      one of them
 
-A saved file's bytes can't be held to Sony's: the game scrambles them by when things happen,
-so no two runs' are the same (docs/games.md). What can be asked is whether the game takes
-its save back. Gran Turismo 4 looks at the card as it starts and does one of three things,
-each a picture of its own: with no save it asks whether to make one, with one that's been
-damaged it says so, and with a good one it goes on to its opening.
+What's asked is whether the game takes its save back. Each game looks at the card as it
+starts and does one of three things, each a picture of its own: with no save it says so or
+asks whether to make one, with one that's been damaged it says that, and with a good one
+it goes on.
 
-So each BIOS saves a card, by the game's steps of input from Project Emotion's
-scripts/games.toml. Then each BIOS starts the game four times with no input: with the card
-it saved itself, with the card the other saved, with a formatted card and with Sony's card
-after sixteen bytes of its game data were changed. The picture twenty seconds after the
-game's first read of its big file says which of the three it did. The last two cards are
+So each BIOS saves a card, by steps of input: the game's from Project Emotion's
+scripts/games.toml, and for Sega Genesis Collection the first of those and then the presses
+that save its settings. Then each BIOS starts the game four times with no input: with the
+card it saved itself, with the card the other saved, with a formatted card and with Sony's
+card after sixteen bytes of its game data were changed. The picture some seconds after the
+game first reads a file of its disc says which of the three it did. The last two cards are
 what the first two are told from: a load passes when its picture is neither the question's
 nor the damage's.
+
+The saved files are also held one card to the other. Gran Turismo 4 scrambles its data by
+when things happen, so no two runs' are the same and only its other files can be; Sega
+Genesis Collection's are the same byte for byte, and have to be.
 
 Nothing of the game's is kept: the cards and pictures are in a folder that's removed.
 """
 import argparse
+import hashlib
 import pathlib
 import shutil
 import struct
@@ -35,13 +41,26 @@ import cards  # noqa: E402
 
 SECOND = 294912000
 PAGE, WHOLE = 512, 528
-GAME, FOLDER, FILE = "gt4", "BASCUS-97328GAMEDATA", "BASCUS-97328GAMEDATA"
-SAVING, LOOK, LOADING = 110, ("GT4.VOL", 20), 60
+# Each game: its save's folder and main file; how many of games.toml's steps are used and
+# what's pressed after them; seconds to save in; the file whose first read the picture is
+# taken so long after; seconds to load in; how much of the picture the question and the
+# damage's message differ by at least; and whether every saved file has to be the same on
+# both cards.
+GAMES = {
+    "gt4": {"name": "Gran Turismo 4", "folder": "BASCUS-97328GAMEDATA", "file": "BASCUS-97328GAMEDATA",
+            "steps": None, "then": [], "saving": 110, "look": ("GT4.VOL", 20), "loading": 60, "apart": 0.05,
+            "same": False},
+    # At the list of games Circle is the options, whose first is to save the settings; the
+    # question that follows starts on No
+    "sonic": {"name": "Sega Genesis Collection", "folder": "BASLUS-21542SCORES", "file": "BASLUS-21542SCORES",
+              "steps": 5, "then": ["circle after 3", "cross after 2", "up after 2", "cross after 1.5"],
+              "saving": 60, "look": ("0B/SEGA_FFE.SR", 7), "loading": 35, "apart": 0.002, "same": True},
+}
 
 
-def clusters(card, wanted):
-    """The clusters of a file in a folder of the card's first folder, by the layout
-    docs/iop/card.md has, and the file's length."""
+def folder_files(card, folder):
+    """Each file of a folder of the card's first folder, by the layout docs/iop/card.md has:
+    its clusters, as the card numbers all of its clusters, and its length, by its name."""
     page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
     cluster = lambda n: page(n * 2) + page(n * 2 + 1)
     first, root, lists = (struct.unpack_from("<I", page(0), at)[0] for at in (0x34, 0x3C, 0x50))
@@ -68,11 +87,25 @@ def clusters(card, wanted):
 
     count = struct.unpack_from("<I", page((first + root) * 2), 4)[0]
     for name, mode, length, at in entries(root, count):
-        if name == wanted[0] and mode & 0x20:
-            for inner, _, size, where in entries(at, length):
-                if inner == wanted[1]:
-                    return [first + number for number in chain(where)], size
-    return [], 0
+        if name == folder and mode & 0x20:
+            return {inner: ([first + number for number in chain(inner_at)], size) for inner, inner_mode, size, inner_at in entries(at, length)
+                    if not inner_mode & 0x20}
+    return {}
+
+
+def clusters(card, wanted):
+    """The clusters of a file in a folder of the card's first folder, and the file's length."""
+    return folder_files(card, wanted[0]).get(wanted[1], ([], 0))
+
+
+def saved_files(card, folder):
+    """Each file of the folder, by name: its length and a sum of its bytes."""
+    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
+    found = {}
+    for name, (chained, size) in folder_files(card, folder).items():
+        data = b"".join(page(n * 2) + page(n * 2 + 1) for n in chained)[:size]
+        found[name] = (size, hashlib.sha256(data).hexdigest())
+    return found
 
 
 def damaged(card, wanted):
@@ -103,13 +136,10 @@ def differing(one, other):
     return sum(1 for at in looked if any(abs(a[at + c] - b[at + c]) > 32 for c in range(3))) / len(looked)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
-    parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 1.60 without this")
-    parser.add_argument("--pictures", type=pathlib.Path, help="a folder to keep the pictures in, to look at")
-    options = parser.parse_args()
-    game = tomllib.loads((options.emotion / "scripts/games.toml").read_text())[GAME]
+def one(options, key):
+    """One game saved and loaded on both. Returns whether it failed."""
+    about = GAMES[key]
+    game = tomllib.loads((options.emotion / "scripts/games.toml").read_text())[key]
     disc = options.emotion / "roms/discs" / game["disc"]
     sony = (options.bios or options.emotion / "bios/SCPH-39001_BIOS_V7_USA_160.BIN").resolve()
     emulator = options.emotion / "build/release/src/ps2emu"
@@ -117,6 +147,8 @@ def main():
     for needed in (disc, sony, emulator, formatted, ROOT / "build/tabula.bin"):
         if not needed.exists():
             sys.exit(f"save-test: {needed} isn't there")
+    say = lambda text: print(f"save-test: {about['name']}: {text}")
+    wanted = (about["folder"], about["file"])
 
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
@@ -131,25 +163,32 @@ def main():
                 cwd=options.emotion)
 
         # Each saves
-        steps = [part for step in game["steps"] for part in ("--step", step)]
+        presses = game["steps"][:about["steps"]] + about["then"]
+        steps = [part for step in presses for part in ("--step", step)]
         saved = {}
         for machine in machines:
             saved[machine] = scratch / f"saved-{machine[:4]}.ps2"
             shutil.copy(formatted, saved[machine])
-        for run in [start(machine, saved[machine], steps, SAVING) for machine in machines]:
+        for run in [start(machine, saved[machine], steps, about["saving"]) for machine in machines]:
             run.wait()
         failed = False
         for machine, card in saved.items():
-            size = clusters(card.read_bytes(), (FOLDER, FILE))[1]
-            print(f"save-test: saved on {machine}: the game's data is {size} bytes")
+            size = clusters(card.read_bytes(), wanted)[1]
+            say(f"saved on {machine}: the game's data is {size} bytes")
             failed |= size == 0
         if failed:
-            sys.exit("save-test: a save wasn't made")
+            say("a save wasn't made")
+            return True
+        files = [saved_files(saved[machine].read_bytes(), about["folder"]) for machine in machines]
+        same = sum(1 for name in files[1] if files[0].get(name) == files[1][name])
+        say(f"the files saved: {len(files[0])} on Tabula, {len(files[1])} under Sony's, {same} of them the same "
+            "byte for byte")
+        failed |= set(files[0]) != set(files[1]) or (about["same"] and same != len(files[1]))
 
         # Each loads four cards
         given = {"saved on Tabula": saved["Tabula"].read_bytes(), "saved under Sony's": saved["Sony's"].read_bytes(),
                  "formatted": formatted.read_bytes(),
-                 "damaged": damaged(saved["Sony's"].read_bytes(), (FOLDER, FILE))}
+                 "damaged": damaged(saved["Sony's"].read_bytes(), wanted)}
         pictures = {}
         for machine in machines:
             runs = []
@@ -157,36 +196,49 @@ def main():
                 used = scratch / f"load-{machine[:4]}-{number}.ps2"
                 used.write_bytes(card)
                 pictures[machine, name] = scratch / f"{machine[:4]}-{number}.ppm"
-                runs.append(start(machine, used, ["--milestone-frame", LOOK[0], str(LOOK[1] * SECOND),
-                                                  pictures[machine, name]], LOADING))
+                runs.append(start(machine, used, ["--milestone-frame", about["look"][0],
+                                                  str(about["look"][1] * SECOND), pictures[machine, name]],
+                                  about["loading"]))
             for run in runs:
                 run.wait()
         for (machine, name), path in pictures.items():
             if not path.exists():
-                sys.exit(f"save-test: no picture came of {machine} with the card {name}")
+                say(f"no picture came of {machine} with the card {name}")
+                return True
         if options.pictures:
             options.pictures.mkdir(parents=True, exist_ok=True)
             for (machine, name), path in pictures.items():
-                shutil.copy(path, options.pictures / f"{machine[:4].lower()}-{name.replace(' ', '-')}.ppm")
+                shutil.copy(path, options.pictures / f"{key}-{machine[:4].lower()}-{name.replace(' ', '-')}.ppm")
 
         # The question and the damage have to be two pictures, or nothing is told from them
         for machine in machines:
             apart = differing(pictures[machine, "formatted"], pictures[machine, "damaged"])
-            print(f"save-test: {machine}: the question and the damage's message differ in {apart:.0%} of the picture")
-            failed |= apart < 0.05
+            say(f"{machine}: the question and the damage's message differ in {apart:.1%} of the picture")
+            failed |= apart < about["apart"]
         for name in ("formatted", "damaged"):
             apart = differing(pictures["Tabula", name], pictures["Sony's", name])
-            print(f"save-test: the {name} card's picture on Tabula and under Sony's differ in {apart:.0%}")
-            failed |= apart > 0.05
+            say(f"the {name} card's picture on Tabula and under Sony's differ in {apart:.1%}")
+            failed |= apart > about["apart"] / 2
         for machine in machines:
             for name in ("saved on Tabula", "saved under Sony's"):
                 asks = differing(pictures[machine, name], pictures[machine, "formatted"])
                 says = differing(pictures[machine, name], pictures[machine, "damaged"])
-                what = "asks whether to make one" if asks < 0.05 else "says it's damaged" if says < 0.05 else "goes on"
-                print(f"save-test: {machine}, with the card {name}: {what} "
-                      f"({asks:.0%} from the question, {says:.0%} from the damage's message)")
+                what = "says there's no save" if asks < 0.05 else "says it's damaged" if says < 0.05 else "goes on"
+                say(f"{machine}, with the card {name}: {what} "
+                    f"({asks:.0%} from the question, {says:.0%} from the damage's message)")
                 failed |= what != "goes on"
-    print("save-test: " + ("failed" if failed else "passed: each save loads on both"))
+    return failed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("game", nargs="?", choices=sorted(GAMES), help="one game: every one without this")
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 1.60 without this")
+    parser.add_argument("--pictures", type=pathlib.Path, help="a folder to keep the pictures in, to look at")
+    options = parser.parse_args()
+    failed = [GAMES[key]["name"] for key in ([options.game] if options.game else GAMES) if one(options, key)]
+    print("save-test: " + (f"failed: {', '.join(failed)}" if failed else "passed: each save loads on both"))
     sys.exit(1 if failed else 0)
 
 
