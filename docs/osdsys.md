@@ -16,7 +16,9 @@ settings, since without them it stops at its first screen, as the console's own 
 2. Opens `cdrom0:\SYSTEM.CNF;1` through the IOP's file service, reads up to 1,008 bytes, and
    closes it ([iop/cdrom.md](iop/cdrom.md)).
 3. Finds the line `BOOT2 = ` and takes what follows as the program's name.
-4. Calls LoadExecPS2 with that name and no arguments
+4. In an image with the cards' module, keeps the play history on the memory card
+   (below).
+5. Calls LoadExecPS2 with that name and no arguments
    ([ee-kernel/loadexec.md](ee-kernel/loadexec.md)): the IOP is started again, and the
    program is loaded from the disc and started.
 
@@ -34,8 +36,8 @@ With no disc, no such file, or no such line, it says so on the EE's serial port 
   aren't.
 - **Sony's makes the settings and the card's checks first,** and goes to the browser with no
   disc. Those are later work.
-- **Sony's keeps a history of the games started,** on the memory card. Tabula writes
-  nothing to a card. What Sony's writes is below; whether Tabula should is undecided.
+- **Sony's makes the card's history folder with modes Tabula's card module doesn't give,**
+  and an `icon.sys` that isn't Tabula's to copy: see below.
 
 ## The play history Sony's keeps
 
@@ -78,6 +80,32 @@ each time, titled "Your System Configuration", and **`history`, 462 bytes: 21 en
   game by then wasn't looked at.
 
 What reads the file isn't shown here. No census game asks for it.
+
+## The history as Tabula keeps it
+
+`osdsys/history.h`, since 2026-12-16. `tests/history/watch.py --tabula`, part of
+`make whole`, starts Tabula's image on the same 38 cards and holds the file to Sony's
+record: 22 lines are the same, and 16 differ only in which empty entry or which clear bit
+was drawn, which the check lets be any.
+
+Before the disc's program is started, OSDSYS loads the ROM's `SIO2MAN` and `MCMAN`
+([iop/card.md](iop/card.md)), reads `/BADATA-SYSTEM/history` if it's there, changes it by
+the rules above, and writes it back. With no card, or one not formatted, it does nothing.
+
+- **It's for an emulator's card, and guarded twice.** The card module is Tabula's own and
+  isn't in an image made for a console, and without it OSDSYS is built with none of this.
+  And where the IOP was running before Tabula's kernel was, as when a console's EE is
+  handed over, it does nothing: there `rom0:MCMAN` would be a card module of Sony's.
+- **The number that draws an entry** is the processor's count of its own cycles. Sony's
+  source of it isn't known.
+- **The day** is read from the time the card module stamps the file with as it's made
+  anew, which is the drive's clock: OSDSYS has no call for the clock itself yet.
+- **The folder and file have the modes the card module gives everything,** 8427 and 8417.
+  Sony's has A027 on the folder and 8497 on the files, by calls of the newer card modules
+  that haven't been watched.
+- **`icon.sys` is Tabula's own,** 964 bytes in the layout public documentation gives: the
+  title Sony's has and nothing else. Sony's is 1,776 bytes, and its contents are Sony's.
+- It adds about a second before a game's program is loaded.
 
 ## The first game, today
 

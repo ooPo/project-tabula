@@ -17,6 +17,7 @@ enum {
     LINK_UP = 0x10000, COMMANDS_UP = 0x20000, STARTED = 0x40000,
 
     START = 0x80000002, SET_NUMBER = 0x80000001, RESET = 0x80000003,
+    FETCH = 0x8000000C, // The IOP asks for memory of this side's
     CALL_END = 0x80000008, BIND = 0x80000009, CALL = 0x8000000A,
     INTERRUPT_AND_END = 0x44, // A transfer's attributes: the IOP is told, and its chain ends
     WORDS = 32,
@@ -84,16 +85,29 @@ static void send(u32 id, u32 option, u32 words, const void* memory, u32 to, u32 
     }
 }
 
-// The next command from the IOP with this id: the channel stops when one is in.
+// The next command from the IOP with this id: the channel stops when one is in. It stops as
+// well when the IOP has sent memory with no command, so a command is taken once and its
+// place cleared. A command that asks for memory of this side's is answered with it on the
+// way: the memory goes ahead of a call's end that says what it's the end of.
 static const u32* receive(u32 id) {
     for (;;) {
         while (D5_CHCR & 0x100) {
         }
-        const u32* packet = AROUND_THE_CACHE(in);
+        u32* packet = AROUND_THE_CACHE(in);
         for (u32 i = 0; i < WORDS; ++i) {
             got[i] = packet[i];
         }
+        packet[2] = 0;
         sys(K_SifSetDChain, 0, 0, 0, 0);
+        if (got[2] == FETCH) {
+            u32* reply = AROUND_THE_CACHE(out);
+            for (u32 i = 4; i < 16; ++i) {
+                reply[i] = got[i];
+            }
+            reply[8] = FETCH;
+            send(CALL_END, 0, 12, (const void*)got[8], got[9], got[10]);
+            continue;
+        }
         if (got[2] == id) {
             return got;
         }

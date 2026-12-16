@@ -78,7 +78,14 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/core.ld build
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
 
 # The program the kernel starts, which starts a disc's program (docs/osdsys.md).
-build/osdsys.elf: osdsys/start.S osdsys/osdsys.c osdsys/osdsys.ld eeload/link.h
+# In an image with the cards' module it keeps the play history on the card too
+# (osdsys/history.h). build/osdsys-plain.elf never does: it's the one a hand-over carries,
+# over an IOP that isn't Tabula's.
+OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/history.h osdsys/osdsys.ld eeload/link.h
+build/osdsys.elf: $(OSDSYS_SOURCES) build/flags
+	@mkdir -p build
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DHISTORY) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
+build/osdsys-plain.elf: $(OSDSYS_SOURCES)
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
 
@@ -140,7 +147,7 @@ whole: build/tabula.bin
 	    scripts/module-test sifcmd || exit 1; scripts/module-test sio2 || exit 1; \
 	    scripts/module-test cdvd || exit 1; scripts/module-test intr || exit 1; scripts/module-test events || exit 1; scripts/module-test sifman || exit 1; scripts/module-test state || exit 1; scripts/module-test sema || exit 1; scripts/module-test device || exit 1; scripts/module-test memory || exit 1; scripts/module-test dmac || exit 1; scripts/module-test timers || exit 1; scripts/module-test vblank || exit 1; scripts/module-test heap || exit 1; scripts/card-test || exit 1; \
 	    scripts/disc-test || exit 1; scripts/boot-test || exit 1; scripts/restart-test || exit 1; \
-	    scripts/loadexec-test || exit 1; echo "whole: passed"
+	    scripts/loadexec-test || exit 1; tests/history/watch.py --tabula || exit 1; echo "whole: passed"
 
 # --- The console's form (docs/console.md): a program that carries the image's files and puts
 # the kernel in place of the one running. With a probe inside it as the first program, it's
@@ -155,8 +162,8 @@ build/console/tabula-%.elf: $(HANDOVER) build/probes/%.elf
 
 # The hand-over whose first program is Tabula's OSDSYS, which starts the disc's: a game over
 # Tabula's kernel with Sony's IOP, for the emulator (docs/history/console-iop.md, stage B).
-build/console/tabula-disc.elf: $(HANDOVER) build/osdsys.elf
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/osdsys.elf\"' \
+build/console/tabula-disc.elf: $(HANDOVER) build/osdsys-plain.elf
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/osdsys-plain.elf\"' \
 	    -DFIRST_NAME='\"rom0:OSDSYS\"' console/start.S console/takeover.c ee/cache.S -o $@"
 
 # For the console itself, where a stop is silent: the same with a colour on the screen at each

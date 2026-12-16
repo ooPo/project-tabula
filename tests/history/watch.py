@@ -3,12 +3,18 @@
 Project Emotion's emulator (docs/osdsys.md). Never for a console.
 
     tests/history/watch.py            prints what's watched; tests/history/watched.txt is its record
+    tests/history/watch.py --tabula   the same on Tabula's image, held to that record
 
 A game's disc is started on cards whose history file was filled in beforehand, and the file
 is read afterwards. The first card is a formatted one the BIOS wrote its history to itself;
 the others are that card with the file's 462 bytes replaced, and the page's error-correcting
 bytes worked out again. The names put in are made up. Nothing of a game's is kept: a card
 holds only the BIOS's own two files.
+
+On Tabula's image the disc is one of nobody's, made here, and the lines are held to the
+record but for what Sony's chooses by a number of its own: which empty entry a new game
+gets, where any empty one passes, and which bit is added at 63 starts, where any clear one
+does. Part of `make whole`.
 """
 import argparse
 import pathlib
@@ -79,20 +85,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 1.60 without this")
+    parser.add_argument("--tabula", action="store_true", help="on Tabula's image, held to the record")
+    parser.add_argument("--lines", action="store_true", help="with --tabula: print its lines too")
     parser.add_argument("--game", default="gt4", help="the game of Project Emotion's scripts/games.toml to start")
     options = parser.parse_args()
     emotion = options.emotion.resolve()
-    game = tomllib.loads((emotion / "scripts/games.toml").read_text())[options.game]
-    disc = emotion / "roms/discs" / game["disc"]
     sony = (options.bios or emotion / "bios/SCPH-39001_BIOS_V7_USA_160.BIN").resolve()
+    said = []
 
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
+        if options.tabula:
+            (scratch / "files").mkdir()
+            (scratch / "files/SYSTEM.CNF").write_bytes(b"BOOT2 = cdrom0:\\TEST_000.01;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n")
+            (scratch / "files/TEST_000.01").write_bytes(b"not a program: the history is kept before it's loaded\n")
+            disc = scratch / "disc.iso"
+            subprocess.run([ROOT / "tools/mkiso", scratch / "files", disc], check=True, stdout=subprocess.DEVNULL)
+            machine, seconds = ["--bios", ROOT / "build/tabula.bin", "--iop-console-port"], 6
+        else:
+            game = tomllib.loads((emotion / "scripts/games.toml").read_text())[options.game]
+            disc = emotion / "roms/discs" / game["disc"]
+            machine, seconds = ["--bios", sony, "--config", emotion / "build/checks/console.cfg"], SECONDS
 
         def start(card):
             return subprocess.Popen(
-                [emotion / "build/release/src/ps2emu", "--bios", sony, "--config", emotion / "build/checks/console.cfg",
-                 "--memcard", card, "--disc", disc, "--software-gs", str(SECONDS * SECOND)],
+                [emotion / "build/release/src/ps2emu", *machine, "--memcard", card, "--disc", disc,
+                 "--software-gs", str(seconds * SECOND)],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=emotion)
 
         base = scratch / "base.ps2"
@@ -103,7 +121,7 @@ def main():
         if len(first) != 1:
             sys.exit(f"watch: a formatted card's history after one start isn't one entry: {first}")
         own_name = first[0].split()[1]
-        print(f"a formatted card: {first[0].replace(own_name, '<the game>')}")
+        said.append(f"a formatted card: {first[0].replace(own_name, '<the game>')}")
         _, pages = history(made)
 
         def filled(entries):
@@ -154,8 +172,38 @@ def main():
             before = shown(filled(cases[name]))
             new = [line.replace(own_name, "<the game>") for line in after if line not in before]
             gone = [line.split()[1] for line in before if line not in after and own_name not in line]
-            print(f"{name}: {', '.join(new) or 'nothing new'}" + (f"; gone: {', '.join(gone)}" if gone else ""),
-                  flush=True)
+            said.append(f"{name}: {', '.join(new) or 'nothing new'}" + (f"; gone: {', '.join(gone)}" if gone else ""))
+
+    if not options.tabula or options.lines:
+        print("\n".join(said))
+    if not options.tabula:
+        return
+    # Held to the record, but for the two things chosen by a number
+    wanted = (ROOT / "tests/history/watched.txt").read_text().splitlines()
+    cases = {"a formatted card": {}, **cases}
+    differ = []
+    for watched, here in zip(wanted, said):
+        name = watched.split(": ")[0]
+        a, b = watched.split(": ", 1)[1].split(), here.split(": ", 1)[1].split()
+        if watched == here:
+            continue
+        before = cases[name]
+        if len(a) == len(b) == 4 and a[1:3] == b[1:3] and "gone" not in here:
+            slot = int(b[0].rstrip(":"))
+            if a[3] == b[3] and own_name.encode() not in b"".join(before.values()) and slot not in before:
+                continue  # Another of the empty entries
+            if own_name.encode() in b"".join(before.values()) and a[0] == b[0] and before[slot][16] == 63:
+                bits, bit = before[slot][17], int(b[3][4:6], 16)
+                if (bit < 7 and not bits >> bit & 1 and b[3][:2] == "40" and int(b[3][2:4], 16) == bits | 1 << bit and
+                        a[3][6:] == b[3][6:]):
+                    continue  # Another of the clear bits
+        differ.append((watched, here))
+    for watched, here in differ[:12]:
+        print(f"  watched: {watched}\n  here:    {here}")
+    if len(said) != len(wanted):
+        print(f"  {len(said)} lines here, {len(wanted)} watched")
+    print(f"history: {len(wanted) - len(differ) - max(0, len(wanted) - len(said))} of {len(wanted)} lines as watched")
+    sys.exit(1 if differ or len(said) != len(wanted) else 0)
 
 
 if __name__ == "__main__":

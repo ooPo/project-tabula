@@ -12,7 +12,8 @@ has been made to a console's card, and none will be without Naomi's say. An imag
 console is built without the module.
 
 **No census game uses it.** All ten bring card modules of their own on their discs. It's
-for programs that ask for the ROM's: PS2SDK's `libmc` in its first form, as here.
+for programs that ask for the ROM's: PS2SDK's `libmc` in its first form, as here, and
+Tabula's own OSDSYS, which keeps the play history with it ([../osdsys.md](../osdsys.md)).
 
 What's settled already ([design.md](../design.md)): Tabula writes no cryptography. On a
 console, Sony's own modules in the ROM go on authenticating cards. In an emulator there's no

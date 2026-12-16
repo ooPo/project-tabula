@@ -10,6 +10,9 @@
 // (PS2SDK's public fileio-common.h), and the program is started with LoadExecPS2.
 
 #include "../eeload/link.h"
+#ifdef HISTORY
+#include "history.h"
+#endif
 
 enum { FILE_SERVICE = 0x80000001, OPEN = 0, CLOSE = 1, READ = 2, FOR_READING = 1, TEXT = 1024 };
 
@@ -99,6 +102,7 @@ void osdsys_main(void) {
     // At a reset the IOP starts as this does, and is waited for. Handed a console's EE, it
     // has been up since before the kernel was, as the link's word 2 says, and its flag for
     // having started may have been put down long ago (docs/history/console-iop.md).
+    const int handed = sys(K_SifGetReg, 0x80000002, 0, 0, 0) != 0;
     while (!sys(K_SifGetReg, 0x80000002, 0, 0, 0) && !(sys(K_SifGetReg, IOP_FLAGS, 0, 0, 0) & STARTED)) {
     }
     start_link(0);
@@ -110,6 +114,13 @@ void osdsys_main(void) {
         say("tabula: OSDSYS starts ");
         say(name);
         say("\n");
+#ifdef HISTORY
+        if (!handed) {
+            keep_history(name);
+        }
+#else
+        (void)handed;
+#endif
         sys(K_LoadExecPS2, (u32)name, 0, 0, 0);
     }
     for (;;) {

@@ -49,9 +49,9 @@ One list, collected from the pages. Each page has its own in more detail.
   ([osdsys.md](osdsys.md)).
 - The memory card: formatting and the newer protocol (`XMCMAN`) in Tabula's own module
   ([iop/card.md](iop/card.md)); and in games, a save loaded again in more than
-  Gran Turismo 4, which `scripts/save-test` covers as far as the game's start, and the `history` Sony's first program
-  writes at each game's start, whose rules are watched ([osdsys.md](osdsys.md)) and which
-  Tabula doesn't write: Naomi's to decide.
+  Gran Turismo 4, which `scripts/save-test` covers as far as the game's start, and in the play history ([osdsys.md](osdsys.md)), how Sony's
+  draws an entry and a bit, the modes of its folder, and whether the day follows a time
+  zone.
 - What SIFINIT is for, and what Sony's REBOOT does under a game's own core: no game
   missed either ([iop/pieces.md](iop/pieces.md)).
 
