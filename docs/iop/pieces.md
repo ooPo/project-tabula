@@ -15,7 +15,7 @@ too ([../milestone-4.md](../history/milestone-4.md)). The rest of the core stays
 | VBLANK | `vblank` | the core's `iop/vblank.c`, on INTRMAN's lines and the thread manager's flag by import ([vblank.md](vblank.md)) |
 | SECRMAN | `secrman` | the core's `iop/secrman.c`: **the emulator only** ([secrman.md](secrman.md)). An image made with `NO_SECRMAN=1` has no such file |
 | MCMAN | `mcman` | the memory cards' module ([card.md](card.md)): not a piece of the core, and not one of the pieces' check. **The emulator only,** left out with `NO_SECRMAN=1` too. Loaded when a program asks for `rom0:MCMAN` |
-| EXCEPMAN | `excepman` | written, for the trap module ps2mcp loads ([excepman.md](excepman.md)); the census has no game that asks it anything |
+| EXCEPMAN | `excepman` | the core's `iop/excepman.c`, and the processor's exception vector ([excepman.md](excepman.md)). The interrupt manager's piece asks it for interrupts and system calls; no game's own module asks it anything in the census |
 | SSBUSC | `ssbusc` | there by name; a call stops the IOP with a line. No call came in any run, and the census has no game that asks it anything |
 | TIMEMANP, EECONF, IGREETING | `leaves` | starts and leaves, with nothing kept |
 | REBOOT | `reboot` | answers a restart asked under a game's own core: leaves the request as a note for Tabula's core and goes to the reset ([restart.md](restart.md)). Not one of the pieces' check: only Tabula's core reads the note |
@@ -39,8 +39,12 @@ linked in: no library, no start file.
 
 ## INTRMAN
 
-Its start gives LOADCORE its table, lets no line through, and makes the exception vector
-jump to its own way in. What's started second under the other name finds the library
+Its start gives LOADCORE its table, lets no line through, and **registers two handlers
+with the exception manager,** for interrupts and for system calls, at priority 2 as Sony's
+was watched to be. So it runs over Tabula's EXCEPMAN or Sony's alike, and a module's own
+handlers come before or after it as they do under Sony's. Until 2026-12-15 it wrote the
+vector itself and the EXCEPMAN piece was a name with no calls: a module that registered
+a handler stopped the IOP. What's started second under the other name finds the library
 there and answers that it needn't stay.
 
 - **An interrupt** keeps all 38 words below the interrupted stack, goes to the module's own

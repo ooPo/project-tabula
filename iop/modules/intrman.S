@@ -1,5 +1,5 @@
 # INTRMAN as a module of its own (intrman.c): what it's known by, its library's table, the
-# one call it makes of LOADCORE, and where the processor's exceptions come in.
+# calls it makes of LOADCORE and the exception manager, and where its two exceptions come in.
 #
 # What an interrupt keeps is as Sony's was watched to keep it (docs/iop/corestart.md),
 # because a thread manager that isn't Tabula's reads it and makes its own: 0x98 bytes on the
@@ -30,6 +30,10 @@
     IMPORT  register_library, 6
     IMPORTS_END
 
+    IMPORTS excepman, 0x0101
+    IMPORT  lib_exception_handler_at, 5
+    IMPORTS_END
+
 # CpuInvokeInKmode(a function, three arguments): by a system call, as Sony's was watched to.
 invoke:
     addiu   $2, $0, 0x0C
@@ -45,7 +49,24 @@ status_now:
     jr      $31
     nop
 
-# --- Where exceptions come in: the vector at 0x80000080 is made to jump here.
+# --- Where its exceptions come in: two handlers of the exception manager's kind, a record
+# of two words and then code (docs/iop/excepman.md). The manager kept register 1 at 0x400,
+# and registers 26 and 27 are the kernel's.
+
+    .data
+    .globl  for_interrupts
+    .globl  for_system_calls
+for_interrupts:
+    .word   0, 0
+    lw      $1, 0x400($0)
+    j       entry
+    nop
+for_system_calls:
+    .word   0, 0
+    lw      $1, 0x400($0)
+    j       entry
+    nop
+    .text
 
     .macro  KEEP number
     sw      $\number, 4 * \number($29)

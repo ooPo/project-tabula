@@ -12,7 +12,13 @@
 // there: a module's handler at 0, 1 or 2 is entered before it, and one at 3 never is,
 // since the core's passes nothing on.
 
+#ifdef TABULA_PIECE // Built as EXCEPMAN, a module of its own (modules/excepman.c)
+#include "modules/piece.h"
+enum { OWN_AMONG = 0 }; // There the interrupt manager registers its own, as any module does
+#else
 #include "core.h"
+enum { OWN_AMONG = 1 };
+#endif
 
 enum { EXCEPTIONS = 16, HANDLERS = 32, CODE = 8, KE_NO_EXCEPTION = -50, KE_NOT_THERE = -51, KE_THERE = -52 };
 
@@ -62,7 +68,7 @@ static void join(void) {
     // Each exception's own, from the last of them back: the highest priority's number
     // first, and among those of one priority the oldest.
     for (s32 exception = 0; exception < EXCEPTIONS; ++exception) {
-        const int cores = exception == 0 || exception == 8;
+        const int cores = OWN_AMONG && (exception == 0 || exception == 8);
         u32 next = after_all;
         for (int low = 0; low < 2; ++low) { // Those at priority 3, then the rest
             if (low && cores) {

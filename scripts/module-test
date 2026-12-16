@@ -137,7 +137,7 @@ def main():
                         f"{ee} -Dmain=test_main -Dprintf=over_printf -c tests/modules/{options.name}/loader.c -o {there}/over/loader.o\n"
                         f"{ee} -c tests/modules/over.c -o {there}/over/over.o\n"
                         f"{ee} -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 "
-                        f"{there}/over/loader.o {there}/over/over.o -o {there}/loader-over.elf -lkernel"],
+                        f"{there}/over/loader.o {there}/over/over.o -o {there}/loader-over.elf -lpatches -lkernel"],
                        cwd=ROOT, check=True)
         host = OUT / "over-host"
         disc = ["--disc", OUT / "over.iso"]

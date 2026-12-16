@@ -1,7 +1,8 @@
 // INTRMAN as a module of its own: the interrupt manager a game's own LOADCORE loads from
 // Tabula's ROM when its image has no INTRMAN, as none of the census's has
 // (docs/history/milestone-4.md). The lines and their handlers are ../intr.c, the core's own source.
-// What's here is what only a module needs: its start, the processor's vector, and the
+// What's here is what only a module needs: its start, its handlers given to the exception
+// manager, and the
 // calls a thread manager that isn't Tabula's makes to have threads switched
 // (docs/iop/corestart.md).
 
@@ -12,7 +13,8 @@
 int in_interrupt;
 
 extern u8 interrupt_stack[], interrupt_stack_top[];
-void entry(void);
+extern u32 for_interrupts[], for_system_calls[]; // Its two handlers' records (intrman.S)
+s32 lib_exception_handler_at(s32 exception, s32 priority, u32* record); // excepman's 5
 u32 status_now(void);
 
 void other_exception(u32 cause, u32 at) {
@@ -78,12 +80,9 @@ s32 _start(void) {
         return 1;
     }
     I_MASK = 0; // Watched: no line is let through once the interrupt manager has started
-    // The vector: a jump to `entry`, in the four instructions there's room for
-    const u32 to = (u32)entry;
-    volatile u32* vector = (volatile u32*)0x80000080;
-    vector[0] = 0x3C1A0000 | to >> 16;    // lui $26
-    vector[1] = 0x375A0000 | (to & 0xFFFF); // ori $26, $26
-    vector[2] = 0x03400008;               // jr $26
-    vector[3] = 0;
+    // Interrupts and system calls are asked of the exception manager, whoever's it is, at
+    // the priority Sony's was watched to be at (docs/iop/excepman.md)
+    lib_exception_handler_at(0, 2, for_interrupts);
+    lib_exception_handler_at(8, 2, for_system_calls);
     return 0;
 }

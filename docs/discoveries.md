@@ -588,6 +588,23 @@ program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
 `SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
 never at the same place.
 
+## A piece that was only a name, found by a check not run
+
+*2026-12-15,* `scripts/pieces-test`, run for the first time since two module tests were
+added ([iop/pieces.md](iop/pieces.md)).
+
+- **The exception manager was written in the core and not in its module file.** The file
+  a game's own LOADCORE loads was still a library with no calls, and the page said
+  "written". A module that registered a handler there stopped the IOP. No census game
+  does, so nine games ran on it.
+- **The interrupt manager's piece took the processor's vector for itself.** Now it
+  registers with the exception manager as Sony's was watched to, at priority 2, and the
+  same piece runs over Sony's EXCEPMAN or Tabula's.
+- The other failure was the test's own build: a loader that wanted a library the pieces'
+  form didn't link.
+- `pieces-test` isn't part of `make whole`, because it needs a BIOS of Sony's. That's how
+  it went stale.
+
 ## A freed cluster keeps its link, and the core is full
 
 *2026-12-15,* writing the memory card's files ([iop/card.md](iop/card.md)).
