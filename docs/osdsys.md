@@ -122,7 +122,8 @@ the rules above, and writes it back. With no card, or one not formatted, it does
 ## Open
 
 - The disc's logo, the check of the disc, the browser, the settings: not built
-  ([features.md](features.md)).
+  ([features.md](features.md)). Sony's browser and settings are watched in
+  [osdsys-screens.md](osdsys-screens.md).
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.
 - In the play history: how Sony's draws an entry and a bit; whether the day follows a time
   zone; and whether BIOS 1.10 and 2.00 keep one, which didn't start a disc's program in

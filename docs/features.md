@@ -31,7 +31,7 @@ line that says what was asked.
 | The first program: starting a disc's program | Done | `make whole` | ([osdsys.md](osdsys.md)) |
 | The first program: the play history kept on the card | Done, for an emulator's card | `make whole`, `make sony` | By the rules watched of Sony's; the folder's `icon.sys` is Tabula's own ([osdsys.md](osdsys.md)) |
 | The first program: the disc's logo, and the check of the disc | Not built |  | Tabula starts whatever a disc names |
-| The first program: the browser, the settings, the clock, the language | Not built |  | |
+| The first program: the browser, the settings, the clock, the language | Not built; Sony's watched ([osdsys-screens.md](osdsys-screens.md)) |  | |
 | PlayStation discs | Not built |  | Only a PlayStation 2 disc's `BOOT2` is read |
 | The DVD player | Not built |  | |
 | Sound, network and USB modules | Not built |  | Games bring their own, and none of the ten asks the ROM for one |

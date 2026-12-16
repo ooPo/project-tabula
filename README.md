@@ -67,7 +67,7 @@ name inside Sony's BIOS in the emulator.
 | [docs/games.md](docs/games.md) | The ten games on Tabula against Sony's: how they're compared, and where they differ |
 | [docs/start-state.md](docs/start-state.md) | What a program finds in the hardware when it starts, and the table |
 | [docs/console.md](docs/console.md) | The kernel on a console: how it gets there, what was measured, how the console is got back |
-| [docs/osdsys.md](docs/osdsys.md), [docs/romver.md](docs/romver.md) | The first program, and what the image says of its version and region |
+| [docs/osdsys.md](docs/osdsys.md), [docs/osdsys-screens.md](docs/osdsys-screens.md), [docs/romver.md](docs/romver.md) | The first program, the screens Sony's shows with no disc, and what the image says of its version and region |
 | [docs/history/](docs/history/README.md) | Designs that are finished or were set aside, kept as written |
 
 **What Sony's kernel does, and Tabula's** ([docs/ee-kernel/](docs/ee-kernel/)), a page for
