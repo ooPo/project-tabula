@@ -5,7 +5,7 @@ of the memory card, the drive and the ROM. Tabula's first program has none of th
 screens ([osdsys.md](osdsys.md)); this is the watch that comes before any is written.
 
 **State, 2026-12-16:** watched under Sony's American 1.60, and then the same presses
-under the European 1.60 and the Japanese 1.00
+under the European 1.60 and 2.00 and the Japanese 1.00
 ([below](#the-european-and-japanese-images)). Nothing of it is built.
 
 **Held by:** nothing. It was watched by hand, from pictures, and no check repeats it.
@@ -126,16 +126,31 @@ short, leaves a save with no `icon.sys` and nothing to say it was being deleted.
 **The settings byte:** both set bit 1 for Full. The 1.00 also cleared bit 5, which the
 1.60s had left set and the 1.00 presumably has another use for or none; which isn't known.
 
-**The European 2.00 shows no picture in the emulator,** with these settings or with the
-settings file that came with it. It asks the drive a command the emulator's drive doesn't
-know, S 0x36, and waits on it for ever; answered, and one more with it, it shows the same
-first screen and starts a disc (Project Emotion's `docs/discoveries.md`, 2026-12-16). The
-emulator isn't changed, so its screens aren't watched.
+**The European 2.00 is the 1.60's program, a little later.** It showed no picture in the
+emulator until the emulator's drive answered two commands only a later console's has, with
+zeros (Project Emotion's `docs/discoveries.md`, 2026-12-16); what it shows of the region
+may lean on that. Every screen and every card call of the seven sets of presses is the
+European 1.60's, and so are the two settings bytes. What differs:
+
+| | European 1.60 | European 2.00 |
+|---|---|---|
+| The first screen comes | 8 to 12 s | 12 to 16 s |
+| A program looked for on the card | `osd170.elf`, then `osdmain.elf` | `osd210.elf`, then `osdmain.elf` |
+| Modules it loads at its start | `ATAD`, `HDDLOAD` | `XDEV9`, `XDEV9SERV` |
+| The ROM's files it opens besides | | `OSDVER`, `PS1ID`, `PS1VERE` |
+| Version Information | Browser 1.20, CD Player 1.20, PlayStation Driver 1.10 | Browser 1.40, CD Player 2.00, PlayStation Driver 1.11 |
+| In the browser | | a small picture of a card at the top left |
+| A time zone | named by a country | named by a city |
+| Copy with one card | "No media available for copying to." | "No destination available for copying to." |
+
+With the European Tekken Tag Tournament demo in the drive it starts the disc's program at
+12.2 s and keeps a play history as the 1.60 does: `BEDATA-SYSTEM` with mode A027, its
+`history` and `icon.sys` with 8497.
 
 ## Open
 
-- The same under BIOS 1.10, the console's, and the European 2.00: neither gets this far
-  in the emulator.
+- The same under BIOS 1.10, the console's, which doesn't get this far in the emulator.
+- The European 2.00 with a later drive's real answers, not zeros.
 - What bit 5 of that settings byte is, which the Japanese 1.00 cleared.
 - What the Japanese 1.00 does with an `OSBROWS` or `osdsys.elf` on the card.
 - A second card: what Copy asks.
