@@ -42,8 +42,7 @@ With no disc, no such file, or no such line, it says so on the EE's serial port 
   aren't.
 - **Sony's makes the settings and the card's checks first,** and goes to the browser with no
   disc. Those are later work.
-- **Sony's makes the card's history folder with modes Tabula's card module doesn't give,**
-  and an `icon.sys` that isn't Tabula's to copy: see below.
+- **Sony's history folder has an `icon.sys` that isn't Tabula's to copy:** see below.
 
 ## The play history Sony's keeps
 
@@ -101,14 +100,14 @@ the rules above, and writes it back. With no card, or one not formatted, it does
 - **It's for an emulator's card, and guarded twice.** The card module is Tabula's own and
   isn't in an image made for a console, and without it OSDSYS is built with none of this.
   And where the IOP was running before Tabula's kernel was, as when a console's EE is
-  handed over, it does nothing: there `rom0:MCMAN` would be a card module of Sony's.
+  handed over, it does nothing: there `rom0:XMCMAN` would be a card module of Sony's.
 - **The number that draws an entry** is the processor's count of its own cycles. Sony's
   source of it isn't known.
 - **The day** is read from the time the card module stamps the file with as it's made
   anew, which is the drive's clock: OSDSYS has no call for the clock itself yet.
-- **The folder and file have the modes the card module gives everything,** 8427 and 8417.
-  Sony's has A027 on the folder and 8497 on the files, by calls of the newer card modules
-  that haven't been watched.
+- **The folder and files have the modes Sony's leaves,** A027 and 8497: OSDSYS asks for
+  the newer card modules, `rom0:XMCMAN`, as Sony's does, and sets the folder's mode
+  ([iop/card.md](iop/card.md)).
 - **`icon.sys` is Tabula's own,** 964 bytes in the layout public documentation gives: the
   title Sony's has and nothing else. Sony's is 1,776 bytes, and its contents are Sony's.
 - It adds about a second before a game's program is loaded.
@@ -118,6 +117,5 @@ the rules above, and writes it back. With no card, or one not formatted, it does
 - The disc's logo, the check of the disc, the browser, the settings: not built
   ([features.md](features.md)).
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.
-- In the play history: how Sony's draws an entry and a bit; the modes of its folder and
-  files, set by card modules not yet watched; whether the day follows a time zone; and
-  whether BIOS 1.10 keeps one at all.
+- In the play history: how Sony's draws an entry and a bit; whether the day follows a time
+  zone; and whether BIOS 1.10 keeps one at all.

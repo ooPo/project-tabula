@@ -2,7 +2,7 @@
 // keep it (docs/osdsys.md): a file of 21 entries of 22 bytes, the games started, with how
 // many times and the day of the last. Included by osdsys.c, after link.h.
 //
-// It's written through Tabula's own card module, the ROM's MCMAN (docs/iop/card.md), which
+// It's written through Tabula's own card module, asked for as the ROM's XMCMAN (docs/iop/card.md), which
 // is for an emulator's card. So this is built only into an image that has that module
 // (the Makefile's HISTORY), and even there does nothing when the IOP was running before
 // this kernel was: an IOP that isn't Tabula's would load a card module that isn't.
@@ -13,8 +13,10 @@
 
 enum {
     LOAD_SERVICE = 0x80000006, CARD_SERVICE = 0x80000400,
-    CARD_START = 0x70, CARD_OPEN = 0x71, CARD_CLOSE = 0x72, CARD_READ = 0x73, CARD_WRITE = 0x74,
-    CARD_LIST = 0x76,
+    // The newer protocol's numbers (docs/iop/card.md), which is the one Sony's OSDSYS was seen to use
+    CARD_START = 0xFE, CARD_OPEN = 0x02, CARD_CLOSE = 0x03, CARD_READ = 0x05, CARD_WRITE = 0x06,
+    CARD_LIST = 0x0D, CARD_SET = 0x0E,
+    SET_MODE = 4, FOLDER_MODE = 0xA027, // The mode Sony's leaves on the folder
     CARD_READING = 1, CARD_WRITING = 2, CARD_MAKING = 0x200, CARD_FOLDER = 0x40,
     NOT_FOUND = -4,
     ENTRIES = 21, ENTRY = 22, NAMED = 16, HISTORY_BYTES = ENTRIES * ENTRY,
@@ -50,7 +52,7 @@ static struct CardNamed card_named __attribute__((aligned(64)));
 static struct CardAsked card_asked __attribute__((aligned(64)));
 static struct Load load __attribute__((aligned(64)));
 static u8 history[HISTORY_BYTES + 50] __attribute__((aligned(64)));
-static u8 card_ends[64] __attribute__((aligned(64)));
+static u8 card_ends[192] __attribute__((aligned(64)));
 static u8 listed[64] __attribute__((aligned(64)));
 static u8 icon[ICON_BYTES + 60] __attribute__((aligned(64)));
 static u32 card_server, card_buffer;
@@ -230,7 +232,7 @@ static void keep_history(const char* path) {
     }
     name[length] = 0;
 
-    if (load_module("rom0:SIO2MAN") < 0 || load_module("rom0:MCMAN") < 0) {
+    if (load_module("rom0:XSIO2MAN") < 0 || load_module("rom0:XMCMAN") < 0) {
         return; // An image without the card module
     }
     card_server = bind(CARD_SERVICE, &card_buffer);
@@ -246,17 +248,24 @@ static void keep_history(const char* path) {
     s32 opened = card_by_name(CARD_OPEN, history_file, CARD_READING, 0);
     if (opened >= 0) {
         const s32 got = card_on_file(CARD_READ, opened, history, HISTORY_BYTES);
-        // What didn't fill a last sixteen comes beside the answer
+        // What didn't fill a last sixty-four comes beside the answer
         const u8* ends = AROUND_THE_CACHE(card_ends);
         const u32 last = ends[4], last_at = ends[12] | (u32)ends[13] << 8 | (u32)ends[14] << 16 | (u32)ends[15] << 24;
-        for (u32 i = 0; i < last && i < 16 && got > 0; ++i) {
-            file[last_at - (u32)history + i] = ends[32 + i];
+        for (u32 i = 0; i < last && i < 64 && got > 0; ++i) {
+            file[last_at - (u32)history + i] = ends[0x50 + i];
         }
         card_on_file(CARD_CLOSE, opened, 0, 0);
     } else if (opened != NOT_FOUND) {
         return; // No card, or one that isn't formatted
     } else {
         card_by_name(CARD_OPEN, history_folder, CARD_FOLDER, 0); // There already, or made
+        u8* wanted = AROUND_THE_CACHE(listed);
+        for (u32 i = 0; i < sizeof listed; ++i) {
+            wanted[i] = 0;
+        }
+        wanted[20] = (u8)FOLDER_MODE;
+        wanted[21] = (u8)(FOLDER_MODE >> 8);
+        card_by_name(CARD_SET, history_folder, SET_MODE, listed);
         const s32 has_icon = card_by_name(CARD_OPEN, history_icon, CARD_READING, 0);
         if (has_icon >= 0) {
             card_on_file(CARD_CLOSE, has_icon, 0, 0);
