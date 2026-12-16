@@ -4,7 +4,9 @@ What Sony's first program shows when there's no disc to start, and what each scr
 of the memory card, the drive and the ROM. Tabula's first program has none of these
 screens ([osdsys.md](osdsys.md)); this is the watch that comes before any is written.
 
-**State, 2026-12-16:** watched under Sony's BIOS 1.60 only. Nothing of it is built.
+**State, 2026-12-16:** watched under Sony's American 1.60, and then the same presses
+under the European 1.60 and the Japanese 1.00
+([below](#the-european-and-japanese-images)). Nothing of it is built.
 
 **Held by:** nothing. It was watched by hand, from pictures, and no check repeats it.
 
@@ -83,10 +85,56 @@ turn by turn, and the drive is asked the time (S call 0x01) every so often.
 - **Setting the clock** is the S call 0x02. The emulator's clock doesn't take a set, so
   the screen showed the old date again afterwards.
 
+## The European and Japanese images
+
+*Watched, 2026-12-16,* by the same seven sets of presses, with the same settings and the
+same card, whose save and history an American image had made.
+
+**The European 1.60 is the American 1.60 with another letter.** Every screen, every
+wording, the calls at its start, at a delete, at a format and at a changed setting, and
+the two bytes of the settings that changed: all the same. The one difference found is the
+region's letter: it looks for its programs in `BEEXEC-SYSTEM` and its history in
+`BEDATA-SYSTEM`. It showed the American history's folder as a save like any other.
+
+**The Japanese 1.00 is an older program,** with the same screens in the same places:
+
+| | American and European 1.60 | Japanese 1.00 |
+|---|---|---|
+| To enter, to go back | cross, circle | circle, cross |
+| The card's protocol | the newer | the older |
+| Modules it loads at its start | `ATAD`, `HDDLOAD` | `CLEARSPU`, `SIO2MAN`, `MCMAN`, `MCSERV`, `PADMAN`, `OSDSND` |
+| A program looked for on the card | `osd170.elf`, then `osdmain.elf`, slot 1 | `osdsys.elf`, both slots, in `BIEXEC-SYSTEM` |
+| The ROM's files it opens | `FONTM`, `FNTIMAGE`, `SNDIMAGE`, `TEXIMAGE`, `ICOIMAGE`, `TZLIST` | `OSOPEN`, `OSCLOCK`, `OSBROWS`, `OSFONTM`, `OSFONTS`, `MOPEN`, `MCLOCK`, `MBROWS`, `FONTM`, `FONTS` |
+| A part of itself looked for on the card | none seen | `OSBROWS` in `BIEXEC-SYSTEM`, slot 2 then slot 1, by the file service |
+| The history | read from slot 1 | opened in both slots |
+| Entering a save | one list of its folder | the list, then each file opened, sought in and closed |
+| A save's size, the same save | 199 KB | 196 Kbytes |
+| Delete | `icon.sys` renamed, the rest deleted, it last | `icon.sys` deleted first, with no rename, then the rest |
+| The clock | shown by a time zone: 19:30 the day before | shown as the drive gives it: 0:00 |
+| The clock's options | triangle: four of them | none: triangle does nothing |
+| Version Information | Console "Unknown", Browser 1.20, CD Player 1.20, PlayStation Driver 1.10 | Unit "SCPH-10000", and 1.00 for all three |
+| The driver's two options | Standard | Compatible |
+| A changed Screen Size, in the settings | a byte from 0x30 to 0x32 | the same byte from 0x30 to 0x12 |
+
+Its wording differs here and there ("No available media to be copied.", "Unformatted. Do
+you wish to format it?"). Its format is one call too, the older protocol's 0x77, and its
+delete ends the same way: the folder last.
+
+**So the rename before a delete is the later program's,** and the first one's delete, cut
+short, leaves a save with no `icon.sys` and nothing to say it was being deleted.
+
+**The settings byte:** both set bit 1 for Full. The 1.00 also cleared bit 5, which the
+1.60s had left set and the 1.00 presumably has another use for or none; which isn't known.
+
+**The European 2.00 shows no picture in the emulator,** with these settings or with the
+settings file that came with it: 24 s with nothing drawn and nothing said.
+
 ## Open
 
-- The same under BIOS 1.10, the console's, which doesn't get this far in the emulator
-  with these settings; and under the European and Japanese images.
+- The same under BIOS 1.10, the console's, and the European 2.00: neither gets this far
+  in the emulator.
+- What bit 5 of that settings byte is, which the Japanese 1.00 cleared.
+- What the Japanese 1.00 does with an `OSBROWS` or `osdsys.elf` on the card.
 - A second card: what Copy asks.
 - A disc in the drive: how the browser shows it, and what starts it.
 - What the settings' block holds, bit by bit: only Screen Size was changed.
