@@ -127,7 +127,10 @@ short, leaves a save with no `icon.sys` and nothing to say it was being deleted.
 1.60s had left set and the 1.00 presumably has another use for or none; which isn't known.
 
 **The European 2.00 shows no picture in the emulator,** with these settings or with the
-settings file that came with it: 24 s with nothing drawn and nothing said.
+settings file that came with it. It asks the drive a command the emulator's drive doesn't
+know, S 0x36, and waits on it for ever; answered, and one more with it, it shows the same
+first screen and starts a disc (Project Emotion's `docs/discoveries.md`, 2026-12-16). The
+emulator isn't changed, so its screens aren't watched.
 
 ## Open
 
