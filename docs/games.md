@@ -229,4 +229,5 @@ first, and no steps were written for it.
 - What the census can't tell apart: the files the BIOS's own programs open on the way to
   a game, and a game's own.
 - A save loaded again in any game but Gran Turismo 4, and there past the game's start.
-- A PAL game: all ten are NTSC.
+- A second PAL game, and a European BIOS under it: one of the ten is PAL, the European
+  demo of Tekken Tag Tournament, and it was run under an American BIOS like the rest.

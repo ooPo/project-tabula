@@ -40,8 +40,8 @@ list is here.
 
 **Games (milestone 4):**
 
-- [games.md](games.md#open): where each game first parts from Sony's and why, saves, a
-  PAL game, and whether the kernel's calls should take Sony's time, which is to decide.
+- [games.md](games.md#open): where each game first parts from Sony's and why, saves, more
+  PAL games, and whether the kernel's calls should take Sony's time, which is to decide.
 - [osdsys.md](osdsys.md#open): the logo, the browser, the settings, and what isn't known
   of the play history.
 - [iop/card.md](iop/card.md#open): formatting, the newer protocol, a console's card.
