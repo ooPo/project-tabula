@@ -25,9 +25,15 @@ enum {
     ICON_BYTES = 964,
 };
 
-static const char history_folder[] = "/BADATA-SYSTEM"; // A: the region Tabula's ROM gives (docs/romver.md)
-static const char history_file[] = "/BADATA-SYSTEM/history";
-static const char history_icon[] = "/BADATA-SYSTEM/icon.sys";
+// The folder's second letter goes by the ROM's region (docs/romver.md), as it was watched
+// to under three of Sony's: A for the Americas, E for Europe, and I for Japan. Any other
+// region gets A's, unwatched.
+#define REGION_LETTER (REGION == 'E' ? 'E' : REGION == 'J' ? 'I' : 'A')
+static const char history_folder[] = {'/', 'B', REGION_LETTER, 'D', 'A', 'T', 'A', '-', 'S', 'Y', 'S', 'T', 'E', 'M', 0};
+static const char history_file[] = {'/', 'B', REGION_LETTER, 'D', 'A', 'T', 'A', '-', 'S', 'Y', 'S', 'T', 'E', 'M', '/',
+                                    'h', 'i', 's', 't', 'o', 'r', 'y', 0};
+static const char history_icon[] = {'/', 'B', REGION_LETTER, 'D', 'A', 'T', 'A', '-', 'S', 'Y', 'S', 'T', 'E', 'M', '/',
+                                    'i', 'c', 'o', 'n', '.', 's', 'y', 's', 0};
 
 struct CardNamed { // What a call with a name sends
     u32 port, slot, flags;

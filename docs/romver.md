@@ -23,7 +23,8 @@ is `0110AC20000727`, and the bytes after it are 0x0A and 0x00.
   so a number of Tabula's own would be misread. What's built so far was measured on 1.10
   and watched under 1.60, and the two have agreed wherever both were asked.
 - **The region is A,** the Americas, as the console and the BIOS that Tabula is held to. It's
-  `REGION` in the Makefile: `make REGION=E` for Europe, `J` for Japan. Programs read it to
+  `REGION` in the Makefile: `make REGION=E` for Europe, `J` for Japan. The build remembers
+  which it last was, so a plain `make` afterwards makes the American image again. Programs read it to
   choose between NTSC and PAL.
 - **The kind is C,** a console as sold.
 - **The date is the source's,** which is how an image is seen not to be Sony's: no ROM of

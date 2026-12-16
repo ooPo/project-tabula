@@ -57,4 +57,5 @@ side by side ([games.md](games.md)).
 - One console, an SCPH-30001 with BIOS 1.10, for everything measured.
 - BIOS 1.60 in Project Emotion's emulator for the games.
 - Ten games: nine NTSC, and one PAL, the European demo of Tekken Tag Tournament, whose
-  disc says so. All ten were run under an American BIOS; a European one hasn't been.
+  disc says so. All ten are run under an American BIOS; the PAL one was also run under a
+  European BIOS, with Tabula built for Europe, and came out the same ([games.md](games.md)).

@@ -36,11 +36,13 @@ IOP_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -
     -nostdlib -fno-pic -mno-abicalls -fno-tree-loop-distribute-patterns -Wl,--build-id=none
 # NO_SECRMAN=1 leaves the library under SECRMAN's name out of the core as well as out of
 # the ROM's files (docs/iop/secrman.md). build/flags remembers which way the last build
-# went, so that changing it builds the core and the image again.
+# went, and for which region (docs/romver.md), so that changing either builds the core and
+# the image again.
 ifdef NO_SECRMAN
 IOP_CFLAGS += -DNO_SECRMAN
 endif
-FLAGS := $(if $(NO_SECRMAN),no-secrman,secrman)
+REGION ?= A
+FLAGS := $(if $(NO_SECRMAN),no-secrman,secrman) region-$(REGION)
 build/flags: FORCE
 	@mkdir -p build; [ "$$(cat $@ 2>/dev/null)" = "$(FLAGS)" ] || echo "$(FLAGS)" > $@
 FORCE:
@@ -84,7 +86,7 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/core.ld build
 OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/history.h osdsys/osdsys.ld eeload/link.h
 build/osdsys.elf: $(OSDSYS_SOURCES) build/flags
 	@mkdir -p build
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DHISTORY) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DHISTORY -DREGION=\'$(REGION)\') $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
 build/osdsys-plain.elf: $(OSDSYS_SOURCES)
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
@@ -99,9 +101,8 @@ build/eeload.elf: eeload/start.S eeload/eeload.c eeload/eeload.ld eeload/link.h
 # version is the Sony BIOS whose behaviour Tabula gives, the region is REGION (A for the
 # Americas, E for Europe, J for Japan), and the date is the last commit's, so that the same
 # source builds the same image. A copy of the source that isn't git's gets a date kept here.
-REGION ?= A
 ROMVER_DATE := $(shell git log -1 --format=%cd --date=format:%Y%m%d 2>/dev/null || echo 20261212)
-build/romver: Makefile $(wildcard .git/HEAD .git/refs/heads/*)
+build/romver: Makefile build/flags $(wildcard .git/HEAD .git/refs/heads/*)
 	@mkdir -p build
 	printf '0160%sC%s\n\0' "$(REGION)" "$(ROMVER_DATE)" > $@
 

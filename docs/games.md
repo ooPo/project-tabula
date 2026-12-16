@@ -217,6 +217,27 @@ first, and no steps were written for it.
   little either way.
 - **Sound, a save loaded again, and anything past the first minutes.**
 
+## A PAL game under a European BIOS
+
+*Watched, 2026-12-16.* One of the ten is a PAL disc, the European demo of Tekken Tag
+Tournament: its `SYSTEM.CNF` says `VMODE = PAL`. `scripts/game-test ttt --bios` with Sony's
+European 1.60 (the SCPH-30004R's), against Tabula built with `make REGION=E`:
+
+- All 3 steps came both ways, with the same time between them to five thousandths of a
+  second; the game's modules printed the same 6 lines; the same 9 files were first read
+  in the same order.
+- **The picture is 640 by 512 both ways,** PAL's. It's that size under the American BIOS
+  and on Tabula built for the Americas too: the game sets it itself.
+- Nothing in the comparison changed with Tabula's region or with Sony's: an American
+  Tabula against the European BIOS, and a European Tabula against the American, give the
+  same counts.
+- The cards differ as they do for the other games: by the play history's `icon.sys`. With
+  `REGION=E` Tabula's folder has Sony's European name, `BEDATA-SYSTEM`
+  ([osdsys.md](osdsys.md)).
+
+**A trap found on the way:** a plain `make` after `make REGION=E` kept the European
+version file. The build remembers the region now, as it does `NO_SECRMAN`.
+
 ## Open
 
 - A picture compared where it's still, not at a set time.
@@ -229,5 +250,4 @@ first, and no steps were written for it.
 - What the census can't tell apart: the files the BIOS's own programs open on the way to
   a game, and a game's own.
 - A save loaded again in any game but Gran Turismo 4, and there past the game's start.
-- A second PAL game, and a European BIOS under it: one of the ten is PAL, the European
-  demo of Tekken Tag Tournament, and it was run under an American BIOS like the rest.
+- A second PAL game: the European demo of Tekken Tag Tournament is the only one.

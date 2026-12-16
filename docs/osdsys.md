@@ -51,7 +51,7 @@ its 38 lines kept in `tests/history/watched.txt`. A game is started on cards who
 was filled in beforehand with made-up names, and the file is read afterwards.
 
 Before a disc's program starts, Sony's first program makes a folder on the card in slot
-1, `BADATA-SYSTEM` on this console, with two files: an `icon.sys` of 1,776 bytes, the same
+1, `BADATA-SYSTEM` on this console (the second letter is the region's: see below), with two files: an `icon.sys` of 1,776 bytes, the same
 each time, titled "Your System Configuration", and **`history`, 462 bytes: 21 entries of
 22.** That's 26 pages of the card written at every start.
 
@@ -81,8 +81,13 @@ each time, titled "Your System Configuration", and **`history`, 462 bytes: 21 en
   `13 04`, and the count went to 64. From `7f 00` came `7f 07` and from `ff 07` the same,
   with the count left at 63. How the bit is chosen isn't known: it was bit 4 both times
   one was set.
-- BIOS 1.10 left no history on a formatted card in 30 seconds. Whether it had reached the
-  game by then wasn't looked at.
+- **The folder's second letter is the region's.** *Watched, 2026-12-16,* with one disc
+  under four more of Sony's: the European 1.60 makes `BEDATA-SYSTEM`, and the Japanese
+  1.00 `BIDATA-SYSTEM`, with the same two files. The Japanese 1.00's files have mode 8417,
+  the older card protocol's; its folder is A027 like the others.
+- BIOS 1.10 and the European 2.00 left no history in 40 seconds, and hadn't started the
+  disc's program by then: with the settings they were given, which are 1.60's, they don't
+  go to the disc in the emulator. So it isn't known whether they keep one.
 
 What reads the file isn't shown here. No census game asks for it.
 
@@ -105,6 +110,8 @@ the rules above, and writes it back. With no card, or one not formatted, it does
   source of it isn't known.
 - **The day** is read from the time the card module stamps the file with as it's made
   anew, which is the drive's clock: OSDSYS has no call for the clock itself yet.
+- **The folder's name goes by the image's region,** `BADATA-SYSTEM`, `BEDATA-SYSTEM` or
+  `BIDATA-SYSTEM`, as `REGION` is A, E or J when it's built ([romver.md](romver.md)).
 - **The folder and files have the modes Sony's leaves,** A027 and 8497: OSDSYS asks for
   the newer card modules, `rom0:XMCMAN`, as Sony's does, and sets the folder's mode
   ([iop/card.md](iop/card.md)).
@@ -118,4 +125,5 @@ the rules above, and writes it back. With no card, or one not formatted, it does
   ([features.md](features.md)).
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.
 - In the play history: how Sony's draws an entry and a bit; whether the day follows a time
-  zone; and whether BIOS 1.10 keeps one at all.
+  zone; and whether BIOS 1.10 and 2.00 keep one, which didn't start a disc's program in
+  the emulator with the settings they were given.
