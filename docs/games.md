@@ -72,9 +72,9 @@ Tabula reads less of it (below).
 - **Something else chosen to show,** in the two Tekken demos from 52 s and 78 s and in
   Disgaea from 64 s: the same file read at other places, by turns, where each is showing
   itself off with nothing pressed. Likely chosen by the time, which is a tenth of a
-  second apart by then. Not shown.
-- **A read made twice, only on Tabula,** in Shadow of the Colossus at 54 s and 114 s and
-  likely in Okami at 148 s. The cause is how long the kernel's calls take
+  second apart by then. Not shown: see [below](#what-was-tried-to-show-a-choice-by-the-time).
+- **A read made twice, only on Tabula,** in Shadow of the Colossus at 54 s and 114 s. The
+  cause is how long the kernel's calls take
   ([below](#a-game-that-keeps-time-by-its-own-idling)).
 
 What Tabula said of itself, all of it known and none of it a stop: one game's modules
@@ -113,6 +113,28 @@ every byte once more to send it.
 **Sony's doesn't read a game's image of modules straight through.** It reads from the
 image's start, and then from 120 to 135 sectors in, after a sector in no file. Tabula
 reads the image whole. Not looked into.
+
+**Okami has no read of its own that differs.** *Watched, 2026-12-16,* three minutes: all
+57 runs of sectors from the end of its program's loading are the same places in the same
+order on both. An earlier count had one more on Tabula and it was put down to a read made
+twice. It was the run's end: Tabula reaches the game twelve seconds sooner, so a run of
+a set length gets one read further.
+
+## What was tried to show a choice by the time
+
+*Watched, 2026-12-16,* the Tekken 5 demo, whose reads part from Sony's at 78.6 s after its
+program is loaded: both read `TK5DATA1.BIN` then, at other places.
+
+- **Nothing before the program starts changes it under Sony's.** With a formatted card,
+  with a card that had a history already, and with no card, the program was loaded at
+  12.13, 12.17 and 11.37 s, and from there all 28 runs of sectors came at the same places
+  and the same times to a thousandth of a second.
+- **Sony's European 1.60 makes the American's choice:** the same 28, each 0.009 s later.
+- **Tabula's are 0.047 s sooner by then,** and 0.114 s at the first.
+- So the choice isn't made from anything before the program starts, and two BIOSes 0.009 s
+  apart agree where one 0.047 s away doesn't. That fits a choice by the time and doesn't
+  show it: nothing was found that moves the game's own time under Sony's without being
+  another BIOS. The emulator's `--cut-steps`, which must change nothing, changed nothing.
 
 ## A game that keeps time by its own idling
 
@@ -257,9 +279,9 @@ version file. The build remembers the region now, as it does `NO_SECRMAN`.
 - A picture compared where it's still, not at a set time.
 - What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
   image from part-way in.
-- Whether Okami's read only on Tabula is the same thing as Shadow of the Colossus's.
 - Whether the kernel's calls should take as long as Sony's: one game can tell, harmlessly.
-- Whether the two Tekken demos and Disgaea choose what to show by the time.
+- Whether the two Tekken demos and Disgaea choose what to show by the time: tried, and
+  not shown either way.
 - What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.
 - What the census can't tell apart: the files the BIOS's own programs open on the way to
   a game, and a game's own.
