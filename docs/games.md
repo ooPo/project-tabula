@@ -150,13 +150,20 @@ decision not made ([plan.md](plan.md)).
   **Tabula's `OSDSYS` doesn't** ([osdsys.md](osdsys.md)).
 - **Gran Turismo 4 saves on both,** through its own card modules from its disc: the same
   folder, the same five files, the same sizes. Three files are the same byte for byte.
-  Two, the game's data and its garage, differ in what they hold. Not looked into: the
-  two runs reach the save at different times of the drive's clock, and Sony's run has a
-  `history` on its card first.
+  Two, the game's data and its garage, differ in nearly every byte: 236,848 of 237,760
+  and 1,275,001 of 1,280,064.
+- **That's the game's own doing, and it does the same under Sony's alone.** *Watched,
+  2026-12-16:* under Sony's BIOS, with the first press of the run made one frame later,
+  the same two files differ from Sony's own first run in as many bytes (236,788 and
+  1,275,123), with the files made in the same second of the drive's clock. A second
+  later, the same again. A run repeated with nothing changed leaves the same card byte
+  for byte, on Tabula and under Sony's. So the game scrambles what it saves by something
+  that turns on when things happen, finer than the clock's second, and two runs that
+  don't keep the same time can't be compared by these files' bytes.
 - The other four don't write in the steps they have.
 
-So a game's own modules do write a card on Tabula. Whether what's written loads again
-hasn't been tried.
+So a game's own modules do write a card on Tabula. Whether what's written is a good save
+the bytes can't say: only loading it again can, and that hasn't been tried.
 
 ## What this doesn't show
 

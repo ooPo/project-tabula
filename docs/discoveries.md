@@ -588,6 +588,17 @@ program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
 `SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
 never at the same place.
 
+## A saved game that's never the same twice
+
+*2026-12-16,* Gran Turismo 4's card after a run ([games.md](games.md)).
+
+- Two of its five saved files differed from Sony's run in nearly every byte, which looked
+  like a fault of Tabula's. **Under Sony's BIOS alone, one press made a frame later
+  changes them as much,** in the same second of the drive's clock.
+- So the comparison of cards says whether a game wrote, which files and how large. It
+  can't say whether such a file is right. The check that could was to move Sony's own run
+  a little and see what that did, before looking for a cause on Tabula's side.
+
 ## A piece that was only a name, found by a check not run
 
 *2026-12-15,* `scripts/pieces-test`, run for the first time since two module tests were
