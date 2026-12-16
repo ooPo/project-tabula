@@ -163,7 +163,41 @@ decision not made ([plan.md](plan.md)).
 - The other four don't write in the steps they have.
 
 So a game's own modules do write a card on Tabula. Whether what's written is a good save
-the bytes can't say: only loading it again can, and that hasn't been tried.
+the bytes can't say: only loading it again can.
+
+## A save loaded again
+
+*Watched, 2026-12-16:* `scripts/save-test`, Gran Turismo 4, about five minutes.
+
+The game looks at the card as it starts, with no press asked for, and does one of three
+things, each a picture of its own:
+
+- with no save, it asks whether to make one;
+- with a save that's been damaged, it says "Game data is corrupted";
+- with a good one, it says "Auto-load" and goes on to its opening.
+
+Each BIOS saves a card by the game's steps. Then each starts the game with four cards:
+the one it saved, the one the other saved, a formatted one, and Sony's with sixteen bytes
+of the game's data changed. The picture twenty seconds after the game first reads its big
+file says which of the three happened.
+
+| Card | On Tabula | Under Sony's |
+|---|---|---|
+| saved on Tabula | goes on | goes on |
+| saved under Sony's | goes on | goes on |
+| formatted | asks | asks |
+| damaged | says so | says so |
+
+- **A save made on Tabula loads under Sony's BIOS, and one made under Sony's loads on
+  Tabula.**
+- **Sixteen changed bytes in 237,760 are caught,** so the game does check what it loads,
+  and going on means the data passed.
+- The question's and the damage's pictures are the same on Tabula as under Sony's.
+
+What this doesn't reach: the 1.28 MB garage file, which the game doesn't read as it
+starts; a save made later in a game, over an older one; and any other game. Going into
+Gran Turismo Mode to use what was loaded wants sixteen pages of thanks pressed through
+first, and no steps were written for it.
 
 ## What this doesn't show
 

@@ -48,8 +48,8 @@ One list, collected from the pages. Each page has its own in more detail.
 - `OSDSYS` starts the disc's program and has nothing else: no browser, no settings
   ([osdsys.md](osdsys.md)).
 - The memory card: formatting and the newer protocol (`XMCMAN`) in Tabula's own module
-  ([iop/card.md](iop/card.md)); and in games, a save loaded again, which is the only
-  way to tell a good one since Gran Turismo 4 scrambles its own by timing, and the `history` Sony's first program
+  ([iop/card.md](iop/card.md)); and in games, a save loaded again in more than
+  Gran Turismo 4, which `scripts/save-test` covers as far as the game's start, and the `history` Sony's first program
   writes at each game's start, which Tabula's doesn't ([games.md](games.md)).
 - What SIFINIT is for, and what Sony's REBOOT does under a game's own core: no game
   missed either ([iop/pieces.md](iop/pieces.md)).
