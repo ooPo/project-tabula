@@ -588,6 +588,20 @@ program loads in 0.78 s to Sony's 0.64 s ([iop/cdrom.md](iop/cdrom.md),
 `SYSTEM.CNF` had hidden it: Sony's shows its own screens in between, so the two runs were
 never at the same place.
 
+## The play history's entry is drawn by lot, and a run that read the wrong card
+
+*2026-12-16,* Sony's history file on the memory card ([osdsys.md](osdsys.md)).
+
+- A game's entry was at 15 of 21, which looked like a rule on its name. **Ten games all
+  went to 15,** and with entries filled beforehand the place moved: it's the empty entry
+  at a number's remainder by how many are empty. Filling the file by hand found it in two
+  batches; more games alone would never have.
+- **Eight runs said "nothing changes" and were wrong.** A script run from the terminal's
+  input had no folder of its own, so its cards' paths were relative, the emulator started
+  elsewhere made new cards there, and the script read the ones it had written itself. A
+  case whose answer was already known, run beside the others, showed it. Paths given to
+  another program are made absolute first.
+
 ## A saved game that's never the same twice
 
 *2026-12-16,* Gran Turismo 4's card after a run ([games.md](games.md)).

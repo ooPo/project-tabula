@@ -1,0 +1,38 @@
+a formatted card: 15: <the game> 010100002104
+slots [15] taken: 1: <the game> 010100002104
+slots [1, 15] taken: 3: <the game> 010100002104
+slots [1, 3, 15] taken: 18: <the game> 010100002104
+slots [1, 3, 15, 18] taken: 7: <the game> 010100002104
+slots [1, 3, 7, 15, 18] taken: 12: <the game> 010100002104
+slots [1, 3, 7, 12, 15, 18] taken: 9: <the game> 010100002104
+slots [1, 3, 7, 9, 12, 15, 18] taken: 2: <the game> 010100002104
+slots [1, 2, 3, 7, 9, 12, 15, 18] taken: 17: <the game> 010100002104
+slots [1, 2, 3, 7, 9, 12, 15, 17, 18] taken: 16: <the game> 010100002104
+slots [1, 2, 3, 7, 9, 12, 15, 16, 17, 18] taken: 10: <the game> 010100002104
+slots [0] taken: 2: <the game> 010100002104
+slots [1] taken: 2: <the game> 010100002104
+slots [15, 3] taken: 2: <the game> 010100002104
+slots [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] taken: 5: <the game> 010100002104
+full, all alike: 0: <the game> 010100002104; gone: XXXX_000.00
+full, slot 20 started least: 20: <the game> 010100002104; gone: XXXX_020.00
+full, slot 20 oldest: 20: <the game> 010100002104; gone: XXXX_020.00
+full, slot 3 started least and slot 8 oldest: 3: <the game> 010100002104; gone: XXXX_003.00
+full, slot 8 started least and slot 3 oldest: 8: <the game> 010100002104; gone: XXXX_008.00
+its own entry, started 10 times: 4: <the game> 0b0100002104
+its own entry, started 62 times: 4: <the game> 3f0100002104
+its own entry, started 63 times: 4: <the game> 401104002104
+its own entry, started 64 times: 4: <the game> 410100002104
+its own entry, started 126 times: 4: <the game> 7f0100002104
+its own entry, started 127 times: 4: <the game> 7f0100002104
+its own entry, started 128 times: 4: <the game> 7f0100002104
+its own entry, started 200 times: 4: <the game> 7f0100002104
+its own entry, started 10 times, then 000000: 4: <the game> 0b0000002104
+its own entry, started 10 times, then 030000: 4: <the game> 0b0300002104
+its own entry, started 10 times, then 010200: 4: <the game> 0b0102002104
+its own entry, started 10 times, then 010005: 4: <the game> 0b0100052104
+its own entry, started 63 times, then 030100: 4: <the game> 401304002104
+its own entry, started 63 times, then 010600: 4: <the game> 401104002104
+its own entry, started 63 times, then 7f0000: 4: <the game> 3f7f07002104
+its own entry, started 63 times, then ff0700: 4: <the game> 3fff07002104
+its own entry, of the same day: 4: <the game> 0b0100002104
+its own entry, of the day after: 4: <the game> 0b0100002104

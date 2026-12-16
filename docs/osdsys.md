@@ -34,6 +34,50 @@ With no disc, no such file, or no such line, it says so on the EE's serial port 
   aren't.
 - **Sony's makes the settings and the card's checks first,** and goes to the browser with no
   disc. Those are later work.
+- **Sony's keeps a history of the games started,** on the memory card. Tabula writes
+  nothing to a card. What Sony's writes is below; whether Tabula should is undecided.
+
+## The play history Sony's keeps
+
+*Watched, 2026-12-16:* `tests/history/watch.py`, BIOS 1.60 in Project Emotion's emulator,
+its 38 lines kept in `tests/history/watched.txt`. A game is started on cards whose history
+was filled in beforehand with made-up names, and the file is read afterwards.
+
+Before a disc's program starts, Sony's first program makes a folder on the card in slot
+1, `BADATA-SYSTEM` on this console, with two files: an `icon.sys` of 1,776 bytes, the same
+each time, titled "Your System Configuration", and **`history`, 462 bytes: 21 entries of
+22.** That's 26 pages of the card written at every start.
+
+| Bytes | What |
+|---|---|
+| 16 | the name of the disc's program, as `SCUS_973.28`, with zeroes after |
+| 1 | how many times it's been started |
+| 1 | 1 in a new entry |
+| 1 | 0 in a new entry |
+| 1 | 0, and left as it was |
+| 2 | the day of the last start: the year less 2000 in the top seven bits, then four of the month, then five of the day. One day's value was seen, so the packing is the reading that fits it |
+
+- **A game not in the file gets an empty entry, chosen by a number:** of the empty
+  entries in order, the one at that number's remainder by how many there are. The ten
+  census games each went to entry 15 of a formatted card, so the name has no part in it.
+  One number fits all fifteen placements watched, from 21 empty entries down to 11, and
+  one. **It was the same number at every start,** which in an emulator says only that
+  every start is alike: on a console it's taken to be drawn anew.
+- **On a full file the entry started the fewest times gives way;** of those, the one with
+  the oldest day; of those, the first. The count comes before the day: each was tried
+  against the other.
+- **A game already in the file** keeps its entry. Its count goes up by one and its day
+  becomes today's, even when the day kept was later. A count stops at 127, and one above
+  that is brought down to it.
+- **At 63 starts and only then the two bytes after the count change:** the first gains a
+  bit and the second is that bit's number. From `01 00` came `11 04`, from `03 01` came
+  `13 04`, and the count went to 64. From `7f 00` came `7f 07` and from `ff 07` the same,
+  with the count left at 63. How the bit is chosen isn't known: it was bit 4 both times
+  one was set.
+- BIOS 1.10 left no history on a formatted card in 30 seconds. Whether it had reached the
+  game by then wasn't looked at.
+
+What reads the file isn't shown here. No census game asks for it.
 
 ## The first game, today
 
