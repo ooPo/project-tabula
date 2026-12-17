@@ -780,3 +780,26 @@ image after the other checks were moved.
   two.
 
 `make handover`, `make startstate` and `make reboot` pass under the clean image.
+
+## A start one field longer made a game miss a press, and a save test fail
+
+*Seen in the emulator, 2026-12-17.* With the first program's screens in the image,
+`scripts/save-test` stopped making Sega Genesis Collection's save on Tabula: the game sat
+at "Press START button" and the presses that follow went nowhere.
+
+Nothing was wrong with the game or with Tabula. The first program is 24 KB where it was
+3, and it reads the console's settings, so the game starts one field later than it did:
+every step came 4.9 million cycles later, which is one field. The game's steps, which are
+Project Emotion's, skip its logo and then press cross 1.7 s after: the very frame its
+title starts to take a press. A field later the press comes a frame early, and the title
+takes edges, not buttons held.
+
+What it took to see: the test passed at the commit before, passed on the new image with
+the plain first program, and failed with the settings unread, the settings' word not
+handed over and the screens' memory made small, all of which leave the first program its
+new size. Side by side, the two runs' steps were a field apart and the pictures the same
+until the title.
+
+The save test now gives that one step 2.5 s. The title waits eleven. The step itself is
+still on that edge in Project Emotion's `scripts/games.toml`, where a change would make
+its kept states stale: left for Naomi to decide.

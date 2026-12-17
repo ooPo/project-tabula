@@ -51,9 +51,13 @@ GAMES = {
             "steps": None, "then": [], "saving": 110, "look": ("GT4.VOL", 20), "loading": 60, "apart": 0.05,
             "same": False},
     # At the list of games Circle is the options, whose first is to save the settings; the
-    # question that follows starts on No
+    # question that follows starts on No. The fourth of the game's steps is given more time
+    # here: it presses 1.7 s after the logo is skipped, which is the very frame the title
+    # starts to take a press, and a start that's one field longer misses it
+    # (docs/discoveries.md). The title waits eleven seconds, so later is safe.
     "sonic": {"name": "Sega Genesis Collection", "folder": "BASLUS-21542SCORES", "file": "BASLUS-21542SCORES",
-              "steps": 5, "then": ["circle after 3", "cross after 2", "up after 2", "cross after 1.5"],
+              "steps": 5, "instead": {3: ("cross after 1.7", "cross after 2.5")},
+              "then": ["circle after 3", "cross after 2", "up after 2", "cross after 1.5"],
               "saving": 60, "look": ("0B/SEGA_FFE.SR", 7), "loading": 35, "apart": 0.002, "same": True},
 }
 
@@ -166,6 +170,10 @@ def one(options, key):
 
         # Each saves
         presses = game["steps"][:about["steps"]] + about["then"]
+        for index, (was, now) in about.get("instead", {}).items():
+            if presses[index] != was:
+                sys.exit(f"save-test: {about['name']}: step {index + 1} isn't \"{was}\" any more")
+            presses[index] = now
         steps = [part for step in presses for part in ("--step", step)]
         saved = {}
         for machine in machines:
