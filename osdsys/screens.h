@@ -49,7 +49,7 @@ enum {
     TRIANGLE = 1 << 12, CIRCLE = 1 << 13, CROSS = 1 << 14,
     CARDS = 1u << 31, // Not a button: a card was put in, taken out or changed
     TICK = 1 << 30,   // Nor this: a quarter second went by, on a screen that shows the clock
-    CARD_ASKED_EVERY = 15, // Fields: four times a second, as Sony's asks
+    CARD_ASKED_EVERY = 15, // Fields: a slot is asked four times a second, each of the two twice
 
     CARD_THERE = 0x01, CARD_DELETE = 0x0F, CARD_FORMAT = 0x10,
     SET_NAME = 0x10,
@@ -230,18 +230,20 @@ static s32 card_slot(u32 number, u32 port) {
 }
 
 // Asks both slots what's there. Whether anything is other than it was.
-static int ask_cards(void) {
-    int changed = 0;
-    for (u32 port = 0; port < 2; ++port) {
-        const s32 answer = card_slot(CARD_THERE, port);
-        const u32* about = AROUND_THE_CACHE(card_about);
-        const int there = answer != NOTHING_THERE && about[0] != 0;
-        const int formatted = there && about[36] != 0;
-        const u32 free = formatted ? about[1] : 0;
-        changed |= there != cards[port].there || formatted != cards[port].formatted || free != cards[port].free;
-        cards[port].there = there, cards[port].formatted = formatted, cards[port].free = free;
-    }
+static int ask_card(u32 port) {
+    const s32 answer = card_slot(CARD_THERE, port);
+    const u32* about = AROUND_THE_CACHE(card_about);
+    const int there = answer != NOTHING_THERE && about[0] != 0;
+    const int formatted = there && about[36] != 0;
+    const u32 free = formatted ? about[1] : 0;
+    const int changed = there != cards[port].there || formatted != cards[port].formatted || free != cards[port].free;
+    cards[port].there = there, cards[port].formatted = formatted, cards[port].free = free;
     return changed;
+}
+
+static int ask_cards(void) {
+    const int first = ask_card(0);
+    return ask_card(1) | first;
 }
 
 // Waits for a button to go down, a field at a time, and says which. The cards are asked
@@ -261,7 +263,10 @@ static u32 wait_button(void) {
             return pressed;
         }
         if (++fields % CARD_ASKED_EVERY == 0) {
-            if (ask_cards()) {
+            // One slot at a time, turn about: the controller isn't read while a card is
+            // asked, which took most of a tenth of a second for a card that's there. Both
+            // at once left a gap that a quick press could fall into whole.
+            if (ask_card(fields / CARD_ASKED_EVERY & 1)) {
                 return CARDS;
             }
             if (ticking) {

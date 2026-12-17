@@ -807,3 +807,25 @@ failed on Sony's instead, and the sweep showed there was no edge at all.
 The step that follows now waits for the file the press itself makes the game read, in
 Project Emotion's `scripts/games.toml`. With that, every wait swept reached the game on
 both.
+
+## A quick press could be lost while the screens asked both cards
+
+*Seen in the emulator, 2026-12-17.* Tabula's screens asked both card slots what's there,
+one after the other, four times a second, and read the controller between. Asking a slot
+with a card in it took most of a tenth of a second, and the controller wasn't read
+meanwhile. With a card in each slot that's a gap of between 0.15 and 0.2 s, four times a
+second: a press of 0.15 s that began just as the cards were asked was gone before the
+controller was read again. A press of 0.2 s was seen; with one card, so was one of 0.15.
+
+Nothing had shown it, because the screens' test pressed at whole seconds from the start,
+which happened to fall outside the gap. It came out when the test's presses were made to
+follow the screens' own lines, 0.3 s after each: the copy's cases, the only ones with two
+cards, lost their first press every time.
+
+The screens now ask one slot each quarter second, turn about, so the controller is read
+at least every tenth of a second or so and each slot is asked twice a second. Sony's asks
+each about four times a second; how it keeps reading the controller meanwhile wasn't
+looked into.
+
+The same lesson as the game's step the same day: a test whose presses come at fixed times
+tests those times.

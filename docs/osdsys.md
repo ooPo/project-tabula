@@ -192,7 +192,10 @@ image was built.
 - **Tabula's own in Clock Adjustment:** the fields are always year, month, day, hour,
   minute and second on the 24 hour clock, whatever the formats are, and a day past its
   month's last becomes the last. Neither was watched in Sony's.
-- **The cards are asked what's there four times a second,** as Sony's asks, and a screen
+- **A slot is asked what's there four times a second, the two turn about,** so each
+  twice a second, where Sony's asks each about four times. The controller isn't read
+  while a card is asked, and with both asked together a press shorter than a fifth of a
+  second could fall into the gap whole and be lost ([discoveries.md](discoveries.md)). A screen
   follows a card put in or taken out.
 - **The card it leaves is the card Sony's leaves.** `scripts/screens-test --bios`, part of
   `make sony`, has Sony's start of a game leave its save on a card, and then has each of
