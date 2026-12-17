@@ -6,9 +6,10 @@ memory cards and their saves.
 
 **State, 2026-12-17:** Tabula's OSDSYS starts the program a disc names. With none, in an
 image for the emulator, it shows a first screen, a browser of the memory cards, where a
-save can be deleted and a card formatted, and the console's settings
+save can be deleted or copied and a card formatted, the console's settings, and what
+version this is
 ([below](#the-screens)). It reads those settings as it starts and hands them to the kernel
-for a game to ask for. The clock, copying a save and the logo aren't built. `scripts/boot-test`, part of `make whole`, starts
+for a game to ask for. The clock and the logo aren't built. `scripts/boot-test`, part of `make whole`, starts
 Tabula's image from the reset with a disc of nobody's in the drive, and the disc's program
 finds what it found under Sony's BIOS 1.60: one argument, its own name as the disc's
 `SYSTEM.CNF` gives it; thread 1; and its own disc's files.
@@ -140,10 +141,11 @@ everything that touches a card. The look is Tabula's own.
 | Browser | cross on its line | A line for each slot: what's free on its card, "Unformatted", or none |
 | A card | cross on its line | Its saves, each by the title its `icon.sys` gives it |
 | A save | cross on its line | Its title, its folder's name, when it was last changed, its size, and Copy and Delete |
+| Copy | cross on it | The other slot's card and what's free on it, and "Are you sure?" |
 | A card not formatted | cross on its line | "Unformatted. Format now?" |
 | System Configuration | cross on the second line | A list that goes round: Screen Size, Digital Out (Optical), Component Video Out, Language, each with what it's set to |
 | A setting | cross on its line | Its choices side by side, chosen by left and right, which go round; a language one at a time |
-| Version Information | triangle on the first screen | That this is Tabula |
+| Version Information | triangle on the first screen | That this is Tabula, and what the ROM's `ROMVER` says: the version, the region, the date of the source, and the Sony BIOS it behaves as ([romver.md](romver.md)) |
 
 - **Cross enters and circle goes back, in every region.** Sony's Japanese 1.00 has them
   the other way about.
@@ -152,8 +154,13 @@ everything that touches a card. The look is Tabula's own.
   with the renamed one last, and then the folder. So a delete cut short leaves a folder
   that can be told from a save.
 - **A format is one call** of the card module's, as Sony's is.
-- **No is chosen first** at "Are you sure?" and at "Format now?", as in Sony's, and circle
-  is No.
+- **A save is copied as Sony's copies one:** the folder is made on the other card, each
+  file is copied, `icon.sys` under the name `___iconsys_tmp_c___` and last, that file is
+  given its own name, and the folder is given the mode the save's folder has. Over a save
+  that's there already, that save is deleted first, as a delete does it.
+- **No is chosen first where something would be lost,** as in Sony's: at a delete's "Are
+  you sure?", at "Format now?", and at a copy's "Overwrite the data there?". At a copy's
+  "Are you sure?" Yes is first, as in Sony's. Circle is No.
 - **A setting kept by cross is written to the drive at once,** in the bits Sony's was
   watched to change for it, and one left by circle isn't. `scripts/screens-test` changes
   each and holds the settings' bytes to that; beside Sony's 1.10 and 1.60 it has both
@@ -162,11 +169,17 @@ everything that touches a card. The look is Tabula's own.
   follows a card put in or taken out.
 - **The card it leaves is the card Sony's leaves.** `scripts/screens-test --bios`, part of
   `make sony`, has Sony's start of a game leave its save on a card, and then has each of
-  the two delete that save from a copy by the same choices; and has each format a card
-  never formatted. Under BIOS 1.10 and 1.60 the cards differ only in the seconds of the
-  times the first folder's entries were changed at.
+  the two delete that save from a copy by the same choices, copy it to a formatted card
+  in the second slot, and copy it over itself there; and has each format a card never
+  formatted. Under BIOS 1.10 and 1.60 the cards differ only in the seconds of the times
+  entries were made and changed at.
 
 What's Tabula's own:
+
+- **A copy goes to the other slot's card without asking which,** there being two slots.
+  Sony's asks. A file is copied 64 KB at a time, where Sony's reads and writes it whole;
+  the card is the same after either. With no room on the other card, no card there or
+  one not formatted, it says so in its own words: what Sony's says wasn't watched.
 
 - **The look:** letters on one colour, in a picture of 640 dots by 448 (512 in a European
   image) that's kept in memory and sent to the GS whole when it changes. There are no
@@ -220,9 +233,8 @@ for a television; they haven't been seen on a screen.
 ## Open
 
 - The disc's logo and the check of the disc: not built ([features.md](features.md)).
-- The screens: the clock, shown and set, and its four options; copying a save, which
-  waits on a watch with a second card; the version's screen in
-  full; a save's icon; titles in Japanese letters; the second port's controller.
+- The screens: the clock, shown and set, and its four options; a save's icon; titles in
+  Japanese letters; the second port's controller.
 - The screens on a console: they need a card module that speaks to a real card, and a
   look at the picture on a television.
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.

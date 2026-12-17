@@ -55,6 +55,7 @@ enum {
     NOTHING_THERE = -11,
     IS_FOLDER = 0x20,
     MOST_SAVES = 32, MOST_FILES = 32, LISTED = 64, TITLE = 68,
+    PIECE = 0x10000, // A file is copied so much at a time
     TITLE_AT = 0xC0, TITLE_BREAK_AT = 6,
 };
 
@@ -70,13 +71,16 @@ static u32 pad_asked[16] __attribute__((aligned(64)));
 static u32 card_about[48] __attribute__((aligned(64)));
 static u8 entries[MOST_FILES * LISTED] __attribute__((aligned(64)));
 static u8 icon_read[1024] __attribute__((aligned(64)));
+static u8 piece[PIECE] __attribute__((aligned(64)));
 static u32 pad_server, pad_buffer;
 static u32 held, fields;
+static char rom_version[15]; // The ROM's ROMVER without its end, filled in by osdsys.c
 
 struct Save {
     char folder[33];
     char title[TITLE + 2];
     u8 changed[8];
+    u32 mode;
     int has_icon;
 };
 static struct Save saves[MOST_SAVES];
@@ -261,13 +265,9 @@ static u32 wait_button(void) {
     }
 }
 
-// A whole small file of a card, into memory that starts on a 64th byte. How many bytes, or
-// less than 0. Bytes that don't fill a 64 at either end come beside the answer.
-static s32 card_read(u32 port, const char* name, u8* memory, s32 size) {
-    const s32 file = card_call(CARD_OPEN, port, name, CARD_READING, 0, 0);
-    if (file < 0) {
-        return file;
-    }
+// The next bytes of an open file, into memory that starts on a 64th byte. How many, or less
+// than 0. Bytes that don't fill a 64 at either end come beside the answer.
+static s32 card_read_on(s32 file, u8* memory, s32 size) {
     const s32 got = card_on_file(CARD_READ, file, memory, size);
     const u8* ends = AROUND_THE_CACHE(card_ends);
     u8* around = AROUND_THE_CACHE(memory);
@@ -277,6 +277,16 @@ static s32 card_read(u32 port, const char* name, u8* memory, s32 size) {
             around[at - (u32)memory + i] = ends[0x10 + end * 0x40 + i];
         }
     }
+    return got;
+}
+
+// A whole small file of a card.
+static s32 card_read(u32 port, const char* name, u8* memory, s32 size) {
+    const s32 file = card_call(CARD_OPEN, port, name, CARD_READING, 0, 0);
+    if (file < 0) {
+        return file;
+    }
+    const s32 got = card_read_on(file, memory, size);
     card_on_file(CARD_CLOSE, file, 0, 0);
     return got;
 }
@@ -355,6 +365,7 @@ static void read_saves(u32 port) {
         for (u32 c = 0; c < 8; ++c) {
             save->changed[c] = entry[8 + c];
         }
+        save->mode = entry[20] | (u32)entry[21] << 8;
     }
     for (u32 i = 0; i < save_count; ++i) { // The list is the same memory a read's ends use
         struct Save* save = &saves[i];
@@ -439,11 +450,107 @@ static void delete_save(u32 port, const struct Save* save) {
     say("\n");
 }
 
+static const char icon_name[] = "icon.sys";
+
+static int names_same(const char* one, const char* other) {
+    while (*one && *one == *other) {
+        ++one, ++other;
+    }
+    return *one == *other;
+}
+
+// One file of a save, from a card to the other's folder of the same name, under the name `as`.
+static int copy_file(u32 from, u32 to, const char* folder, const char* name, const char* as) {
+    char path[80];
+    add_path(path, folder, name);
+    const s32 in = card_call(CARD_OPEN, from, path, CARD_READING, 0, 0);
+    if (in < 0) {
+        return 0;
+    }
+    add_path(path, folder, as);
+    const s32 out = card_call(CARD_OPEN, to, path, CARD_MAKING | CARD_WRITING, 0, 0);
+    int good = out >= 0;
+    while (good) {
+        const s32 got = card_read_on(in, piece, sizeof piece);
+        good = got >= 0 && (got == 0 || card_on_file(CARD_WRITE, out, piece, got) == got);
+        if (got < (s32)sizeof piece) {
+            break;
+        }
+    }
+    card_on_file(CARD_CLOSE, in, 0, 0);
+    if (out >= 0) {
+        card_on_file(CARD_CLOSE, out, 0, 0);
+    }
+    return good;
+}
+
+// A save copied to the other card as Sony's was watched to copy one: the folder is made,
+// each file is copied, icon.sys under a name that marks it, which is then given its own;
+// and last the folder is given the mode the save's has. So a copy that's cut short leaves a
+// folder that can be told from a save. The times are the copy's own, as Sony's are.
+static int copy_save(u32 from, u32 to, const struct Save* save) {
+    static const char marked[] = "___iconsys_tmp_c___";
+    static char names[MOST_FILES][33];
+    char path[80];
+    add(add_path(path, save->folder, 0), "/*");
+    const s32 found = card_call(CARD_LIST, from, path, 0, MOST_FILES, entries);
+    const u8* around = AROUND_THE_CACHE(entries);
+    for (s32 i = 0; i < found; ++i) {
+        for (u32 c = 0; c < 32; ++c) {
+            names[i][c] = (around[i * LISTED + 20] & IS_FOLDER) ? 0 : (char)around[i * LISTED + 32 + c];
+        }
+        names[i][32] = 0;
+    }
+    add_path(path, save->folder, 0);
+    card_call(CARD_OPEN, to, path, CARD_FOLDER, 0, 0);
+    int good = found > 0, has_icon = 0;
+    for (s32 i = 0; i < found && good; ++i) {
+        if (names_same(names[i], icon_name)) {
+            has_icon = 1;
+        } else if (names[i][0]) {
+            good = copy_file(from, to, save->folder, names[i], names[i]);
+        }
+    }
+    if (good && has_icon) {
+        good = copy_file(from, to, save->folder, icon_name, marked);
+        u8* wanted = AROUND_THE_CACHE(listed);
+        for (u32 i = 0; i < sizeof listed; ++i) {
+            wanted[i] = 0;
+        }
+        for (u32 i = 0; icon_name[i]; ++i) {
+            wanted[32 + i] = (u8)icon_name[i];
+        }
+        add_path(path, save->folder, marked);
+        card_call(CARD_SET, to, path, SET_NAME, 0, listed);
+    }
+    if (good) {
+        u8* wanted = AROUND_THE_CACHE(listed);
+        for (u32 i = 0; i < sizeof listed; ++i) {
+            wanted[i] = 0;
+        }
+        wanted[20] = (u8)save->mode;
+        wanted[21] = (u8)(save->mode >> 8);
+        add_path(path, save->folder, 0);
+        card_call(CARD_SET, to, path, SET_MODE, 0, listed);
+    }
+    say(good ? "tabula: copied " : "tabula: couldn't copy ");
+    say(save->folder);
+    say("\n");
+    return good;
+}
+
+// Whether a slot's card has a folder of that name in its first folder.
+static int card_has(u32 port, const char* folder) {
+    char path[80];
+    add_path(path, folder, 0);
+    return card_call(CARD_LIST, port, path, 0, 1, entries) > 0;
+}
+
 // --- The screens.
 
-// A question answered Yes or No, with No chosen first. Circle is No.
-static int sure(u32 row, const char* question) {
-    int yes = 0;
+// A question answered Yes or No, with the one chosen first that Sony's has first: No where
+// something would be lost. Circle is No.
+static int sure(u32 row, const char* question, int yes) {
     for (;;) {
         put_middle(row, question, PLAIN);
         put(COLUMNS / 2 - 6, row + 2, "Yes", yes ? CHOSEN : FAINT);
@@ -466,6 +573,48 @@ static void told(u32 row, const char* text) {
     show();
     while (!(wait_button() & (CROSS | CIRCLE | CARDS))) {
     }
+}
+
+// Copy, chosen for a save: to the other slot's card, which is all there is to choose. Yes is
+// first at "Are you sure?", as in Sony's, since nothing is lost; with the save there already
+// it's asked again, and No is first.
+static void copy_screen(u32 port, const struct Save* save, u32 size) {
+    char line[80];
+    const u32 other = port ^ 1;
+    say("tabula: screen copy\n");
+    frame("Browser", "Cross: enter   Circle: back");
+    put(2, 3, save->title, PLAIN);
+    ask_cards();
+    if (!cards[other].there) {
+        told(12, "There's no other Memory Card to copy to.");
+        return;
+    }
+    if (!cards[other].formatted) {
+        told(12, "The other Memory Card is unformatted.");
+        return;
+    }
+    char* at = add_number(add(line, "Copy to Memory Card "), other + 1, 1);
+    add(add_number(add(at, "   "), cards[other].free, 1), " KB free");
+    put(2, 6, line, PLAIN);
+    if (!sure(9, "Are you sure?", 1)) {
+        return;
+    }
+    const int there = card_has(other, save->folder);
+    if (there && !sure(13, "Overwrite the data there?", 0)) {
+        return;
+    }
+    if (!there && cards[other].free < size) {
+        told(15, "Not enough free space.");
+        return;
+    }
+    if (there) {
+        delete_save(other, save);
+    }
+    const int good = copy_save(port, other, save);
+    ask_cards();
+    frame("Browser", "Circle: back");
+    put(2, 3, save->title, PLAIN);
+    told(12, good ? "Copy completed." : "Copy failed.");
 }
 
 static void save_screen(u32 port, const struct Save* save) {
@@ -495,8 +644,8 @@ static void save_screen(u32 port, const struct Save* save) {
         } else if (button & (CIRCLE | CARDS)) {
             return;
         } else if ((button & CROSS) && chosen == 0) {
-            told(14, "Copying isn't built yet.");
-        } else if ((button & CROSS) && sure(14, "Are you sure?")) {
+            copy_screen(port, save, size);
+        } else if ((button & CROSS) && sure(14, "Are you sure?", 0)) {
             delete_save(port, save);
             frame("Browser", "Circle: back");
             told(14, "Delete completed.");
@@ -558,7 +707,7 @@ static void format_screen(u32 port) {
     frame("Browser", "Cross: enter   Circle: back");
     add_number(add(line, "Memory Card "), port + 1, 1);
     put(2, 2, line, PLAIN);
-    if (!sure(8, "Unformatted. Format now?")) {
+    if (!sure(8, "Unformatted. Format now?", 0)) {
         return;
     }
     const s32 answer = card_slot(CARD_FORMAT, port);
@@ -692,10 +841,37 @@ static void settings_screen(void) {
     }
 }
 
+// What this is, in Tabula's own words: Sony's screen names its console and three programs
+// of its own, none of which is here. The version is read out of the ROM's ROMVER
+// (docs/romver.md): four digits that are the Sony BIOS whose behaviour Tabula gives, the
+// region's letter, the kind's, and the date of the source it was built from.
 static void version_screen(void) {
-    say("tabula: screen version\n");
+    char line[80];
+    const char* v = rom_version;
+    say("tabula: screen version ");
+    say(v);
+    say("\n");
     frame("Version Information", "Circle: back");
-    put(2, 4, "Tabula, an open BIOS", PLAIN);
+    put(2, 3, "Tabula", PLAIN);
+    put(2, 4, "An open BIOS for the PlayStation 2", FAINT);
+    if (v[0]) {
+        put(2, 7, "ROM", FAINT);
+        put(14, 7, v, PLAIN);
+        put(2, 8, "Region", FAINT);
+        put(14, 8, v[4] == 'E' ? "Europe" : v[4] == 'J' ? "Japan" : v[4] == 'A' ? "The Americas" : "Unknown", PLAIN);
+        char* at = line;
+        *at++ = v[6], *at++ = v[7], *at++ = v[8], *at++ = v[9], *at++ = '/';
+        *at++ = v[10], *at++ = v[11], *at++ = '/', *at++ = v[12], *at++ = v[13], *at = 0;
+        put(2, 9, "Source of", FAINT);
+        put(14, 9, line, PLAIN);
+        at = add(line, "Sony's ");
+        if (v[0] != '0') {
+            *at++ = v[0];
+        }
+        *at++ = v[1], *at++ = '.', *at++ = v[2], *at++ = v[3], *at = 0;
+        put(2, 10, "Behaves as", FAINT);
+        put(14, 10, line, PLAIN);
+    }
     show();
     while (!(wait_button() & CIRCLE)) {
     }

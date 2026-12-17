@@ -29,9 +29,9 @@ static struct Ends ends __attribute__((aligned(64)));
 static char text[TEXT] __attribute__((aligned(64)));
 static char name[128];
 
-// The disc's SYSTEM.CNF, into `text`. How many bytes, or less than 0.
-static s32 read_settings(void) {
-    static const char path[] = "cdrom0:\\SYSTEM.CNF;1";
+// A file's first bytes, into `text`: the disc's SYSTEM.CNF, or the ROM's ROMVER. How many
+// bytes, or less than 0.
+static s32 read_text(const char* path) {
     u32 buffer;
     const u32 server = bind(FILE_SERVICE, &buffer);
     if (!server) {
@@ -42,7 +42,7 @@ static s32 read_settings(void) {
         sent[i] = 0;
     }
     sent[0] = FOR_READING;
-    for (u32 i = 0; i < sizeof path; ++i) {
+    for (u32 i = 0; path[i]; ++i) {
         ((char*)&sent[1])[i] = path[i];
     }
     const s32 file = (s32)call(server, buffer, OPEN, asked, 64, 4)[0];
@@ -111,7 +111,7 @@ void osdsys_main(void) {
     if (!handed) {
         read_console_settings(); // Of Tabula's own drive server: an IOP that was running has Sony's
     }
-    if (read_settings() <= 0) {
+    if (read_text("cdrom0:\\SYSTEM.CNF;1") <= 0) {
         say("tabula: OSDSYS has nothing to start: no disc with a SYSTEM.CNF\n");
     } else if (!value_of("BOOT2")) {
         say("tabula: OSDSYS has nothing to start: the disc's SYSTEM.CNF has no BOOT2\n");
@@ -130,6 +130,12 @@ void osdsys_main(void) {
     }
 #ifdef HISTORY
     if (!handed) {
+        if (read_text("rom0:ROMVER") >= 14) { // What the image says of itself, for the version's screen
+            const char* around = AROUND_THE_CACHE(text);
+            for (u32 i = 0; i < 14; ++i) {
+                rom_version[i] = around[i];
+            }
+        }
         show_screens(); // Comes back only when the image hasn't the modules for them
     }
 #endif

@@ -7,9 +7,9 @@ watch, and are in [osdsys.md](osdsys.md#the-screens).
 **State, 2026-12-16:** watched under Sony's American 1.60, and then the same presses
 under the European 1.60 and 2.00, the Japanese 1.00 and the American 1.10
 ([below](#the-european-and-japanese-images)). Of it Tabula has the first screen, the
-browser, a delete, a format, and the settings but the clock.
+browser, a delete, a format, a copy, and the settings but the clock.
 
-**Held by:** `make sony` for a delete, a format and two settings changed, which
+**Held by:** `make sony` for a delete, a format, two copies and two settings changed, which
 `scripts/screens-test --bios` has Sony's do again beside Tabula. The rest was watched by hand, from pictures, and no
 check repeats it.
 
@@ -78,6 +78,34 @@ turn by turn, and the drive is asked the time (S call 0x01) every so often.
   asks "Format now?" with No chosen first. With Yes it's one call, 0x10, and the screen
   says "Formatting completed." The card it leaves is the formatted card the tests keep
   but for the root folder's two entries, which hold the time.
+
+## What a copy asks of the cards
+
+*Watched, 2026-12-17,* under the American 1.60, with a second card in the emulator's slot
+2: the save Sony's own start of a game leaves, copied to a formatted card; the same with
+the folder's and a file's modes changed beforehand; and twice over a save that was there
+already, answered No and Yes.
+
+- **Copy asks where to,** "Select media for copying to.", with the other card's name and
+  what's free on it, and then "Are you sure?" with **Yes chosen first**. It ends with
+  "Copy completed."
+- **What it asks of the cards:**
+  1. the save's folder is listed on the first card;
+  2. a folder of the same name is made on the second;
+  3. each file is opened on the first and made on the second, read whole in one read and
+     written whole in one write, and both closed. `icon.sys` is written under the name
+     `___iconsys_tmp_c___`;
+  4. that file is renamed `icon.sys` (the set call, 0x0E, with flag 0x10);
+  5. the new folder is given a mode (the set call with flag 4).
+
+  So a copy cut short leaves a folder with no `icon.sys`, as a delete cut short does.
+- **The folder gets the mode the save's folder has; the files don't get theirs.** A folder
+  changed to 8427 was copied as 8427, and one of A027 as A027. A file changed to 8417 was
+  copied as 8497, which is what the newer card protocol leaves on any file it writes.
+- **The times are the copy's own,** not the save's.
+- **With the save on the second card already** it asks "Do you wish to overwrite previous
+  data?" with No chosen first. No writes nothing. Yes deletes the save there as a delete
+  does, the rename first, and then copies as above.
 
 ## What the settings ask of the drive
 
@@ -212,7 +240,7 @@ gathered, and its wording.
 - The European 2.00 with a later drive's real answers, not zeros.
 - What bit 5 of that settings byte is, which the Japanese 1.00 cleared.
 - What the Japanese 1.00 does with an `OSBROWS` or `osdsys.elf` on the card.
-- A second card: what Copy asks.
+- A copy with no room for it, to a card that isn't formatted, or with no second card.
 - A disc in the drive: how the browser shows it, and what starts it.
 - The rest of the settings' blocks: the first block, which was zeros, and the bits and
   bytes no setting here changed.

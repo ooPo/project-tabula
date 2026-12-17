@@ -13,9 +13,14 @@ as it was; a card never formatted has to become a formatted one on Yes and stay 
 on No.
 
 Beside Sony's, the save is the one Sony's own start of a game leaves, and each of the two
-deletes it from a copy of the same card by the same choices, and formats a card never
-formatted. The two cards have to be the same but for the times entries were made and
+deletes it from a copy of the same card by the same choices, formats a card never
+formatted, and copies the save to a second card, once to a formatted card and once over
+the save. The two cards have to be the same but for the times entries were made and
 changed at, since no two runs do it in the same second.
+
+A copy has to leave the save on the second slot's card with the same files, a copy left on
+No nothing, and a copy over a save that's there the same again. The version's screen has
+to say what the ROM's ROMVER does.
 
 A setting changed has to change the bytes of the console's settings that Sony's was
 watched to change for it (docs/osdsys-screens.md), and one left by circle none; beside
@@ -39,6 +44,10 @@ PRESS = "for 0.15"  # A press held longer repeats
 # Tabula's screens come at once; Sony's take their time (docs/osdsys-screens.md)
 DELETE = {"tabula": ([4, 2, 2, 2, 2, 2, 2], 20), "sony": ([14, 6, 6, 8, 3, 4, 3], 62)}
 FORMAT = {"tabula": ([4, 2, 2, 2], 14), "sony": ([14, 6, 5, 3], 44)}
+# To a save and Copy, the other card, Yes, which is first; and for a save that's there
+# already, left to Yes at the second question
+COPY = {"tabula": ([4, 2, 2, 2, 2], 18), "sony": ([14, 6, 6, 8, 5, 5], 64)}
+COPY_OVER = {"tabula": ([4, 2, 2, 2, 2, 2, 2], 22), "sony": ([14, 6, 6, 8, 5, 5, 4, 3], 72)}
 
 
 # Each setting, in the order of Tabula's list: its name, and for presses of right or left
@@ -88,6 +97,38 @@ def first_folder(card):
     return [name for name in names if name not in (".", "..")]
 
 
+def saves(card):
+    """Each save of a card: its folder's name and mode, and each file's name, mode and bytes."""
+    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
+    cluster = lambda n: page(n * 2) + page(n * 2 + 1)
+    first, root, lists = (struct.unpack_from("<I", page(0), at)[0] for at in (0x34, 0x3C, 0x50))
+    listed = struct.unpack("<256I", cluster(lists))
+
+    def chain(number):
+        found = [number]
+        while True:
+            entry = struct.unpack_from("<I", cluster(listed[found[-1] // 256]), found[-1] % 256 * 4)[0]
+            if entry == 0xFFFFFFFF or not entry & 0x80000000:
+                return found
+            found.append(entry & 0x7FFFFFFF)
+
+    def entries(number, count):
+        chained = chain(number)
+        for i in range(count):
+            entry = page((first + chained[i // 2]) * 2 + i % 2)
+            mode, length, at = struct.unpack_from("<H2xI8xI", entry, 0)
+            name = entry[0x40:0x60].split(b"\0")[0].decode("latin1")
+            if mode & 0x8000 and name not in (".", ".."):
+                yield name, mode, length, at
+
+    found = []
+    for name, mode, length, at in entries(root, struct.unpack_from("<I", page((first + root) * 2), 4)[0]):
+        files = [(inner, inner_mode, b"".join(cluster(first + c) for c in chain(where))[:size])
+                 for inner, inner_mode, size, where in entries(at, length)]
+        found.append((name, mode, sorted(files)))
+    return found
+
+
 def apart(one, other):
     """What two cards differ by that isn't a time: an entry's two times are bytes 8 to 15
     and 24 to 31 of its page, and the page's sums follow them."""
@@ -119,22 +160,24 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
 
-        def tabula(card, seconds, presses=(), disc=None, settings=None):
+        def tabula(card, seconds, presses=(), disc=None, settings=None, second=None):
             """Tabula run with that card; what its first program said, a line each."""
             run = subprocess.run(
                 [emulator, "--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--software-gs",
-                 *(["--memcard", card] if card else []), *(["--config", settings] if settings else []),
+                 *(["--memcard", card] if card else []), *(["--memcard2", second] if second else []),
+                 *(["--config", settings] if settings else []),
                  *(["--disc", disc] if disc else []), *presses, str(seconds * SECOND)],
                 capture_output=True, text=True, errors="replace", cwd=emotion)
             return [line.split("console: tabula: ", 1)[1] for line in run.stdout.splitlines() + run.stderr.splitlines()
                     if "] console: tabula: " in line]
 
-        def sony(card, seconds, presses=(), disc=None, settings=None):
+        def sony(card, seconds, presses=(), disc=None, settings=None, second=None):
             # Without settings of its own to change, a copy that's thrown away: the emulator
             # writes the file back
             subprocess.run(
                 [emulator, "--bios", options.bios.resolve(), "--config", settings or copy("sony.cfg", console),
-                 "--software-gs", *(["--memcard", card] if card else []), *(["--disc", disc] if disc else []),
+                 "--software-gs", *(["--memcard", card] if card else []),
+                 *(["--memcard2", second] if second else []), *(["--disc", disc] if disc else []),
                  *presses, str(seconds * SECOND)],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=emotion)
 
@@ -201,6 +244,34 @@ def main():
             fault("a format left on No changed the card")
         print("screens: a format left on No leaves the card as it was")
 
+        # Tabula's Copy goes straight to the question, the other card being all there is to
+        # choose; Sony's asks which first
+        copy_buttons = {"tabula": ["cross"] * 5, "sony": ["cross"] * 6}
+        over_buttons = {who: buttons + ["left", "cross"] for who, buttons in copy_buttons.items()}
+        waits, seconds = COPY["tabula"]
+        one, two = copy("one.ps2", saved), copy("two.ps2", formatted)
+        lines = tabula(one, seconds, steps(copy_buttons["tabula"], waits), second=two)
+        said(lines, ["screen save", "screen copy", f"copied {folder}"], "a copy")
+        if one.read_bytes() != saved:
+            fault("a copy changed the card it copied from")
+        if saves(two.read_bytes()) != saves(saved):
+            fault(f"a copy left {[(name, hex(mode)) for name, mode, _ in saves(two.read_bytes())]} on the second card")
+        copied = two.read_bytes()
+        lines = tabula(one, COPY_OVER["tabula"][1], steps(over_buttons["tabula"], COPY_OVER["tabula"][0]), second=two)
+        said(lines, ["screen copy", f"deleted {folder}", f"copied {folder}"], "a copy over the save")
+        if saves(two.read_bytes()) != saves(saved):
+            fault("a copy over the save didn't leave the save")
+        two = copy("two.ps2", copied)
+        lines = tabula(one, seconds, steps(copy_buttons["tabula"], waits), second=two)  # No at the second question
+        if said(lines, ["screen copy"], "a copy left on No") and two.read_bytes() != copied:
+            fault("a copy left on No, over a save, changed the second card")
+        print("screens: a copy leaves the save on the second card, a copy over it the same, and one left on No nothing")
+
+        lines = tabula(None, 8, steps(["triangle"], [4]))
+        version = (ROOT / "build/romver").read_bytes()[:14].decode()
+        said(lines, [f"screen version {version}"], "the version's screen")
+        print(f"screens: the version's screen says {version}, as the ROM does")
+
         for downs, (name, changes) in enumerate(SETTINGS):
             for button, presses, choice, byte, value in changes:
                 wanted = bytearray(console)
@@ -254,6 +325,18 @@ def main():
             if apart(ours.read_bytes(), theirs.read_bytes()):
                 fault(f"a delete leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
             print(f"screens: a delete of {folders[0]} leaves the card Sony's delete does, but for its times")
+
+            for what, buttons, times, second in (("a copy", copy_buttons, COPY, formatted),
+                                                 ("a copy over the save", over_buttons, COPY_OVER, sonys)):
+                ours, theirs = copy("ours.ps2", second), copy("theirs.ps2", second)
+                source, source_too = copy("source.ps2", sonys), copy("source-too.ps2", sonys)
+                tabula(source, times["tabula"][1], steps(buttons["tabula"], times["tabula"][0]), second=ours)
+                sony(source_too, times["sony"][1], steps(buttons["sony"], times["sony"][0]), second=theirs)
+                if theirs.read_bytes() == second or saves(theirs.read_bytes()) != saves(sonys):
+                    sys.exit(f"screens: Sony's didn't make {what}")
+                if apart(ours.read_bytes(), theirs.read_bytes()):
+                    fault(f"{what} leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
+                print(f"screens: {what} leaves the second card Sony's does, but for its times")
 
             ours, theirs = copy("ours.ps2", blank), copy("theirs.ps2", blank)
             tabula(ours, FORMAT["tabula"][1], steps(format_buttons, FORMAT["tabula"][0]))
