@@ -32,6 +32,7 @@ static u32 s_buffer[1024 / 4] __attribute__((aligned(16)));
 static u32 answer[1032 / 4] __attribute__((aligned(16)));
 
 enum {
+    CALL_READ_CLOCK = 0x01, CALL_WRITE_CLOCK = 0x02, S_READ_CLOCK = 0x08, S_WRITE_CLOCK = 0x09,
     CALL_OPEN_SETTINGS = 0x0E, CALL_CLOSE_SETTINGS = 0x0F, CALL_READ_SETTINGS = 0x10, CALL_WRITE_SETTINGS = 0x11,
     S_OPEN_SETTINGS = 0x40, S_READ_SETTINGS = 0x41, S_WRITE_SETTINGS = 0x42, S_CLOSE_SETTINGS = 0x43,
     BLOCK = 15, MOST_BLOCKS = 32,
@@ -41,7 +42,25 @@ static u32 blocks_open;
 static int settings_call(u32 number, const u8* given) {
     u8 block[16], back[16];
     u8* bytes = (u8*)answer + 8;
+    u8* clock = (u8*)answer + 4;
     switch (number) {
+    // The clock, as Sony's server was watched to give and take it (tests/boot): a word of 1,
+    // then the drive's eight bytes; a set passes the seven after the first on as they come
+    case CALL_READ_CLOCK:
+        lib_cd_s_command(S_READ_CLOCK, 0, 0, back);
+        for (u32 i = 0; i < 8; ++i) {
+            clock[i] = back[i];
+        }
+        answer[0] = 1;
+        return 1;
+    case CALL_WRITE_CLOCK:
+        lib_cd_s_command(S_WRITE_CLOCK, given + 1, 7, back);
+        clock[0] = back[0];
+        for (u32 i = 1; i < 8; ++i) {
+            clock[i] = given[i];
+        }
+        answer[0] = 1;
+        return 1;
     case CALL_OPEN_SETTINGS:
         blocks_open = given[2] <= MOST_BLOCKS ? given[2] : MOST_BLOCKS;
         lib_cd_s_command(S_OPEN_SETTINGS, given, 3, back);

@@ -4,9 +4,9 @@
 // the DMA's, in what order, and what it returns.
 //
 // So far it's the calls that read a disc, and the one that sends an S command. The only S
-// commands the core sends of itself are the four that read and write the console's settings,
-// when the drive's server is asked for them (cdvdfsv.c): not the clock's, and none of
-// MagicGate's.
+// commands the core sends of itself are the four that read and write the console's settings
+// and the two that read and set the clock, when the drive's server is asked for them
+// (cdvdfsv.c): none of MagicGate's.
 
 #include "core.h"
 

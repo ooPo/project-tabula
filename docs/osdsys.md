@@ -9,7 +9,7 @@ image for the emulator, it shows a first screen, a browser of the memory cards, 
 save can be deleted or copied and a card formatted, the console's settings, and what
 version this is
 ([below](#the-screens)). It reads those settings as it starts and hands them to the kernel
-for a game to ask for. The clock and the logo aren't built. `scripts/boot-test`, part of `make whole`, starts
+for a game to ask for. The logo isn't built. `scripts/boot-test`, part of `make whole`, starts
 Tabula's image from the reset with a disc of nobody's in the drive, and the disc's program
 finds what it found under Sony's BIOS 1.60: one argument, its own name as the disc's
 `SYSTEM.CNF` gives it; thread 1; and its own disc's files.
@@ -143,7 +143,8 @@ everything that touches a card. The look is Tabula's own.
 | A save | cross on its line | Its title, its folder's name, when it was last changed, its size, and Copy and Delete |
 | Copy | cross on it | The other slot's card and what's free on it, and "Are you sure?" |
 | A card not formatted | cross on its line | "Unformatted. Format now?" |
-| System Configuration | cross on the second line | A list that goes round: Screen Size, Digital Out (Optical), Component Video Out, Language, each with what it's set to |
+| System Configuration | cross on the second line | A list that goes round: Clock Adjustment with the time under it, which goes on counting, then Screen Size, Digital Out (Optical), Component Video Out, Language, each with what it's set to |
+| Clock Adjustment | cross on its line | The time as it was on the way in, its seconds at zero, in six fields from the year to the seconds |
 | A setting | cross on its line | Its choices side by side, chosen by left and right, which go round; a language one at a time |
 | Version Information | triangle on the first screen | That this is Tabula, and what the ROM's `ROMVER` says: the version, the region, the date of the source, and the Sony BIOS it behaves as ([romver.md](romver.md)) |
 
@@ -152,8 +153,8 @@ everything that touches a card. The look is Tabula's own.
 | ![The first screen](pictures/first.png) | ![The browser: a line for each slot](pictures/browser.png) |
 | ![A card's saves](pictures/card.png) | ![A save](pictures/save.png) |
 | ![A copy's question](pictures/copy.png) | ![A delete's question](pictures/delete.png) |
-| ![System Configuration](pictures/settings.png) | ![A setting: the language](pictures/setting.png) |
-| ![Version Information](pictures/version.png) | |
+| ![System Configuration](pictures/settings.png) | ![Clock Adjustment](pictures/clock.png) |
+| ![A setting: the language](pictures/setting.png) | ![Version Information](pictures/version.png) |
 
 The pictures are taken by `scripts/screens-pictures` in Project Emotion's emulator, and
 taken again when a screen changes. The saves in them are made up:
@@ -179,6 +180,18 @@ image was built.
   watched to change for it, and one left by circle isn't. `scripts/screens-test` changes
   each and holds the settings' bytes to that; beside Sony's 1.10 and 1.60 it has both
   change Screen Size and the language, and the settings' file is the same after either.
+- **The clock is shown and set as Sony's shows and sets it.** The drive keeps it in
+  Japan's time. What's shown is that moved to the settings' time zone, an hour on with
+  daylight saving, and written as the two formats say, so Tabula and Sony's say the same
+  time on one console. In Clock Adjustment left and right go from field to field and
+  round, up and down change the one field, which goes round and carries nothing to the
+  next, cross sets the drive's clock and circle leaves it. The seven bytes the drive is
+  set with are the ones Sony's 1.60 sent for the same presses, the month's top bit set
+  among them; `scripts/screens-test` holds them to that, and beside Sony's 1.10 and 1.60
+  gives both the same presses.
+- **Tabula's own in Clock Adjustment:** the fields are always year, month, day, hour,
+  minute and second on the 24 hour clock, whatever the formats are, and a day past its
+  month's last becomes the last. Neither was watched in Sony's.
 - **The cards are asked what's there four times a second,** as Sony's asks, and a screen
   follows a card put in or taken out.
 - **The card it leaves is the card Sony's leaves.** `scripts/screens-test --bios`, part of
@@ -234,6 +247,8 @@ has the bits too), and Tabula's core sends the drive its four commands for them
 - **Nothing of the settings changes what Tabula's own screens do:** they're in English
   whatever the language, and the picture is the same whatever the screen's shape or the
   video's kind. The settings are for the games.
+- **The clock's four options are read and not changed:** the time zone, daylight saving
+  and the two formats decide how the time is shown, and there's no screen for them.
 - **Only the bits a setting was watched to change are changed.** The rest of the two
   blocks goes back as it was read.
 - It isn't done where the IOP was running before Tabula's kernel was: the drive's server
@@ -247,8 +262,12 @@ for a television; they haven't been seen on a screen.
 ## Open
 
 - The disc's logo and the check of the disc: not built ([features.md](features.md)).
-- The screens: the clock, shown and set, and its four options; a save's icon; titles in
-  Japanese letters; the second port's controller.
+- The screens: the clock's four options, which Tabula reads and can't change; a save's
+  icon; titles in Japanese letters; the second port's controller.
+- Clock Adjustment: what Sony's does with a day past its month's last, how it lays the
+  fields out under the other formats, what years it takes, and what the month's top bit
+  is to the drive. A console's drive hasn't been set by Tabula, nor asked what month it
+  gives back.
 - The screens on a console: they need a card module that speaks to a real card, and a
   look at the picture on a television.
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.

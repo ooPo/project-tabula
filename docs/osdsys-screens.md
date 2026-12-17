@@ -7,7 +7,7 @@ watch, and are in [osdsys.md](osdsys.md#the-screens).
 **State, 2026-12-16:** watched under Sony's American 1.60, and then the same presses
 under the European 1.60 and 2.00, the Japanese 1.00 and the American 1.10
 ([below](#the-european-and-japanese-images)). Of it Tabula has the first screen, the
-browser, a delete, a format, a copy, and the settings but the clock.
+browser, a delete, a format, a copy, the settings, and the clock but for its four options.
 
 **Held by:** `make sony` for a delete, a format, two copies and two settings changed, which
 `scripts/screens-test --bios` has Sony's do again beside Tabula. The rest was watched by hand, from pictures, and no
@@ -125,6 +125,41 @@ already, answered No and Yes.
   | Component Video Out | byte 0, bit 3 | 0 RGB, 1 Y Cb/Pb Cr/Pr |
   | Language | byte 1, bits 0 to 4 | 1 English, 2 French, 3 Spanish, 4 German, 5 Italian, 6 Dutch, 7 Portuguese |
 
+- **The clock's four options are bits of the next two bytes.** *Watched, 2026-12-17,* under
+  the American 1.60, each changed in a run of its own, and the time zone stepped to
+  thirteen others:
+
+  | Option | Where | Choices, by their numbers |
+  |---|---|---|
+  | Time Zone | byte 2, bits 0 to 2, with byte 3 | minutes ahead of Greenwich, eleven bits with a sign: 60 for an hour ahead, 1808 for four behind |
+  | Daylight Savings Time | byte 2, bit 3 | 0 Standard Time, 1 Daylight Savings (Summer Time) |
+  | Time Format | byte 2, bit 4 | 0 the 24 hour clock, 1 the 12 hour |
+  | Date Format | byte 2, bits 5 and 6 | 0 YYYY/MM/DD, 1 MM/DD/YYYY, 2 DD/MM/YYYY |
+
+  Bit 7 of byte 2 was 1 throughout. A zone chosen also put a number in byte 5: which
+  line of the list it is, since several lines have the same minutes. The settings Project
+  Emotion's checks use have 270 minutes there, four and a half hours ahead.
+- **The time shown is the drive's, less nine hours, plus the zone, plus an hour with
+  daylight saving.** The drive's clock at midnight on 2002/01/01 showed 19:30 the day
+  before by those settings, 16:00 an hour ahead of Greenwich, 11:00 four behind, 6:00
+  nine behind, and 20:30 with daylight saving. The 12 hour clock showed 7:30:40 PM; the
+  24 hour clock showed an hour before ten with no zero before it.
+- **Clock Adjustment** stops the time as it is on the way in, with its seconds at zero,
+  and has six fields, the year to the seconds. Right goes to the next and from the
+  seconds back to the year. Up on the year made 2001 2002; up on the month made 12 01 and
+  left the year. Cross set the drive's clock and went back to the list, where the time
+  went on from there; circle went back and the clock had gone on undisturbed.
+- **The set is the drive's own seven bytes, in Japan's time.** The S call 0x02, and the
+  drive's command 0x09 with seconds, minutes, hours, a zero, the day, the month and the
+  year, in decimal digits, as its read (0x08) gives them. Set to 2002/01/31 19:30:00 with
+  the zone four and a half hours ahead, it sent midnight on 1 February: `00 00 00 00 01
+  82 02`. **The month had 0x80 added,** and it's the first program that adds it: a
+  program that asked the S server to set February sent 0x02, and the server passed it on
+  as it came (`tests/boot`).
+- **The S server's two calls for the clock:** 0x01 sends nothing and gets a word of 1
+  and then the drive's eight bytes, a zero and the seven; 0x02 sends eight bytes, of which
+  the last seven go to the drive, and gets a word of 1, a zero and the seven back.
+
   Each list of choices goes round: left from 4:3 is 16:9, and left from English is
   Portuguese, so the American list has no Japanese. Bits 4 and 5 of byte 0 were 1
   throughout, and bit 5 of byte 1.
@@ -148,8 +183,6 @@ already, answered No and Yes.
   five, the language is bits 16 to 20, and the three low bits of byte 2 with byte 3 are its
   top eleven. Bits 13 to 15 were 1. The kernel's second pair of calls (0x6E and 0x6F) had
   zeros ([ee-kernel/start.md](ee-kernel/start.md)).
-- **Setting the clock** is the S call 0x02. The emulator's clock doesn't take a set, so
-  the screen showed the old date again afterwards.
 
 ## The European and Japanese images
 
@@ -244,6 +277,7 @@ gathered, and its wording.
 - A disc in the drive: how the browser shows it, and what starts it.
 - The rest of the settings' blocks: the first block, which was zeros, and the bits and
   bytes no setting here changed.
-- The clock set, and its four options; the driver's two options: seen, not changed.
+- The driver's two options: seen, not changed. In Clock Adjustment: a day past its month's
+  last, the fields under the other formats, and the years it takes.
 - What it does with `osd170.elf` or `osdmain.elf` on the card.
 - A PlayStation card, a card of another size, and a save with a damaged `icon.sys`.

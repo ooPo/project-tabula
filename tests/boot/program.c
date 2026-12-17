@@ -82,6 +82,39 @@ int main(int argc, char* argv[]) {
     sprintf(line, "boot: more-settings-set-8 %d then-4-at-4 %d %02x %02x %02x %02x %02x\n", returned, again, more[0], more[1],
             more[2], more[3], more[4]);
     say();
+    // The drive's clock, by the S server's calls for it: read, set, and read again. The
+    // clock here is the emulator's, which starts at the same time every run.
+    static SifRpcClientData_t drive;
+    static unsigned char clock[16] __attribute__((aligned(64)));
+    static unsigned char given[16] __attribute__((aligned(64)));
+    while (SifBindRpc(&drive, 0x80000593, 0) >= 0 && !drive.server) {
+    }
+    for (unsigned i = 0; i < sizeof clock; ++i) {
+        clock[i] = 0xEE;
+    }
+    returned = SifCallRpc(&drive, 1, 0, given, 0, clock, 16, 0, 0);
+    // The seconds are left out of what's printed: they're how long the start took
+    sprintf(line, "boot: clock %d %02x %02x %02x %02x | %02x .. %02x %02x %02x %02x %02x %02x | %02x %02x %02x %02x\n",
+            returned, clock[0], clock[1], clock[2], clock[3], clock[4], clock[6], clock[7], clock[8], clock[9],
+            clock[10], clock[11], clock[12], clock[13], clock[14], clock[15]);
+    say();
+    // 2024-02-29 23:59:00, with the bytes in the order a read gave them
+    static const unsigned char when[8] = {0, 0x00, 0x59, 0x23, 0, 0x29, 0x02, 0x24};
+    for (unsigned i = 0; i < 8; ++i) {
+        given[i] = when[i];
+    }
+    for (unsigned i = 0; i < sizeof clock; ++i) {
+        clock[i] = 0xEE;
+    }
+    returned = SifCallRpc(&drive, 2, 0, given, 8, clock, 16, 0, 0);
+    sprintf(line, "boot: clock-set %d %02x %02x %02x %02x | %02x %02x %02x %02x\n", returned, clock[0], clock[1],
+            clock[2], clock[3], clock[4], clock[5], clock[6], clock[7]);
+    say();
+    returned = SifCallRpc(&drive, 1, 0, given, 0, clock, 16, 0, 0);
+    sprintf(line, "boot: clock-after %d %02x %02x %02x %02x | %02x .. %02x %02x %02x %02x %02x %02x\n", returned,
+            clock[0], clock[1], clock[2], clock[3], clock[4], clock[6], clock[7], clock[8], clock[9], clock[10],
+            clock[11]);
+    say();
     sprintf(line, "boot: all finished\n");
     say();
     SleepThread();

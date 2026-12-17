@@ -13,7 +13,12 @@
 //            bit 4     was 1, and came to a game as it was; bit 5 was 1 and didn't
 //   byte 1   bits 0-4  Language: 1 English, 2 French, 3 Spanish, 4 German, 5 Italian,
 //                      6 Dutch, 7 Portuguese
-//   bytes 2 and 3      three bits and eight that came to a game as its word's top eleven
+//   byte 2   bits 0-2  with byte 3, the time zone: minutes ahead of Greenwich, in eleven
+//                      bits with a sign. They came to a game as its word's top eleven
+//            bit 3     Daylight Savings Time: 1 shows the clock an hour on
+//            bit 4     Time Format: 0 the 24 hour clock, 1 the 12 hour
+//            bits 5-6  Date Format: 0 YYYY/MM/DD, 1 MM/DD/YYYY, 2 DD/MM/YYYY
+//            bit 7     was 1
 //
 // Everything else of the two blocks is written back as it was read.
 

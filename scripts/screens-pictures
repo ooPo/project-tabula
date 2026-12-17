@@ -33,8 +33,10 @@ WALKS = [
      ["browser", "card", None, "save", "copy"]),
     (["cross", "cross", "cross", "down", "cross"],
      [None, None, None, None, "delete"]),
-    (["down", "cross", "down", "down", "down", "cross", "right"],
-     [None, "settings", None, None, None, None, "setting"]),
+    (["down", "cross", "down", "down", "down", "down", "cross", "right"],
+     [None, "settings", None, None, None, None, None, "setting"]),
+    (["down", "cross", "cross", "up", "right"],
+     [None, None, None, None, "clock"]),
     (["triangle"], ["version"]),
 ]
 

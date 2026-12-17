@@ -32,9 +32,9 @@ line that says what was asked.
 | The first program: the play history kept on the card | Done, for an emulator's card | `make whole`, `make sony` | By the rules watched of Sony's; the folder's `icon.sys` is Tabula's own ([osdsys.md](osdsys.md)) |
 | The first program: the disc's logo, and the check of the disc | Not built |  | Tabula starts whatever a disc names |
 | The first program: the browser of the memory cards, a save deleted or copied, a card formatted | Done, for an emulator's card | `make whole`, `make sony` | Screens of Tabula's own, in plain letters; leaves the cards Sony's leaves but for the seconds in the times ([osdsys.md](osdsys.md#the-screens)) |
-| The first program: the console's settings read, handed to a game, and changed | Done, but for the clock | `make whole`, `make sony` | Screen Size, Digital Out, Component Video Out and Language, in the bits Sony's keeps them in ([osdsys.md](osdsys.md#the-settings)) |
+| The first program: the console's settings read, handed to a game, and changed | Done | `make whole`, `make sony` | Screen Size, Digital Out, Component Video Out and Language, in the bits Sony's keeps them in ([osdsys.md](osdsys.md#the-settings)) |
 | The first program: what version this is | Done | `make whole` | From the ROM's `ROMVER`, in Tabula's own words ([osdsys.md](osdsys.md#the-screens)) |
-| The first program: the clock | Not built; Sony's watched ([osdsys-screens.md](osdsys-screens.md)) |  | |
+| The first program: the clock | Done, but for its four options, which are read and not changed | `make whole`, `make sony` | Shown by the time zone, daylight saving and the formats as Sony's shows it, and set with the bytes Sony's sends ([osdsys.md](osdsys.md#the-screens)) |
 | PlayStation discs | Not built |  | Only a PlayStation 2 disc's `BOOT2` is read |
 | The DVD player | Not built |  | |
 | Sound, network and USB modules | Not built |  | Games bring their own, and none of the ten asks the ROM for one |

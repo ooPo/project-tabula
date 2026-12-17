@@ -48,6 +48,7 @@ enum {
     UP = 1 << 4, RIGHT = 1 << 5, DOWN = 1 << 6, LEFT = 1 << 7,
     TRIANGLE = 1 << 12, CIRCLE = 1 << 13, CROSS = 1 << 14,
     CARDS = 1u << 31, // Not a button: a card was put in, taken out or changed
+    TICK = 1 << 30,   // Nor this: a quarter second went by, on a screen that shows the clock
     CARD_ASKED_EVERY = 15, // Fields: four times a second, as Sony's asks
 
     CARD_THERE = 0x01, CARD_DELETE = 0x0F, CARD_FORMAT = 0x10,
@@ -73,7 +74,7 @@ static u8 entries[MOST_FILES * LISTED] __attribute__((aligned(64)));
 static u8 icon_read[1024] __attribute__((aligned(64)));
 static u8 piece[PIECE] __attribute__((aligned(64)));
 static u32 pad_server, pad_buffer;
-static u32 held, fields;
+static u32 held, fields, ticking;
 static char rom_version[15]; // The ROM's ROMVER without its end, filled in by osdsys.c
 
 struct Save {
@@ -259,8 +260,13 @@ static u32 wait_button(void) {
         if (pressed) {
             return pressed;
         }
-        if (++fields % CARD_ASKED_EVERY == 0 && ask_cards()) {
-            return CARDS;
+        if (++fields % CARD_ASKED_EVERY == 0) {
+            if (ask_cards()) {
+                return CARDS;
+            }
+            if (ticking) {
+                return TICK;
+            }
         }
     }
 }
@@ -816,27 +822,210 @@ static void setting_screen(const struct Setting* setting) {
     }
 }
 
-static void settings_screen(void) {
+// The clock. The drive keeps it in Japan's time, and Sony's first program was watched to
+// show it by four of the settings (settings.h): moved to the time zone, an hour on for
+// daylight saving, and written as the two formats say (docs/osdsys-screens.md). Tabula
+// shows it the same way, so that the two say the same time on one console. The years are
+// the drive's two digits: 2000 to 2099.
+struct When {
+    u32 year, month, day, hour, minute, second; // The year from 2000
+};
+enum {
+    CLOCK_READ = 1, CLOCK_WRITE = 2,
+    JAPAN_AHEAD = 9 * 60, // Minutes ahead of Greenwich
+    LAST_MINUTE = 36525 * 24 * 60 - 1,
+    MONTH_MARK = 0x80, // Sony's set the month's top bit in what it sent, whatever it's for
+};
+
+static u32 days_in(u32 year, u32 month) {
+    static const u8 days[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    return month == 2 && year % 4 == 0 ? 29 : days[month - 1];
+}
+
+// A time as minutes from the start of 2000, and back.
+static s32 minutes_of(const struct When* when) {
+    u32 days = when->day - 1;
+    for (u32 year = 0; year < when->year; ++year) {
+        days += year % 4 == 0 ? 366 : 365;
+    }
+    for (u32 month = 1; month < when->month; ++month) {
+        days += days_in(when->year, month);
+    }
+    return (s32)((days * 24 + when->hour) * 60 + when->minute);
+}
+
+static void when_of(s32 minutes, struct When* when) {
+    u32 left = (u32)(minutes < 0 ? 0 : minutes > LAST_MINUTE ? LAST_MINUTE : minutes);
+    when->minute = left % 60, when->hour = left / 60 % 24;
+    left /= 24 * 60;
+    for (when->year = 0; left >= (when->year % 4 == 0 ? 366u : 365u); ++when->year) {
+        left -= when->year % 4 == 0 ? 366 : 365;
+    }
+    for (when->month = 1; left >= days_in(when->year, when->month); ++when->month) {
+        left -= days_in(when->year, when->month);
+    }
+    when->day = left + 1;
+}
+
+// How many minutes the time shown is ahead of the drive's.
+static s32 shown_ahead(void) {
+    s32 zone = (OWN_SETTINGS[2] & 7) << 8 | OWN_SETTINGS[3];
+    if (zone & 0x400) {
+        zone -= 0x800;
+    }
+    return zone - JAPAN_AHEAD + (OWN_SETTINGS[2] & 8 ? 60 : 0);
+}
+
+static u32 digits_of(u8 byte) {
+    return (byte >> 4) * 10u + (byte & 15u);
+}
+
+static u8 as_digits(u32 value) {
+    return (u8)(value / 10 << 4 | value % 10);
+}
+
+// The time to show, from the drive's.
+static void read_clock(struct When* when) {
+    const u8* clock = (const u8*)call(settings_server, settings_buffer, CLOCK_READ, settings_sent, 0, 16) + 4;
+    const struct When drive = {digits_of(clock[7]) % 100, digits_of(clock[6] & 0x7F), digits_of(clock[5]),
+                               digits_of(clock[3]), digits_of(clock[2]), digits_of(clock[1])};
+    if (drive.month < 1 || drive.month > 12 || drive.day < 1 || drive.day > days_in(drive.year, drive.month) ||
+        drive.hour > 23 || drive.minute > 59) {
+        when_of(0, when); // A clock that was never set, or has lost its battery
+        when->second = 0;
+        return;
+    }
+    when_of(minutes_of(&drive) + shown_ahead(), when);
+    when->second = drive.second;
+}
+
+// The drive's clock set from a time as it's shown, in the seven bytes Sony's was watched to send.
+static void write_clock(const struct When* when) {
+    struct When drive;
+    when_of(minutes_of(when) - shown_ahead(), &drive);
+    u8* sent = AROUND_THE_CACHE(settings_sent);
+    sent[0] = 0, sent[1] = as_digits(when->second), sent[2] = as_digits(drive.minute), sent[3] = as_digits(drive.hour);
+    sent[4] = 0, sent[5] = as_digits(drive.day), sent[6] = as_digits(drive.month) | MONTH_MARK;
+    sent[7] = as_digits(drive.year);
+    call(settings_server, settings_buffer, CLOCK_WRITE, settings_sent, 8, 16);
+}
+
+// A time written as the settings' two formats say.
+static void add_when(char* at, const struct When* when) {
+    const u32 date_format = OWN_SETTINGS[2] >> 5 & 3, twelve = OWN_SETTINGS[2] >> 4 & 1;
+    if (date_format == 1) {
+        at = add_number(add(add_number(at, when->month, 2), "/"), when->day, 2);
+        at = add_number(add(at, "/"), 2000 + when->year, 4);
+    } else if (date_format == 2) {
+        at = add_number(add(add_number(at, when->day, 2), "/"), when->month, 2);
+        at = add_number(add(at, "/"), 2000 + when->year, 4);
+    } else {
+        at = add_number(add(add_number(at, 2000 + when->year, 4), "/"), when->month, 2);
+        at = add_number(add(at, "/"), when->day, 2);
+    }
+    at = add(at, " ");
+    at = twelve ? add_number(at, when->hour % 12 ? when->hour % 12 : 12, 1) : add_number(at, when->hour, 2);
+    at = add_number(add(at, ":"), when->minute, 2);
+    at = add_number(add(at, ":"), when->second, 2);
+    add(at, !twelve ? "" : when->hour < 12 ? " AM" : " PM");
+}
+
+// Clock Adjustment, as Sony's was watched: the time as it was on the way in, with its
+// seconds at zero, in six fields. Left and right go from one to the next, and round; up and
+// down change the one, which goes round by itself and carries nothing to its neighbour.
+// Cross sets the drive's clock to it and circle leaves the clock as it was. Tabula's own:
+// the fields are always year to second on the 24 hour clock, whatever the formats, and a
+// day past its month's last becomes the last.
+static void clock_screen(void) {
+    static const struct {
+        u32 column, digits;
+    } places[6] = {{4, 4}, {9, 2}, {12, 2}, {15, 2}, {18, 2}, {21, 2}};
+    struct When when;
     u32 chosen = 0;
-    say("tabula: screen settings\n");
+    read_clock(&when);
+    when.second = 0;
+    say("tabula: screen clock\n");
     for (;;) {
-        frame("System Configuration", "Cross: enter   Circle: back");
-        for (u32 i = 0; i < SETTINGS; ++i) {
-            const struct Setting* setting = &the_settings[i];
-            put(4, 4 + i, setting->name, i == chosen ? CHOSEN : FAINT);
-            put(30, 4 + i, setting->choices[choice_of(setting)], i == chosen ? PLAIN : FAINT);
+        u32* const fields_of[6] = {&when.year, &when.month, &when.day, &when.hour, &when.minute, &when.second};
+        const u32 firsts[6] = {0, 1, 1, 0, 0, 0}, counts[6] = {100, 12, days_in(when.year, when.month), 24, 60, 60};
+        char line[80];
+        frame("System Configuration", "Cross: set   Circle: back");
+        put(2, 3, "Clock Adjustment", PLAIN);
+        put(4, 6, "    /  /     :  :", FAINT);
+        for (u32 i = 0; i < 6; ++i) {
+            add_number(line, *fields_of[i] + (i == 0 ? 2000 : 0), places[i].digits);
+            put(places[i].column, 6, line, i == chosen ? CHOSEN : PLAIN);
         }
+        put(4, 9, "Left, right: move   Up, down: change", FAINT);
         show();
         const u32 button = wait_button();
-        if (button & UP) {
-            chosen = (chosen + SETTINGS - 1) % SETTINGS;
+        u32* const field = fields_of[chosen];
+        if (button & LEFT) {
+            chosen = (chosen + 5) % 6;
+        } else if (button & RIGHT) {
+            chosen = (chosen + 1) % 6;
+        } else if (button & UP) {
+            *field = firsts[chosen] + (*field - firsts[chosen] + 1) % counts[chosen];
         } else if (button & DOWN) {
-            chosen = (chosen + 1) % SETTINGS;
+            *field = firsts[chosen] + (*field - firsts[chosen] + counts[chosen] - 1) % counts[chosen];
         } else if (button & CIRCLE) {
             return;
         } else if (button & CROSS) {
-            setting_screen(&the_settings[chosen]);
+            write_clock(&when);
+            char* at = add_number(add(add_number(line, 2000 + when.year, 4), "/"), when.month, 2);
+            at = add_number(add(add_number(add(at, "/"), when.day, 2), " "), when.hour, 2);
+            add_number(add(add_number(add(at, ":"), when.minute, 2), ":"), when.second, 2);
+            say("tabula: clock set ");
+            say(line);
+            say("\n");
+            return;
+        }
+        if (when.day > days_in(when.year, when.month)) {
+            when.day = days_in(when.year, when.month);
+        }
+    }
+}
+
+// The list: the clock first, as in Sony's, and then each setting with what it's set to.
+static void settings_screen(void) {
+    u32 chosen = 0, said = 0;
+    for (;;) {
+        struct When now;
+        char line[80];
+        read_clock(&now);
+        add_when(line, &now);
+        if (!said) {
+            said = 1;
             say("tabula: screen settings\n");
+            say("tabula: clock ");
+            say(line);
+            say("\n");
+        }
+        frame("System Configuration", "Cross: enter   Circle: back");
+        put(4, 4, "Clock Adjustment", chosen == 0 ? CHOSEN : FAINT);
+        put(6, 5, line, chosen == 0 ? PLAIN : FAINT);
+        for (u32 i = 0; i < SETTINGS; ++i) {
+            const struct Setting* setting = &the_settings[i];
+            put(4, 7 + i, setting->name, i + 1 == chosen ? CHOSEN : FAINT);
+            put(30, 7 + i, setting->choices[choice_of(setting)], i + 1 == chosen ? PLAIN : FAINT);
+        }
+        show();
+        ticking = 1;
+        const u32 button = wait_button();
+        ticking = 0;
+        if (button & UP) {
+            chosen = (chosen + SETTINGS) % (SETTINGS + 1);
+        } else if (button & DOWN) {
+            chosen = (chosen + 1) % (SETTINGS + 1);
+        } else if (button & CIRCLE) {
+            return;
+        } else if (button & CROSS) {
+            if (chosen == 0) {
+                clock_screen();
+            } else {
+                setting_screen(&the_settings[chosen - 1]);
+            }
+            said = 0;
         }
     }
 }
