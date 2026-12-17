@@ -56,7 +56,7 @@ ROUTINE = ("the EE's kernel is up", "the IOP's core is up", "the IOP's reset is 
 def run(emulator, emotion, arguments, steps, milestone, picture, after, cycles):
     step_arguments = [part for step in steps for part in ("--step", step)]
     return subprocess.Popen(
-        [emulator, *arguments, "--software-gs", "--stats", "--watch-disc", *step_arguments, "--milestone-frame",
+        [ROOT / "scripts/kept-run", emulator, *arguments, "--software-gs", "--stats", "--watch-disc", *step_arguments, "--milestone-frame",
          milestone, str(after), picture, str(cycles)],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
         cwd=emotion)
@@ -81,7 +81,7 @@ def runs_read(log):
 
 def program_of(emulator, emotion, disc):
     """The name of the disc's program, as Tabula's OSDSYS says it when it starts it."""
-    log = subprocess.run([emulator, "--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--disc", disc,
+    log = subprocess.run([ROOT / "scripts/kept-run", emulator, "--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--disc", disc,
                           "--software-gs", "--stop-on", "OSDSYS starts", str(20 * SECOND)],
                          capture_output=True, text=True, errors="replace", cwd=emotion)
     match = re.search(r"OSDSYS starts \S*?([^\\:;\s]+)(;1)?\s*$", log.stdout + log.stderr, re.M)

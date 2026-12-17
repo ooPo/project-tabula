@@ -51,7 +51,7 @@ def main():
     shutil.copy(options.settings or options.emotion / "build/checks/console.cfg", out / "console.cfg")
     settings = ["--config", out / "console.cfg"]
     run = subprocess.run(
-        [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+        [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
          "--software-gs", "--iop-console-port", *settings, "--disc", out / "disc.iso",
          "--stop-on", "all finished", "30000000000"], capture_output=True, text=True,
         errors="replace", cwd=options.emotion)

@@ -19,6 +19,7 @@ does. Part of `make whole`.
 """
 import argparse
 import pathlib
+import shutil
 import struct
 import subprocess
 import sys
@@ -107,11 +108,19 @@ def main():
         else:
             game = tomllib.loads((emotion / "scripts/games.toml").read_text())[options.game]
             disc = emotion / "roms/discs" / game["disc"]
-            machine, seconds = ["--bios", sony, "--config", emotion / "build/checks/console.cfg"], SECONDS
+            machine, seconds = ["--bios", sony], SECONDS
 
         def start(card):
+            # Under Sony's, with a copy of the console's settings that's this run's own: the
+            # emulator writes the file back as it ends, and runs that shared the one file
+            # could find it empty as another wrote it (docs/discoveries.md)
+            own = []
+            if not options.tabula:
+                settings = card.with_suffix(".cfg")
+                shutil.copy(emotion / "build/checks/console.cfg", settings)
+                own = ["--config", settings]
             return subprocess.Popen(
-                [emotion / "build/release/src/ps2emu", *machine, "--memcard", card, "--disc", disc,
+                [ROOT / "scripts/kept-run", emotion / "build/release/src/ps2emu", *machine, *own, "--memcard", card, "--disc", disc,
                  "--software-gs", str(seconds * SECOND)],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=emotion)
 

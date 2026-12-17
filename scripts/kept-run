@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Runs Project Emotion's emulator, or gives back what the same run gave before.
+
+    scripts/kept-run <emulator> <the emulator's arguments>
+
+The checks' scripts start the emulator through this. A run of the emulator gives the same
+result every time it's given the same things: it counts in the guest's time, and two boots
+are identical. So a run is kept, in build/kept-runs, under everything it was given: the
+emulator itself, each argument, and the contents of each file an argument names (the BIOS,
+a program, a card, the settings). Asked for again with all of that the same, what it
+printed and the files it left are put back as they were, and nothing is run.
+
+That's most of what the checks against Sony's BIOS do: the half of each that runs under
+Sony's is the same until the emulator, the image or the test changes, and so is Tabula's
+half while Tabula's image is. A change to any of them is a change to the contents, and the
+run is made again; nothing has to be told.
+
+A game's disc is taken by its path, size and time and not its contents, which are gigabytes. A
+run that's given a folder of the host's, a window or a target isn't kept, nor one with an
+option this doesn't know. KEPT_RUNS=0 in the environment runs everything; a run not asked
+for in thirty days is forgotten.
+
+Runs that are made wait their turn: only as many emulators run at once on the machine as
+it has processors, whatever number of checks and cases ask at once. Sixteen runs took 153 s
+five at a time, 140 s eight at a time and 134 s all at once on sixteen processors, so the
+machine's whole work is what bounds them and fewer at once gains nothing; sixty at once
+brought it to a stand. KEPT_RUNS_AT_ONCE in the environment is another number.
+"""
+import fcntl
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import time
+import zlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+KEPT = ROOT / "build/kept-runs"
+READ = {"--bios", "--elf", "--load-state"}             # A file read
+CHANGED = {"--config", "--memcard", "--memcard2"}      # A file read and written back
+WRITTEN = {"--usage", "--dump-frame", "--dump-ram", "--save-state", "--screenshots"}  # Files made
+PLAIN = {"--licences", "--quanta", "--lookahead", "--cut-steps", "--press", "--stick", "--step", "--stop-on"}
+FLAGS = {"--reference", "--realtime", "--one-thread", "--interpreter", "--unit-costs", "--exact-floats",
+         "--software-gs", "--watch-picture", "--watch-disc", "--stats", "--progress", "--trace-io", "--trace",
+         "--console-takes-writes", "--iop-console-port", "--watch-sif"}
+FORGOTTEN_AFTER = 30 * 86400
+SMALL_DISC = 64 << 20  # A test's own disc, made anew each time: taken by its contents
+
+
+def digest(path):
+    sha = hashlib.sha256()
+    with open(path, "rb") as file:
+        while piece := file.read(1 << 20):
+            sha.update(piece)
+    return sha.hexdigest()
+
+
+def turn():
+    """Waits for one of the machine's places for an emulator, and holds it until this ends."""
+    places = int(os.environ.get("KEPT_RUNS_AT_ONCE", 0)) or os.cpu_count() or 4
+    KEPT.mkdir(parents=True, exist_ok=True)
+    while True:
+        for number in range(places):
+            place = open(KEPT / f"place-{number}", "w")
+            try:
+                fcntl.flock(place, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return place
+            except OSError:
+                place.close()
+        time.sleep(0.2)
+
+
+def made_by(option, value):
+    """The files an option's value names, once the run is over."""
+    path = pathlib.Path(value.rsplit("@", 1)[0])
+    if option == "--screenshots":  # A name the pictures' own are added to
+        return sorted(path.parent.glob(path.name + "*")) if path.parent.is_dir() else []
+    return [path] if path.is_file() else []
+
+
+def main():
+    emulator, arguments = sys.argv[1], sys.argv[2:]
+    given, files, keep = [digest(emulator)], [], os.environ.get("KEPT_RUNS") != "0"
+    at = 0
+    while at < len(arguments) and keep:
+        option = arguments[at]
+        value = arguments[at + 1] if at + 1 < len(arguments) else ""
+        if option in READ | CHANGED:
+            path = pathlib.Path(value)
+            given.append([option, digest(path) if path.is_file() else "none"])
+            if option in CHANGED:
+                files.append((option, value))
+        elif option == "--disc":
+            about = os.stat(value)
+            given.append([option, digest(value)] if about.st_size <= SMALL_DISC else
+                         [option, str(pathlib.Path(value).resolve()), about.st_size, about.st_mtime_ns])
+        elif option in WRITTEN:
+            # Where it's put isn't part of what's run; when a picture is taken is
+            given.append([option, value.rsplit("@", 1)[1] if "@" in value else ""])
+            files.append((option, value))
+        elif option == "--milestone-frame":  # A text, a time after it, and where the picture goes
+            given.append([option, value, arguments[at + 2]])
+            files.append((option, arguments[at + 3]))
+            at += 2
+        elif option in PLAIN:
+            given.append([option, value])
+        elif option in FLAGS or (at == len(arguments) - 1 and option.isdigit()):
+            given.append(option)
+            at -= 1
+        else:
+            keep = False
+        at += 2
+    if not keep:
+        held = turn()
+        sys.exit(subprocess.run([emulator, *arguments]).returncode)
+
+    kept = KEPT / hashlib.sha256(json.dumps(given).encode()).hexdigest()[:32]
+    if (kept / "about.json").exists():
+        about = json.loads((kept / "about.json").read_text())
+        for number, (folder, names) in enumerate(about["files"]):
+            option, value = files[number]
+            path = pathlib.Path(value.rsplit("@", 1)[0])
+            for name in names:
+                to = path.parent / name if option == "--screenshots" else path
+                # Whole or not at all: something else may be reading it
+                whole = to.with_name(f"{to.name}.{os.getpid()}.part")
+                whole.write_bytes(zlib.decompress((kept / folder / name).read_bytes()))
+                whole.replace(to)
+        sys.stdout.write((kept / "out").read_text(errors="replace"))
+        sys.stderr.write((kept / "err").read_text(errors="replace"))
+        os.utime(kept / "about.json")
+        sys.exit(about["returned"])
+
+    held = turn()
+    run = subprocess.run([emulator, *arguments], capture_output=True)
+    held.close()
+    sys.stdout.buffer.write(run.stdout)
+    sys.stderr.buffer.write(run.stderr)
+    sys.stdout.flush()
+    making = KEPT / f"making-{os.getpid()}"
+    making.mkdir(parents=True, exist_ok=True)
+    (making / "out").write_bytes(run.stdout)
+    (making / "err").write_bytes(run.stderr)
+    left = []
+    for number, (option, value) in enumerate(files):
+        (making / str(number)).mkdir()
+        names = []
+        for path in made_by(option, value):
+            (making / str(number) / path.name).write_bytes(zlib.compress(path.read_bytes(), 1))
+            names.append(path.name)
+        left.append([str(number), names])
+    (making / "about.json").write_text(json.dumps({"returned": run.returncode, "files": left, "run": arguments}))
+    try:
+        making.rename(kept)
+    except OSError:  # The same run, made at the same time by another
+        shutil.rmtree(making, ignore_errors=True)
+    for old in KEPT.iterdir():
+        about = old / "about.json"
+        if old.is_dir() and about.exists() and time.time() - about.stat().st_mtime > FORGOTTEN_AFTER:
+            shutil.rmtree(old, ignore_errors=True)
+    sys.exit(run.returncode)
+
+
+if __name__ == "__main__":
+    main()

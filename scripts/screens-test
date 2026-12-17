@@ -32,9 +32,19 @@ watched to change for it (docs/osdsys-screens.md), and one left by circle none; 
 Sony's, the settings' file after a change has to be the file Sony's leaves.
 
 Each screen says its name on the serial line as it's drawn, which is how the walk is
-followed. The cards are in a folder that's removed.
+followed, and on Tabula how it's timed: a press that opens a screen is followed by one
+that waits for that screen's line, not for a number of seconds. Sony's says nothing, and
+its presses come at times its screens were watched to need.
+
+The cases don't lean on each other, so they're run at once, each with files of its own,
+and each run of the emulator is kept (scripts/kept-run). The cards are in a folder that's
+removed.
 """
 import argparse
+import concurrent.futures
+import itertools
+import math
+import os
 import pathlib
 import re
 import struct
@@ -47,13 +57,24 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SECOND, WHOLE, PAGE = 294912000, 528, 512
 PRESS = "for 0.15"  # A press held longer repeats
 
-# Tabula's screens come at once; Sony's take their time (docs/osdsys-screens.md)
-DELETE = {"tabula": ([4, 2, 2, 2, 2, 2, 2], 20), "sony": ([14, 6, 6, 8, 3, 4, 3], 62)}
-FORMAT = {"tabula": ([4, 2, 2, 2], 14), "sony": ([14, 6, 5, 3], 44)}
-# To a save and Copy, the other card, Yes, which is first; and for a save that's there
-# already, left to Yes at the second question
-COPY = {"tabula": ([4, 2, 2, 2, 2], 18), "sony": ([14, 6, 6, 8, 5, 5], 64)}
-COPY_OVER = {"tabula": ([4, 2, 2, 2, 2, 2, 2], 22), "sony": ([14, 6, 6, 8, 5, 5, 4, 3], 72)}
+# Sony's screens take their time (docs/osdsys-screens.md): the seconds before each press,
+# and the whole run's. To a save and Copy, the other card, Yes, which is first; and for a
+# save that's there already, left to Yes at the second question
+DELETE = ([14, 6, 6, 8, 3, 4, 3], 62)
+FORMAT = ([14, 6, 5, 3], 44)
+COPY = ([14, 6, 6, 8, 5, 5], 64)
+COPY_OVER = ([14, 6, 6, 8, 5, 5, 4, 3], 72)
+
+# Tabula's walks: each press with the screen it opens, by the line that screen says, or
+# nothing for a press that stays on its screen, or the seconds to give what it starts.
+# Tabula's Copy goes straight to the question, the other card being all there is to
+# choose; a save that's there already brings a second question once the card's been asked.
+TO_A_SAVE = [("cross", "screen browser"), ("cross", "screen card"), ("cross", "screen save")]
+DELETES = TO_A_SAVE + [("down", None), ("cross", None), ("left", None), ("cross", None)]
+FORMATS = [("cross", "screen browser"), ("cross", "screen format"), ("left", None), ("cross", None)]
+COPIES = TO_A_SAVE + [("cross", "screen copy"), ("cross", 1.5)]
+COPIES_OVER = COPIES + [("left", None), ("cross", None)]
+BETWEEN = 0.4  # Seconds from a press to the next on the same screen
 
 
 # Each setting, in the order of Tabula's list: its name, and for presses of right or left
@@ -70,9 +91,38 @@ SETTINGS = [
 ]
 
 
+def setting_walk(downs, name, button, presses, keep):
+    """Tabula's: to System Configuration, down past the clock to a setting, into it, the
+    presses, and cross or circle."""
+    return ([("down", None), ("cross", "screen settings")] + [("down", None)] * (downs + 1) +
+            [("cross", f"screen setting {name}")] + [(button, None)] * presses + [("cross" if keep else "circle", None)])
+
+
+def clock_walk(walk, keep):
+    """Tabula's: to System Configuration, into Clock Adjustment, the presses, and cross or circle."""
+    return ([("down", None), ("cross", "screen settings"), ("cross", "screen clock")] +
+            [(button, None) for button in walk] + [("cross" if keep else "circle", None)])
+
+
+def lined(walk):
+    """A walk of Tabula's as the emulator's steps, and the seconds the run is given: the
+    first press waits for the first screen, and each after it for the screen the press
+    before opened, or a moment."""
+    parts, seconds, opened = [], 0, "screen first"
+    for button, opens in walk:
+        if isinstance(opened, str):
+            parts += ["--step", f"{button} {PRESS} after line:tabula: {opened} +0.3"]
+            seconds += 1
+        else:
+            parts += ["--step", f"{button} {PRESS} after {opened or BETWEEN}"]
+            seconds += opened or BETWEEN
+        opened = opens
+    return parts, math.ceil(4 + seconds + 4)  # The start, and what the last press starts
+
+
 def setting_steps(downs, button, presses, keep, first, between):
-    """To System Configuration, down past the clock to a setting, into it, the presses, and
-    cross or circle."""
+    """Sony's: to System Configuration, down past the clock to a setting, into it, the
+    presses, and cross or circle."""
     downs += 1
     buttons = ["down", "cross"] + ["down"] * downs + ["cross"] + [button] * presses + ["cross" if keep else "circle"]
     waits = [first, 2] + [between] * downs + [between] + [2] * presses + [2]
@@ -102,7 +152,7 @@ SET = "cdvd: the clock is set with "
 
 
 def clock_steps(walk, keep, first, between):
-    """To System Configuration, into Clock Adjustment, the presses, and cross or circle."""
+    """Sony's: to System Configuration, into Clock Adjustment, the presses, and cross or circle."""
     buttons = ["down", "cross", "cross"] + walk + ["cross" if keep else "circle"]
     waits = [first, between, between] + [2] * len(walk) + [2]
     return steps(buttons, waits), sum(waits) + 4
@@ -196,35 +246,40 @@ def main():
 
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
+        numbers = itertools.count()
 
-        sets = []  # What the drive's clock was set with in the last run, as the emulator says it
+        class Said(list):
+            """What Tabula's first program said, a line each, and what the drive's clock was
+            set with in that run, as the emulator says it."""
+            sets = ()
 
-        def tabula(card, seconds, presses=(), disc=None, settings=None, second=None):
-            """Tabula run with that card; what its first program said, a line each."""
+        def tabula(card, walk=(), disc=None, settings=None, second=None, seconds=None):
+            parts, budget = lined(walk)
             run = subprocess.run(
-                [emulator, "--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--software-gs",
-                 *(["--memcard", card] if card else []), *(["--memcard2", second] if second else []),
-                 *(["--config", settings] if settings else []),
-                 *(["--disc", disc] if disc else []), *presses, str(seconds * SECOND)],
-                capture_output=True, text=True, errors="replace", cwd=emotion)
+                [ROOT / "scripts/kept-run", emulator, "--bios", ROOT / "build/tabula.bin", "--iop-console-port",
+                 "--software-gs", *(["--memcard", card] if card else []), *(["--memcard2", second] if second else []),
+                 *(["--config", settings] if settings else []), *(["--disc", disc] if disc else []), *parts,
+                 str((seconds or budget) * SECOND)], capture_output=True, text=True, errors="replace", cwd=emotion)
             log = run.stdout.splitlines() + run.stderr.splitlines()
-            sets[:] = [line.split(SET, 1)[1] for line in log if SET in line]
-            return [line.split("console: tabula: ", 1)[1] for line in log if "] console: tabula: " in line]
+            lines = Said(line.split("console: tabula: ", 1)[1] for line in log if "] console: tabula: " in line)
+            lines.sets = [line.split(SET, 1)[1] for line in log if SET in line]
+            return lines
 
         def sony(card, seconds, presses=(), disc=None, settings=None, second=None):
-            # Without settings of its own to change, a copy that's thrown away: the emulator
-            # writes the file back
+            """Sony's run; what the drive's clock was set with. Without settings of its own to
+            change, a copy that's thrown away: the emulator writes the file back."""
             run = subprocess.run(
-                [emulator, "--bios", options.bios.resolve(), "--config", settings or copy("sony.cfg", console),
-                 "--software-gs", *(["--memcard", card] if card else []),
+                [ROOT / "scripts/kept-run", emulator, "--bios", options.bios.resolve(), "--config",
+                 settings or copy("sony.cfg", console), "--software-gs", *(["--memcard", card] if card else []),
                  *(["--memcard2", second] if second else []), *(["--disc", disc] if disc else []),
-                 *presses, str(seconds * SECOND)],
-                capture_output=True, text=True, errors="replace", cwd=emotion)
-            sets[:] = [line.split(SET, 1)[1] for line in (run.stdout + run.stderr).splitlines() if SET in line]
+                 *presses, str(seconds * SECOND)], capture_output=True, text=True, errors="replace", cwd=emotion)
+            return [line.split(SET, 1)[1] for line in (run.stdout + run.stderr).splitlines() if SET in line]
 
         def copy(name, data):
-            (scratch / name).write_bytes(data)
-            return scratch / name
+            """A file of a case's own: the cases run at once."""
+            path = scratch / f"{next(numbers)}-{name}"
+            path.write_bytes(data)
+            return path
 
         def said(lines, wanted, what):
             """Whether the lines wanted came, in their order, among what was said."""
@@ -234,192 +289,236 @@ def main():
                 fault(f"{what}: didn't say \"{missing[0]}\"; said {lines[1:]}")
             return not missing
 
-        delete_buttons = ["cross", "cross", "cross", "down", "cross", "left", "cross"]
-        format_buttons = ["cross", "cross", "left", "cross"]
-        without = lambda buttons: [button for button in buttons if button != "left"]  # Left on No
+        def at_once(cases):
+            """Runs the cases together and prints what each has to say, in their order."""
+            with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 4) as pool:
+                for told in [each.result() for each in [pool.submit(case) for case in cases]]:
+                    if told:
+                        print(f"screens: {told}")
 
-        # --- Tabula alone
+        without = lambda walk: [press for press in walk if press[0] != "left"]  # Left on No
+        blank = b"\xff" * len(formatted)
+        cases = []
+
+        # What the cases start from: a card Tabula's start of a disc has left its history
+        # on, and beside Sony's the card its start of a game leaves
         (scratch / "files").mkdir()
         (scratch / "files/SYSTEM.CNF").write_bytes(b"BOOT2 = cdrom0:\\TEST_000.01;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n")
         (scratch / "files/TEST_000.01").write_bytes(b"not a program: the history is kept before it's loaded\n")
         subprocess.run([ROOT / "tools/mkiso", scratch / "files", scratch / "disc.iso"], check=True,
                        stdout=subprocess.DEVNULL)
-        saved = copy("saved.ps2", formatted)
-        tabula(saved, 6, disc=scratch / "disc.iso")
-        saved = saved.read_bytes()
+        saved_card, sonys_card = copy("saved.ps2", formatted), copy("sonys.ps2", formatted)
+        starts = [lambda: tabula(saved_card, disc=scratch / "disc.iso", seconds=6) and None]
+        if options.bios:
+            game = tomllib.loads((emotion / "scripts/games.toml").read_text())[options.game]
+            starts.append(lambda: sony(sonys_card, 30, disc=emotion / "roms/discs" / game["disc"]) and None)
+        at_once(starts)
+        saved, sonys = saved_card.read_bytes(), sonys_card.read_bytes()
         folders = first_folder(saved)
         if not folders or len(folders) != 1 or not folders[0].endswith("DATA-SYSTEM"):
             sys.exit(f"screens: a start with a disc didn't leave the history's folder alone on the card: {folders}")
         folder = folders[0]
-        waits, seconds = DELETE["tabula"]
 
-        card = copy("delete.ps2", saved)
-        lines = tabula(card, seconds, steps(delete_buttons, waits))
-        said(lines, ["screen first", "screen browser", f"save {folder}: Your System Configuration", "screen card",
-                     "screen save", f"deleted {folder}", "screen card"], "a delete")
-        if first_folder(card.read_bytes()) != []:
-            fault(f"a delete left {first_folder(card.read_bytes())} in the card's first folder")
-        print(f"screens: the browser lists {folder} by its title, and a delete leaves the first folder empty")
+        # --- Tabula alone
+        def a_delete():
+            card = copy("delete.ps2", saved)
+            lines = tabula(card, DELETES)
+            said(lines, ["screen first", "screen browser", f"save {folder}: Your System Configuration", "screen card",
+                         "screen save", f"deleted {folder}", "screen card"], "a delete")
+            if first_folder(card.read_bytes()) != []:
+                fault(f"a delete left {first_folder(card.read_bytes())} in the card's first folder")
+            return f"the browser lists {folder} by its title, and a delete leaves the first folder empty"
 
-        card = copy("kept.ps2", saved)
-        lines = tabula(card, seconds, steps(without(delete_buttons), waits))
-        if said(lines, ["screen save"], "a delete left on No") and f"deleted {folder}" in lines:
-            fault("a delete left on No deleted")
-        if card.read_bytes() != saved:
-            fault("a delete left on No changed the card")
-        print("screens: a delete left on No leaves the card as it was")
+        def a_delete_left():
+            card = copy("kept.ps2", saved)
+            lines = tabula(card, without(DELETES))
+            if said(lines, ["screen save"], "a delete left on No") and f"deleted {folder}" in lines:
+                fault("a delete left on No deleted")
+            if card.read_bytes() != saved:
+                fault("a delete left on No changed the card")
+            return "a delete left on No leaves the card as it was"
 
-        blank = b"\xff" * len(formatted)
-        waits, seconds = FORMAT["tabula"]
-        card = copy("format.ps2", blank)
-        lines = tabula(card, seconds, steps(format_buttons, waits))
-        said(lines, ["screen browser", "screen format", "formatted a card"], "a format")
-        if apart(card.read_bytes(), formatted) or first_folder(card.read_bytes()) != []:
-            fault(f"a format didn't leave the formatted card: pages {apart(card.read_bytes(), formatted)[:8]} differ")
-        print("screens: a format leaves the formatted card, but for its times")
+        def a_format():
+            card = copy("format.ps2", blank)
+            lines = tabula(card, FORMATS)
+            said(lines, ["screen browser", "screen format", "formatted a card"], "a format")
+            if apart(card.read_bytes(), formatted) or first_folder(card.read_bytes()) != []:
+                fault(f"a format didn't leave the formatted card: pages {apart(card.read_bytes(), formatted)[:8]} differ")
+            return "a format leaves the formatted card, but for its times"
 
-        card = copy("unformatted.ps2", blank)
-        lines = tabula(card, seconds, steps(without(format_buttons), waits))
-        said(lines, ["screen format"], "a format left on No")
-        if card.read_bytes() != blank:
-            fault("a format left on No changed the card")
-        print("screens: a format left on No leaves the card as it was")
+        def a_format_left():
+            card = copy("unformatted.ps2", blank)
+            lines = tabula(card, without(FORMATS))
+            said(lines, ["screen format"], "a format left on No")
+            if card.read_bytes() != blank:
+                fault("a format left on No changed the card")
+            return "a format left on No leaves the card as it was"
 
-        # Tabula's Copy goes straight to the question, the other card being all there is to
-        # choose; Sony's asks which first
-        copy_buttons = {"tabula": ["cross"] * 5, "sony": ["cross"] * 6}
-        over_buttons = {who: buttons + ["left", "cross"] for who, buttons in copy_buttons.items()}
-        waits, seconds = COPY["tabula"]
-        one, two = copy("one.ps2", saved), copy("two.ps2", formatted)
-        lines = tabula(one, seconds, steps(copy_buttons["tabula"], waits), second=two)
-        said(lines, ["screen save", "screen copy", f"copied {folder}"], "a copy")
-        if one.read_bytes() != saved:
-            fault("a copy changed the card it copied from")
-        if saves(two.read_bytes()) != saves(saved):
-            fault(f"a copy left {[(name, hex(mode)) for name, mode, _ in saves(two.read_bytes())]} on the second card")
-        copied = two.read_bytes()
-        lines = tabula(one, COPY_OVER["tabula"][1], steps(over_buttons["tabula"], COPY_OVER["tabula"][0]), second=two)
-        said(lines, ["screen copy", f"deleted {folder}", f"copied {folder}"], "a copy over the save")
-        if saves(two.read_bytes()) != saves(saved):
-            fault("a copy over the save didn't leave the save")
-        two = copy("two.ps2", copied)
-        lines = tabula(one, seconds, steps(copy_buttons["tabula"], waits), second=two)  # No at the second question
-        if said(lines, ["screen copy"], "a copy left on No") and two.read_bytes() != copied:
-            fault("a copy left on No, over a save, changed the second card")
-        print("screens: a copy leaves the save on the second card, a copy over it the same, and one left on No nothing")
+        def the_copies():
+            one, two = copy("one.ps2", saved), copy("two.ps2", formatted)
+            lines = tabula(one, COPIES, second=two)
+            said(lines, ["screen save", "screen copy", f"copied {folder}"], "a copy")
+            if one.read_bytes() != saved:
+                fault("a copy changed the card it copied from")
+            if saves(two.read_bytes()) != saves(saved):
+                fault(f"a copy left {[(name, hex(mode)) for name, mode, _ in saves(two.read_bytes())]} on the second card")
+            copied = two.read_bytes()
+            lines = tabula(one, COPIES_OVER, second=two)
+            said(lines, ["screen copy", f"deleted {folder}", f"copied {folder}"], "a copy over the save")
+            if saves(two.read_bytes()) != saves(saved):
+                fault("a copy over the save didn't leave the save")
+            two = copy("two.ps2", copied)
+            lines = tabula(one, COPIES, second=two)  # No at the second question
+            if said(lines, ["screen copy"], "a copy left on No") and two.read_bytes() != copied:
+                fault("a copy left on No, over a save, changed the second card")
+            return "a copy leaves the save on the second card, a copy over it the same, and one left on No nothing"
 
-        lines = tabula(None, 8, steps(["triangle"], [4]))
-        version = (ROOT / "build/romver").read_bytes()[:14].decode()
-        said(lines, [f"screen version {version}"], "the version's screen")
-        print(f"screens: the version's screen says {version}, as the ROM does")
+        def the_version():
+            lines = tabula(None, [("triangle", None)])
+            version = (ROOT / "build/romver").read_bytes()[:14].decode()
+            said(lines, [f"screen version {version}"], "the version's screen")
+            return f"the version's screen says {version}, as the ROM does"
 
-        for downs, (name, changes) in enumerate(SETTINGS):
-            for button, presses, choice, byte, value in changes:
+        cases += [a_delete, a_delete_left, a_format, a_format_left, the_copies, the_version]
+
+        def a_setting(downs, name, button, presses, choice, byte, value):
+            def case():
                 wanted = bytearray(console)
                 wanted[BLOCK_AT + byte] = value
                 wanted[BLOCK_AT + BLOCK - 1] = sum(wanted[BLOCK_AT:BLOCK_AT + BLOCK - 1]) & 0xFF
                 file = copy("tabula.cfg", console)
-                presses_made, seconds = setting_steps(downs, button, presses, True, 4, 1)
-                lines = tabula(None, seconds, presses_made, settings=file)
+                lines = tabula(None, setting_walk(downs, name, button, presses, True), settings=file)
                 said(lines, ["screen settings", f"screen setting {name}", f"setting {name}: {choice}"],
                      f"{name} by {button} {presses}")
                 if file.read_bytes() != bytes(wanted):
                     got = file.read_bytes()
                     fault(f"{name} by {button} {presses}: the settings' bytes "
                           f"{[(i, hex(got[i])) for i in range(len(got)) if got[i] != console[i]]} changed")
-            file = copy("tabula.cfg", console)
-            presses_made, seconds = setting_steps(downs, "right", 1, False, 4, 1)
-            lines = tabula(None, seconds, presses_made, settings=file)
-            if said(lines, [f"screen setting {name}"], f"{name} left by circle") and file.read_bytes() != console:
-                fault(f"{name} left by circle changed the settings")
-        print(f"screens: each of {len(SETTINGS)} settings changes the bytes Sony's changes for it, and none when left")
+            return case
 
-        for walk, wanted, told in CLOCK:
-            presses_made, seconds = clock_steps(walk, True, 4, 2)
-            lines = tabula(None, seconds, presses_made, settings=copy("tabula.cfg", console))
-            said(lines, ["screen settings", "screen clock", f"clock set {told}", "screen settings"], f"the clock by {walk}")
-            if sets != [wanted]:
-                fault(f"the clock by {walk}: the drive's was set with {sets}, not {wanted}")
-            if not any(line.startswith(f"clock {told[:-2]}") for line in lines):
-                fault(f"the clock by {walk}: the list didn't show {told[:-2]} after; said {lines[1:]}")
-        presses_made, seconds = clock_steps(["up"], False, 4, 2)
-        lines = tabula(None, seconds, presses_made, settings=copy("tabula.cfg", console))
-        if said(lines, ["screen clock", "screen settings"], "the clock left by circle") and sets:
-            fault(f"the clock left by circle was set, with {sets}")
-        for third, fourth, shown in SHOWN:
-            other = bytearray(console)
-            other[BLOCK_AT + 2:BLOCK_AT + 4] = bytes([third, fourth])
-            other[BLOCK_AT + BLOCK - 1] = sum(other[BLOCK_AT:BLOCK_AT + BLOCK - 1]) & 0xFF
-            lines = tabula(None, 10, steps(["down", "cross"], [4, 2]), settings=copy("tabula.cfg", bytes(other)))
-            if not any(re.fullmatch("clock " + shown, line) for line in lines):
-                fault(f"the clock with the settings' bytes {third:02x} {fourth:02x} isn't shown as {shown}; said {lines[1:]}")
-        print(f"screens: the clock is set with the bytes Sony's sends by {len(CLOCK) - 1} walks and one of Tabula's own, "
-              f"left alone by circle, and shown as Sony's shows it by {len(SHOWN)} settings")
+        def a_setting_left(downs, name):
+            def case():
+                file = copy("tabula.cfg", console)
+                lines = tabula(None, setting_walk(downs, name, "right", 1, False), settings=file)
+                if said(lines, [f"screen setting {name}"], f"{name} left by circle") and file.read_bytes() != console:
+                    fault(f"{name} left by circle changed the settings")
+            return case
+
+        for downs, (name, changes) in enumerate(SETTINGS):
+            cases += [a_setting(downs, name, *change) for change in changes] + [a_setting_left(downs, name)]
+        cases.append(lambda: f"each of {len(SETTINGS)} settings changes the bytes Sony's changes for it, and none when left")
+
+        def a_clock(walk, wanted, told):
+            def case():
+                lines = tabula(None, clock_walk(walk, True), settings=copy("tabula.cfg", console))
+                said(lines, ["screen settings", "screen clock", f"clock set {told}", "screen settings"], f"the clock by {walk}")
+                if lines.sets != [wanted]:
+                    fault(f"the clock by {walk}: the drive's was set with {lines.sets}, not {wanted}")
+                if not any(line.startswith(f"clock {told[:-2]}") for line in lines):
+                    fault(f"the clock by {walk}: the list didn't show {told[:-2]} after; said {lines[1:]}")
+            return case
+
+        def a_clock_left():
+            lines = tabula(None, clock_walk(["up"], False), settings=copy("tabula.cfg", console))
+            if said(lines, ["screen clock", "screen settings"], "the clock left by circle") and lines.sets:
+                fault(f"the clock left by circle was set, with {lines.sets}")
+
+        def a_clock_shown(third, fourth, shown):
+            def case():
+                other = bytearray(console)
+                other[BLOCK_AT + 2:BLOCK_AT + 4] = bytes([third, fourth])
+                other[BLOCK_AT + BLOCK - 1] = sum(other[BLOCK_AT:BLOCK_AT + BLOCK - 1]) & 0xFF
+                lines = tabula(None, [("down", None), ("cross", "screen settings")], settings=copy("tabula.cfg", bytes(other)))
+                if not any(re.fullmatch("clock " + shown, line) for line in lines):
+                    fault(f"the clock with the settings' bytes {third:02x} {fourth:02x} isn't shown as {shown}; said {lines[1:]}")
+            return case
+
+        cases += [a_clock(*each) for each in CLOCK] + [a_clock_left] + [a_clock_shown(*each) for each in SHOWN]
+        cases.append(lambda: f"the clock is set with the bytes Sony's sends by {len(CLOCK) - 1} walks and one of Tabula's "
+                             f"own, left alone by circle, and shown as Sony's shows it by {len(SHOWN)} settings")
 
         # --- Beside Sony's
         if options.bios:
-            for walk, wanted, told in CLOCK[:2]:
-                presses_made, seconds = clock_steps(walk, True, 4, 2)
-                tabula(None, seconds, presses_made, settings=copy("ours.cfg", console))
-                ours = list(sets)
-                presses_made, seconds = clock_steps(walk, True, 14, 6)
-                sony(None, seconds + 6, presses_made, settings=copy("theirs.cfg", console))
-                if not sets:
-                    sys.exit(f"screens: Sony's didn't set the clock by {walk}")
-                if ours != sets:
-                    fault(f"the clock by {walk}: Tabula set the drive's with {ours}, Sony's with {sets}")
-            print("screens: the clock set by the same presses sends the drive the bytes Sony's sends")
-
-            for downs, button, presses in ((0, "right", 1), (3, "right", 2)):
-                ours, theirs = copy("ours.cfg", console), copy("theirs.cfg", console)
-                presses_made, seconds = setting_steps(downs, button, presses, True, 4, 1)
-                tabula(None, seconds, presses_made, settings=ours)
-                presses_made, seconds = setting_steps(downs, button, presses, True, 14, 3)
-                sony(None, seconds + 6, presses_made, settings=theirs)
-                name = SETTINGS[downs][0]
-                if theirs.read_bytes() == console:
-                    sys.exit(f"screens: Sony's didn't change {name}")
-                if ours.read_bytes() != theirs.read_bytes():
-                    fault(f"{name} by {button} {presses} leaves settings other than Sony's does")
-                print(f"screens: {name} changed leaves the settings Sony's leaves")
-
-            game = tomllib.loads((emotion / "scripts/games.toml").read_text())[options.game]
-            sonys = copy("sonys.ps2", formatted)
-            sony(sonys, 30, disc=emotion / "roms/discs" / game["disc"])
-            sonys = sonys.read_bytes()
             folders = first_folder(sonys)
             if not folders or len(folders) != 1:
                 sys.exit(f"screens: Sony's start of a game didn't leave one folder on the card: {folders}")
-            ours, theirs = copy("ours.ps2", sonys), copy("theirs.ps2", sonys)
-            said(tabula(ours, DELETE["tabula"][1], steps(delete_buttons, DELETE["tabula"][0])),
-                 [f"deleted {folders[0]}"], "a delete of Sony's save")
-            sony(theirs, DELETE["sony"][1], steps(delete_buttons, DELETE["sony"][0]))
-            if first_folder(theirs.read_bytes()) != []:
-                sys.exit(f"screens: Sony's didn't delete its save: {first_folder(theirs.read_bytes())}")
-            if apart(ours.read_bytes(), theirs.read_bytes()):
-                fault(f"a delete leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
-            print(f"screens: a delete of {folders[0]} leaves the card Sony's delete does, but for its times")
 
-            for what, buttons, times, second in (("a copy", copy_buttons, COPY, formatted),
-                                                 ("a copy over the save", over_buttons, COPY_OVER, sonys)):
-                ours, theirs = copy("ours.ps2", second), copy("theirs.ps2", second)
-                source, source_too = copy("source.ps2", sonys), copy("source-too.ps2", sonys)
-                tabula(source, times["tabula"][1], steps(buttons["tabula"], times["tabula"][0]), second=ours)
-                sony(source_too, times["sony"][1], steps(buttons["sony"], times["sony"][0]), second=theirs)
-                if theirs.read_bytes() == second or saves(theirs.read_bytes()) != saves(sonys):
-                    sys.exit(f"screens: Sony's didn't make {what}")
+            def both(ours, theirs):
+                """Tabula's run and Sony's, at once; what each gave."""
+                with concurrent.futures.ThreadPoolExecutor(2) as pool:
+                    return [each.result() for each in (pool.submit(ours), pool.submit(theirs))]
+
+            def clock_beside(walk):
+                def case():
+                    ours, theirs = both(
+                        lambda: tabula(None, clock_walk(walk, True), settings=copy("ours.cfg", console)).sets,
+                        lambda: sony(None, clock_steps(walk, True, 14, 6)[1] + 6, clock_steps(walk, True, 14, 6)[0],
+                                     settings=copy("theirs.cfg", console)))
+                    if not theirs:
+                        sys.exit(f"screens: Sony's didn't set the clock by {walk}")
+                    if ours != theirs:
+                        fault(f"the clock by {walk}: Tabula set the drive's with {ours}, Sony's with {theirs}")
+                return case
+
+            cases += [clock_beside(walk) for walk, _, _ in CLOCK[:2]]
+            cases.append(lambda: "the clock set by the same presses sends the drive the bytes Sony's sends")
+
+            def setting_beside(downs, button, presses):
+                def case():
+                    name = SETTINGS[downs][0]
+                    ours, theirs = copy("ours.cfg", console), copy("theirs.cfg", console)
+                    presses_made, seconds = setting_steps(downs, button, presses, True, 14, 3)
+                    both(lambda: tabula(None, setting_walk(downs, name, button, presses, True), settings=ours),
+                         lambda: sony(None, seconds + 6, presses_made, settings=theirs))
+                    if theirs.read_bytes() == console:
+                        sys.exit(f"screens: Sony's didn't change {name}")
+                    if ours.read_bytes() != theirs.read_bytes():
+                        fault(f"{name} by {button} {presses} leaves settings other than Sony's does")
+                    return f"{name} changed leaves the settings Sony's leaves"
+                return case
+
+            cases += [setting_beside(0, "right", 1), setting_beside(3, "right", 2)]
+
+            def delete_beside():
+                ours, theirs = copy("ours.ps2", sonys), copy("theirs.ps2", sonys)
+                lines, _ = both(lambda: tabula(ours, DELETES),
+                                lambda: sony(theirs, DELETE[1], steps([button for button, _ in DELETES], DELETE[0])))
+                said(lines, [f"deleted {folders[0]}"], "a delete of Sony's save")
+                if first_folder(theirs.read_bytes()) != []:
+                    sys.exit(f"screens: Sony's didn't delete its save: {first_folder(theirs.read_bytes())}")
                 if apart(ours.read_bytes(), theirs.read_bytes()):
-                    fault(f"{what} leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
-                print(f"screens: {what} leaves the second card Sony's does, but for its times")
+                    fault(f"a delete leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
+                return f"a delete of {folders[0]} leaves the card Sony's delete does, but for its times"
 
-            ours, theirs = copy("ours.ps2", blank), copy("theirs.ps2", blank)
-            tabula(ours, FORMAT["tabula"][1], steps(format_buttons, FORMAT["tabula"][0]))
-            sony(theirs, FORMAT["sony"][1], steps(format_buttons, FORMAT["sony"][0]))
-            if first_folder(theirs.read_bytes()) != []:
-                sys.exit("screens: Sony's didn't format the card")
-            if apart(ours.read_bytes(), theirs.read_bytes()):
-                fault(f"a format leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
-            print("screens: a format leaves the card Sony's format does, but for its times")
+            def copy_beside(what, walk, buttons, times, second):
+                def case():
+                    ours, theirs = copy("ours.ps2", second), copy("theirs.ps2", second)
+                    source, source_too = copy("source.ps2", sonys), copy("source-too.ps2", sonys)
+                    both(lambda: tabula(source, walk, second=ours),
+                         lambda: sony(source_too, times[1], steps(buttons, times[0]), second=theirs))
+                    if theirs.read_bytes() == second or saves(theirs.read_bytes()) != saves(sonys):
+                        sys.exit(f"screens: Sony's didn't make {what}")
+                    if apart(ours.read_bytes(), theirs.read_bytes()):
+                        fault(f"{what} leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
+                    return f"{what} leaves the second card Sony's does, but for its times"
+                return case
+
+            def format_beside():
+                ours, theirs = copy("ours.ps2", blank), copy("theirs.ps2", blank)
+                both(lambda: tabula(ours, FORMATS),
+                     lambda: sony(theirs, FORMAT[1], steps([button for button, _ in FORMATS], FORMAT[0])))
+                if first_folder(theirs.read_bytes()) != []:
+                    sys.exit("screens: Sony's didn't format the card")
+                if apart(ours.read_bytes(), theirs.read_bytes()):
+                    fault(f"a format leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
+                return "a format leaves the card Sony's format does, but for its times"
+
+            # Sony's asks which card to copy to first, so it has a press more
+            cases += [delete_beside, copy_beside("a copy", COPIES, ["cross"] * 6, COPY, formatted),
+                      copy_beside("a copy over the save", COPIES_OVER, ["cross"] * 6 + ["left", "cross"], COPY_OVER, sonys),
+                      format_beside]
+
+        at_once(cases)
 
     if faults:
         sys.exit(f"screens: {len(faults)} of the checks failed")

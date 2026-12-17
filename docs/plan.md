@@ -29,6 +29,16 @@ Agreed 2026-12-15. An earlier table numbered them differently; the designs in
 | `make sony` | Everything that needs a BIOS of Sony's, in one go: the pieces each standing in for Sony's module, the card's and the history's records made again, a save loaded on both, two games side by side. Its result and date are kept in `tests/sony-checked.txt` |
 | `scripts/doc-check`, in `make check` | The pages against the tree: links, files and targets named, counts of records, and each page's opening ([README.md](README.md)) |
 
+**How long they take.** `make sony`'s checks run at once, and each run of the emulator is
+kept under everything it was given (`scripts/kept-run`): the emulator, the BIOS or
+Tabula's image, the test's programs, cards and presses. A run is made again only when one
+of those has changed. So the half of each check that runs under Sony's BIOS, which is the
+slow half, is made once and then only after a change to the emulator or the test; a
+change to Tabula makes Tabula's half again. While working on one thing,
+`scripts/sony-check --only <text>` runs the checks whose names hold the text, and keeps no
+result: every check is run once before a batch is pushed. `KEPT_RUNS=0` runs everything
+afresh.
+
 `make whole` includes the card's module and the play history. All run in Project Emotion's emulator. Nothing here runs on a console by itself: each try
 there is asked for ([console.md](console.md)).
 

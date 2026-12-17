@@ -91,7 +91,7 @@ def files(options, tabula, out, formatted):
         subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD_FILES], cwd=ROOT, check=True)
     used = out / "files-in-the-slot.ps2"
     used.write_bytes(formatted)
-    command = [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+    command = [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
                "--iop-console-port", "--stop-on", "all finished", "--memcard", used]
     if tabula:
         command.append("--trace-io")
@@ -148,7 +148,7 @@ def more(options, tabula, out, formatted):
         protocol, way = case
         used = out / f"more-{protocol}-{way.replace(' ', '-')}.ps2"
         used.write_bytes(ways[way][0])
-        command = [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+        command = [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
                    "--iop-console-port", "--stop-on", ways[way][1], "--memcard", used]
         if tabula:
             command.append("--trace-io")
@@ -224,7 +224,7 @@ def main():
     for name in names:
         card = out / f"{name}.ps2"
         used = out / "in-the-slot.ps2"
-        command = [options.emotion / "build/release/src/ps2emu", "--bios", options.bios,
+        command = [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios,
                    "--software-gs", "--iop-console-port", "--stop-on", "all finished"]
         if name != "none":
             used.write_bytes(card.read_bytes())

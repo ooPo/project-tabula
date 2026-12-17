@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """Runs every check that needs a BIOS of Sony's, and keeps when they were run and what they
-said in tests/sony-checked.txt, which scripts/doc-check reads. `make sony`. About 50 minutes.
-In Project Emotion's emulator: never for a console.
+said in tests/sony-checked.txt, which scripts/doc-check reads. `make sony`. In Project
+Emotion's emulator: never for a console.
 
-    scripts/sony-check
+    scripts/sony-check                 every check, side by side
+    scripts/sony-check --only screens  the checks whose names hold a text: nothing is kept
+
+The checks run at once, each in files of its own, and each one's runs of the emulator are
+kept (scripts/kept-run): a run under Sony's BIOS is made again only when the emulator, the
+image or what the test gives it has changed, and a run on Tabula's image only when that
+has. So the first time takes as long as the longest check, and a time after a change takes
+as long as what the change touched. While working on one thing, --only runs its checks;
+every check is run once before a batch is pushed, and that's what's kept.
 
 These can't be part of `make whole`, which runs with nothing of Sony's. Left to be run by
 hand they went stale once: two module tests were added and the pieces' check wasn't run
@@ -19,6 +27,8 @@ What's run, with Project Emotion's BIOS images (1.10 and 1.60) and its games' di
   - a save deleted and a card formatted from each one's screens (scripts/screens-test);
   - two games side by side, a short one and one with a restart (scripts/game-test).
 """
+import argparse
+import concurrent.futures
 import datetime
 import pathlib
 import subprocess
@@ -41,21 +51,35 @@ CHECKS = [
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--only", help="run the checks whose names hold this text, and keep no result")
+    options = parser.parse_args()
     for needed in (OLD, NEW):
         if not needed.exists():
             sys.exit(f"sony-check: {needed} isn't there")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True,
                            text=True).stdout.strip()
-    lines, failed = [], False
-    for what, command in CHECKS:
+    checks = [check for check in CHECKS if not options.only or options.only in check[0]]
+    if not checks:
+        sys.exit(f"sony-check: no check's name holds \"{options.only}\"")
+
+    def check(what, command):
         started = time.time()
         run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
         last = (run.stdout.strip().splitlines() or ["nothing said"])[-1]
-        failed |= run.returncode != 0
-        lines.append(f"{'passed' if run.returncode == 0 else 'FAILED'}: {what}: {last[:160]}")
-        print(f"{lines[-1]} ({time.time() - started:.0f} s)", flush=True)
-    if dirty:
+        line = f"{'passed' if run.returncode == 0 else 'FAILED'}: {what}: {last[:160]}"
+        print(f"{line} ({time.time() - started:.0f} s)", flush=True)
+        return line, run.returncode != 0
+
+    started = time.time()
+    with concurrent.futures.ThreadPoolExecutor(len(checks)) as pool:
+        results = list(pool.map(lambda each: check(*each), checks))
+    lines, failed = [line for line, _ in results], any(wrong for _, wrong in results)
+    print(f"sony-check: {len(checks)} checks in {time.time() - started:.0f} s")
+    if options.only:
+        print("sony-check: not every check was run, so no result is kept")
+    elif dirty:
         print("sony-check: the tree has changes that aren't committed, so no result is kept")
     elif failed:
         print("sony-check: failed, so no result is kept")

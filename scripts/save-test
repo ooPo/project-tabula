@@ -152,15 +152,18 @@ def one(options, key):
 
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
-        shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console.cfg")
-        shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console-tabula.cfg")
-        machines = {"Tabula": ["--bios", ROOT / "build/tabula.bin", "--iop-console-port",
-                               "--config", scratch / "console-tabula.cfg"],
-                    "Sony's": ["--bios", sony, "--config", scratch / "console.cfg"]}
+        machines = {"Tabula": ["--bios", ROOT / "build/tabula.bin", "--iop-console-port"],
+                    "Sony's": ["--bios", sony]}
+        runs_made = []
 
         def start(machine, card, more, seconds):
+            # The console's settings in a file that's this run's own: the emulator writes it
+            # back as it ends, and runs at once that shared one could find it empty
+            settings = scratch / f"console-{len(runs_made)}.cfg"
+            runs_made.append(settings)
+            shutil.copy(options.emotion / "build/checks/console.cfg", settings)
             return subprocess.Popen(
-                [emulator, *machines[machine], "--memcard", card, "--disc", disc, "--software-gs", *more,
+                [ROOT / "scripts/kept-run", emulator, *machines[machine], "--config", settings, "--memcard", card, "--disc", disc, "--software-gs", *more,
                  str(seconds * SECOND)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 cwd=options.emotion)
 

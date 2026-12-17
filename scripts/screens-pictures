@@ -57,7 +57,7 @@ def main():
         scratch = pathlib.Path(scratch)
         saved = scratch / "saved.ps2"
         shutil.copy(emotion / "build/bench/formatted.ps2", saved)
-        run = subprocess.run([emulator, "--bios", image, "--software-gs", "--iop-console-port", "--stop-on",
+        run = subprocess.run([ROOT / "scripts/kept-run", emulator, "--bios", image, "--software-gs", "--iop-console-port", "--stop-on",
                               "all finished", "--memcard", saved, "--elf", ROOT / "build/screens/saves.elf",
                               str(60 * SECOND)], capture_output=True, text=True, errors="replace", cwd=emotion)
         if "saves: all finished" not in run.stdout + run.stderr:
@@ -73,7 +73,7 @@ def main():
             shutil.copy(emotion / "build/bench/formatted.ps2", out / "second.ps2")
             presses = [part for i, button in enumerate(buttons)
                        for part in ("--step", f"{button} for 0.15 after {2 if i else 4}")]
-            subprocess.run([emulator, "--bios", image, "--software-gs", "--iop-console-port",
+            subprocess.run([ROOT / "scripts/kept-run", emulator, "--bios", image, "--software-gs", "--iop-console-port",
                             "--config", out / "console.cfg", "--memcard", out / "saved.ps2",
                             "--memcard2", out / "second.ps2", *presses, "--screenshots", f"{out}/s@{SECOND}",
                             str((2 * len(buttons) + 4) * SECOND)], stdout=subprocess.DEVNULL,

@@ -829,3 +829,30 @@ looked into.
 
 The same lesson as the game's step the same day: a test whose presses come at fixed times
 tests those times.
+
+## What made the checks against Sony's slow, and what didn't help
+
+*Measured, 2026-12-17,* on the host the checks run on, sixteen processors. `make sony` took
+about 50 minutes, its eight checks one after another.
+
+- **Running more at once gains little: the machine is the bound.** Sixteen starts of a
+  game under Sony's BIOS, 30 s of the guest's time each, took 153 s five at a time, 140 s
+  eight at a time and 134 s all at once. An emulator keeps several threads busy, so a few
+  of them fill the machine. On one thread each (`--one-thread`) the sixteen took 107 s and
+  left the same cards: a fifth better, not taken up. With every check and every case
+  started together, some sixty emulators, the load passed 200 and nothing moved. The eight
+  checks at once with nothing kept took 36 minutes.
+- **Not running what hasn't changed is what gains.** With each run of the emulator kept
+  under everything it was given (`scripts/kept-run`), the eight checks took 68 s with
+  nothing changed, all of it the pieces' check, which isn't kept; and 11 minutes after a
+  change to Tabula's first program, when Tabula's half of each check is made again and
+  Sony's isn't.
+- **Runs that share a file they write can't be started as others end.** The play
+  history's check starts a game 38 times under Sony's, and every run was given the one
+  file of the console's settings in Project Emotion's `build/checks`, which the emulator
+  writes back as it ends. All started together that had done no harm. Started as places
+  came free, one run read the file while another was writing it, found it empty, and
+  wrote it back empty: the shared file was left with nothing in it. It was put back from
+  a copy with the same sum. Each run now has a copy of its own, in that check and in the
+  save test, and a kept run's files are put back whole.
+
