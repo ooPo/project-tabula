@@ -5,7 +5,7 @@ of the memory card, the drive and the ROM. Tabula's first program has none of th
 screens ([osdsys.md](osdsys.md)); this is the watch that comes before any is written.
 
 **State, 2026-12-16:** watched under Sony's American 1.60, and then the same presses
-under the European 1.60 and 2.00 and the Japanese 1.00
+under the European 1.60 and 2.00, the Japanese 1.00 and the American 1.10
 ([below](#the-european-and-japanese-images)). Nothing of it is built.
 
 **Held by:** nothing. It was watched by hand, from pictures, and no check repeats it.
@@ -147,11 +147,30 @@ With the European Tekken Tag Tournament demo in the drive it starts the disc's p
 12.2 s and keeps a play history as the 1.60 does: `BEDATA-SYSTEM` with mode A027, its
 `history` and `icon.sys` with 8497.
 
+**The American 1.10 is the 1.60's program, a little earlier** (*watched, 2026-12-17,* under
+a 1.10 image without a modchip's code, [discoveries.md](discoveries.md)). Every screen and
+every card call of the seven sets of presses is the American 1.60's: the newer protocol,
+the rename before a delete, the one-call format, and the same two settings bytes. What
+differs:
+
+| | American 1.10 | American 1.60 |
+|---|---|---|
+| A program looked for on the card | `osd120.elf` only | `osd170.elf`, then `osdmain.elf` |
+| The ROM's files it opens | 73 of them, one for each font, sound, texture and icon, and `TZLIST` | six: the same things gathered into `FNTIMAGE`, `SNDIMAGE`, `TEXIMAGE` and `ICOIMAGE`, with `FONTM` and `TZLIST` |
+| Version Information | Console by the drive's name for it, and 1.10 for all three | Browser 1.20, CD Player 1.20, PlayStation Driver 1.10 |
+| A save's size | "Size 199 KB" | "199 KB" |
+| The clock's first two options | Time Notation, Date Notation | Time Format, Date Format |
+
+It loads `ATAD` and `HDDLOAD` at its start as the 1.60 does, and keeps a play history the
+same way ([osdsys.md](osdsys.md)).
+
+**So across the five images there are two programs:** the Japanese 1.00's, with the older
+card protocol and no rename; and one that runs from 1.10 to 2.00 with the same screens and
+the same card calls, changing in what it's called on the card, how the ROM's files are
+gathered, and its wording.
+
 ## Open
 
-- The same under BIOS 1.10, the console's: the image it stopped under held a modchip's
-  code, and a clean one shows the first screen ([discoveries.md](discoveries.md)). Not
-  walked through yet.
 - The European 2.00 with a later drive's real answers, not zeros.
 - What bit 5 of that settings byte is, which the Japanese 1.00 cleared.
 - What the Japanese 1.00 does with an `OSBROWS` or `osdsys.elf` on the card.
