@@ -21,6 +21,11 @@ an emulator the image boots with nothing of Sony's, and each game of the census 
 against the same game under Sony's BIOS for two to twelve minutes. On an SCPH-30001 the
 kernel takes the EE from Sony's, and probes get there the answers the console's own gave.
 
+**With no disc to start, it shows the memory cards and the console's settings** on screens
+of its own ([docs/osdsys.md](docs/osdsys.md#the-screens) has the rest of them):
+
+![A memory card's saves, in Tabula's browser](docs/pictures/card.png)
+
 **[docs/features.md](docs/features.md) has every part of a BIOS with where Tabula is on
 it and what holds that,** and is the one place the state is kept.
 [docs/plan.md](docs/plan.md) has the milestones, what's checked and what's open.
@@ -139,7 +144,7 @@ kernel and the IOP's core together, with the IOP's tests.
 | `tests/results/` | What a console's kernel answered each probe: the record |
 | `tests/` | The IOP's tests, each a module or a program with what Sony's BIOS was watched to print |
 | `tools/` | `mkrom`, which packs a ROM image and lists one |
-| `scripts/` | `probe`, which runs a probe against its record; `module-test` and `pieces-test`, for the IOP's; `game-test`, which runs a game on Tabula and under Sony's BIOS side by side; `save-test`, which has a game save and load its save on both; `screens-test`, which walks the first program's screens and looks at the card afterwards; `census`, which writes the census; `missing-imports`, which says what modules ask for that the core hasn't; `ps2dev`, the toolchain's container |
+| `scripts/` | `probe`, which runs a probe against its record; `module-test` and `pieces-test`, for the IOP's; `game-test`, which runs a game on Tabula and under Sony's BIOS side by side; `save-test`, which has a game save and load its save on both; `screens-test`, which walks the first program's screens and looks at the card afterwards; `screens-pictures`, which takes the documentation's pictures of them; `census`, which writes the census; `missing-imports`, which says what modules ask for that the core hasn't; `ps2dev`, the toolchain's container |
 | `experiments/` | One-off measurements, by date, each with what a console answered |
 
 ## Relatives

@@ -147,6 +147,20 @@ everything that touches a card. The look is Tabula's own.
 | A setting | cross on its line | Its choices side by side, chosen by left and right, which go round; a language one at a time |
 | Version Information | triangle on the first screen | That this is Tabula, and what the ROM's `ROMVER` says: the version, the region, the date of the source, and the Sony BIOS it behaves as ([romver.md](romver.md)) |
 
+| | |
+|---|---|
+| ![The first screen](pictures/first.png) | ![The browser: a line for each slot](pictures/browser.png) |
+| ![A card's saves](pictures/card.png) | ![A save](pictures/save.png) |
+| ![A copy's question](pictures/copy.png) | ![A delete's question](pictures/delete.png) |
+| ![System Configuration](pictures/settings.png) | ![A setting: the language](pictures/setting.png) |
+| ![Version Information](pictures/version.png) | |
+
+The pictures are taken by `scripts/screens-pictures` in Project Emotion's emulator, and
+taken again when a screen changes. The saves in them are made up:
+`tests/screens/saves.c` writes them on a formatted card through Tabula's own card module,
+so that nothing shown is anyone else's. The date on the version's screen is the day the
+image was built.
+
 - **Cross enters and circle goes back, in every region.** Sony's Japanese 1.00 has them
   the other way about.
 - **A save is deleted as the later of Sony's programs deletes one** (1.10 to 2.00): its

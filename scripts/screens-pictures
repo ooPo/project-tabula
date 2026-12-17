@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Takes the pictures of Tabula's screens that the documentation shows (docs/osdsys.md), in
+Project Emotion's emulator. Never for a console.
+
+    scripts/screens-pictures      writes docs/pictures/*.png
+
+Run again after a screen changes. The card in the pictures holds made-up saves, which
+tests/screens/saves.c writes on a formatted card through Tabula's own card module, so
+nothing in a picture is anyone else's: the screens, the font and the titles are Tabula's.
+The second slot holds a formatted card, for the copy's question.
+Needs ImageMagick's convert, to write the pictures small.
+
+Each run walks to a few screens by presses two seconds apart and takes a picture every
+second; the one a second after a press is the screen that press came to.
+"""
+import argparse
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SECOND = 294912000
+BUILD = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
+         "-I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib "
+         "-Wl,-zmax-page-size=128 tests/screens/saves.c -o build/screens/saves.elf -lmc -lkernel")
+
+# Each walk: its presses, the first 4 s in and the rest 2 s apart, and the picture to keep
+# after each: None for a press on the way. The first screen is there before any press.
+WALKS = [
+    (["cross", "cross", "down", "cross", "cross"],
+     ["browser", "card", None, "save", "copy"]),
+    (["cross", "cross", "cross", "down", "cross"],
+     [None, None, None, None, "delete"]),
+    (["down", "cross", "down", "down", "down", "cross", "right"],
+     [None, "settings", None, None, None, None, "setting"]),
+    (["triangle"], ["version"]),
+]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    options = parser.parse_args()
+    emotion = options.emotion.resolve()
+    emulator = emotion / "build/release/src/ps2emu"
+    image = ROOT / "build/tabula.bin"
+    pictures = ROOT / "docs/pictures"
+    pictures.mkdir(exist_ok=True)
+    (ROOT / "build/screens").mkdir(parents=True, exist_ok=True)
+    subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD], cwd=ROOT, check=True)
+
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+        saved = scratch / "saved.ps2"
+        shutil.copy(emotion / "build/bench/formatted.ps2", saved)
+        run = subprocess.run([emulator, "--bios", image, "--software-gs", "--iop-console-port", "--stop-on",
+                              "all finished", "--memcard", saved, "--elf", ROOT / "build/screens/saves.elf",
+                              str(60 * SECOND)], capture_output=True, text=True, errors="replace", cwd=emotion)
+        if "saves: all finished" not in run.stdout + run.stderr:
+            sys.exit("screens-pictures: the saves weren't made")
+
+        def walk(number, buttons):
+            """A run with those presses; the folder of its pictures, one a second."""
+            out = scratch / f"walk{number}"
+            out.mkdir()
+            for name in ("saved.ps2", "console.cfg"):
+                source = saved if name == "saved.ps2" else emotion / "build/checks/console.cfg"
+                shutil.copy(source, out / name)
+            shutil.copy(emotion / "build/bench/formatted.ps2", out / "second.ps2")
+            presses = [part for i, button in enumerate(buttons)
+                       for part in ("--step", f"{button} for 0.15 after {2 if i else 4}")]
+            subprocess.run([emulator, "--bios", image, "--software-gs", "--iop-console-port",
+                            "--config", out / "console.cfg", "--memcard", out / "saved.ps2",
+                            "--memcard2", out / "second.ps2", *presses, "--screenshots", f"{out}/s@{SECOND}",
+                            str((2 * len(buttons) + 4) * SECOND)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, cwd=emotion, check=True)
+            return out
+
+        made = []
+
+        def keep(picture, name):
+            # A few flat colours: by a palette and with no date in the file, it's a few KB
+            # and the same bytes each time the screen is the same
+            subprocess.run(["convert", picture, "-strip", "-define", "png:compression-level=9", "-define",
+                            "png:exclude-chunk=all", f"PNG8:{pictures / (name + '.png')}"], check=True)
+            made.append(name)
+
+        for number, (buttons, names) in enumerate(WALKS):
+            out = walk(number, buttons)
+            if number == 0:
+                keep(out / "s_000003.000s.png", "first")
+            for i, name in enumerate(names):
+                if name:
+                    keep(out / f"s_{5 + 2 * i:06d}.000s.png", name)
+    print("screens-pictures: " + ", ".join(made))
+
+
+if __name__ == "__main__":
+    main()
