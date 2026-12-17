@@ -85,9 +85,10 @@ each time, titled "Your System Configuration", and **`history`, 462 bytes: 21 en
   under four more of Sony's: the European 1.60 makes `BEDATA-SYSTEM`, and the Japanese
   1.00 `BIDATA-SYSTEM`, with the same two files. The Japanese 1.00's files have mode 8417,
   the older card protocol's; its folder is A027 like the others.
-- BIOS 1.10 and the European 2.00 left no history in 40 seconds, and hadn't started the
-  disc's program by then: with the settings they were given, which are 1.60's, they don't
-  go to the disc in the emulator. So it isn't known whether they keep one.
+- BIOS 1.10 and the European 2.00 keep one as the 1.60s do: `BADATA-SYSTEM` and
+  `BEDATA-SYSTEM`, mode A027, their files 8497. Neither had started a disc in the emulator
+  at first, for reasons that were the emulator's and the image's
+  ([osdsys-screens.md](osdsys-screens.md), [discoveries.md](discoveries.md)).
 
 What reads the file isn't shown here. No census game asks for it.
 
@@ -126,6 +127,4 @@ the rules above, and writes it back. With no card, or one not formatted, it does
   [osdsys-screens.md](osdsys-screens.md).
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.
 - In the play history: how Sony's draws an entry and a bit; whether the day follows a time
-  zone; and whether BIOS 1.10 keeps one: the image here stops in its first program
-  whatever its settings ([osdsys-screens.md](osdsys-screens.md#open)). The European 2.00 does
-  ([osdsys-screens.md](osdsys-screens.md#the-european-and-japanese-images)).
+  zone.
