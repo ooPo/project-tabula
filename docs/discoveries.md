@@ -781,25 +781,29 @@ image after the other checks were moved.
 
 `make handover`, `make startstate` and `make reboot` pass under the clean image.
 
-## A start one field longer made a game miss a press, and a save test fail
+## A game's steps had worked by chance, and a save test failed when the start got longer
 
 *Seen in the emulator, 2026-12-17.* With the first program's screens in the image,
 `scripts/save-test` stopped making Sega Genesis Collection's save on Tabula: the game sat
 at "Press START button" and the presses that follow went nowhere.
 
-Nothing was wrong with the game or with Tabula. The first program is 24 KB where it was
-3, and it reads the console's settings, so the game starts one field later than it did:
-every step came 4.9 million cycles later, which is one field. The game's steps, which are
-Project Emotion's, skip its logo and then press cross 1.7 s after: the very frame its
-title starts to take a press. A field later the press comes a frame early, and the title
-takes edges, not buttons held.
+Nothing was wrong with the game or with Tabula. The game's steps, which are Project
+Emotion's, press cross to skip its attract video and then wait for "the next read of the
+video's file" before pressing at the title. The video is already playing when the press
+comes, so the only read left to hear is another piece of it, if one happens to be read
+between the press and the video stopping. Whether one is depends on where the press falls
+among the pieces. Swept from 1.7 to 4 s, three waits in ten missed on Tabula and two on
+Sony's, with no order to them. The first program is 24 KB where it was 3 and reads the
+console's settings, so a game starts a field later, and that moved the press from a wait
+that happened to work to one that didn't.
 
-What it took to see: the test passed at the commit before, passed on the new image with
-the plain first program, and failed with the settings unread, the settings' word not
-handed over and the screens' memory made small, all of which leave the first program its
-new size. Side by side, the two runs' steps were a field apart and the pictures the same
-until the title.
+**What I got wrong first.** I took it for an edge: the press falling on the very frame the
+title starts to take one. That fit the first three things seen (it passed at the commit
+before, passed with the plain first program, and the two runs' steps were a field apart),
+and giving the step more time in the save test made it pass. It passed by landing on
+another wait that happened to work. Moving the step to 2 s in the game's own steps then
+failed on Sony's instead, and the sweep showed there was no edge at all.
 
-The save test now gives that one step 2.5 s. The title waits eleven. The step itself is
-still on that edge in Project Emotion's `scripts/games.toml`, where a change would make
-its kept states stale: left for Naomi to decide.
+The step that follows now waits for the file the press itself makes the game read, in
+Project Emotion's `scripts/games.toml`. With that, every wait swept reached the game on
+both.
