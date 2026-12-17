@@ -1,4 +1,4 @@
-2026-12-17 da5189a5634f65e6de3ed9ddf48e20d466b50010
+2026-12-17 1d1508a3aa655f87fac0180141183d57d0dc4154
 passed: the pieces inside Sony's BIOS: pieces-test: passed
 passed: the card's records under Sony's: card-test: 126 of 126 lines as watched
 passed: the play history's record under Sony's: history: 38 of 38 lines as watched
