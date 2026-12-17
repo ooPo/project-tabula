@@ -23,6 +23,7 @@ import datetime
 import pathlib
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EMOTION = ROOT.parent / "project-emotion"
@@ -48,11 +49,12 @@ def main():
                            text=True).stdout.strip()
     lines, failed = [], False
     for what, command in CHECKS:
+        started = time.time()
         run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
         last = (run.stdout.strip().splitlines() or ["nothing said"])[-1]
         failed |= run.returncode != 0
         lines.append(f"{'passed' if run.returncode == 0 else 'FAILED'}: {what}: {last[:160]}")
-        print(lines[-1], flush=True)
+        print(f"{lines[-1]} ({time.time() - started:.0f} s)", flush=True)
     if dirty:
         print("sony-check: the tree has changes that aren't committed, so no result is kept")
     elif failed:
