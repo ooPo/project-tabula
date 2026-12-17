@@ -145,6 +145,7 @@ everything that touches a card. The look is Tabula's own.
 | A card not formatted | cross on its line | "Unformatted. Format now?" |
 | System Configuration | cross on the second line | A list that goes round: Clock Adjustment with the time under it, which goes on counting, then Screen Size, Digital Out (Optical), Component Video Out, Language, each with what it's set to |
 | Clock Adjustment | cross on its line | The time as it was on the way in, its seconds at zero, in six fields from the year to the seconds |
+| The clock's options | triangle on Clock Adjustment's line | Time Format, Date Format, Time Zone and Daylight Savings Time, each with what it's set to; cross on one gives its choices, or the time zone's minutes |
 | A setting | cross on its line | Its choices side by side, chosen by left and right, which go round; a language one at a time |
 | Version Information | triangle on the first screen | That this is Tabula, and what the ROM's `ROMVER` says: the version, the region, the date of the source, and the Sony BIOS it behaves as ([romver.md](romver.md)) |
 
@@ -155,6 +156,7 @@ everything that touches a card. The look is Tabula's own.
 | ![A copy's question](pictures/copy.png) | ![A delete's question](pictures/delete.png) |
 | ![System Configuration](pictures/settings.png) | ![Clock Adjustment](pictures/clock.png) |
 | ![A setting: the language](pictures/setting.png) | ![Version Information](pictures/version.png) |
+| ![The clock's options](pictures/options.png) | ![The time zone](pictures/zone.png) |
 
 The pictures are taken by `scripts/screens-pictures` in Project Emotion's emulator, and
 taken again when a screen changes. The saves in them are made up:
@@ -189,6 +191,15 @@ image was built.
   set with are the ones Sony's 1.60 sent for the same presses, the month's top bit set
   among them; `scripts/screens-test` holds them to that, and beside Sony's 1.10 and 1.60
   gives both the same presses.
+- **The clock's four options are kept where Sony's keeps them, and a game is handed them
+  as under Sony's.** Each of the three with choices changes the bits Sony's 1.60 changed
+  for it, and the time zone the eleven bits of its minutes; beside Sony's 1.10 and 1.60
+  `scripts/screens-test` has both set each option, and the settings' file is the same
+  after either, but for the place's number. The time format, the date format and daylight
+  saving reach a disc's program by the kernel's second call for the settings, in the top
+  four bits of its second byte, and the time zone in the first call's word:
+  `scripts/boot-test` runs its program a second time with all four set otherwise, and
+  holds Tabula to what Sony's 1.60 handed it then (`tests/boot/watched-options.txt`).
 - **Tabula's own in Clock Adjustment:** the fields are always year, month, day, hour,
   minute and second on the 24 hour clock, whatever the formats are, and a day past its
   month's last becomes the last. Neither was watched in Sony's.
@@ -250,8 +261,17 @@ has the bits too), and Tabula's core sends the drive its four commands for them
 - **Nothing of the settings changes what Tabula's own screens do:** they're in English
   whatever the language, and the picture is the same whatever the screen's shape or the
   video's kind. The settings are for the games.
-- **The clock's four options are read and not changed:** the time zone, daylight saving
-  and the two formats decide how the time is shown, and there's no screen for them.
+- **The time zone is its minutes from Greenwich, not a place.** Sony's has a list of
+  places, each with its minutes, and keeps both the minutes and the place's number in the
+  list. The list is Sony's, so Tabula has none: left and right change the zone by a
+  quarter hour, up and down by an hour, from twelve hours behind to fourteen ahead, and
+  the place's number is left as it was. Sony's 1.60, given settings whose minutes and
+  number disagreed, showed the time by the minutes and the place's name by the number.
+  So after Tabula changes the zone both show the same time, and Sony's may name a place
+  that isn't in that zone until a place is chosen there.
+- **The other three of the clock's options have Tabula's words for their choices:**
+  "24 hour clock" and "12 hour clock", the three orders of a date written out, and
+  "Standard Time" and "Summer Time".
 - **Only the bits a setting was watched to change are changed.** The rest of the two
   blocks goes back as it was read.
 - It isn't done where the IOP was running before Tabula's kernel was: the drive's server
@@ -265,7 +285,7 @@ for a television; they haven't been seen on a screen.
 ## Open
 
 - The disc's logo and the check of the disc: not built ([features.md](features.md)).
-- The screens: the clock's four options, which Tabula reads and can't change; a save's
+- The screens: a save's
   icon; titles in Japanese letters; the second port's controller.
 - Clock Adjustment: what Sony's does with a day past its month's last, how it lays the
   fields out under the other formats, what years it takes, and what the month's top bit

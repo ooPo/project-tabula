@@ -26,6 +26,12 @@ BUILD = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
          "-Wl,-zmax-page-size=128 tests/boot/program.c -o build/boot/program.elf -lkernel")
 
 
+# The settings' second block starts here in the file of them. Its third and fourth bytes
+# with the clock's options otherwise: four hours behind Greenwich, daylight saving, the 12
+# hour clock and DD/MM/YYYY (docs/osdsys-screens.md)
+OWN, OTHER_OPTIONS = 528, bytes([0xDF, 0x10])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
@@ -47,35 +53,43 @@ def main():
     (files / "SYSTEM.CNF").write_bytes(b"BOOT2 = cdrom0:\\TEST_000.01;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n")
     (files / "HELLO.TXT").write_bytes(b"Hello from a disc of nobody's.\n")
     subprocess.run([ROOT / "tools/mkiso", files, out / "disc.iso"], check=True)
-    # Both are the same console: the program says what it's handed of the settings
-    shutil.copy(options.settings or options.emotion / "build/checks/console.cfg", out / "console.cfg")
-    settings = ["--config", out / "console.cfg"]
-    run = subprocess.run(
-        [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
-         "--software-gs", "--iop-console-port", *settings, "--disc", out / "disc.iso",
-         "--stop-on", "all finished", "30000000000"], capture_output=True, text=True,
-        errors="replace", cwd=options.emotion)
-    log = (run.stdout + run.stderr).splitlines()
-    if options.show:
-        print("\n".join(line for line in log if "console: " in line))
-    # The last line stops the emulator, and isn't always in its log
-    lines = [line.split("console: ", 1)[1] for line in log
-             if "console: boot: " in line and "all finished" not in line]
-    record = ROOT / "tests/boot/watched.txt"
-    if options.record:
-        if options.bios == ROOT / "build/tabula.bin":
-            sys.exit("boot-test: the record is Sony's: --record goes with --bios")
-        record.write_text("\n".join(lines) + "\n")
-        print(f"boot-test: {len(lines)} lines kept from {options.bios.name}")
-        return
-    wanted = record.read_text().splitlines() if record.exists() else []
-    different = [(a, b) for a, b in zip(wanted, lines) if a != b]
-    for a, b in different:
-        print(f"  watched: {a}\n      got: {b}")
-    same = len(wanted) - len(different) - max(0, len(wanted) - len(lines))
-    print(f"boot-test: {same} of {len(wanted)} lines as watched"
-          + ("" if len(lines) == len(wanted) else f", and {len(lines)} lines came"))
-    sys.exit(0 if wanted and lines == wanted else 1)
+    # Both are the same console: the program says what it's handed of the settings. Twice:
+    # with the settings Project Emotion's checks use, and with the clock's four options set
+    # otherwise, which come to a program by the kernel's second call for the settings
+    usual = (options.settings or options.emotion / "build/checks/console.cfg").read_bytes()
+    other = bytearray(usual)
+    other[OWN + 2:OWN + 4] = OTHER_OPTIONS
+    other[OWN + 15] = sum(other[OWN:OWN + 15]) & 0xFF
+    if options.record and options.bios == ROOT / "build/tabula.bin":
+        sys.exit("boot-test: the record is Sony's: --record goes with --bios")
+    all_same = True
+    for name, contents in (("watched.txt", usual), ("watched-options.txt", bytes(other))):
+        (out / "console.cfg").write_bytes(contents)
+        run = subprocess.run(
+            [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+             "--software-gs", "--iop-console-port", "--config", out / "console.cfg", "--disc", out / "disc.iso",
+             "--stop-on", "all finished", "30000000000"], capture_output=True, text=True,
+            errors="replace", cwd=options.emotion)
+        log = (run.stdout + run.stderr).splitlines()
+        if options.show:
+            print("\n".join(line for line in log if "console: " in line))
+        # The last line stops the emulator, and isn't always in its log
+        lines = [line.split("console: ", 1)[1] for line in log
+                 if "console: boot: " in line and "all finished" not in line]
+        record = ROOT / "tests/boot" / name
+        if options.record:
+            record.write_text("\n".join(lines) + "\n")
+            print(f"boot-test: {len(lines)} lines kept in {name} from {options.bios.name}")
+            continue
+        wanted = record.read_text().splitlines() if record.exists() else []
+        different = [(a, b) for a, b in zip(wanted, lines) if a != b]
+        for a, b in different:
+            print(f"  watched: {a}\n      got: {b}")
+        same = len(wanted) - len(different) - max(0, len(wanted) - len(lines))
+        print(f"boot-test: {same} of {len(wanted)} lines as watched in {name}"
+              + ("" if len(lines) == len(wanted) else f", and {len(lines)} lines came"))
+        all_same &= bool(wanted) and lines == wanted
+    sys.exit(0 if all_same or options.record else 1)
 
 
 main()

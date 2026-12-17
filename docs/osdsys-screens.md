@@ -7,7 +7,7 @@ watch, and are in [osdsys.md](osdsys.md#the-screens).
 **State, 2026-12-16:** watched under Sony's American 1.60, and then the same presses
 under the European 1.60 and 2.00, the Japanese 1.00 and the American 1.10
 ([below](#the-european-and-japanese-images)). Of it Tabula has the first screen, the
-browser, a delete, a format, a copy, the settings, and the clock but for its four options.
+browser, a delete, a format, a copy, the settings, and the clock with its four options.
 
 **Held by:** `make sony` for a delete, a format, two copies and two settings changed, which
 `scripts/screens-test --bios` has Sony's do again beside Tabula. The rest was watched by hand, from pictures, and no
@@ -139,6 +139,19 @@ already, answered No and Yes.
   Bit 7 of byte 2 was 1 throughout. A zone chosen also put a number in byte 5: which
   line of the list it is, since several lines have the same minutes. The settings Project
   Emotion's checks use have 270 minutes there, four and a half hours ahead.
+- **The time comes from the minutes, the place's name from the number.** *Watched,
+  2026-12-17,* under the American 1.60, with settings made by hand. With 60 minutes and
+  the number left at 0, the time shown was an hour ahead of Greenwich and the Time Zone
+  option still named the list's first place, with the four and a half hours that go with
+  it written under. With 270 minutes and the number 1, the time was four and a half hours
+  ahead and the option named the second place, with one hour under it. So the two aren't
+  held together, and the time needs only the minutes.
+- **A disc's program is handed three of the four by the kernel's second call for the
+  settings** (0x6F), in the top four bits of the second byte it gives: 0x10 with daylight
+  saving, 0x20 with the 12 hour clock, 0x40 and 0x80 for the date's two other formats,
+  the bits in the order they have in the settings' own byte. The zone's minutes are in
+  the first call's word. *Watched, 2026-12-17,* under the American 1.60, each set in a run
+  of its own (`tests/boot/watched-options.txt` keeps one with all four set).
 - **The time shown is the drive's, less nine hours, plus the zone, plus an hour with
   daylight saving.** The drive's clock at midnight on 2002/01/01 showed 19:30 the day
   before by those settings, 16:00 an hour ahead of Greenwich, 11:00 four behind, 6:00

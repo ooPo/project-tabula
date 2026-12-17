@@ -26,13 +26,14 @@ enum {
     SETTINGS_SERVICE = 0x80000593,
     SETTINGS_OPEN = 0x0E, SETTINGS_CLOSE = 0x0F, SETTINGS_READ = 0x10, SETTINGS_WRITE = 0x11,
     FOR_SETTINGS_READ = 0, FOR_SETTINGS_WRITE = 1, SETTINGS_AREA = 1, SETTINGS_BLOCKS = 2, SETTINGS_BLOCK = 15,
-    K_SetOsdConfigParam = 0x4A,
+    K_SetOsdConfigParam = 0x4A, K_SetOsdConfigParam2 = 0x6E,
     ENGLISH = 1,
 };
 
 static u8 settings[SETTINGS_BLOCKS * SETTINGS_BLOCK];
 static u8 settings_sent[64] __attribute__((aligned(64)));
 static u32 settings_word __attribute__((aligned(16)));
+static u8 settings_more[16] __attribute__((aligned(16)));
 static u32 settings_server, settings_buffer;
 #define OWN_SETTINGS (settings + SETTINGS_BLOCK) // The second block, where what's known is
 
@@ -49,6 +50,11 @@ static void hand_settings_to_kernel(void) {
     const u8* own = OWN_SETTINGS;
     settings_word = (own[0] & 0x1Fu) | 1u << 13 | (own[1] & 0x1Fu) << 16 | ((own[2] & 7u) << 8 | own[3]) << 21;
     sys(K_SetOsdConfigParam, (u32)&settings_word, 0, 0, 0);
+    // And by the kernel's second call, three of the clock's options: the top four bits of
+    // its second byte were daylight saving, the 12 hour clock and the date's format, as
+    // they are in the drive's byte, in what a disc's program was handed under Sony's
+    settings_more[1] = (u8)((own[2] >> 3 & 0xF) << 4);
+    sys(K_SetOsdConfigParam2, (u32)settings_more, sizeof settings_more, 0, 0);
 }
 
 // Read from the drive. A console whose settings were never made has a language of 0 there,

@@ -37,6 +37,8 @@ WALKS = [
      [None, "settings", None, None, None, None, None, "setting"]),
     (["down", "cross", "cross", "up", "right"],
      [None, None, None, None, "clock"]),
+    (["down", "cross", "triangle", "down", "down", "cross", "right"],
+     [None, None, "options", None, None, None, "zone"]),
     (["triangle"], ["version"]),
 ]
 

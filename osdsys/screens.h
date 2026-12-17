@@ -872,13 +872,15 @@ static void when_of(s32 minutes, struct When* when) {
     when->day = left + 1;
 }
 
+// The settings' time zone: minutes ahead of Greenwich, in eleven bits with a sign.
+static s32 zone_of(void) {
+    const s32 zone = (OWN_SETTINGS[2] & 7) << 8 | OWN_SETTINGS[3];
+    return zone & 0x400 ? zone - 0x800 : zone;
+}
+
 // How many minutes the time shown is ahead of the drive's.
 static s32 shown_ahead(void) {
-    s32 zone = (OWN_SETTINGS[2] & 7) << 8 | OWN_SETTINGS[3];
-    if (zone & 0x400) {
-        zone -= 0x800;
-    }
-    return zone - JAPAN_AHEAD + (OWN_SETTINGS[2] & 8 ? 60 : 0);
+    return zone_of() - JAPAN_AHEAD + (OWN_SETTINGS[2] & 8 ? 60 : 0);
 }
 
 static u32 digits_of(u8 byte) {
@@ -991,6 +993,97 @@ static void clock_screen(void) {
     }
 }
 
+// The clock's options, which Sony's has behind triangle on Clock Adjustment: three that are
+// a choice of two or three, kept in the bits Sony's was watched to keep them in
+// (settings.h), and the time zone. The choices' words are Tabula's.
+static const struct Setting clock_options[] = {
+    {"Time Format", 2, 4, 1, 0, 2, {"24 hour clock", "12 hour clock"}},
+    {"Date Format", 2, 5, 3, 0, 3, {"YYYY/MM/DD", "MM/DD/YYYY", "DD/MM/YYYY"}},
+    {"Daylight Savings Time", 2, 3, 1, 0, 2, {"Standard Time", "Summer Time"}},
+};
+enum {
+    ZONE_OPTION = 2, // Where the time zone is in the list, as in Sony's: before daylight saving
+    CLOCK_OPTIONS = 4,
+    ZONE_FIRST = -12 * 60, ZONE_LAST = 14 * 60, // The zones there are, in minutes from Greenwich
+};
+
+static void add_zone(char* at, s32 zone) {
+    const u32 size = (u32)(zone < 0 ? -zone : zone);
+    at = add_number(add(at, zone < 0 ? "GMT -" : "GMT +"), size / 60, 1);
+    add_number(add(at, ":"), size % 60, 2);
+}
+
+// The time zone. Sony's is a list of places, each with its minutes from Greenwich, and it
+// keeps the minutes and the place's number in the list. The list is Sony's, so Tabula's is
+// the minutes alone: left and right by a quarter hour, up and down by an hour. The place's
+// number is left as it was: Sony's takes the time from the minutes and only the name from
+// the number, so the time's the same under both and the name Sony's shows may be another
+// place's (docs/osdsys.md).
+static void zone_screen(void) {
+    s32 zone = zone_of();
+    char line[80];
+    say("tabula: screen setting Time Zone\n");
+    for (;;) {
+        frame("System Configuration", "Cross: enter   Circle: back");
+        put(2, 3, "Time Zone", PLAIN);
+        add_zone(line, zone);
+        put(4, 6, line, CHOSEN);
+        put(4, 9, "Left, right: 15 minutes   Up, down: 1 hour", FAINT);
+        show();
+        const u32 button = wait_button();
+        zone += button & RIGHT ? 15 : button & LEFT ? -15 : button & UP ? 60 : button & DOWN ? -60 : 0;
+        zone = zone < ZONE_FIRST ? ZONE_FIRST : zone > ZONE_LAST ? ZONE_LAST : zone;
+        if (button & CIRCLE) {
+            return;
+        } else if (button & CROSS) {
+            OWN_SETTINGS[2] = (u8)((OWN_SETTINGS[2] & ~7) | ((u32)zone >> 8 & 7));
+            OWN_SETTINGS[3] = (u8)zone;
+            write_console_settings();
+            say("tabula: setting Time Zone: ");
+            say(line);
+            say("\n");
+            return;
+        }
+    }
+}
+
+static void options_screen(void) {
+    u32 chosen = 0, said = 0;
+    for (;;) {
+        if (!said) {
+            said = 1;
+            say("tabula: screen options\n");
+        }
+        frame("System Configuration", "Cross: enter   Circle: back");
+        put(2, 3, "Clock Adjustment: options", PLAIN);
+        for (u32 i = 0; i < CLOCK_OPTIONS; ++i) {
+            char line[80];
+            const struct Setting* option = &clock_options[i < ZONE_OPTION ? i : i - 1];
+            if (i == ZONE_OPTION) {
+                add_zone(line, zone_of());
+            }
+            put(4, 5 + i, i == ZONE_OPTION ? "Time Zone" : option->name, i == chosen ? CHOSEN : FAINT);
+            put(30, 5 + i, i == ZONE_OPTION ? line : option->choices[choice_of(option)], i == chosen ? PLAIN : FAINT);
+        }
+        show();
+        const u32 button = wait_button();
+        if (button & UP) {
+            chosen = (chosen + CLOCK_OPTIONS - 1) % CLOCK_OPTIONS;
+        } else if (button & DOWN) {
+            chosen = (chosen + 1) % CLOCK_OPTIONS;
+        } else if (button & CIRCLE) {
+            return;
+        } else if (button & CROSS) {
+            if (chosen == ZONE_OPTION) {
+                zone_screen();
+            } else {
+                setting_screen(&clock_options[chosen < ZONE_OPTION ? chosen : chosen - 1]);
+            }
+            said = 0;
+        }
+    }
+}
+
 // The list: the clock first, as in Sony's, and then each setting with what it's set to.
 static void settings_screen(void) {
     u32 chosen = 0, said = 0;
@@ -1006,7 +1099,8 @@ static void settings_screen(void) {
             say(line);
             say("\n");
         }
-        frame("System Configuration", "Cross: enter   Circle: back");
+        frame("System Configuration", chosen == 0 ? "Cross: enter  Circle: back  Triangle: options"
+                                                   : "Cross: enter   Circle: back");
         put(4, 4, "Clock Adjustment", chosen == 0 ? CHOSEN : FAINT);
         put(6, 5, line, chosen == 0 ? PLAIN : FAINT);
         for (u32 i = 0; i < SETTINGS; ++i) {
@@ -1024,6 +1118,9 @@ static void settings_screen(void) {
             chosen = (chosen + 1) % (SETTINGS + 1);
         } else if (button & CIRCLE) {
             return;
+        } else if ((button & TRIANGLE) && chosen == 0) {
+            options_screen();
+            said = 0;
         } else if (button & CROSS) {
             if (chosen == 0) {
                 clock_screen();
