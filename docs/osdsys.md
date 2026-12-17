@@ -200,9 +200,19 @@ image was built.
   four bits of its second byte, and the time zone in the first call's word:
   `scripts/boot-test` runs its program a second time with all four set otherwise, and
   holds Tabula to what Sony's 1.60 handed it then (`tests/boot/watched-options.txt`).
-- **Tabula's own in Clock Adjustment:** the fields are always year, month, day, hour,
-  minute and second on the 24 hour clock, whatever the formats are, and a day past its
-  month's last becomes the last. Neither was watched in Sony's.
+- **Clock Adjustment's fields and ends are Sony's too.** The date's three fields come in
+  the order the date's format has them, and on the 12 hour clock the hour is shown so,
+  with AM or PM after, and still goes through all 24. A day past its month's last becomes
+  the last. The drive keeps a hundred years from 2000 in Japan's time: a time before them
+  becomes their first moment and one after them their last, and the year goes round
+  between the two years those are shown in, 1999 to 2099 for a zone behind Japan's.
+  `scripts/screens-test` holds eight more walks to the bytes Sony's 1.60 sent, and gives
+  them to Sony's 1.10 and 1.60 beside Tabula.
+- **A direction held repeats,** after half a second and then some four times a second, as a
+  year held in Sony's ran on. The rate was counted over twenty seconds, not timed press
+  by press.
+- **Either port's controller works the screens,** the two mixed, as Sony's 1.60 was watched
+  to take the second port's. Tabula's controller module answers for both in one call.
 - **A slot is asked what's there four times a second, the two turn about,** so each
   twice a second, where Sony's asks each about four times. The controller isn't read
   while a card is asked, and with both asked together a press shorter than a fifth of a
@@ -220,7 +230,10 @@ What's Tabula's own:
 - **A copy goes to the other slot's card without asking which,** there being two slots.
   Sony's asks. A file is copied 64 KB at a time, where Sony's reads and writes it whole;
   the card is the same after either. With no room on the other card, no card there or
-  one not formatted, it says so in its own words: what Sony's says wasn't watched.
+  one not formatted, it says so in its own words and changes neither card, and Sony's
+  1.60 given the same presses changed neither. A copy over a save counts the room the
+  save there gives up, before it's deleted: one too large for the card is refused with
+  the save there untouched.
 
 - **The look:** letters on one colour, in a picture of 640 dots by 448 (512 in a European
   image) that's kept in memory and sent to the GS whole when it changes. There are no
@@ -285,8 +298,16 @@ for a television; they haven't been seen on a screen.
 ## Open
 
 - The disc's logo and the check of the disc: not built ([features.md](features.md)).
-- The screens: a save's
-  icon; titles in Japanese letters; the second port's controller.
+- **Polish, put off until Tabula is to be a console's everyday BIOS** (decided
+  2026-12-17): neither helps a game run nor shows anything of the hardware.
+  - *A save's icon.* It's a model with a texture that moves, kept in the save, so the
+    browser would need to draw models: more than the rest of the screens together, and
+    against the look as it's agreed, which has no icons.
+  - *Titles in Japanese letters.* Tabula's letters are its own and Latin only. Kana could
+    be drawn, some 170 of them, and most titles would still be half question marks; kanji
+    are some 3,000 more, which means a font of someone else's in the repository, its
+    licence to agree first. Until then such a title is question marks, and the folder's
+    name is shown as ever.
 - Clock Adjustment: what Sony's does with a day past its month's last, how it lays the
   fields out under the other formats, what years it takes, and what the month's top bit
   is to the drive. A console's drive hasn't been set by Tabula, nor asked what month it

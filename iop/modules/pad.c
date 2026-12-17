@@ -1,5 +1,5 @@
 // The controllers, for Tabula's own first program (docs/osdsys.md): one remote call that
-// says which buttons of a port's controller are down. It isn't the ROM's PADMAN, whose
+// says which buttons of a port's controller are down, or of either port's. It isn't the ROM's PADMAN, whose
 // protocol games' libraries speak and which Tabula hasn't got: games bring their own. This
 // is a file of Tabula's own in the ROM, OSDPAD, and a server with a number of its own.
 //
@@ -49,6 +49,7 @@ enum {
     LENGTH = 5,
     THERE = 0x5A, // The third byte of a controller's reply
     NO_CONTROLLER = -1,
+    EITHER = 2, // Asked for in a port's place: the buttons down on either port's controller
 };
 
 static struct Transfer transfer;
@@ -88,7 +89,12 @@ static s32 pad_answer[4];
 static void* pad_service(s32 number, void* buffer, s32 size) {
     (void)number, (void)size;
     const u32 port = ((const u32*)buffer)[0];
-    pad_answer[0] = port <= 1 ? buttons(port) : NO_CONTROLLER;
+    if (port == EITHER) {
+        const s32 first = buttons(0), second = buttons(1);
+        pad_answer[0] = first < 0 ? second : second < 0 ? first : first | second;
+    } else {
+        pad_answer[0] = port <= 1 ? buttons(port) : NO_CONTROLLER;
+    }
     return pad_answer;
 }
 

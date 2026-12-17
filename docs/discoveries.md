@@ -856,3 +856,22 @@ about 50 minutes, its eight checks one after another.
   a copy with the same sum. Each run now has a copy of its own, in that check and in the
   save test, and a kept run's files are put back whole.
 
+## A copy over a save deleted the save before asking whether the new one fits
+
+*Found by reading, 2026-12-17.* Tabula's copy asked whether the other card had room only
+when the save wasn't there already. When it was, the save there was deleted and the copy
+begun: one larger than the room left would have failed partway, with the save that was
+there gone. The room is now counted first, the save there giving up its own, and nothing
+is deleted unless the copy fits. No test had a save larger than the one it replaced, and
+none has yet: the test has a copy over a save on a card with nothing free, which fits
+exactly.
+
+## Sony's clock goes round at the drive's ends, not the calendar's
+
+*Watched, 2026-12-17.* The years in Sony's Clock Adjustment don't go from 2000 to 2099 as
+shown. The drive keeps 2000 to 2099 in Japan's time, and the screen shows that through
+the time zone, so with a zone behind Japan's the first moment is shown in 1999 and the
+year's field goes from 1999 to 2099. A time past either end becomes that end exactly,
+to the second, which is why a year stepped past 2098 shows 19:29:59 and keeps it on
+the way back down. Tabula had kept the year from 2000 to 2099 as shown, and would have
+set a drive's clock wrongly at the ends: found only by holding the button down.

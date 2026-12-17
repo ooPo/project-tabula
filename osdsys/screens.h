@@ -45,11 +45,13 @@ enum {
     COLUMNS = (WIDE - 2 * LEFT_EDGE) / CELL_WIDE, ROWS = (HIGH - 2 * TOP_EDGE) / CELL_HIGH,
 
     PAD_SERVICE = 0x7AB10001, // The server of Tabula's own module, OSDPAD (iop/modules/pad.c)
+    EITHER_PORT = 2,          // Asked of it in a port's place: the buttons down on either port
     UP = 1 << 4, RIGHT = 1 << 5, DOWN = 1 << 6, LEFT = 1 << 7,
     TRIANGLE = 1 << 12, CIRCLE = 1 << 13, CROSS = 1 << 14,
     CARDS = 1u << 31, // Not a button: a card was put in, taken out or changed
     TICK = 1 << 30,   // Nor this: a quarter second went by, on a screen that shows the clock
     CARD_ASKED_EVERY = 15, // Fields: a slot is asked four times a second, each of the two twice
+    REPEATS_AFTER = 30, REPEATS_EVERY = 13, // Fields a direction is held before it repeats, and between
 
     CARD_THERE = 0x01, CARD_DELETE = 0x0F, CARD_FORMAT = 0x10,
     SET_NAME = 0x10,
@@ -74,7 +76,7 @@ static u8 entries[MOST_FILES * LISTED] __attribute__((aligned(64)));
 static u8 icon_read[1024] __attribute__((aligned(64)));
 static u8 piece[PIECE] __attribute__((aligned(64)));
 static u32 pad_server, pad_buffer;
-static u32 held, fields, ticking;
+static u32 held, held_for, fields, ticking;
 static char rom_version[15]; // The ROM's ROMVER without its end, filled in by osdsys.c
 
 struct Save {
@@ -254,13 +256,20 @@ static u32 wait_button(void) {
         while (!(GS_CSR & FIELD_END)) {
         }
         u32* sent = AROUND_THE_CACHE(pad_asked);
-        sent[0] = 0;
+        sent[0] = EITHER_PORT; // Sony's first program takes the second port's controller as the first's
         const s32 answer = (s32)call(pad_server, pad_buffer, 0, pad_asked, 16, 4)[0];
         const u32 down = answer < 0 ? 0 : (u32)answer;
         const u32 pressed = down & ~held;
+        held_for = down == held ? held_for + 1 : 0;
         held = down;
         if (pressed) {
             return pressed;
+        }
+        // A direction held goes on by itself, as in Sony's, where a year held ran on at
+        // some four a second
+        if ((down & (UP | DOWN | LEFT | RIGHT)) && held_for >= (u32)REPEATS_AFTER &&
+            (held_for - (u32)REPEATS_AFTER) % (u32)REPEATS_EVERY == 0) {
+            return down & (UP | DOWN | LEFT | RIGHT);
         }
         if (++fields % CARD_ASKED_EVERY == 0) {
             // One slot at a time, turn about: the controller isn't read while a card is
@@ -597,10 +606,12 @@ static void copy_screen(u32 port, const struct Save* save, u32 size) {
     put(2, 3, save->title, PLAIN);
     ask_cards();
     if (!cards[other].there) {
+        say("tabula: copy: no other card\n");
         told(12, "There's no other Memory Card to copy to.");
         return;
     }
     if (!cards[other].formatted) {
+        say("tabula: copy: the other card is unformatted\n");
         told(12, "The other Memory Card is unformatted.");
         return;
     }
@@ -614,7 +625,10 @@ static void copy_screen(u32 port, const struct Save* save, u32 size) {
     if (there && !sure(13, "Overwrite the data there?", 0)) {
         return;
     }
-    if (!there && cards[other].free < size) {
+    // The save that's there gives its room up to the one that takes its place: asked
+    // before it's deleted, so that one too large for the card doesn't cost the one there
+    if (cards[other].free + (there ? size_of_save(other, save) : 0) < size) {
+        say("tabula: copy: no room\n");
         told(15, "Not enough free space.");
         return;
     }
@@ -833,7 +847,8 @@ static void setting_screen(const struct Setting* setting) {
 // shows it the same way, so that the two say the same time on one console. The years are
 // the drive's two digits: 2000 to 2099.
 struct When {
-    u32 year, month, day, hour, minute, second; // The year from 2000
+    s32 year; // From 2000: the drive's are 0 to 99, and a time zone shows one before or after
+    u32 month, day, hour, minute, second;
 };
 enum {
     CLOCK_READ = 1, CLOCK_WRITE = 2,
@@ -842,29 +857,34 @@ enum {
     MONTH_MARK = 0x80, // Sony's set the month's top bit in what it sent, whatever it's for
 };
 
-static u32 days_in(u32 year, u32 month) {
-    static const u8 days[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    return month == 2 && year % 4 == 0 ? 29 : days[month - 1];
+static u32 days_of(s32 year) {
+    return year % 4 == 0 && year != 100 ? 366 : 365; // 2100 has no leap day
 }
 
-// A time as minutes from the start of 2000, and back.
+static u32 days_in(s32 year, u32 month) {
+    static const u8 days[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    return month == 2 && days_of(year) == 366 ? 29 : days[month - 1];
+}
+
+// A time as minutes from the start of 2000, and back: from 1999 to 2100, which is as far as
+// a time zone takes the drive's hundred years.
 static s32 minutes_of(const struct When* when) {
-    u32 days = when->day - 1;
-    for (u32 year = 0; year < when->year; ++year) {
-        days += year % 4 == 0 ? 366 : 365;
+    s32 days = (s32)when->day - 1 - 365;
+    for (s32 year = -1; year < when->year; ++year) {
+        days += (s32)days_of(year);
     }
     for (u32 month = 1; month < when->month; ++month) {
-        days += days_in(when->year, month);
+        days += (s32)days_in(when->year, month);
     }
-    return (s32)((days * 24 + when->hour) * 60 + when->minute);
+    return (days * 24 + (s32)when->hour) * 60 + (s32)when->minute;
 }
 
 static void when_of(s32 minutes, struct When* when) {
-    u32 left = (u32)(minutes < 0 ? 0 : minutes > LAST_MINUTE ? LAST_MINUTE : minutes);
+    u32 left = (u32)(minutes + 365 * 24 * 60);
     when->minute = left % 60, when->hour = left / 60 % 24;
     left /= 24 * 60;
-    for (when->year = 0; left >= (when->year % 4 == 0 ? 366u : 365u); ++when->year) {
-        left -= when->year % 4 == 0 ? 366 : 365;
+    for (when->year = -1; left >= days_of(when->year); ++when->year) {
+        left -= days_of(when->year);
     }
     for (when->month = 1; left >= days_in(when->year, when->month); ++when->month) {
         left -= days_in(when->year, when->month);
@@ -894,7 +914,7 @@ static u8 as_digits(u32 value) {
 // The time to show, from the drive's.
 static void read_clock(struct When* when) {
     const u8* clock = (const u8*)call(settings_server, settings_buffer, CLOCK_READ, settings_sent, 0, 16) + 4;
-    const struct When drive = {digits_of(clock[7]) % 100, digits_of(clock[6] & 0x7F), digits_of(clock[5]),
+    const struct When drive = {(s32)(digits_of(clock[7]) % 100), digits_of(clock[6] & 0x7F), digits_of(clock[5]),
                                digits_of(clock[3]), digits_of(clock[2]), digits_of(clock[1])};
     if (drive.month < 1 || drive.month > 12 || drive.day < 1 || drive.day > days_in(drive.year, drive.month) ||
         drive.hour > 23 || drive.minute > 59) {
@@ -909,11 +929,12 @@ static void read_clock(struct When* when) {
 // The drive's clock set from a time as it's shown, in the seven bytes Sony's was watched to send.
 static void write_clock(const struct When* when) {
     struct When drive;
-    when_of(minutes_of(when) - shown_ahead(), &drive);
+    const s32 minutes = minutes_of(when) - shown_ahead();
+    when_of(minutes < 0 ? 0 : minutes > LAST_MINUTE ? LAST_MINUTE : minutes, &drive);
     u8* sent = AROUND_THE_CACHE(settings_sent);
     sent[0] = 0, sent[1] = as_digits(when->second), sent[2] = as_digits(drive.minute), sent[3] = as_digits(drive.hour);
     sent[4] = 0, sent[5] = as_digits(drive.day), sent[6] = as_digits(drive.month) | MONTH_MARK;
-    sent[7] = as_digits(drive.year);
+    sent[7] = as_digits((u32)drive.year);
     call(settings_server, settings_buffer, CLOCK_WRITE, settings_sent, 8, 16);
 }
 
@@ -922,12 +943,12 @@ static void add_when(char* at, const struct When* when) {
     const u32 date_format = OWN_SETTINGS[2] >> 5 & 3, twelve = OWN_SETTINGS[2] >> 4 & 1;
     if (date_format == 1) {
         at = add_number(add(add_number(at, when->month, 2), "/"), when->day, 2);
-        at = add_number(add(at, "/"), 2000 + when->year, 4);
+        at = add_number(add(at, "/"), (u32)(2000 + when->year), 4);
     } else if (date_format == 2) {
         at = add_number(add(add_number(at, when->day, 2), "/"), when->month, 2);
-        at = add_number(add(at, "/"), 2000 + when->year, 4);
+        at = add_number(add(at, "/"), (u32)(2000 + when->year), 4);
     } else {
-        at = add_number(add(add_number(at, 2000 + when->year, 4), "/"), when->month, 2);
+        at = add_number(add(add_number(at, (u32)(2000 + when->year), 4), "/"), when->month, 2);
         at = add_number(add(at, "/"), when->day, 2);
     }
     at = add(at, " ");
@@ -938,48 +959,69 @@ static void add_when(char* at, const struct When* when) {
 }
 
 // Clock Adjustment, as Sony's was watched: the time as it was on the way in, with its
-// seconds at zero, in six fields. Left and right go from one to the next, and round; up and
-// down change the one, which goes round by itself and carries nothing to its neighbour.
-// Cross sets the drive's clock to it and circle leaves the clock as it was. Tabula's own:
-// the fields are always year to second on the 24 hour clock, whatever the formats, and a
-// day past its month's last becomes the last.
+// seconds at zero, in six fields: the date's three in the order the date's format has
+// them, then the hour, the minute and the second. Left and right go from one to the next,
+// and round; up and down change the one, which goes round by itself and carries nothing to
+// its neighbour. A day past its month's last becomes the last. The drive keeps a hundred
+// years from 2000, in Japan's time: a time before them becomes their first moment, one
+// after them their last, and the year goes round between the two years those are shown
+// in. On the 12 hour clock the hour is shown so, with AM or PM after, and still goes
+// through all 24. Cross sets the drive's clock and circle leaves it as it was.
 static void clock_screen(void) {
-    static const struct {
-        u32 column, digits;
-    } places[6] = {{4, 4}, {9, 2}, {12, 2}, {15, 2}, {18, 2}, {21, 2}};
-    struct When when;
+    enum { YEAR, MONTH, DAY, HOUR, MINUTE, SECOND };
+    static const u8 orders[3][3] = {{YEAR, MONTH, DAY}, {MONTH, DAY, YEAR}, {DAY, MONTH, YEAR}};
+    const u32 date_format = OWN_SETTINGS[2] >> 5 & 3, twelve = OWN_SETTINGS[2] >> 4 & 1;
+    const u8* order = orders[date_format < 3 ? date_format : 0];
+    struct When when, first, last;
     u32 chosen = 0;
+    when_of(shown_ahead(), &first);
+    when_of(LAST_MINUTE + shown_ahead(), &last);
+    first.second = 0, last.second = 59;
     read_clock(&when);
     when.second = 0;
     say("tabula: screen clock\n");
     for (;;) {
-        u32* const fields_of[6] = {&when.year, &when.month, &when.day, &when.hour, &when.minute, &when.second};
-        const u32 firsts[6] = {0, 1, 1, 0, 0, 0}, counts[6] = {100, 12, days_in(when.year, when.month), 24, 60, 60};
         char line[80];
         frame("System Configuration", "Cross: set   Circle: back");
         put(2, 3, "Clock Adjustment", PLAIN);
-        put(4, 6, "    /  /     :  :", FAINT);
+        u32 column = 4;
         for (u32 i = 0; i < 6; ++i) {
-            add_number(line, *fields_of[i] + (i == 0 ? 2000 : 0), places[i].digits);
-            put(places[i].column, 6, line, i == chosen ? CHOSEN : PLAIN);
+            const u32 which = i < 3 ? order[i] : i;
+            const u32 value = which == YEAR ? (u32)(2000 + when.year) : which == MONTH ? when.month : which == DAY ? when.day :
+                              which == HOUR ? (twelve ? (when.hour % 12 ? when.hour % 12 : 12) : when.hour) :
+                              which == MINUTE ? when.minute : when.second;
+            const u32 digits = which == YEAR ? 4 : 2;
+            add_number(line, value, which == HOUR && twelve ? 1 : digits);
+            // An hour of one digit stands to the right of its place
+            put(column + digits - length_of(line), 6, line, i == chosen ? CHOSEN : PLAIN);
+            column += digits;
+            put(column, 6, i < 2 ? "/" : i == 2 ? " " : i < 5 ? ":" : !twelve ? "" : when.hour < 12 ? " AM" : " PM", FAINT);
+            column += 1;
         }
         put(4, 9, "Left, right: move   Up, down: change", FAINT);
         show();
         const u32 button = wait_button();
-        u32* const field = fields_of[chosen];
+        const u32 which = chosen < 3 ? order[chosen] : chosen;
         if (button & LEFT) {
             chosen = (chosen + 5) % 6;
         } else if (button & RIGHT) {
             chosen = (chosen + 1) % 6;
-        } else if (button & UP) {
-            *field = firsts[chosen] + (*field - firsts[chosen] + 1) % counts[chosen];
-        } else if (button & DOWN) {
-            *field = firsts[chosen] + (*field - firsts[chosen] + counts[chosen] - 1) % counts[chosen];
+        } else if (button & (UP | DOWN)) {
+            if (which == YEAR) {
+                const u32 years = (u32)(last.year - first.year) + 1;
+                when.year = first.year + (s32)(((u32)(when.year - first.year) + (button & UP ? 1 : years - 1)) % years);
+            } else {
+                u32* const field = which == MONTH ? &when.month : which == DAY ? &when.day : which == HOUR ? &when.hour :
+                                   which == MINUTE ? &when.minute : &when.second;
+                const u32 from = which == MONTH || which == DAY, count = which == MONTH ? 12 : which == DAY ?
+                                 days_in(when.year, when.month) : which == HOUR ? 24 : 60;
+                *field = from + (*field - from + (button & UP ? 1 : count - 1)) % count;
+            }
         } else if (button & CIRCLE) {
             return;
         } else if (button & CROSS) {
             write_clock(&when);
-            char* at = add_number(add(add_number(line, 2000 + when.year, 4), "/"), when.month, 2);
+            char* at = add_number(add(add_number(line, (u32)(2000 + when.year), 4), "/"), when.month, 2);
             at = add_number(add(add_number(add(at, "/"), when.day, 2), " "), when.hour, 2);
             add_number(add(add_number(add(at, ":"), when.minute, 2), ":"), when.second, 2);
             say("tabula: clock set ");
@@ -989,6 +1031,12 @@ static void clock_screen(void) {
         }
         if (when.day > days_in(when.year, when.month)) {
             when.day = days_in(when.year, when.month);
+        }
+        const s32 drive = minutes_of(&when) - shown_ahead();
+        if (drive < 0) {
+            when = first;
+        } else if (drive > LAST_MINUTE) {
+            when = last;
         }
     }
 }

@@ -169,6 +169,24 @@ already, answered No and Yes.
   82 02`. **The month had 0x80 added,** and it's the first program that adds it: a
   program that asked the S server to set February sent 0x02, and the server passed it on
   as it came (`tests/boot`).
+- **Clock Adjustment under the other formats, and at its ends.** *Watched, 2026-12-17,*
+  under the American 1.60, by the picture and by the bytes the drive was set with:
+  - The date's three fields are in the format's order: with MM/DD/YYYY the first field
+    was the month, and with DD/MM/YYYY the day, which went from 31 round to 01.
+  - On the 12 hour clock the hour's field showed 7 with PM after the seconds; six presses
+    of up took it through 12 AM to 1 AM, and the drive was set six hours on. So it has
+    all 24 hours and no field for AM and PM.
+  - With the day at 31, the month taken to February showed 28 at once, and 29 in 2000.
+  - The year went down from 2001 to 2000 and to 1999, which with this zone is the drive's
+    first moment, 2000/01/01 0:00:00 in Japan: shown 1999/12/31 19:30:00. Down again
+    showed 2099/12/31 19:29:59, the drive's last second, and from there 2098 with the
+    same time. Up from 2098 showed 2099/12/31 19:29:59, not 19:30:00; up again 1999/12/31
+    19:30:00; and again 2000. So a time outside the drive's hundred years becomes the
+    nearer end of them, and the year goes round from one end's year to the other's.
+  - A direction held repeats: up held for twenty seconds took the year on by 87.
+- **The second port's controller is taken as the first's.** *Watched, 2026-12-17,* under
+  the American 1.60: down and cross on it chose and entered System Configuration, and
+  presses of the two controllers mixed moved the one list.
 - **The S server's two calls for the clock:** 0x01 sends nothing and gets a word of 1
   and then the drive's eight bytes, a zero and the seven; 0x02 sends eight bytes, of which
   the last seven go to the drive, and gets a word of 1, a zero and the seven back.
@@ -286,11 +304,11 @@ gathered, and its wording.
 - The European 2.00 with a later drive's real answers, not zeros.
 - What bit 5 of that settings byte is, which the Japanese 1.00 cleared.
 - What the Japanese 1.00 does with an `OSBROWS` or `osdsys.elf` on the card.
-- A copy with no room for it, to a card that isn't formatted, or with no second card.
+- What it says at a copy with no room for it, to a card that isn't formatted, or with no
+  second card: seen only to change neither card.
 - A disc in the drive: how the browser shows it, and what starts it.
 - The rest of the settings' blocks: the first block, which was zeros, and the bits and
   bytes no setting here changed.
-- The driver's two options: seen, not changed. In Clock Adjustment: a day past its month's
-  last, the fields under the other formats, and the years it takes.
+- The driver's two options: seen, not changed.
 - What it does with `osd170.elf` or `osdmain.elf` on the card.
 - A PlayStation card, a card of another size, and a save with a damaged `icon.sys`.

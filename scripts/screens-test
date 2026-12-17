@@ -58,6 +58,9 @@ import sys
 import tempfile
 import tomllib
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tests/card"))
+import cards  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SECOND, WHOLE, PAGE = 294912000, 528, 512
 PRESS = "for 0.15"  # A press held longer repeats
@@ -169,6 +172,21 @@ ZONES = [
     (["down"] * 9, "GMT -4:30", 0x86, 0xF2),
     (["up"] * 12, "GMT +14:00", 0x83, 0x48),
 ]
+# Clock Adjustment with the settings' third byte otherwise, and at the ends of what it
+# takes: the byte, the presses, and the bytes Sony's 1.60 set the drive's clock with. The
+# date's fields are in the order of its format; the hour goes through all 24 on the 12 hour
+# clock; a day past its month's last is the last; and the years go round from the first
+# moment the drive keeps to the last
+CLOCK_MORE = [
+    (0xA1, ["up"], "00 00 00 00 01 82 01"),
+    (0xC1, ["up"], "00 00 00 00 02 92 01"),
+    (0x91, ["right", "right", "right"] + ["up"] * 6, "00 00 06 00 31 92 01"),
+    (0x81, ["right", "up", "up"], "00 00 00 00 01 83 01"),
+    (0x81, ["down", "down"], "00 00 00 00 01 81 00"),
+    (0x81, ["down", "right", "up", "up", "right", "down", "down"], "00 00 00 00 28 82 00"),
+    (0x81, ["down", "down", "down"], "59 59 23 00 31 92 99"),
+    (0x81, ["down", "down", "down", "up"], "00 00 00 00 01 81 00"),
+]
 SET = "cdvd: the clock is set with "
 
 
@@ -196,6 +214,15 @@ def clock_steps(walk, keep, first, between):
 
 def steps(buttons, waits):
     return [part for button, wait in zip(buttons, waits) for part in ("--step", f"{button} {PRESS} after {wait}")]
+
+
+def filled(card):
+    """The card with every cluster that's free marked as taken, so that nothing is: the
+    table's entries as docs/iop/card.md has them, by tests/card/cards.py."""
+    def entry(number):
+        at = ((9 + number // 256) * 2 + (number % 256) * 4 // PAGE) * WHOLE + (number % 256) * 4 % PAGE
+        return struct.unpack_from("<I", card, at)[0]
+    return cards.taken(card, [number for number in range(8135) if entry(number) == 0x7FFFFFFF])
 
 
 def first_folder(card):
@@ -409,6 +436,33 @@ def main():
                 fault("a copy left on No, over a save, changed the second card")
             return "a copy leaves the save on the second card, a copy over it the same, and one left on No nothing"
 
+        def copies_refused():
+            """A copy that can't be made says why and changes neither card."""
+            full, blank_card = filled(formatted), b"\xff" * len(formatted)
+            for what, second, line in (("no second card", None, "copy: no other card"),
+                                       ("a second card not formatted", blank_card, "copy: the other card is unformatted"),
+                                       ("a second card with no room", full, "copy: no room")):
+                one, two = copy("one.ps2", saved), copy("two.ps2", second) if second else None
+                lines = tabula(one, COPIES, second=two)
+                said(lines, ["screen copy", line], f"a copy with {what}")
+                if one.read_bytes() != saved or (two and two.read_bytes() != second):
+                    fault(f"a copy with {what} changed a card")
+            return "a copy with no second card, one not formatted or one with no room says so and changes neither card"
+
+        def a_copy_over_on_a_full_card():
+            """The save that's there gives up its room: a copy over it fits with nothing free."""
+            one, two = copy("one.ps2", saved), copy("two.ps2", formatted)
+            tabula(one, COPIES, second=two)
+            full = filled(two.read_bytes())
+            two.write_bytes(full)
+            lines = tabula(one, COPIES_OVER, second=two)
+            said(lines, ["screen copy", f"deleted {folder}", f"copied {folder}"], "a copy over the save on a full card")
+            if saves(two.read_bytes()) != saves(saved):
+                fault("a copy over the save on a full card didn't leave the save")
+            return "a copy over a save on a card with nothing free fits in the room the save there gives up"
+
+        cases += [copies_refused, a_copy_over_on_a_full_card]
+
         def the_version():
             lines = tabula(None, [("triangle", None)])
             version = (ROOT / "build/romver").read_bytes()[:14].decode()
@@ -444,6 +498,14 @@ def main():
             cases += [a_setting(downs, name, *change) for change in changes] + [a_setting_left(downs, name)]
         cases.append(lambda: f"each of {len(SETTINGS)} settings changes the bytes Sony's changes for it, and none when left")
 
+        def with_bytes(third, fourth=None):
+            wanted = bytearray(console)
+            wanted[BLOCK_AT + 2] = third
+            if fourth is not None:
+                wanted[BLOCK_AT + 3] = fourth
+            wanted[BLOCK_AT + BLOCK - 1] = sum(wanted[BLOCK_AT:BLOCK_AT + BLOCK - 1]) & 0xFF
+            return bytes(wanted)
+
         def a_clock(walk, wanted, told):
             def case():
                 lines = tabula(None, clock_walk(walk, True), settings=copy("tabula.cfg", console))
@@ -452,6 +514,14 @@ def main():
                     fault(f"the clock by {walk}: the drive's was set with {lines.sets}, not {wanted}")
                 if not any(line.startswith(f"clock {told[:-2]}") for line in lines):
                     fault(f"the clock by {walk}: the list didn't show {told[:-2]} after; said {lines[1:]}")
+            return case
+
+        def a_clock_more(third, walk, wanted):
+            def case():
+                lines = tabula(None, clock_walk(walk, True), settings=copy("tabula.cfg", with_bytes(third)))
+                if lines.sets != [wanted]:
+                    fault(f"the clock by {walk} with the settings' byte {third:02x}: the drive's was set with "
+                          f"{lines.sets}, not {wanted}")
             return case
 
         def a_clock_left():
@@ -470,16 +540,11 @@ def main():
             return case
 
         cases += [a_clock(*each) for each in CLOCK] + [a_clock_left] + [a_clock_shown(*each) for each in SHOWN]
+        cases += [a_clock_more(*each) for each in CLOCK_MORE]
+        cases.append(lambda: f"the clock under the other formats and at the ends of its years is set with the bytes Sony's "
+                             f"sends, by {len(CLOCK_MORE)} walks")
         cases.append(lambda: f"the clock is set with the bytes Sony's sends by {len(CLOCK) - 1} walks and one of Tabula's "
                              f"own, left alone by circle, and shown as Sony's shows it by {len(SHOWN)} settings")
-
-        def with_bytes(third, fourth=None):
-            wanted = bytearray(console)
-            wanted[BLOCK_AT + 2] = third
-            if fourth is not None:
-                wanted[BLOCK_AT + 3] = fourth
-            wanted[BLOCK_AT + BLOCK - 1] = sum(wanted[BLOCK_AT:BLOCK_AT + BLOCK - 1]) & 0xFF
-            return bytes(wanted)
 
         def an_option(name, downs, button, presses, choice, third):
             def case():
@@ -512,6 +577,16 @@ def main():
 
         cases += [an_option(name, downs, *change) for name, downs, changes in OPTIONS for change in changes]
         cases += [a_zone(*each) for each in ZONES] + [an_option_left]
+
+        def second_controller():
+            """Sony's 1.60 took the second port's controller as the first's, the two mixed."""
+            lines = tabula(None, [("pad2 down", None), ("pad2 cross", "screen settings"), ("triangle", "screen options"),
+                                  ("pad2 circle", "screen settings"), ("pad2 circle", None)])
+            if said(lines, ["screen settings", "screen options", "screen settings", "screen first"],
+                    "the second port's controller"):
+                return "the second port's controller walks the screens as the first's does, the two mixed"
+
+        cases.append(second_controller)
         cases.append(lambda: f"each of the clock's {len(OPTIONS)} options of choices changes the bits Sony's changes "
                              f"for it, the time zone is kept as its minutes by {len(ZONES)} walks, and one left changes nothing")
 
@@ -526,12 +601,13 @@ def main():
                 with concurrent.futures.ThreadPoolExecutor(2) as pool:
                     return [each.result() for each in (pool.submit(ours), pool.submit(theirs))]
 
-            def clock_beside(walk):
+            def clock_beside(walk, third=None):
                 def case():
+                    settings = console if third is None else with_bytes(third)
                     ours, theirs = both(
-                        lambda: tabula(None, clock_walk(walk, True), settings=copy("ours.cfg", console)).sets,
+                        lambda: tabula(None, clock_walk(walk, True), settings=copy("ours.cfg", settings)).sets,
                         lambda: sony(None, clock_steps(walk, True, 14, 6)[1] + 6, clock_steps(walk, True, 14, 6)[0],
-                                     settings=copy("theirs.cfg", console)))
+                                     settings=copy("theirs.cfg", settings)))
                     if not theirs:
                         sys.exit(f"screens: Sony's didn't set the clock by {walk}")
                     if ours != theirs:
@@ -539,6 +615,7 @@ def main():
                 return case
 
             cases += [clock_beside(walk) for walk, _, _ in CLOCK[:2]]
+            cases += [clock_beside(walk, third) for third, walk, _ in CLOCK_MORE]
             cases.append(lambda: "the clock set by the same presses sends the drive the bytes Sony's sends")
 
             def setting_beside(downs, button, presses):
@@ -602,6 +679,20 @@ def main():
                         fault(f"{what} leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
                     return f"{what} leaves the second card Sony's does, but for its times"
                 return case
+
+            def refused_beside(what, second):
+                """Sony's given the presses of a copy that can't be made: neither card changes."""
+                def case():
+                    source, theirs = copy("source.ps2", sonys), copy("theirs.ps2", second) if second else None
+                    sony(source, COPY[1], steps(["cross"] * 6, COPY[0]), second=theirs)
+                    if source.read_bytes() != sonys or (theirs and theirs.read_bytes() != second):
+                        fault(f"Sony's changed a card at a copy with {what}, which Tabula doesn't")
+                    return f"Sony's too changes neither card at a copy with {what}"
+                return case
+
+            cases += [refused_beside("no second card", None),
+                      refused_beside("a second card not formatted", b"\xff" * len(formatted)),
+                      refused_beside("a second card with no room", filled(formatted))]
 
             def format_beside():
                 ours, theirs = copy("ours.ps2", blank), copy("theirs.ps2", blank)
