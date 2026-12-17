@@ -165,7 +165,18 @@ whole: build/tabula.bin
 # --- The console's form (docs/console.md): a program that carries the image's files and puts
 # the kernel in place of the one running. With a probe inside it as the first program, it's
 # what's tried in the emulator under Sony's BIOS: scripts/probe <name> --handover.
-build/console/image.bin: build/tabula.bin
+# What it carries is the image without what only the emulator's has a use for: the cards'
+# module, the screens' controller module, and the first program's history and screens, none
+# of which is used where the IOP was running first. That's what an image made for a console
+# has too, and with them the image doesn't fit under where programs' libraries write
+# (console/takeover.c).
+CARRIED_PIECES := $(filter-out MCMAN=mcman OSDPAD=pad,$(ROM_PIECES))
+build/console/tabula.bin: build/tabula.bin build/osdsys-plain.elf
+	@mkdir -p build/console
+	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
+	    IOPCORE=build/iopcore.bin EELOAD=build/eeload.elf OSDSYS=build/osdsys-plain.elf \
+	    $(foreach piece,$(CARRIED_PIECES),$(firstword $(subst =, ,$(piece)))=build/modules/$(lastword $(subst =, ,$(piece))).irx)
+build/console/image.bin: build/console/tabula.bin
 	@mkdir -p build/console
 	python3 -c "import sys; d = open('$<', 'rb').read().rstrip(b'\0'); open('$@', 'wb').write(d + bytes(-len(d) % 16))"
 HANDOVER := console/start.S console/takeover.c console/console.ld ee/handover.h ee/cache.S build/console/image.bin

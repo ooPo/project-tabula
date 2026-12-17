@@ -751,3 +751,32 @@ was watched under Sony's and written ([ee-kernel/start.md](ee-kernel/start.md)).
 It says something of the census too: its games ran on Tabula with a settings' word of 0,
 which Sony's never hands a game. `scripts/game-test` and `scripts/save-test` now give
 Tabula the same settings as Sony's.
+
+## The hand-over had no room for the screens, and two checks were still on the old image
+
+*Seen in the emulator, 2026-12-17.* Two things came out of pointing `scripts/probe` and
+`scripts/reboot-test` at the BIOS 1.10 image that has no modchip's bytes in it. They'd
+been left choosing an image by a pattern in its name, which only the old one fits, so
+`make handover`, `make startstate` and `make reboot` had gone on running under the old
+image after the other checks were moved.
+
+- **The hand-over stopped before the kernel, under either image.** The program that puts
+  Tabula's kernel in Sony's place copies the image's files to just above the kernel, and
+  stops if they'd reach 0x80074000, where programs' libraries write. There are 192,512
+  bytes of room. The image had been 171,360 bytes; the first program's screens, its
+  controller module and the settings took it to 195,136. Nothing had said so, since the
+  hand-over's checks aren't part of `make whole`.
+
+  The hand-over now carries the image without what only the emulator's image uses: the
+  cards' module, the controller module, and the first program's history and screens, none
+  of which runs where the IOP was running first. That's 138,608 bytes, and it's what an
+  image made for a console has.
+- **The first program built without the history hadn't compiled** since the settings were
+  added: a function only the screens use was left in it. Only the hand-over builds that
+  form, so that went unseen too.
+- **Under the clean image the console's IOP starts more than twice in the reboot's
+  check.** After the reboot Sony's first program goes on, as it doesn't in the old image,
+  and starts the IOP again itself. The check counted exactly two and now counts at least
+  two.
+
+`make handover`, `make startstate` and `make reboot` pass under the clean image.

@@ -34,7 +34,8 @@ def run(*arguments, cycles):
 
 
 def main():
-    images = sorted((EMOTION / "bios").glob("*110*.BIN"))
+    # The console's BIOS, 1.10, as an image with no modchip's bytes in it (docs/discoveries.md)
+    images = sorted((EMOTION / "bios").glob("ps2-0110a-*.bin"))
     made = subprocess.run(["make", "-s", "-C", ROOT, "build/whole/tabula-reboot.bin",
                            "build/console/tabula-reboot.elf", "build/probes/sema.elf",
                            "build/console/image.bin"], capture_output=True, text=True)
@@ -67,7 +68,9 @@ def main():
         held(case, "Tabula's kernel was up", any("the EE's kernel is up" in l for l in lines))
         held(case, "the kernel said it was rebooting", "tabula: reboot" in lines)
         held(case, "the console's ROM started twice", sum("Initialize Done" in l for l in lines) == 2)
-        held(case, "its IOP started twice", sum("IOP Realtime Kernel" in l for l in lines) == 2)
+        # At least twice: after the reboot the console's own first program goes on, and it
+        # starts the IOP again itself when there's time left for it
+        held(case, "its IOP started twice", sum("IOP Realtime Kernel" in l for l in lines) >= 2)
         if case == "watched":
             held(case, "the program had run", any("sema: finished" in l for l in lines))
     out = ROOT / "build/iophandover"

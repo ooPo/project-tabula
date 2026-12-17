@@ -58,7 +58,9 @@ CHOSEN = {"alarmsign"}
 
 
 def in_emulator(name, emotion):
-    images = sorted((emotion / "bios").glob("*.BIN")) + sorted((emotion / "bios").glob("*.bin"))
+    # The console's BIOS, 1.10, as an image with no modchip's bytes in it (docs/discoveries.md)
+    images = (sorted((emotion / "bios").glob("ps2-0110a-*.bin")) + sorted((emotion / "bios").glob("*.BIN"))
+              + sorted((emotion / "bios").glob("*.bin")))
     emulator = emotion / "build/release/src/ps2emu"
     if not images or not emulator.exists():
         sys.exit(f"probe: no emulator or no BIOS in {emotion}")
@@ -82,7 +84,8 @@ def handed_over(name, emotion):
     program = ROOT / f"build/console/tabula-{name}.elf"
     built = subprocess.run(["make", "-s", "-C", ROOT, f"build/probes/{name}.elf",
                             str(program.relative_to(ROOT))], capture_output=True, text=True)
-    images = sorted((emotion / "bios").glob("*110*.BIN")) + sorted((emotion / "bios").glob("*.BIN"))
+    # The console's BIOS, 1.10, as an image with no modchip's bytes in it (docs/discoveries.md)
+    images = sorted((emotion / "bios").glob("ps2-0110a-*.bin")) + sorted((emotion / "bios").glob("*.BIN"))
     emulator = emotion / "build/release/src/ps2emu"
     if built.returncode != 0 or not emulator.exists() or not images:
         sys.exit(f"probe: no program, no emulator or no BIOS: {built.stderr[-400:]}")

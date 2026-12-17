@@ -65,7 +65,9 @@ static void read_console_settings(void) {
     hand_settings_to_kernel();
 }
 
-// Written back to the drive, at once when one is changed, as Sony's does.
+// Written back to the drive, at once when one is changed, as Sony's does. Only the screens
+// change one, and an image without them has no use for this.
+#ifdef HISTORY
 static void write_console_settings(void) {
     u8* sent = AROUND_THE_CACHE(settings_sent);
     if (!settings_server) {
@@ -79,3 +81,4 @@ static void write_console_settings(void) {
     call(settings_server, settings_buffer, SETTINGS_CLOSE, settings_sent, 0, 8);
     hand_settings_to_kernel();
 }
+#endif
