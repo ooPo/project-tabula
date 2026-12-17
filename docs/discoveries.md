@@ -704,3 +704,20 @@ second on a DVD, which was Tabula's slow reading cancelling what it leaves out.
   it was 1 for an empty slot. The one a program's library reads is at 0x90.
 - **The newer modules won't format or unformat a card twice running:** -14 until the card
   has been asked about again. The older ones will.
+
+## The BIOS 1.10 image the records were made under had a modchip's bytes in it
+
+*Found, 2026-12-17.* The 1.10 image used here until now was read from the console with
+its modchip, a Crystal Chip, in place, and held the chip's code: 686 bytes in six of the
+ROM's files, `OSDSYS`, `CDVDMAN`, `XCDVDMAN`, `SECRMAN`, `MODLOAD` and `UDNL`. Project
+Emotion's `docs/discoveries.md` has how it was found and shown: Sony's first program never
+ran under that image, and a second 1.10 image, without the bytes, does.
+
+- **What was watched under 1.10 was watched under the chip's image.** That's the card's
+  records, the pieces, and the hand-over tests' Sony side. None of it entered the first
+  program.
+- **Checked against the clean image, 2026-12-17:** the card's records hold whole, 128 and
+  994 lines and 172 and 757 pages as watched, and `make handover`, `startstate`, `reboot`,
+  `iophandover` and `scripts/image-test` pass under it.
+- **The scripts name the clean image now,** `ps2-0110a-20000727.bin`. The console itself
+  still runs with its chip: what's measured there is the chip's console's.

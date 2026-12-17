@@ -30,7 +30,7 @@ NEVER = ["Soft reboot", "tabula: the IOP's core stops", "tabula: the kernel stop
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path,
-                        default=ROOT.parent / "project-emotion/bios/SCPH-30001_BIOS_USA_110.BIN")
+                        default=ROOT.parent / "project-emotion/bios/ps2-0110a-20000727.bin")
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp/build/console/ps2mcp.elf")
     parser.add_argument("--show", action="store_true", help="print every console line")

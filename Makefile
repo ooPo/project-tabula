@@ -219,7 +219,7 @@ build/console/IOPOVER.IRX: $(IOPOVER)
 # Every module test on a core that was handed the IOP under Sony's BIOS, by the hand-over's
 # module, and restarted once from the image it carries (docs/history/iop-handover.md). SONY names
 # the BIOS; it's the console's own, 1.10, unless given.
-SONY ?= ../project-emotion/bios/SCPH-30001_BIOS_USA_110.BIN
+SONY ?= ../project-emotion/bios/ps2-0110a-20000727.bin
 iophandover: build/tabula.bin
 	@for test in $(sort $(notdir $(patsubst %/,%,$(wildcard tests/modules/*/)))); do \
 	    scripts/module-test $$test --bios $(SONY) --handover || exit 1; done; echo "iophandover: passed"

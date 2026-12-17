@@ -25,7 +25,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EMOTION = ROOT.parent / "project-emotion"
-OLD, NEW = EMOTION / "bios/SCPH-30001_BIOS_USA_110.BIN", EMOTION / "bios/SCPH-39001_BIOS_V7_USA_160.BIN"
+OLD, NEW = EMOTION / "bios/ps2-0110a-20000727.bin", EMOTION / "bios/SCPH-39001_BIOS_V7_USA_160.BIN"
 CHECKS = [
     ("the pieces inside Sony's BIOS", [ROOT / "scripts/pieces-test", "--bios", NEW]),
     ("the card's records under Sony's", [ROOT / "scripts/card-test", "--bios", OLD]),

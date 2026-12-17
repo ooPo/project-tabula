@@ -149,9 +149,9 @@ With the European Tekken Tag Tournament demo in the drive it starts the disc's p
 
 ## Open
 
-- The same under BIOS 1.10, the console's. The image here stops in its first program,
-  on code the later images haven't got and that likely isn't Sony's (Project Emotion's
-  `docs/discoveries.md`, 2026-12-16); it needs another 1.10 image.
+- The same under BIOS 1.10, the console's: the image it stopped under held a modchip's
+  code, and a clean one shows the first screen ([discoveries.md](discoveries.md)). Not
+  walked through yet.
 - The European 2.00 with a later drive's real answers, not zeros.
 - What bit 5 of that settings byte is, which the Japanese 1.00 cleared.
 - What the Japanese 1.00 does with an `OSBROWS` or `osdsys.elf` on the card.
