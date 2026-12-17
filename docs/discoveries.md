@@ -721,3 +721,33 @@ ran under that image, and a second 1.10 image, without the bytes, does.
   `iophandover` and `scripts/image-test` pass under it.
 - **The scripts name the clean image now,** `ps2-0110a-20000727.bin`. The console itself
   still runs with its chip: what's measured there is the chip's console's.
+
+## Sony's kernel doesn't keep the registers a call's arguments come in
+
+*Seen in the emulator, 2026-12-17,* under BIOS 1.60. A test program made a kernel call
+with the `syscall` instruction written in line in C, and never printed its next line: it
+had stopped inside the kernel. The compiler had kept an address in `a3` across the call,
+since nothing in the C said the call changes it, and read memory through it afterwards.
+That Sony's kernel gave `a3` back changed is the reading that fits; the register wasn't
+looked at.
+Making the call a function of its own in C didn't help: the compiler saw into it and went
+on counting on `a3`. Written as a routine in assembly, as a library's calls are, it
+worked.
+
+Tabula's kernel gives every register back but the result's, so the same code had always
+worked on it, and `eeload/link.h` makes its calls in line. That's sound only for programs
+that run on Tabula's kernel alone, which EELOAD and OSDSYS are. A probe or a test that
+also runs under Sony's has to call through assembly.
+
+## Handing the kernel the settings makes every program ask for a call Tabula hadn't got
+
+*Seen in the emulator, 2026-12-17.* Once Tabula's first program handed the kernel the
+settings' word as Sony's makes it, the first disc program started stopped the kernel: it
+asked for call 0x6F, which wasn't there. PS2SDK's start-up code reads the settings' word,
+and when its bits 13 to 15 aren't 0 it asks for more settings by a second pair of calls,
+0x6E and 0x6F. With the word left at 0, as it had been, no program had asked. The pair
+was watched under Sony's and written ([ee-kernel/start.md](ee-kernel/start.md)).
+
+It says something of the census too: its games ran on Tabula with a settings' word of 0,
+which Sony's never hands a game. `scripts/game-test` and `scripts/save-test` now give
+Tabula the same settings as Sony's.

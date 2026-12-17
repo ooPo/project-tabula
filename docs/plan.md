@@ -42,10 +42,9 @@ list is here.
 
 - [games.md](games.md#open): where each game first parts from Sony's and why, saves, more
   PAL games, and whether the kernel's calls should take Sony's time, which is to decide.
-- [osdsys.md](osdsys.md#open): the logo, the browser, the settings, and what isn't known
-  of the play history.
-- [osdsys-screens.md](osdsys-screens.md#open): what of Sony's screens isn't watched yet,
-  and what Tabula's own should look like, which is to decide.
+- [osdsys.md](osdsys.md#open): the logo, the screens not built yet (the clock, copying
+  a save), and what isn't known of the play history.
+- [osdsys-screens.md](osdsys-screens.md#open): what of Sony's screens isn't watched yet.
 - [iop/card.md](iop/card.md#open): a console's card, the backup block's order, cards of other sizes.
 - [iop/pieces.md](iop/pieces.md): SIFINIT, Sony's REBOOT, the pieces on a console.
 - [features.md](features.md): what a BIOS does that isn't built at all.

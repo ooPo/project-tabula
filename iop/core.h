@@ -34,6 +34,7 @@ s32 lib_cd_sync(s32 at_once);
 s32 lib_cd_disk_ready(s32 at_once);
 s32 lib_cd_error(void);
 s32 lib_cd_disc_type(void);
+s32 lib_cd_s_command(u32 command, const u8* given, u32 size, u8* answer);
 int disc_file(const char* path, u32* first, u32* size);
 int disc_read(u32 first, u32 at, void* to, u32 size);
 

@@ -153,7 +153,9 @@ def one(options, key):
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
         shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console.cfg")
-        machines = {"Tabula": ["--bios", ROOT / "build/tabula.bin", "--iop-console-port"],
+        shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console-tabula.cfg")
+        machines = {"Tabula": ["--bios", ROOT / "build/tabula.bin", "--iop-console-port",
+                               "--config", scratch / "console-tabula.cfg"],
                     "Sony's": ["--bios", sony, "--config", scratch / "console.cfg"]}
 
         def start(machine, card, more, seconds):

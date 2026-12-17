@@ -1,14 +1,17 @@
 # OSDSYS: the screens Sony's shows with no disc
 
 What Sony's first program shows when there's no disc to start, and what each screen asks
-of the memory card, the drive and the ROM. Tabula's first program has none of these
-screens ([osdsys.md](osdsys.md)); this is the watch that comes before any is written.
+of the memory card, the drive and the ROM. Tabula's own screens are written from this
+watch, and are in [osdsys.md](osdsys.md#the-screens).
 
 **State, 2026-12-16:** watched under Sony's American 1.60, and then the same presses
 under the European 1.60 and 2.00, the Japanese 1.00 and the American 1.10
-([below](#the-european-and-japanese-images)). Nothing of it is built.
+([below](#the-european-and-japanese-images)). Of it Tabula has the first screen, the
+browser, a delete, a format, and the settings but the clock.
 
-**Held by:** nothing. It was watched by hand, from pictures, and no check repeats it.
+**Held by:** `make sony` for a delete, a format and two settings changed, which
+`scripts/screens-test --bios` has Sony's do again beside Tabula. The rest was watched by hand, from pictures, and no
+check repeats it.
 
 **Watched, not measured:** in Project Emotion's emulator, with a console's settings, with
 presses made at set times (`ps2emu --step`), a picture every two seconds (`--screenshots`)
@@ -82,6 +85,41 @@ turn by turn, and the drive is asked the time (S call 0x01) every so often.
   0x0E, 0x11 and 0x0F, where the start's read was 0x0E, 0x10, 0x0F. In the emulator's
   file of the console's settings two bytes changed: one from 0x30 to 0x32, and one
   fifteen bytes on from 0xE0 to 0xE2, by the same 2, so likely a sum.
+- **Each setting but the clock is a few bits of two bytes.** *Watched, 2026-12-17,* under
+  the American 1.60: each of the four changed by presses of right or left, fourteen runs,
+  and the emulator's file of the settings held to what it was. The bytes are the first two
+  of the second block:
+
+  | Setting | Where | Choices, by their numbers |
+  |---|---|---|
+  | Digital Out (Optical) | byte 0, bit 0 | 0 On, 1 Off |
+  | Screen Size | byte 0, bits 1 and 2 | 0 is 4:3, 1 Full, 2 16:9 |
+  | Component Video Out | byte 0, bit 3 | 0 RGB, 1 Y Cb/Pb Cr/Pr |
+  | Language | byte 1, bits 0 to 4 | 1 English, 2 French, 3 Spanish, 4 German, 5 Italian, 6 Dutch, 7 Portuguese |
+
+  Each list of choices goes round: left from 4:3 is 16:9, and left from English is
+  Portuguese, so the American list has no Japanese. Bits 4 and 5 of byte 0 were 1
+  throughout, and bit 5 of byte 1.
+- **The settings are blocks of 15 bytes with a 16th that's their sum.** The byte that
+  changed with each setting, fifteen on, changed by the same amount every time.
+- **The four calls, as they went over the link:**
+
+  | Call | Sent | Back |
+  |---|---|---|
+  | 0x0E, open | three bytes: 0 to read or 1 to write, 1, 2 | 1 and 0 |
+  | 0x10, read | nothing | 1,032 bytes: 2, 0, then the two blocks' 15 bytes one after another |
+  | 0x11, write | 1,024 bytes that start with the two blocks' 15 bytes | 2 and 0 |
+  | 0x0F, close | nothing | 1 and 0 |
+
+  The 1 and 2 of the open fit the drive's command for it, which takes an area and a count
+  of blocks: the second of three areas, two blocks. Whether the 2 that comes back from a
+  read and a write is that count wasn't tried with another.
+- **A game is handed a word made of them.** A disc's program that asks the kernel for the
+  settings (call 0x4B) got 0x21C12010 with the settings as they were, and with each
+  setting changed the same bits changed in it: byte 0's low five bits are the word's low
+  five, the language is bits 16 to 20, and the three low bits of byte 2 with byte 3 are its
+  top eleven. Bits 13 to 15 were 1. The kernel's second pair of calls (0x6E and 0x6F) had
+  zeros ([ee-kernel/start.md](ee-kernel/start.md)).
 - **Setting the clock** is the S call 0x02. The emulator's clock doesn't take a set, so
   the screen showed the old date again afterwards.
 
@@ -176,8 +214,8 @@ gathered, and its wording.
 - What the Japanese 1.00 does with an `OSBROWS` or `osdsys.elf` on the card.
 - A second card: what Copy asks.
 - A disc in the drive: how the browser shows it, and what starts it.
-- What the settings' block holds, bit by bit: only Screen Size was changed.
-- The four clock options, the language, and the driver's two options: seen, not changed.
+- The rest of the settings' blocks: the first block, which was zeros, and the bits and
+  bytes no setting here changed.
+- The clock set, and its four options; the driver's two options: seen, not changed.
 - What it does with `osd170.elf` or `osdmain.elf` on the card.
 - A PlayStation card, a card of another size, and a save with a damaged `icon.sys`.
-- What Tabula's own screens should look like: a decision not made.

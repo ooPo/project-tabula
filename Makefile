@@ -83,7 +83,8 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/core.ld build
 # In an image with the cards' module it keeps the play history on the card too
 # (osdsys/history.h). build/osdsys-plain.elf never does: it's the one a hand-over carries,
 # over an IOP that isn't Tabula's.
-OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/history.h osdsys/osdsys.ld eeload/link.h
+OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/settings.h osdsys/history.h osdsys/screens.h osdsys/font.h \
+    osdsys/osdsys.ld eeload/link.h
 build/osdsys.elf: $(OSDSYS_SOURCES) build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DHISTORY -DREGION=\'$(REGION)\') $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
@@ -119,6 +120,11 @@ endif
 ifndef NO_SECRMAN
 ROM_PIECES += MCMAN=mcman
 endif
+# The controllers' module of the first program's screens (docs/osdsys.md), which need the
+# cards' module too.
+ifndef NO_SECRMAN
+ROM_PIECES += OSDPAD=pad
+endif
 PIECE_FILES := $(sort $(foreach piece,$(ROM_PIECES),build/modules/$(lastword $(subst =, ,$(piece))).irx))
 
 build/tabula.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeload.elf build/osdsys.elf build/romver tools/mkrom $(PIECE_FILES) build/flags
@@ -153,7 +159,8 @@ whole: build/tabula.bin
 	    scripts/module-test sifcmd || exit 1; scripts/module-test sio2 || exit 1; \
 	    scripts/module-test cdvd || exit 1; scripts/module-test intr || exit 1; scripts/module-test events || exit 1; scripts/module-test sifman || exit 1; scripts/module-test state || exit 1; scripts/module-test sema || exit 1; scripts/module-test device || exit 1; scripts/module-test memory || exit 1; scripts/module-test dmac || exit 1; scripts/module-test timers || exit 1; scripts/module-test vblank || exit 1; scripts/module-test heap || exit 1; scripts/card-test || exit 1; \
 	    scripts/disc-test || exit 1; scripts/boot-test || exit 1; scripts/restart-test || exit 1; \
-	    scripts/loadexec-test || exit 1; tests/history/watch.py --tabula || exit 1; echo "whole: passed"
+	    scripts/loadexec-test || exit 1; tests/history/watch.py --tabula || exit 1; \
+	    scripts/screens-test || exit 1; echo "whole: passed"
 
 # --- The console's form (docs/console.md): a program that carries the image's files and puts
 # the kernel in place of the one running. With a probe inside it as the first program, it's

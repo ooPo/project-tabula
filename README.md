@@ -133,13 +133,13 @@ kernel and the IOP's core together, with the IOP's tests.
 | `ee/` | The EE's kernel ([docs/ee-kernel/kernel.md](docs/ee-kernel/kernel.md)) |
 | `console/` | The program that puts the kernel in place of Sony's on a console ([docs/console.md](docs/console.md)) |
 | `eeload/` | EELOAD, the program the kernel runs to start another from a file ([docs/ee-kernel/loadexec.md](docs/ee-kernel/loadexec.md)) |
-| `osdsys/` | OSDSYS, the first program: it starts the one a disc names ([docs/osdsys.md](docs/osdsys.md)) |
+| `osdsys/` | OSDSYS, the first program: it starts the one a disc names, and shows the memory cards with none ([docs/osdsys.md](docs/osdsys.md)) |
 | `iop/` | The IOP's core, and in `iop/modules/` the module files for a game that brings its own ([docs/iop/pieces.md](docs/iop/pieces.md)) |
 | `probes/` | Programs that ask a kernel what its calls do: the specification (`make probes`) |
 | `tests/results/` | What a console's kernel answered each probe: the record |
 | `tests/` | The IOP's tests, each a module or a program with what Sony's BIOS was watched to print |
 | `tools/` | `mkrom`, which packs a ROM image and lists one |
-| `scripts/` | `probe`, which runs a probe against its record; `module-test` and `pieces-test`, for the IOP's; `game-test`, which runs a game on Tabula and under Sony's BIOS side by side; `save-test`, which has a game save and load its save on both; `census`, which writes the census; `missing-imports`, which says what modules ask for that the core hasn't; `ps2dev`, the toolchain's container |
+| `scripts/` | `probe`, which runs a probe against its record; `module-test` and `pieces-test`, for the IOP's; `game-test`, which runs a game on Tabula and under Sony's BIOS side by side; `save-test`, which has a game save and load its save on both; `screens-test`, which walks the first program's screens and looks at the card afterwards; `census`, which writes the census; `missing-imports`, which says what modules ask for that the core hasn't; `ps2dev`, the toolchain's container |
 | `experiments/` | One-off measurements, by date, each with what a console answered |
 
 ## Relatives

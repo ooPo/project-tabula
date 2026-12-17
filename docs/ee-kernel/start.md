@@ -24,7 +24,15 @@ BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader 
 - **FlushCache (0x64) with 0 or 2 returns 2.** With 1 it stopped the console
   ([discoveries.md](../discoveries.md)).
 - GetOsdConfigParam (0x4B) returns 0 and writes the settings' word, which was 0 on this
-  console and in the emulator.
+  console and in the emulator: a program started this way comes before Sony's first
+  program has set it. A disc's program, started after, got 0x21C12010 in the emulator
+  ([osdsys-screens.md](../osdsys-screens.md#what-the-settings-ask-of-the-drive)).
+- **A second pair of calls, 0x6E and 0x6F, sets and gets bytes the kernel keeps,** by a
+  size and a place among them. *Watched, 2026-12-17,* by a disc's program under Sony's
+  1.10 and 1.60 in the emulator (`tests/boot`): they were zeros, 128 were got at once,
+  eight set were got back, and each call returned 0. How many are kept wasn't found;
+  Tabula keeps 128. PS2SDK's start-up code asks for them when bits 13 to 15 of the first
+  word aren't 0, which they are once a first program has set it.
 - **GsPutIMR (0x71) returns the mask there was,** which is what GsGetIMR (0x70) returns:
   0xFF00 under ps2mcp. Only putting back the mask it had was asked.
 

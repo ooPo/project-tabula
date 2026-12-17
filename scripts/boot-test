@@ -9,9 +9,10 @@ on a disc of nobody's that tools/mkiso makes here, named by the disc's SYSTEM.CN
 
 The record, tests/boot/watched.txt, is of Sony's BIOS 1.60 run in Project Emotion's emulator:
 watched, not measured (docs/design.md). Sony's goes to a disc only once the console's
-settings are made, so under it the emulator is given a copy of the settings Project
-Emotion's checks use (--settings), which are that BIOS's; the console's own 1.10 with none
-stops at its first screen. Never run on a console.
+settings are made, so the emulator is given a copy of the settings Project Emotion's checks
+use (--settings), which are that BIOS's; the console's own 1.10 with none stops at its first
+screen. Tabula is given the same, since the program prints the word the kernel hands it of
+them. Never run on a console.
 """
 import argparse
 import pathlib
@@ -46,11 +47,9 @@ def main():
     (files / "SYSTEM.CNF").write_bytes(b"BOOT2 = cdrom0:\\TEST_000.01;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n")
     (files / "HELLO.TXT").write_bytes(b"Hello from a disc of nobody's.\n")
     subprocess.run([ROOT / "tools/mkiso", files, out / "disc.iso"], check=True)
-    settings = []
-    if options.bios != ROOT / "build/tabula.bin":
-        made = options.settings or options.emotion / "build/checks/console.cfg"
-        shutil.copy(made, out / "console.cfg")
-        settings = ["--config", out / "console.cfg"]
+    # Both are the same console: the program says what it's handed of the settings
+    shutil.copy(options.settings or options.emotion / "build/checks/console.cfg", out / "console.cfg")
+    settings = ["--config", out / "console.cfg"]
     run = subprocess.run(
         [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
          "--software-gs", "--iop-console-port", *settings, "--disc", out / "disc.iso",

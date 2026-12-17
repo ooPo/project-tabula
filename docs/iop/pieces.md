@@ -21,6 +21,7 @@ that load them (`scripts/game-test`).
 | VBLANK | `vblank` | the core's `iop/vblank.c`, on INTRMAN's lines and the thread manager's flag by import ([vblank.md](vblank.md)) |
 | SECRMAN | `secrman` | the core's `iop/secrman.c`: **the emulator only** ([secrman.md](secrman.md)). An image made with `NO_SECRMAN=1` has no such file |
 | MCMAN | `mcman` | the memory cards' module ([card.md](card.md)): not a piece of the core, and not one of the pieces' check. **The emulator only,** left out with `NO_SECRMAN=1` too. Loaded when a program asks for `rom0:MCMAN` |
+| OSDPAD | `pad` | the controllers' module of the first program's screens ([../osdsys.md](../osdsys.md#the-screens)): Tabula's own, with no file of Sony's by that name, and not one of the pieces' check. **The emulator only,** left out with `NO_SECRMAN=1` too |
 | EXCEPMAN | `excepman` | the core's `iop/excepman.c`, and the processor's exception vector ([excepman.md](excepman.md)). The interrupt manager's piece asks it for interrupts and system calls; no game's own module asks it anything in the census |
 | SSBUSC | `ssbusc` | there by name; a call stops the IOP with a line. No call came in any run, and the census has no game that asks it anything |
 | TIMEMANP, EECONF, IGREETING | `leaves` | starts and leaves, with nothing kept |

@@ -32,7 +32,8 @@ before it has, so a run has to be given the seconds its steps add up to.
 Nothing of the game is kept: the pictures are made in a folder that's deleted, and only
 counts are printed. Sony's BIOS goes to a disc only with a console's settings, so it's
 given a copy of the ones Project Emotion's checks use (build/checks/console.cfg), which
-are BIOS 1.60's. Watched in the emulator, not measured; never run on a console.
+are BIOS 1.60's; Tabula is given a copy too, since a game is handed the language and the
+screen's shape from them. Watched in the emulator, not measured; never run on a console.
 """
 import argparse
 import collections
@@ -144,6 +145,7 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         scratch = pathlib.Path(scratch)
         shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console.cfg")
+        shutil.copy(options.emotion / "build/checks/console.cfg", scratch / "console-tabula.cfg")
         # A game's steps were written with a formatted card in slot 1: with one that isn't,
         # a game that looks at the card asks something the steps don't answer
         formatted = options.emotion / "build/bench/formatted.ps2"
@@ -154,6 +156,7 @@ def main():
         runs = {
             "Tabula": run(emulator, options.emotion,
                           ["--bios", ROOT / "build/tabula.bin", "--iop-console-port",
+                           "--config", scratch / "console-tabula.cfg",
                            "--memcard", scratch / "card-tabula.ps2", "--disc", disc],
                           steps, milestone, scratch / "tabula.ppm", after, cycles),
             "Sony's": run(emulator, options.emotion,

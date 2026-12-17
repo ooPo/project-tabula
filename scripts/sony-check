@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Runs every check that needs a BIOS of Sony's, and keeps when they were run and what they
-said in tests/sony-checked.txt, which scripts/doc-check reads. `make sony`. About 40 minutes.
+said in tests/sony-checked.txt, which scripts/doc-check reads. `make sony`. About 50 minutes.
 In Project Emotion's emulator: never for a console.
 
     scripts/sony-check
@@ -16,6 +16,7 @@ What's run, with Project Emotion's BIOS images (1.10 and 1.60) and its games' di
   - the card's records, made again under Sony's and held to what's kept (scripts/card-test);
   - the play history's record, the same way (tests/history/watch.py);
   - a save made and loaded on both (scripts/save-test);
+  - a save deleted and a card formatted from each one's screens (scripts/screens-test);
   - two games side by side, a short one and one with a restart (scripts/game-test).
 """
 import datetime
@@ -31,6 +32,8 @@ CHECKS = [
     ("the card's records under Sony's", [ROOT / "scripts/card-test", "--bios", OLD]),
     ("the play history's record under Sony's", [ROOT / "tests/history/watch.py", "--check"]),
     ("a save made and loaded on both", [ROOT / "scripts/save-test"]),
+    ("the screens' delete and format beside Sony's 1.10", [ROOT / "scripts/screens-test", "--bios", OLD]),
+    ("the screens' delete and format beside Sony's 1.60", [ROOT / "scripts/screens-test", "--bios", NEW]),
     ("a game side by side: Sega Genesis Collection", [ROOT / "scripts/game-test", "sonic", "--after", "30", "--seconds", "150"]),
     ("a game side by side: Tekken Tag Tournament's demo", [ROOT / "scripts/game-test", "ttt", "--after", "60", "--seconds", "120"]),
 ]

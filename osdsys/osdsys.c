@@ -10,8 +10,10 @@
 // (PS2SDK's public fileio-common.h), and the program is started with LoadExecPS2.
 
 #include "../eeload/link.h"
+#include "settings.h"
 #ifdef HISTORY
 #include "history.h"
+#include "screens.h"
 #endif
 
 enum { FILE_SERVICE = 0x80000001, OPEN = 0, CLOSE = 1, READ = 2, FOR_READING = 1, TEXT = 1024 };
@@ -106,6 +108,9 @@ void osdsys_main(void) {
     while (!sys(K_SifGetReg, 0x80000002, 0, 0, 0) && !(sys(K_SifGetReg, IOP_FLAGS, 0, 0, 0) & STARTED)) {
     }
     start_link(0);
+    if (!handed) {
+        read_console_settings(); // Of Tabula's own drive server: an IOP that was running has Sony's
+    }
     if (read_settings() <= 0) {
         say("tabula: OSDSYS has nothing to start: no disc with a SYSTEM.CNF\n");
     } else if (!value_of("BOOT2")) {
@@ -123,6 +128,11 @@ void osdsys_main(void) {
 #endif
         sys(K_LoadExecPS2, (u32)name, 0, 0, 0);
     }
+#ifdef HISTORY
+    if (!handed) {
+        show_screens(); // Comes back only when the image hasn't the modules for them
+    }
+#endif
     for (;;) {
         sys(K_SleepThread, 0, 0, 0, 0);
     }

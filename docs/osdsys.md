@@ -1,16 +1,20 @@
 # OSDSYS: starting a disc's program
 
 The first program the kernel starts: on Tabula it starts the program a disc names, and keeps
-the play history on the memory card.
+the play history on the memory card. With no disc to start it shows screens of its own: the
+memory cards and their saves.
 
-**State, 2026-12-13:** Tabula's OSDSYS starts the program a disc names, and has nothing
-else: no browser, no settings, no logo. `scripts/boot-test`, part of `make whole`, starts
+**State, 2026-12-17:** Tabula's OSDSYS starts the program a disc names. With none, in an
+image for the emulator, it shows a first screen, a browser of the memory cards, where a
+save can be deleted and a card formatted, and the console's settings
+([below](#the-screens)). It reads those settings as it starts and hands them to the kernel
+for a game to ask for. The clock, copying a save and the logo aren't built. `scripts/boot-test`, part of `make whole`, starts
 Tabula's image from the reset with a disc of nobody's in the drive, and the disc's program
 finds what it found under Sony's BIOS 1.60: one argument, its own name as the disc's
 `SYSTEM.CNF` gives it; thread 1; and its own disc's files.
 
-**Held by:** `make whole` (`scripts/boot-test`, `tests/history/watch.py --tabula`). Sony's
-side of the history: `make sony`.
+**Held by:** `make whole` (`scripts/boot-test`, `tests/history/watch.py --tabula`,
+`scripts/screens-test`). Sony's side of the history and of the screens: `make sony`.
 
 **Watched, not measured:** in Project Emotion's emulator. Sony's 1.60 was given a console's
 settings, since without them it stops at its first screen, as the console's own 1.10 did.
@@ -19,6 +23,8 @@ settings, since without them it stops at its first screen, as the console's own 
 
 1. Waits for the IOP to say it has started, and starts the link as a program's library does
    (`eeload/link.h`, which EELOAD uses too: no interrupt handler, nothing of PS2SDK's).
+   Then it reads the console's settings from the drive and hands the kernel the word a
+   game asks for ([below](#the-settings)).
 2. Opens `cdrom0:\SYSTEM.CNF;1` through the IOP's file service, reads up to 1,008 bytes, and
    closes it ([iop/cdrom.md](iop/cdrom.md)).
 3. Finds the line `BOOT2 = ` and takes what follows as the program's name.
@@ -28,7 +34,8 @@ settings, since without them it stops at its first screen, as the console's own 
    ([ee-kernel/loadexec.md](ee-kernel/loadexec.md)): the IOP is started again, and the
    program is loaded from the disc and started.
 
-With no disc, no such file, or no such line, it says so on the EE's serial port and sleeps.
+With no disc, no such file, or no such line, it says so on the EE's serial port and shows
+[its screens](#the-screens), or sleeps in an image that hasn't them.
 
 ## Where it differs from Sony's
 
@@ -40,8 +47,9 @@ With no disc, no such file, or no such line, it says so on the EE's serial port 
   starts whatever a disc names. It sends none of the drive's S commands.
 - **Only `BOOT2` is read.** A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines,
   aren't.
-- **Sony's makes the settings and the card's checks first,** and goes to the browser with no
-  disc. Those are later work.
+- **Sony's makes the settings and the card's checks first,** and goes to its screens with
+  no disc. Tabula reads the settings, makes no check of the card, and its screens are
+  its own ([below](#the-screens)).
 - **Sony's history folder has an `icon.sys` that isn't Tabula's to copy:** see below.
 
 ## The play history Sony's keeps
@@ -120,11 +128,103 @@ the rules above, and writes it back. With no card, or one not formatted, it does
   title Sony's has and nothing else. Sony's is 1,776 bytes, and its contents are Sony's.
 - It adds about a second before a game's program is loaded.
 
+## The screens
+
+`osdsys/screens.h`, since 2026-12-17: what's shown when there's no disc to start. The
+places are the ones Sony's has ([osdsys-screens.md](osdsys-screens.md)), and so is
+everything that touches a card. The look is Tabula's own.
+
+| Screen | Reached by | What it shows |
+|---|---|---|
+| The first | no disc to start | Browser and System Configuration |
+| Browser | cross on its line | A line for each slot: what's free on its card, "Unformatted", or none |
+| A card | cross on its line | Its saves, each by the title its `icon.sys` gives it |
+| A save | cross on its line | Its title, its folder's name, when it was last changed, its size, and Copy and Delete |
+| A card not formatted | cross on its line | "Unformatted. Format now?" |
+| System Configuration | cross on the second line | A list that goes round: Screen Size, Digital Out (Optical), Component Video Out, Language, each with what it's set to |
+| A setting | cross on its line | Its choices side by side, chosen by left and right, which go round; a language one at a time |
+| Version Information | triangle on the first screen | That this is Tabula |
+
+- **Cross enters and circle goes back, in every region.** Sony's Japanese 1.00 has them
+  the other way about.
+- **A save is deleted as the later of Sony's programs deletes one** (1.10 to 2.00): its
+  `icon.sys` is renamed `___iconsys_tmp_d___`, the folder is listed, each file is deleted
+  with the renamed one last, and then the folder. So a delete cut short leaves a folder
+  that can be told from a save.
+- **A format is one call** of the card module's, as Sony's is.
+- **No is chosen first** at "Are you sure?" and at "Format now?", as in Sony's, and circle
+  is No.
+- **A setting kept by cross is written to the drive at once,** in the bits Sony's was
+  watched to change for it, and one left by circle isn't. `scripts/screens-test` changes
+  each and holds the settings' bytes to that; beside Sony's 1.10 and 1.60 it has both
+  change Screen Size and the language, and the settings' file is the same after either.
+- **The cards are asked what's there four times a second,** as Sony's asks, and a screen
+  follows a card put in or taken out.
+- **The card it leaves is the card Sony's leaves.** `scripts/screens-test --bios`, part of
+  `make sony`, has Sony's start of a game leave its save on a card, and then has each of
+  the two delete that save from a copy by the same choices; and has each format a card
+  never formatted. Under BIOS 1.10 and 1.60 the cards differ only in the seconds of the
+  times the first folder's entries were changed at.
+
+What's Tabula's own:
+
+- **The look:** letters on one colour, in a picture of 640 dots by 448 (512 in a European
+  image) that's kept in memory and sent to the GS whole when it changes. There are no
+  icons, no sounds and no movement. Nothing of Sony's is drawn, since nothing of Sony's is
+  in the image: not its fonts, its pictures or its sounds.
+- **The letters** (`osdsys/font.h`, drawn in `osdsys/font.py`): 5 dots by 8, for the
+  characters from a space to a tilde.
+- **A save's title is read from its `icon.sys`** in the layout public documentation
+  gives: 68 bytes of two-byte letters at 0xC0, and at 6 where the second line starts. The
+  Latin letters, the digits and some marks are shown; any other letter, a Japanese title's
+  among them, is a question mark for now. A folder with no `icon.sys` is shown by its name.
+  The save's icon isn't read at all.
+- **A save's size** is counted in the card's 1 KB clusters, its files' and its folder's
+  entries'. What Sony's shows for a save wasn't held against it.
+- **The controller is read by a module of Tabula's own,** `OSDPAD` in the ROM
+  (`iop/modules/pad.c`): one remote call, of a server whose number is Tabula's own, that
+  asks a port's controller which buttons are down. It isn't the ROM's `PADMAN`, which
+  Tabula hasn't got: games bring their own ([iop/sio2man.md](iop/sio2man.md)). The first port's
+  controller is the one read, in the digital mode it starts in.
+- **Each screen says its name on the EE's serial port** as it's drawn, which is how the
+  test follows a walk.
+
+## The settings
+
+`osdsys/settings.h`, since 2026-12-17. As it starts, before it looks for a disc, Tabula's
+first program asks the drive's server for the console's settings by the four calls Sony's
+makes ([osdsys-screens.md](osdsys-screens.md#what-the-settings-ask-of-the-drive), which
+has the bits too), and Tabula's core sends the drive its four commands for them
+(`iop/cdvdfsv.c`).
+
+- **The kernel is handed the word a game asks for** (SetOsdConfigParam, 0x4A), made of
+  the settings as Sony's was seen to make it. `scripts/boot-test` has a disc's program
+  print the word, and Tabula's is Sony's with the settings as they were and with three of
+  them changed.
+- **A console whose settings were never made** has a language of 0 there, which would be
+  Japanese. Tabula takes that as English until a language is chosen. Sony's asks for the
+  settings to be made first; Tabula doesn't.
+- **Nothing of the settings changes what Tabula's own screens do:** they're in English
+  whatever the language, and the picture is the same whatever the screen's shape or the
+  video's kind. The settings are for the games.
+- **Only the bits a setting was watched to change are changed.** The rest of the two
+  blocks goes back as it was read.
+- It isn't done where the IOP was running before Tabula's kernel was: the drive's server
+  there is Sony's.
+
+Like the play history, the screens are **for the emulator:** they need the card module,
+so an image for a console has none of them, and they aren't shown where the IOP was running
+before Tabula's kernel was. The display's numbers are the ones a program's library sets
+for a television; they haven't been seen on a screen.
+
 ## Open
 
-- The disc's logo, the check of the disc, the browser, the settings: not built
-  ([features.md](features.md)). Sony's browser and settings are watched in
-  [osdsys-screens.md](osdsys-screens.md).
+- The disc's logo and the check of the disc: not built ([features.md](features.md)).
+- The screens: the clock, shown and set, and its four options; copying a save, which
+  waits on a watch with a second card; the version's screen in
+  full; a save's icon; titles in Japanese letters; the second port's controller.
+- The screens on a console: they need a card module that speaks to a real card, and a
+  look at the picture on a television.
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.
 - In the play history: how Sony's draws an entry and a bit; whether the day follows a time
   zone.

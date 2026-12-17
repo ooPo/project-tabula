@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Walks the screens of Tabula's first program by presses of the controller, in Project
+Emotion's emulator, and looks at the memory card afterwards (docs/osdsys.md). Never for a
+console.
+
+    scripts/screens-test                  Tabula alone
+    scripts/screens-test --bios <image>   and beside a BIOS of Sony's, 1.10 or later
+
+Alone, the card with a save is a formatted card Tabula has started a small disc with, which
+leaves its play history's folder there. The browser has to list that save by its title; a
+delete answered Yes has to leave the card's first folder empty, and one left on No the card
+as it was; a card never formatted has to become a formatted one on Yes and stay as it was
+on No.
+
+Beside Sony's, the save is the one Sony's own start of a game leaves, and each of the two
+deletes it from a copy of the same card by the same choices, and formats a card never
+formatted. The two cards have to be the same but for the times entries were made and
+changed at, since no two runs do it in the same second.
+
+A setting changed has to change the bytes of the console's settings that Sony's was
+watched to change for it (docs/osdsys-screens.md), and one left by circle none; beside
+Sony's, the settings' file after a change has to be the file Sony's leaves.
+
+Each screen says its name on the serial line as it's drawn, which is how the walk is
+followed. The cards are in a folder that's removed.
+"""
+import argparse
+import pathlib
+import struct
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SECOND, WHOLE, PAGE = 294912000, 528, 512
+PRESS = "for 0.15"  # A press held longer repeats
+
+# Tabula's screens come at once; Sony's take their time (docs/osdsys-screens.md)
+DELETE = {"tabula": ([4, 2, 2, 2, 2, 2, 2], 20), "sony": ([14, 6, 6, 8, 3, 4, 3], 62)}
+FORMAT = {"tabula": ([4, 2, 2, 2], 14), "sony": ([14, 6, 5, 3], 44)}
+
+
+# Each setting, in the order of Tabula's list: its name, and for presses of right or left
+# from the settings Project Emotion's checks use (4:3, on, RGB, English), the choice it comes
+# to and the byte of the settings' second block it leaves, as Sony's 1.60 was watched to.
+# The block is 16 bytes at 528 of the settings' file; the last is the sum of the others.
+BLOCK, BLOCK_AT = 16, 528
+SETTINGS = [
+    ("Screen Size", [("right", 1, "Full", 0, 0x32), ("right", 2, "16:9", 0, 0x34), ("left", 1, "16:9", 0, 0x34)]),
+    ("Digital Out (Optical)", [("right", 1, "Off", 0, 0x31)]),
+    ("Component Video Out", [("right", 1, "Y Cb/Pb Cr/Pr", 0, 0x38)]),
+    ("Language", [("right", 1, "French", 1, 0x22), ("right", 6, "Portuguese", 1, 0x27),
+                  ("left", 1, "Portuguese", 1, 0x27)]),
+]
+
+
+def setting_steps(downs, button, presses, keep, first, between):
+    """To System Configuration, down to a setting, into it, the presses, and cross or circle."""
+    buttons = ["down", "cross"] + ["down"] * downs + ["cross"] + [button] * presses + ["cross" if keep else "circle"]
+    waits = [first, 2] + [between] * downs + [between] + [2] * presses + [2]
+    return steps(buttons, waits), sum(waits) + 4
+
+
+def steps(buttons, waits):
+    return [part for button, wait in zip(buttons, waits) for part in ("--step", f"{button} {PRESS} after {wait}")]
+
+
+def first_folder(card):
+    """The names in the card's first folder, by the layout docs/iop/card.md has."""
+    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
+    cluster = lambda n: page(n * 2) + page(n * 2 + 1)
+    if page(0)[:28] != b"Sony PS2 Memory Card Format ":
+        return None
+    first, root, lists = (struct.unpack_from("<I", page(0), at)[0] for at in (0x34, 0x3C, 0x50))
+    listed = struct.unpack("<256I", cluster(lists))
+    chain = [root]
+    while True:
+        entry = struct.unpack_from("<I", cluster(listed[chain[-1] // 256]), chain[-1] % 256 * 4)[0]
+        if entry == 0xFFFFFFFF or not entry & 0x80000000:
+            break
+        chain.append(entry & 0x7FFFFFFF)
+    names = []
+    for i in range(struct.unpack_from("<I", page((first + root) * 2), 4)[0]):
+        entry = page((first + chain[i // 2]) * 2 + i % 2)
+        if struct.unpack_from("<H", entry, 0)[0] & 0x8000:
+            names.append(entry[0x40:0x60].split(b"\0")[0].decode("latin1"))
+    return [name for name in names if name not in (".", "..")]
+
+
+def apart(one, other):
+    """What two cards differ by that isn't a time: an entry's two times are bytes 8 to 15
+    and 24 to 31 of its page, and the page's sums follow them."""
+    wrong = []
+    for at in range(0, len(one), WHOLE):
+        if one[at:at + WHOLE] != other[at:at + WHOLE]:
+            differ = [i for i in range(PAGE) if one[at + i] != other[at + i]]
+            if any(not (8 <= i < 16 or 24 <= i < 32) for i in differ):
+                wrong.append(at // WHOLE)
+    return wrong
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--bios", type=pathlib.Path, help="a BIOS of Sony's, to do the same beside")
+    parser.add_argument("--game", default="gt4", help="with --bios: the game Sony's starts to leave its save")
+    options = parser.parse_args()
+    emotion = options.emotion.resolve()
+    emulator = emotion / "build/release/src/ps2emu"
+    formatted = (emotion / "build/bench/formatted.ps2").read_bytes()
+    console = (emotion / "build/checks/console.cfg").read_bytes()
+    faults = []
+
+    def fault(text):
+        faults.append(text)
+        print(f"screens: FAULT: {text}")
+
+    with tempfile.TemporaryDirectory() as scratch:
+        scratch = pathlib.Path(scratch)
+
+        def tabula(card, seconds, presses=(), disc=None, settings=None):
+            """Tabula run with that card; what its first program said, a line each."""
+            run = subprocess.run(
+                [emulator, "--bios", ROOT / "build/tabula.bin", "--iop-console-port", "--software-gs",
+                 *(["--memcard", card] if card else []), *(["--config", settings] if settings else []),
+                 *(["--disc", disc] if disc else []), *presses, str(seconds * SECOND)],
+                capture_output=True, text=True, errors="replace", cwd=emotion)
+            return [line.split("console: tabula: ", 1)[1] for line in run.stdout.splitlines() + run.stderr.splitlines()
+                    if "] console: tabula: " in line]
+
+        def sony(card, seconds, presses=(), disc=None, settings=None):
+            # Without settings of its own to change, a copy that's thrown away: the emulator
+            # writes the file back
+            subprocess.run(
+                [emulator, "--bios", options.bios.resolve(), "--config", settings or copy("sony.cfg", console),
+                 "--software-gs", *(["--memcard", card] if card else []), *(["--disc", disc] if disc else []),
+                 *presses, str(seconds * SECOND)],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=emotion)
+
+        def copy(name, data):
+            (scratch / name).write_bytes(data)
+            return scratch / name
+
+        def said(lines, wanted, what):
+            """Whether the lines wanted came, in their order, among what was said."""
+            rest = iter(lines)
+            missing = [line for line in wanted if not any(line == each for each in rest)]
+            if missing:
+                fault(f"{what}: didn't say \"{missing[0]}\"; said {lines[1:]}")
+            return not missing
+
+        delete_buttons = ["cross", "cross", "cross", "down", "cross", "left", "cross"]
+        format_buttons = ["cross", "cross", "left", "cross"]
+        without = lambda buttons: [button for button in buttons if button != "left"]  # Left on No
+
+        # --- Tabula alone
+        (scratch / "files").mkdir()
+        (scratch / "files/SYSTEM.CNF").write_bytes(b"BOOT2 = cdrom0:\\TEST_000.01;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n")
+        (scratch / "files/TEST_000.01").write_bytes(b"not a program: the history is kept before it's loaded\n")
+        subprocess.run([ROOT / "tools/mkiso", scratch / "files", scratch / "disc.iso"], check=True,
+                       stdout=subprocess.DEVNULL)
+        saved = copy("saved.ps2", formatted)
+        tabula(saved, 6, disc=scratch / "disc.iso")
+        saved = saved.read_bytes()
+        folders = first_folder(saved)
+        if not folders or len(folders) != 1 or not folders[0].endswith("DATA-SYSTEM"):
+            sys.exit(f"screens: a start with a disc didn't leave the history's folder alone on the card: {folders}")
+        folder = folders[0]
+        waits, seconds = DELETE["tabula"]
+
+        card = copy("delete.ps2", saved)
+        lines = tabula(card, seconds, steps(delete_buttons, waits))
+        said(lines, ["screen first", "screen browser", f"save {folder}: Your System Configuration", "screen card",
+                     "screen save", f"deleted {folder}", "screen card"], "a delete")
+        if first_folder(card.read_bytes()) != []:
+            fault(f"a delete left {first_folder(card.read_bytes())} in the card's first folder")
+        print(f"screens: the browser lists {folder} by its title, and a delete leaves the first folder empty")
+
+        card = copy("kept.ps2", saved)
+        lines = tabula(card, seconds, steps(without(delete_buttons), waits))
+        if said(lines, ["screen save"], "a delete left on No") and f"deleted {folder}" in lines:
+            fault("a delete left on No deleted")
+        if card.read_bytes() != saved:
+            fault("a delete left on No changed the card")
+        print("screens: a delete left on No leaves the card as it was")
+
+        blank = b"\xff" * len(formatted)
+        waits, seconds = FORMAT["tabula"]
+        card = copy("format.ps2", blank)
+        lines = tabula(card, seconds, steps(format_buttons, waits))
+        said(lines, ["screen browser", "screen format", "formatted a card"], "a format")
+        if apart(card.read_bytes(), formatted) or first_folder(card.read_bytes()) != []:
+            fault(f"a format didn't leave the formatted card: pages {apart(card.read_bytes(), formatted)[:8]} differ")
+        print("screens: a format leaves the formatted card, but for its times")
+
+        card = copy("unformatted.ps2", blank)
+        lines = tabula(card, seconds, steps(without(format_buttons), waits))
+        said(lines, ["screen format"], "a format left on No")
+        if card.read_bytes() != blank:
+            fault("a format left on No changed the card")
+        print("screens: a format left on No leaves the card as it was")
+
+        for downs, (name, changes) in enumerate(SETTINGS):
+            for button, presses, choice, byte, value in changes:
+                wanted = bytearray(console)
+                wanted[BLOCK_AT + byte] = value
+                wanted[BLOCK_AT + BLOCK - 1] = sum(wanted[BLOCK_AT:BLOCK_AT + BLOCK - 1]) & 0xFF
+                file = copy("tabula.cfg", console)
+                presses_made, seconds = setting_steps(downs, button, presses, True, 4, 1)
+                lines = tabula(None, seconds, presses_made, settings=file)
+                said(lines, ["screen settings", f"screen setting {name}", f"setting {name}: {choice}"],
+                     f"{name} by {button} {presses}")
+                if file.read_bytes() != bytes(wanted):
+                    got = file.read_bytes()
+                    fault(f"{name} by {button} {presses}: the settings' bytes "
+                          f"{[(i, hex(got[i])) for i in range(len(got)) if got[i] != console[i]]} changed")
+            file = copy("tabula.cfg", console)
+            presses_made, seconds = setting_steps(downs, "right", 1, False, 4, 1)
+            lines = tabula(None, seconds, presses_made, settings=file)
+            if said(lines, [f"screen setting {name}"], f"{name} left by circle") and file.read_bytes() != console:
+                fault(f"{name} left by circle changed the settings")
+        print(f"screens: each of {len(SETTINGS)} settings changes the bytes Sony's changes for it, and none when left")
+
+        # --- Beside Sony's
+        if options.bios:
+            # Sony's list has the clock first, so each setting is one further down it
+            for downs, button, presses in ((0, "right", 1), (3, "right", 2)):
+                ours, theirs = copy("ours.cfg", console), copy("theirs.cfg", console)
+                presses_made, seconds = setting_steps(downs, button, presses, True, 4, 1)
+                tabula(None, seconds, presses_made, settings=ours)
+                presses_made, seconds = setting_steps(downs + 1, button, presses, True, 14, 3)
+                sony(None, seconds + 6, presses_made, settings=theirs)
+                name = SETTINGS[downs][0]
+                if theirs.read_bytes() == console:
+                    sys.exit(f"screens: Sony's didn't change {name}")
+                if ours.read_bytes() != theirs.read_bytes():
+                    fault(f"{name} by {button} {presses} leaves settings other than Sony's does")
+                print(f"screens: {name} changed leaves the settings Sony's leaves")
+
+            game = tomllib.loads((emotion / "scripts/games.toml").read_text())[options.game]
+            sonys = copy("sonys.ps2", formatted)
+            sony(sonys, 30, disc=emotion / "roms/discs" / game["disc"])
+            sonys = sonys.read_bytes()
+            folders = first_folder(sonys)
+            if not folders or len(folders) != 1:
+                sys.exit(f"screens: Sony's start of a game didn't leave one folder on the card: {folders}")
+            ours, theirs = copy("ours.ps2", sonys), copy("theirs.ps2", sonys)
+            said(tabula(ours, DELETE["tabula"][1], steps(delete_buttons, DELETE["tabula"][0])),
+                 [f"deleted {folders[0]}"], "a delete of Sony's save")
+            sony(theirs, DELETE["sony"][1], steps(delete_buttons, DELETE["sony"][0]))
+            if first_folder(theirs.read_bytes()) != []:
+                sys.exit(f"screens: Sony's didn't delete its save: {first_folder(theirs.read_bytes())}")
+            if apart(ours.read_bytes(), theirs.read_bytes()):
+                fault(f"a delete leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
+            print(f"screens: a delete of {folders[0]} leaves the card Sony's delete does, but for its times")
+
+            ours, theirs = copy("ours.ps2", blank), copy("theirs.ps2", blank)
+            tabula(ours, FORMAT["tabula"][1], steps(format_buttons, FORMAT["tabula"][0]))
+            sony(theirs, FORMAT["sony"][1], steps(format_buttons, FORMAT["sony"][0]))
+            if first_folder(theirs.read_bytes()) != []:
+                sys.exit("screens: Sony's didn't format the card")
+            if apart(ours.read_bytes(), theirs.read_bytes()):
+                fault(f"a format leaves pages {apart(ours.read_bytes(), theirs.read_bytes())[:8]} other than Sony's does")
+            print("screens: a format leaves the card Sony's format does, but for its times")
+
+    if faults:
+        sys.exit(f"screens: {len(faults)} of the checks failed")
+    print("screens: passed" + (", beside Sony's" if options.bios else ""))
+
+
+if __name__ == "__main__":
+    main()

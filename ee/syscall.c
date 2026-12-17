@@ -146,6 +146,32 @@ static s64 set_settings(u64 from) {
     return 0;
 }
 
+// The second pair of calls for the settings, 0x6E and 0x6F: bytes the kernel keeps, set and
+// got by a size and a place among them. A program's library asks for them once the first
+// word says the settings are a later console's. Watched under Sony's 1.10 and 1.60 by a
+// disc's program (tests/boot): they were zeros, 128 were got at once, and eight set were
+// got back; each call returned 0. How many Sony's keeps wasn't found: 128 are kept here,
+// and what's asked beyond them isn't copied.
+static u8 more_settings[128];
+static s64 copy_more_settings(u64 memory, u64 size, u64 place, int set) {
+    for (u32 i = 0; i < (u32)size && (u32)place + i < sizeof more_settings; ++i) {
+        u8* kept = &more_settings[(u32)place + i];
+        u8* theirs = (u8*)(u32)memory + i;
+        if (set) {
+            *kept = *theirs;
+        } else {
+            *theirs = *kept;
+        }
+    }
+    return 0;
+}
+static s64 set_more_settings(u64 from, u64 size, u64 place) {
+    return copy_more_settings(from, size, place, 1);
+}
+static s64 get_more_settings(u64 to, u64 size, u64 place) {
+    return copy_more_settings(to, size, place, 0);
+}
+
 // The GS's interrupt mask can't be read back from the GS, so the kernel keeps what it wrote.
 static u32 gs_mask = 0xFF00;
 static s64 gs_get_mask(void) {
@@ -186,6 +212,8 @@ void set_system_calls(void) {
     system_calls[0x0E] = CALL(set_common_handler);
     system_calls[0x4A] = CALL(set_settings);
     system_calls[0x4B] = CALL(get_settings);
+    system_calls[0x6E] = CALL(set_more_settings);
+    system_calls[0x6F] = CALL(get_more_settings);
     system_calls[0x64] = CALL(flush_cache);
     system_calls[0x70] = CALL(gs_get_mask);
     system_calls[0x71] = CALL(gs_put_mask);

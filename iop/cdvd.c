@@ -3,8 +3,9 @@
 // watched of Sony's, which this does: what each call writes to the drive's registers and
 // the DMA's, in what order, and what it returns.
 //
-// So far it's the calls that read a disc. Nothing here writes to the drive's settings, and
-// none of the drive's S commands are sent: not the clock's, not the settings', and none of
+// So far it's the calls that read a disc, and the one that sends an S command. The only S
+// commands the core sends of itself are the four that read and write the console's settings,
+// when the drive's server is asked for them (cdvdfsv.c): not the clock's, and none of
 // MagicGate's.
 
 #include "core.h"
