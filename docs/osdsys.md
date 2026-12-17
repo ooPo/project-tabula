@@ -126,6 +126,6 @@ the rules above, and writes it back. With no card, or one not formatted, it does
   [osdsys-screens.md](osdsys-screens.md).
 - A PlayStation disc's `BOOT`, and the `VER` and `VMODE` lines: not read.
 - In the play history: how Sony's draws an entry and a bit; whether the day follows a time
-  zone; and whether BIOS 1.10 keeps one, which didn't start a disc's program in the
-  emulator with the settings it was given. The European 2.00 does
+  zone; and whether BIOS 1.10 keeps one: the image here stops in its first program
+  whatever its settings ([osdsys-screens.md](osdsys-screens.md#open)). The European 2.00 does
   ([osdsys-screens.md](osdsys-screens.md#the-european-and-japanese-images)).
