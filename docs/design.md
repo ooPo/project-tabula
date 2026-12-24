@@ -43,9 +43,9 @@ how much of Sony's it puts aside.
 Everything is asked of the real thing before it's written, in one of two ways, and each
 page says which:
 
-- **Measured:** asked of a console, an SCPH-30001 with BIOS 1.10, by a small program kept
-  here (`probes/`), with the console's answers kept as the record (`tests/results/`).
-  Tabula's kernel is held to the record (`make test`).
+- **Measured:** asked of a console by a small program kept here (`probes/`), with the
+  console's answers kept as the record (`tests/results/`). Tabula's kernel is held to the
+  record (`make test`). The records so far are an SCPH-30001's, with BIOS 1.10.
 - **Watched:** seen in Project Emotion's emulator running Sony's BIOS, where a console
   can't be asked or hasn't been. The IOP's side is specified this way: a test module or
   program runs under Sony's BIOS 1.10, what it prints is kept, 1.60 is checked against it,
@@ -59,6 +59,15 @@ is watched, and marked so ([ee-kernel/display.md](ee-kernel/display.md)).
 
 The records only observe, so nothing of Sony's comes with them, and they'd serve anyone
 writing a kernel for an emulator.
+
+**Which console, from 2026-12-24.** The SCPH-30001 has a modchip
+([discoveries.md](discoveries.md)), so what's asked from here on is asked of an SCPH-70011
+nobody has modified, whose BIOS is 2.00. The BIOS Tabula is held to stays 1.10, as the image
+without the chip's bytes has it, and the records the SCPH-30001 gave stand until one is
+asked again. So an answer from the SCPH-70011 may differ from 1.10's for being 2.00's. When
+one does, the same probe is run in the emulator under 2.00: if that agrees with the console
+it's the version's difference, and both are written down with which one Tabula follows; if
+it doesn't, the emulator is what's wrong. A record says which console gave it.
 
 ## What gets written down
 

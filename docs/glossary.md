@@ -45,7 +45,7 @@ elsewhere.
 
 | Here | What it means |
 |---|---|
-| **Measured** | A console answered: an SCPH-30001 with BIOS 1.10, asked by a program kept here |
+| **Measured** | A console answered, asked by a program kept here: an SCPH-30001 with BIOS 1.10 for every record up to 2026-12-24, an unmodified SCPH-70011 with BIOS 2.00 for what's asked after, each record saying which |
 | **Watched** | Seen in Project Emotion's emulator running Sony's BIOS 1.10 or 1.60. Weaker than measured |
 | **A probe** | A small EE program that asks a kernel what its calls do and prints the answers (`probes/`) |
 | **A record** | The kept answers a probe or a test got from Sony's, which Tabula is held to |
