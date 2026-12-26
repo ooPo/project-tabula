@@ -16,6 +16,48 @@ Agreed 2026-12-15. An earlier table numbered them differently; the designs in
 | 4 | **Games in the emulator** | the census's ten games run as they do under Sony's BIOS, held to it by their steps of input, their modules' lines and their pictures | **The work now.** All ten run so for two to twelve minutes ([games.md](games.md)); none is played through |
 | 5 | The documentation complete for what 0 to 4 touched | every interface used has its page and its record | Goes on beside 4 |
 
+## Toward BIOS 2.00
+
+**Decided 2026-12-26:** Tabula is held to BIOS 2.00, the SCPH-70011's, and no longer to
+1.10. That console has no modchip, starts ps2mcp from its memory card, and can be asked;
+the SCPH-30001 can't be asked cleanly. The records and watched lines made under 1.10 and
+1.60 stand as they are until each is made again, and say which BIOS gave them.
+
+**How far apart the two are,** as found that day. In Project Emotion's emulator, with
+Sony's 2.00 image where each check takes Sony's BIOS:
+
+| What | Under 2.00 |
+|---|---|
+| The 21 kernel probes under Sony's own kernel | The counts 1.10 gives, but for as-started values |
+| `make handover`'s 24 probes, Tabula's kernel handed the EE | All pass |
+| The 22 module tests on Tabula's core handed the IOP | All pass |
+| The 22 module tests watched on Sony's own IOP | The lines kept from 1.10, every one |
+| `scripts/pieces-test` | Passed |
+| `scripts/card-test` | 755 of 757 pages, 126 of 126 lines |
+| `tests/history/watch.py --check` | 38 of 38 lines |
+| `scripts/save-test` | Each save loads on both |
+| `scripts/game-test` for `sonic` and `ttt` | The same by steps and modules |
+| `scripts/screens-test` | All but one of its checks |
+
+And on the SCPH-70011 itself ([console.md](console.md)): Tabula's kernel took the EE from
+Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and Sony's
+2.00 kernel gave seventeen records, which `make test` passes against.
+
+**What's to do,** in the order it'd be taken:
+
+| | What | Held by | State |
+|---|---|---|---|
+| 1 | **The card's file attributes.** Sony's 2.00 writes a file's with one more bit set, 0x8497 where 1.10 writes 0x8417, and the folder's page with it | `scripts/card-test --bios` with the 2.00 image | To do |
+| 2 | **The clock's Time Zone.** Changed, it leaves four bytes of the settings other than Sony's 2.00 does (530, 531, 533 and 543) | `scripts/screens-test --bios` with the 2.00 image | To do |
+| 3 | **Two alarms set.** The SCPH-70011 gave one call where the SCPH-30001 gave two, and the other's argument first; the emulator under 2.00 gives the SCPH-30001's. Which of the console, the version and the emulator it is isn't known, and `alarm`'s record is still the first console's | `scripts/probe alarm` | To look into |
+| 4 | **The version Tabula says it is,** `0160AC` and a date ([romver.md](romver.md)): whether that becomes 2.00's | `scripts/screens-test` | To decide |
+| 5 | **The records and the watched lines made again under 2.00,** and the checks' own BIOS moved to it: `make handover`, `make iophandover`, `scripts/sony-check`, `scripts/probe` | `make sony` | To do, after 1 to 4 |
+| 6 | **`exec`, `execkeep` and `deci2`** aren't for a console under Sony's kernel: the first two cost its button. Their records stay the SCPH-30001's or watched | [console.md](console.md) | Stays |
+
+What these don't show: the two games are held by their steps and modules, which wouldn't
+show a small difference; and but for the probes all of it is the emulator's account of
+Sony's 2.00, not the console's.
+
 ## What's checked, and how
 
 | Command | What it holds |
