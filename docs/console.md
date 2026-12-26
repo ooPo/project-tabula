@@ -10,6 +10,14 @@ itself again, and can send the console back to its own BIOS, without the console
 Sony's IOP is kept throughout. The design this was built from, with every try on the
 console in order, is [history/console.md](history/console.md).
 
+**On an SCPH-70011 with BIOS 2.00 too, 2026-12-26,** with ps2mcp 2.0.0 started from its
+memory card: `PLAIN.ELF`, built against that loader and unchanged otherwise, took the EE
+from Sony's 2.00 kernel, ps2mcp answered again over it, `sema` gave 70 of 70, ps2mcp's
+`reset` brought the loader back still under Tabula's kernel, and its `reboot` brought the
+console's own kernel back with ps2mcp answering 11 seconds later. The button wasn't
+needed. Rehearsed first in the emulator under 2.00, through ps2mcp over its network, with
+another program run after each step. The other probes haven't been asked there.
+
 **Held by:** `make handover`, in the emulator. On the console nothing runs by itself: each
 try is asked for, and its answers are kept in `tests/results/`.
 
