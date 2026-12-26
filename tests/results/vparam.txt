@@ -1,7 +1,7 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
-vparam: get-as-started 5
-vparam: set-0-returns-as-started 64
-vparam: get-after-set-0-as-started 4
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
+vparam: get-as-started 133
+vparam: set-0-returns-as-started 7184
+vparam: get-after-set-0-as-started 132
 vparam: get-after-set-0-lowest-bit 0
 vparam: after-0-ntsc-interlaced-lines-in-two-fields 525
 vparam: after-0-ntsc-interlaced-fields-differ-in-lines 1
@@ -19,8 +19,8 @@ vparam: after-0-pal-not-interlaced-lines-in-two-fields 628
 vparam: after-0-pal-not-interlaced-fields-differ-in-lines 0
 vparam: after-0-pal-not-interlaced-field-bit-turns-over 0
 vparam: after-0-pal-not-interlaced-cycles-in-two-fields-in-ten-thousands 1185
-vparam: set-1-returns-as-started 65
-vparam: get-after-set-1-as-started 5
+vparam: set-1-returns-as-started 7184
+vparam: get-after-set-1-as-started 133
 vparam: get-after-set-1-lowest-bit 1
 vparam: after-1-ntsc-interlaced-lines-in-two-fields 525
 vparam: after-1-ntsc-interlaced-fields-differ-in-lines 1

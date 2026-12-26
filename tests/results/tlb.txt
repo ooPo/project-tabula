@@ -1,4 +1,4 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 tlb: wired 31
 tlb: entry-hi-as-started -536485888
 tlb: tlb-00-mask 0

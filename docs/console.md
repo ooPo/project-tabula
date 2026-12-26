@@ -24,7 +24,26 @@ SCPH-30001 but `vsync`, 5 of 6, and `sif`, 22 of 25, and what those two didn't m
 as-started values the record lists as the loader's (the GS's CSR above its low bits, and
 three of the SIF's registers as the IOP of 2.00 leaves them). So Tabula's kernel answers
 on a console of BIOS 2.00 as Sony's 1.10 kernel answered on its own. What Sony's 2.00
-kernel answers there isn't asked yet: the records are still the SCPH-30001's.
+kernel answered there was asked next.
+
+**Sony's 2.00 kernel, asked on the SCPH-70011 the same day.** Seventeen records are now
+that console's, under ps2mcp 2.0.0: `sema`, the three of threads, `start`, `intc`, `dmac`,
+`tlb`, `vsync`, `display`, `vparam`, `modes`, `sif`, `sysregs`, `handlergp`, `sbus` and
+`setsyscall`. Every answer that changed is one the records list as the loader's, and
+`make test` passes against them: at what these probes ask, 2.00's kernel is 1.10's.
+
+Three aren't that console's yet:
+
+- **`alarm`** gave two answers there that aren't the SCPH-30001's: with two alarms set,
+  one call where there were two, and the other's argument first. The emulator under 2.00
+  gives the SCPH-30001's. Not looked into, and the record kept is still the first
+  console's.
+- **`exec` cost the console's button,** as this page says below that it does under Sony's
+  kernel, and its answers were lost with it. In the emulator ps2mcp's module got the
+  console back by writing over the EE's exception vectors; on the console the EE never
+  reached them. So that way back isn't one for a program that has started itself again,
+  and the emulator takes an exception there that a console doesn't.
+- **`execkeep`** wasn't asked: it starts itself again too.
 
 **Held by:** `make handover`, in the emulator. On the console nothing runs by itself: each
 try is asked for, and its answers are kept in `tests/results/`.

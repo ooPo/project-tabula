@@ -1,4 +1,4 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 start: memory-size 33554432
 start: end-of-heap-again-is-the-same 1
 start: end-of-heap-is-over-the-program 1
@@ -12,9 +12,9 @@ start: first-thread-initial-priority-as-started 0
 start: first-thread-wakeup-count 0
 start: flush-cache-0-returns 2
 start: flush-cache-2-returns 2
-start: get-osd-config-returns-as-started 0
+start: get-osd-config-returns-as-started 57857
 start: get-osd-config-wrote 1
-start: get-osd-config-word-as-started 0
+start: get-osd-config-word-as-started -503234533
 start: gs-get-imr-as-started 65280
 start: gs-put-imr-returns-the-mask-there-was 1
 start: gs-get-imr-after-put-is-the-same 1

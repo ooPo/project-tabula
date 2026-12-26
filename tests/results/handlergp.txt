@@ -1,4 +1,4 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.2
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 handlergp: the-program's-own-is-set 1
 handlergp: handler's-gp-while-the-program-runs 2
 handlergp: handler's-gp-while-it-runs-with-another 2

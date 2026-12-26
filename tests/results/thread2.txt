@@ -1,4 +1,4 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 thread2: same-priority-below-steps 1112
 thread2: same-priority-as-self-steps 1
 thread2: own-priority-set-again-steps 1102
