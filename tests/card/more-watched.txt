@@ -58,21 +58,21 @@ newer, whole: set its mode to 8437: 0
 newer, whole: list /MORE/*: 4
 newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole: open /MORE/A.BIN mode 1: 0
 newer, whole: close: 0
 newer, whole: list /MORE/*: 4
 newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole: open /MORE/A.BIN mode 2: 0
 newer, whole: close: 0
 newer, whole: list /MORE/*: 4
 newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole: open /MORE/C.BIN mode 202: 0
 newer, whole: write 10 bytes: 10
@@ -82,16 +82,16 @@ newer, whole: set a mode to 0: 0
 newer, whole: list /MORE/*: 5
 newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   A.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole: set three of E.BIN: 0
 newer, whole: list /MORE/*: 5
 newer, whole:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   A.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   E.BIN        size 10 attr 8495, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole: set the folder's mode to a427: 0
 newer, whole: set when the folder was made and changed: 0
 newer, whole: list /*: 1
@@ -99,18 +99,18 @@ newer, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed
 newer, whole: list /MORE/*: 5
 newer, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   A.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   E.BIN        size 10 attr 8495, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole: set one that isn't there: 1
 newer, whole: set one in a folder that isn't there: 2
 newer, whole: rename A.BIN to B.BIN: 0
 newer, whole: list /MORE/*: 5
 newer, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   B.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   E.BIN        size 10 attr 8495, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole: rename one that isn't there: 1
 newer, whole: rename one in a folder that isn't there: 2
 newer, whole: rename to a name that's taken: -4
@@ -122,7 +122,7 @@ newer, whole:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed
 newer, whole: list /LESS/*: 5
 newer, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   B.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole:   D.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   F.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, whole: list /MORE/*: -4
@@ -262,21 +262,21 @@ newer, full: set its mode to 8437: 0
 newer, full: list /MORE/*: 4
 newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full: open /MORE/A.BIN mode 1: 0
 newer, full: close: 0
 newer, full: list /MORE/*: 4
 newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full: open /MORE/A.BIN mode 2: 0
 newer, full: close: 0
 newer, full: list /MORE/*: 4
 newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   A.BIN        size 300 attr 8417, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   A.BIN        size 300 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full: open /MORE/C.BIN mode 202: 0
 newer, full: write 10 bytes: 10
@@ -286,16 +286,16 @@ newer, full: set a mode to 0: 0
 newer, full: list /MORE/*: 5
 newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   A.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   E.BIN        size 10 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full: set three of E.BIN: 0
 newer, full: list /MORE/*: 5
 newer, full:   .            size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   A.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   E.BIN        size 10 attr 8495, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full: set the folder's mode to a427: 0
 newer, full: set when the folder was made and changed: 0
 newer, full: list /*: 1
@@ -303,18 +303,18 @@ newer, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 
 newer, full: list /MORE/*: 5
 newer, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   A.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   A.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   E.BIN        size 10 attr 8495, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full: set one that isn't there: 1
 newer, full: set one in a folder that isn't there: 2
 newer, full: rename A.BIN to B.BIN: 0
 newer, full: list /MORE/*: 5
 newer, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   B.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   C.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   E.BIN        size 10 attr 8415, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   E.BIN        size 10 attr 8495, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full: rename one that isn't there: 1
 newer, full: rename one in a folder that isn't there: 2
 newer, full: rename to a name that's taken: -4
@@ -326,7 +326,7 @@ newer, full:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 
 newer, full: list /LESS/*: 5
 newer, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, full:   B.BIN        size 300 attr 8010, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   B.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full:   D.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   F.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full: list /MORE/*: -4

@@ -38,9 +38,10 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EMOTION = ROOT.parent / "project-emotion"
 OLD, NEW = EMOTION / "bios/ps2-0110a-20000727.bin", EMOTION / "bios/SCPH-39001_BIOS_V7_USA_160.BIN"
+HELD = EMOTION / "bios/SCPH-70011_BIOS_USA_200.BIN"  # The BIOS Tabula is held to (docs/plan.md)
 CHECKS = [
     ("the pieces inside Sony's BIOS", [ROOT / "scripts/pieces-test", "--bios", NEW]),
-    ("the card's records under Sony's", [ROOT / "scripts/card-test", "--bios", OLD]),
+    ("the card's records under Sony's", [ROOT / "scripts/card-test", "--bios", HELD]),
     ("the play history's record under Sony's", [ROOT / "tests/history/watch.py", "--check"]),
     ("a save made and loaded on both", [ROOT / "scripts/save-test"]),
     ("the screens' delete and format beside Sony's 1.10", [ROOT / "scripts/screens-test", "--bios", OLD]),
@@ -54,7 +55,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--only", help="run the checks whose names hold this text, and keep no result")
     options = parser.parse_args()
-    for needed in (OLD, NEW):
+    for needed in (OLD, NEW, HELD):
         if not needed.exists():
             sys.exit(f"sony-check: {needed} isn't there")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()

@@ -47,7 +47,7 @@ Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and
 
 | | What | Held by | State |
 |---|---|---|---|
-| 1 | **The card's file attributes.** Sony's 2.00 writes a file's with one more bit set, 0x8497 where 1.10 writes 0x8417, and the folder's page with it | `scripts/card-test --bios` with the 2.00 image | To do |
+| 1 | **The card's file attributes.** Sony's 2.00 writes a file's with one more bit set, 0x8497 where 1.10 writes 0x8417, and the folder's page with it | `scripts/card-test`, whose records are 2.00's now | Done, 2026-12-26: the newer protocol keeps the bit when a mode is set ([iop/card.md](iop/card.md)) |
 | 2 | **The clock's Time Zone.** Changed, it leaves four bytes of the settings other than Sony's 2.00 does (530, 531, 533 and 543) | `scripts/screens-test --bios` with the 2.00 image | To do |
 | 3 | **Two alarms set.** The SCPH-70011 gave one call where the SCPH-30001 gave two, and the other's argument first; the emulator under 2.00 gives the SCPH-30001's. Which of the console, the version and the emulator it is isn't known, and `alarm`'s record is still the first console's | `scripts/probe alarm` | To look into |
 | 4 | **The version Tabula says it is,** `0160AC` and a date ([romver.md](romver.md)): whether that becomes 2.00's | `scripts/screens-test` | To decide |

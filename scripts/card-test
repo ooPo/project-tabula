@@ -30,8 +30,9 @@ cards to tests/card/more-card.txt, each changed page by a sum and whether its sp
 were written. The backup block is left out of these: it's a copy of the block written last,
 and Sony's order within a call isn't always Tabula's (docs/iop/card.md).
 
-The records are of the console's own BIOS 1.10, read out and run in the emulator: watched,
-not measured (docs/design.md).
+The records are of BIOS 2.00, an SCPH-70011's, run in the emulator: watched, not measured
+(docs/design.md). Until 2026-12-26 they were 1.10's, which differ in one thing: what a mode
+that's set keeps (docs/iop/card.md).
 """
 import argparse
 import concurrent.futures

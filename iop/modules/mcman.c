@@ -1271,8 +1271,11 @@ static s32 set_named(u32 slot, const struct CardNamed* named) {
         }
     }
     if (what & SET_MODE) {
+        // The newer protocol keeps a file's mark of having been closed too, from BIOS 2.00:
+        // 1.10's took it from what was asked, and so a mode set without it cleared it.
+        const u32 kept = MODE_KEPT | (newer ? CLOSED : 0);
         const u32 mode = word_at(entry + E_MODE), asked = word_at(wanted + 20) & 0xFFFF;
-        put_word(entry + E_MODE, (mode & ~0xFFFFu) | (mode & MODE_KEPT) | (asked & ~(u32)MODE_KEPT));
+        put_word(entry + E_MODE, (mode & ~0xFFFFu) | (mode & kept) | (asked & ~kept));
     }
     if (what & SET_NAME) {
         for (u32 i = 0; i < NAME; ++i) {

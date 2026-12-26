@@ -231,7 +231,11 @@ What else differs, each watched:
 - **Setting what an entry says** (`mcSetFileInfo`) sends the name and, in the program's
   memory, an entry as a listing gives one. Flags say what's taken from it: 1 when it was
   made, 2 when it was changed, 4 its mode. A mode keeps the three bits 0x8030 it had,
-  that it's there and whether it's a file or a folder, and takes the rest as asked. The
+  that it's there and whether it's a file or a folder, and takes the rest as asked. By
+  the newer protocol under BIOS 2.00 a file keeps its mark of having been closed, 0x0080,
+  as well (*watched, 2026-12-26*): 1.10's and 1.60's took that bit as asked, so a mode set without it
+  cleared it, and Tabula did the same until then. Whether 2.00 keeps the bit or sets it
+  isn't told apart: no file the test sets a mode of is without it. The
   answer for a name that isn't there is 1, and for a folder on the way that isn't there 2:
   neither is below 0.
 - **Renaming is that call with flag 0x10,** and the new name in the entry sent. Only the
