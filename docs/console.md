@@ -16,7 +16,15 @@ from Sony's 2.00 kernel, ps2mcp answered again over it, `sema` gave 70 of 70, ps
 `reset` brought the loader back still under Tabula's kernel, and its `reboot` brought the
 console's own kernel back with ps2mcp answering 11 seconds later. The button wasn't
 needed. Rehearsed first in the emulator under 2.00, through ps2mcp over its network, with
-another program run after each step. The other probes haven't been asked there.
+another program run after each step.
+
+The other sixteen probes of the table below followed the same day, in one hand-over, each
+with another program run after it and `exec` last: every one gave the count it gave on the
+SCPH-30001 but `vsync`, 5 of 6, and `sif`, 22 of 25, and what those two didn't match is
+as-started values the record lists as the loader's (the GS's CSR above its low bits, and
+three of the SIF's registers as the IOP of 2.00 leaves them). So Tabula's kernel answers
+on a console of BIOS 2.00 as Sony's 1.10 kernel answered on its own. What Sony's 2.00
+kernel answers there isn't asked yet: the records are still the SCPH-30001's.
 
 **Held by:** `make handover`, in the emulator. On the console nothing runs by itself: each
 try is asked for, and its answers are kept in `tests/results/`.
