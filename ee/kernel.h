@@ -24,6 +24,7 @@
 // A thread's: the three coprocessors, EDI and EIE, the interrupts' two lines and the timer's,
 // user mode, and EXL as it is until the `eret` that starts the thread
 #define STATUS_THREAD 0x70030C13
+#define STATUS_EIE 0x00010000u
 // What user mode reaches of the kernel's, in the half megabyte under 1 MB that programs have
 // and don't load into: two pieces of code a program's code returns to, and the stack its
 // interrupt handlers run on. 0x82000 is left alone: programs' libraries put code there.

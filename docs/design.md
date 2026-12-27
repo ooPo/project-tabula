@@ -46,7 +46,8 @@ page says which:
 - **Measured:** asked of a console by a small program kept here (`probes/`), with the
   console's answers kept as the record (`tests/results/`). Tabula's kernel is held to the
   record (`make test`). Twenty-three of the records are an SCPH-70011's, with BIOS
-  2.00; `alarm`, `exec` and `execkeep` are still an SCPH-30001's, with BIOS 1.10
+  2.00; `alarm` and `execkeep` are still an SCPH-30001's, with BIOS 1.10, and `exec` is
+  watched under 2.00
   ([plan.md](plan.md#toward-bios-200)).
 - **Watched:** seen in Project Emotion's emulator running Sony's BIOS, where a console
   can't be asked or hasn't been. The IOP's side is specified this way: a test module or

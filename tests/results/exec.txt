@@ -1,6 +1,6 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
 exec: exec-returned 0
-exec: entry-status 1879247889
+exec: entry-status 1879182353
 exec: entry-a0-is-where-it-starts 1
 exec: entry-a1-is-the-gp-given 1
 exec: entry-a2-is-the-count-given 1

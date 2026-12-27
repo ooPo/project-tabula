@@ -52,7 +52,7 @@ Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and
 | 3 | **Two alarms set.** The SCPH-70011 gave one call where the SCPH-30001 gave two | `scripts/probe alarm`, `probes/alarmorder.c` | Left, 2026-12-26: it's the library's alarm code on that console and not the kernel's, a second probe doesn't show it there or in the emulator, and Tabula's own alarms aren't touched by it. `alarm`'s record stays the first console's ([ee-kernel/alarms.md](ee-kernel/alarms.md)) |
 | 4 | **The version Tabula says it is** ([romver.md](romver.md)) | `scripts/screens-test`, `scripts/game-test` | Done, 2026-12-26: `0200AC` and the source's date, Naomi's decision |
 | 5 | **The records and the watched lines made again under 2.00,** and the checks' own BIOS moved to it | `make sony`, `make whole`, `make handover`, `make iophandover` | Done, 2026-12-26. Six more probe records are the SCPH-70011's; the watched records are 2.00's, the same lines as 1.10's but for the boot's, where 2.00 hands a program other settings' bits and keeps a disc's program from setting the clock ([osdsys.md](osdsys.md)). `make sony` still runs the screens beside 1.10 too |
-| 6 | **`exec`, `execkeep` and `deci2`** aren't for a console under Sony's kernel: the first two cost its button. Their records stay the SCPH-30001's or watched | [console.md](console.md) | Stays |
+| 6 | **`exec`, `execkeep` and `deci2`** aren't for a console under Sony's kernel: the first two cost its button. `deci2`'s and `exec`'s records are watched under 2.00 in the emulator, `exec`'s since 2026-12-26 for the Status 2.00 starts a program with ([ee-kernel/exec.md](ee-kernel/exec.md)); `execkeep`'s stays the SCPH-30001's | [console.md](console.md) | Stays |
 
 What these don't show: the two games are held by their steps and modules, which wouldn't
 show a small difference; and but for the probes all of it is the emulator's account of
@@ -63,7 +63,7 @@ Sony's 2.00, not the console's.
 | Command | What it holds |
 |---|---|
 | `make check` | The image boots in the emulator |
-| `make test` | The kernel gives 22 probes the answers on record: 20 measured on the console, one watched, one of a choice of Tabula's own |
+| `make test` | The kernel gives 22 probes the answers on record: 19 measured on a console, two watched, one of a choice of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
 | `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
 | `make startstate`, `make reboot` | The start state, and the reboot |

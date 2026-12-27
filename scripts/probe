@@ -49,9 +49,12 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 # Probes that can only print by the EE's serial port, of which a console as sold shows nothing:
 # their record is Sony's kernel run in the emulator, and says so on its first line. None now.
 SERIAL_ONLY = set()
-# Probes not for a console yet, a call made by number that nothing has measured there: their
-# record is Sony's kernel run in the emulator too, the console's own BIOS, and says so.
-WATCHED = {"deci2"}
+# Probes whose record is Sony's kernel run in the emulator, the BIOS Tabula is held to, and
+# says so. deci2 isn't for a console yet, a call made by number that nothing has measured
+# there. exec starts itself again, which costs a console's button under Sony's kernel
+# (docs/console.md): an SCPH-30001 answered it once, under BIOS 1.10, and 2.00 starts the
+# program with another Status.
+WATCHED = {"deci2", "exec"}
 # Probes of what Tabula chose where Sony's kernel has no answer of its own: their record is
 # Tabula's, made with --tabula --record, and they're run on no other kernel.
 CHOSEN = {"alarmsign"}

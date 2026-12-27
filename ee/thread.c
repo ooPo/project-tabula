@@ -384,7 +384,9 @@ static void start_over(u32 entry, u32 gp) {
     thread->wakeups = 0;
     thread->context.epc = (u32)entry;
     thread->context.gpr[28].lo = (u32)gp;
-    thread->context.status = STATUS_THREAD; // BIOS 1.10's; 1.60 starts it with EIE clear
+    // A program starts with EIE clear, as BIOS 2.00 and 1.60 start it: its interrupts are
+    // off until its own start-up code turns them on. 1.10 started it as any thread
+    thread->context.status = STATUS_THREAD & ~STATUS_EIE;
     thread->context.fcr31 = 0; // No flags left of the program before's arithmetic
     root = SHARED_THREAD_RETURN;
     heap_end = 0;

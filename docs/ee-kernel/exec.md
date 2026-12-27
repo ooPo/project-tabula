@@ -8,7 +8,12 @@ its arguments, and the arguments.
 on record.
 
 **Held by:** `make test` (`scripts/probe exec --tabula`, `scripts/probe execkeep --tabula`),
-against the console's answers in `tests/results/`.
+against the answers in `tests/results/`.
+
+**`exec`'s record is watched since 2026-12-26:** BIOS 2.00 in Project Emotion's emulator,
+because the probe costs a console's button under Sony's kernel and so can't be asked of
+the SCPH-70011. It's the SCPH-30001's 27 answers but for the Status a program starts
+with, below. `execkeep`'s is still that console's, and 2.00 in the emulator gives the same.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/exec.c`, which
 runs itself a second time through ExecPS2 and says what the second run was given and what
@@ -28,9 +33,10 @@ brings back a loader that says it's idle and can't start a program.
   the arguments' address. The count isn't in `$a0`.
 - `$sp` is the caller's, as it was at the call. `$ra` is an address in the old program.
 - `$gp` is the one given.
-- **Status is 0x70030C11 under BIOS 1.10,** as in any thread. **Under BIOS 1.60 it's
-  0x70020C11, EIE clear,** so interrupts are off until the program's start-up code turns
-  them on. PS2SDK's start-up code runs under both.
+- **Status is 0x70030C11 under BIOS 1.10,** as in any thread. **Under BIOS 1.60 and 2.00
+  it's 0x70020C11, EIE clear,** so interrupts are off until the program's start-up code
+  turns them on. PS2SDK's start-up code runs under both. Tabula gives 2.00's since
+  2026-12-26 (Naomi's decision); until then 1.10's.
 
 **The arguments come through InitMainThread.** The start-up code's `main` got the count, 2,
 and arguments that read as the ones given, at other addresses: the kernel keeps a copy and
