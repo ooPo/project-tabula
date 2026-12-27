@@ -64,7 +64,13 @@ int main(void) {
 
     // --- One alarm
     start = count_now();
-    lines = T3_COUNT; // Timer 3 counts lines, and an alarm's time is told as the count it's due at
+    // Timer 3 counts lines, and an alarm's time is told as the count it's due at. The count
+    // is read just as a line starts, so that no line starts between the read and the set:
+    // one did under the hand-over once the kernel's size had changed, and the time was 1 on
+    lines = T3_COUNT;
+    while (T3_COUNT == lines) {
+    }
+    lines = T3_COUNT;
     a = set(100, 0x1234);
     note("set-returns-an-id", a >= 0);
     wait_calls(1);

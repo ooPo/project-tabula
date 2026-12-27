@@ -16,7 +16,12 @@ them to its libraries.
 module, and loading one there waits for Naomi's say ([design.md](../design.md)). What's here
 is *watched:* a module of our own, `tests/modules/calls/module.c`, loaded in Project Emotion's
 emulator under the console's own BIOS 1.10 and under 1.60, printing what it's given and what
-the calls return. Both gave the same 66 lines, kept in `tests/modules/calls/watched.txt`. The
+the calls return. Both gave the same lines; since 2026-12-26 the record is BIOS 2.00's,
+99 lines kept in `tests/modules/calls/watched.txt`, with one thing more asked: **a
+module's arguments outlast the start of another module that its own start loads.** Sony's
+has them at the top of memory, a place for each start. Tabula had one place for all, so a
+module that loaded another read the other's arguments after; it lends a block for each
+start now (`iop/module.c`). The
 formats are the public ones, from PS2SDK's headers and what its tools write.
 
 ## The file

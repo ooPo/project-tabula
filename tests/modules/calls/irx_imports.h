@@ -2,6 +2,7 @@
 #include <intrman.h>
 #include <irx.h>
 #include <loadcore.h>
+#include <modload.h>
 #include <stdio.h>
 #include <sysclib.h>
 #include <timrman.h>

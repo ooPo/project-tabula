@@ -16,3 +16,7 @@ timrman_IMPORTS_end
 sysclib_IMPORTS_start
 I_sprintf
 sysclib_IMPORTS_end
+
+modload_IMPORTS_start
+I_LoadStartModule
+modload_IMPORTS_end

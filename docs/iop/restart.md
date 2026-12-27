@@ -65,7 +65,8 @@ the C library, which is 1.1, found it asked at 1.0, 1.1 and 1.2, and not at 0.1 
 ## What Tabula's does
 
 `iop/boot.c` has the core come up as **a list of pieces under the names and versions of the
-ROM's boot list,** the versions BIOS 1.10's. Each piece adds its libraries as it starts, so
+ROM's boot list,** the versions BIOS 2.00's, which are 1.10's too (read from both ROMs'
+directories, 2026-12-26). Each piece adds its libraries as it starts, so
 a module finds what it found under Sony's at the same place in the list.
 
 - **The request's text is read.** Its second word names a file. One of the ROM's is one of

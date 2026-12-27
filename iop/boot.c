@@ -5,7 +5,8 @@
 // a module finds when it asks.
 //
 // The names and versions are the interface: they decide which of a game's modules replace
-// which piece. The versions are those of the BIOS Tabula stands for, 1.10.
+// which piece. The versions are those of the BIOS Tabula stands for, 2.00, which are 1.10's
+// too: read from both ROMs' directories, 2026-12-26.
 
 #include "core.h"
 
@@ -435,6 +436,12 @@ void restart_with(const char* text) {
         const int own_sysmem = in_image("SYSMEM", &file_size, &sysmem) && sysmem >= pieces[0].version;
         if (in_image("LOADCORE", &file_size, &loadcore) && loadcore >= pieces[1].version) {
             extern const u8 starter_program[], starter_program_end[];
+            // The starter goes to 0x00100000 and copies the image to 0x00101D00 from where it
+            // was read (starter/starter.c): an image read lower than that would be written
+            // over on the way: one of some 950 kilobytes or more.
+            if (at < 0x80101D00) {
+                stop("a restart's image with its own LOADCORE that's too large for the starter");
+            }
             interrupts_off();
             NOTE->magic = 0;
             say(own_sysmem ? "tabula: the image has its own SYSMEM and LOADCORE: the starter starts them\n"

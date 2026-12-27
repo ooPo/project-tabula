@@ -1,7 +1,7 @@
 watch: loading
 watch: file-init-returns 0
 watch: start-is-at 00045030
-watch: gp 0004d640 sp 001fedb8 status 00000401
+watch: gp 0004d740 sp 001fedb8 status 00000401
 watch: argc 1
 watch: argv-0 at 001fee78 is 'host:module.irx'
 watch: twelve
@@ -31,12 +31,45 @@ watch: counter-of-none 00000000
 watch: finished
 watch: load-returns 25
 watch: start-is-at 00045030
-watch: gp 0004d640 sp 001fed98 status 00000401
+watch: gp 0004d740 sp 001fed98 status 00000401
 watch: argc 4
 watch: argv-0 at 001fee68 is 'host:module.irx'
 watch: argv-1 at 001fee78 is 'one'
 watch: argv-2 at 001fee7c is 'two'
 watch: argv-3 at 001fee80 is 'x'
+watch: start-is-at 00045830
+watch: gp 0004df40 sp 001fec00 status 00000401
+watch: argc 2
+watch: argv-0 at 001fecc8 is 'host:module.irx'
+watch: argv-1 at 001fecd8 is 'in'
+watch: twelve
+watch: printf-returns 14
+watch: sprintf-returns 39 '-1 2 abc 00000ABC s c    42|42   |00042'
+watch: suspend-returns 0 state 00000001 status 00000401
+watch: suspend-again-returns -102 state 00000000
+watch: resume-inner-returns 0 status 00000401
+watch: resume-returns 0 status 00000401
+watch: alloc source 1 size 32 prescale 1 returns -150
+watch: alloc source 1 size 32 prescale 1 returns -150
+watch: alloc source 1 size 32 prescale 1 returns -150
+watch: alloc source 1 size 32 prescale 1 returns -150
+watch: alloc source 1 size 16 prescale 1 returns -150
+watch: alloc source 1 size 16 prescale 1 returns -150
+watch: alloc source 3 size 16 prescale 1 returns -150
+watch: alloc source 3 size 16 prescale 1 returns -150
+watch: alloc source 2 size 16 prescale 1 returns -150
+watch: alloc source 2 size 16 prescale 1 returns -150
+watch: alloc source 1 size 32 prescale 256 returns -150
+watch: alloc source 1 size 16 prescale 8 returns -150
+watch: alloc source 0 size 32 prescale 1 returns -150
+watch: alloc source 1 size 8 prescale 1 returns -150
+watch: counter-of-none 00000000
+watch: finished
+watch: a-module-loaded-from-a-start is-above-0 1 result 1
+watch: argv-0 after is 'host:module.irx'
+watch: argv-1 after is 'one'
+watch: argv-2 after is 'two'
+watch: argv-3 after is 'x'
 watch: twelve
 watch: printf-returns 14
 watch: sprintf-returns 39 '-1 2 abc 00000ABC s c    42|42   |00042'

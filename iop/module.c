@@ -65,18 +65,20 @@ static int join(u32* from, u32* to) {
 
 static u32 loaded; // How many modules have been, which is each one's number
 
-// Its arguments: the file's name, then each text of `arguments`, which has `size` bytes.
-static char texts[512];
-static char* pointers[34];
-
-// What the thread that runs a module's start is to call, and what the start returned.
-static struct Starting {
+// What the thread that runs a module's start is to call, with the module's arguments, and
+// what the start returned. The arguments are the file's name, then each text of
+// `arguments`, which has `size` bytes. One is lent for each start, at the top of memory
+// where Sony's was watched to have them, and taken back after: a start may load another
+// module before it's done with its own arguments (tests/modules/calls).
+struct Starting {
     u32 entry, gp;
     s32 count, answer;
-} starting;
+    char* pointers[34];
+    char texts[512];
+};
 
-static void run_start(void) {
-    starting.answer = enter_module(starting.entry, starting.gp, starting.count, pointers);
+static void run_start(struct Starting* starting) {
+    starting->answer = enter_module(starting->entry, starting->gp, starting->count, starting->pointers);
 }
 
 // MCSERV has nothing of its own to start: the cards' server is in the ROM's MCMAN, a
@@ -164,6 +166,14 @@ s32 start_module(const u8* file, const char* name, const char* arguments, u32 si
         return KE_LINKERR;
     }
 
+    struct Starting* starting = lib_allocate(1, sizeof *starting, 0);
+    if (!starting) {
+        forget_callers(base, base + needs);
+        take_back(base);
+        return KE_NO_MEMORY;
+    }
+    char* const texts = starting->texts;
+    char** const pointers = starting->pointers;
     s32 count = 0;
     u32 used = 0;
     if (name) {
@@ -186,20 +196,22 @@ s32 start_module(const u8* file, const char* name, const char* arguments, u32 si
 
     // The start runs on a thread of its own, as Sony's was seen to: priority 8 and 2,048
     // bytes of stack. This thread sleeps until it has ended.
-    starting = (struct Starting){entry, gp, count, 0};
+    starting->entry = entry, starting->gp = gp, starting->count = count, starting->answer = 0;
     const struct Asked asked = {0x02000000, 0, (u32)run_start, 0x800, 8};
     const s32 thread = make_thread(&asked, 0);
     if (thread < 0) {
+        take_back(starting);
         take_back(base);
         return KE_NO_MEMORY;
     }
     thread_tells_at_end(thread, lib_thread_id());
-    lib_start_thread(thread, 0);
+    lib_start_thread(thread, (u32)starting);
     while (!thread_is_dormant(thread)) {
         lib_sleep_thread();
     }
     lib_delete_thread(thread);
-    const s32 answer = starting.answer;
+    const s32 answer = starting->answer;
+    take_back(starting);
     if (result) {
         *result = answer;
     }

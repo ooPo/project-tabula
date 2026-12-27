@@ -221,7 +221,7 @@ void restart_iop(void) {
     }
     // First, to a core of Tabula's that was handed the IOP: this restart isn't to be its own
     // again (iop/handed.h). An IOP of Sony's was watched to pass the command over.
-    static u32 first[4] __attribute__((aligned(64)));
+    static u32 first[16] __attribute__((aligned(64))); // A whole line of the cache, as above
     u32* give_back = (u32*)((u32)first | 0x20000000);
     give_back[0] = 16;
     give_back[1] = 0;

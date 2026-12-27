@@ -45,7 +45,8 @@ in the emulator under BIOS 1.60 (`experiments/2026-12-12/vparam`):
   BIOS, started before its own menu runs, has 0. So something in a console's start sets
   it, from the console's settings it's supposed: that isn't shown.
 - **GetGsVParam's lowest bit is the number.** Above it BIOS 1.10 has 4 and BIOS 1.60 0x84,
-  the same after each set.
+  the same after each set; **2.00 has 0x84 too,** as an SCPH-70011 gave it (133 as started,
+  132 after a set of 0), and that's Tabula's since 2026-12-26.
 - What SetGsVParam returns is nothing of its own: 0x40 and 0x41 from BIOS 1.10, 0 from 1.60.
 - **A program can't see it otherwise:** the lines, the time and FIELD of NTSC's and PAL's
   displays, interlaced and not, are the same after 0 and after 1.

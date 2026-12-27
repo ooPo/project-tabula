@@ -98,9 +98,10 @@ static s64 set_gs_v_param(u64 output) {
     return (s64)calling->gpr[2].lo;
 }
 
-// The lowest bit is the number set. The 4 above it is BIOS 1.10's, whatever it means.
+// The lowest bit is the number set. The 0x84 above it is BIOS 2.00's, as an SCPH-70011 gave
+// it, and 1.60's; 1.10's was 4. Whatever it means.
 static s64 get_gs_v_param(void) {
-    return 4 | video_output;
+    return 0x84 | video_output;
 }
 
 // 2.5 milliseconds of the processor's 294.912 MHz, which PS2SDK's code waits for a clock that

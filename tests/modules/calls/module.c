@@ -4,6 +4,7 @@
 
 #include <intrman.h>
 #include <loadcore.h>
+#include <modload.h>
 #include <stdio.h>
 #include <sysclib.h>
 #include <timrman.h>
@@ -26,6 +27,16 @@ int _start(int argc, char* argv[]) {
     printf("watch: argc %d\n", argc);
     for (i = 0; i < argc; ++i) {
         printf("watch: argv-%d at %08x is '%s'\n", i, (unsigned)argv[i], argv[i]);
+    }
+    // Started with arguments, it loads itself once more with another and says its own
+    // again: whether a module's arguments outlast the start of another
+    if (argc == 4) {
+        int result = 0;
+        const int id = LoadStartModule("host:module.irx", 3, "in", &result);
+        printf("watch: a-module-loaded-from-a-start is-above-0 %d result %d\n", id > 0, result);
+        for (i = 0; i < argc; ++i) {
+            printf("watch: argv-%d after is '%s'\n", i, argv[i]);
+        }
     }
     i = printf("watch: twelve\n");
     printf("watch: printf-returns %d\n", i);
