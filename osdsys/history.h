@@ -11,14 +11,11 @@
 // empty entry, which Sony's draws somehow, and the day, which is read from the time the
 // card module stamps a new file with, since that's the drive's clock.
 
+#include "../iop/modules/cardcalls.h" // The card's calls, as the module takes them
+
 enum {
-    LOAD_SERVICE = 0x80000006, CARD_SERVICE = 0x80000400,
-    // The newer protocol's numbers (docs/iop/card.md), which is the one Sony's OSDSYS was seen to use
-    CARD_START = 0xFE, CARD_OPEN = 0x02, CARD_CLOSE = 0x03, CARD_READ = 0x05, CARD_WRITE = 0x06,
-    CARD_LIST = 0x0D, CARD_SET = 0x0E,
-    SET_MODE = 4, FOLDER_MODE = 0xA027, // The mode Sony's leaves on the folder
-    CARD_READING = 1, CARD_WRITING = 2, CARD_MAKING = 0x200, CARD_FOLDER = 0x40,
-    NOT_FOUND = -4,
+    LOAD_SERVICE = 0x80000006,
+    FOLDER_MODE = 0xA027, // The mode Sony's leaves on the folder
     ENTRIES = 21, ENTRY = 22, NAMED = 16, HISTORY_BYTES = ENTRIES * ENTRY,
     AT_COUNT = 16, AT_BITS = 17, AT_BIT = 18, AT_DAY = 20,
     MOST = 127, TURN = 63, // A count stops at the first; at the second the two bytes after it change
@@ -35,20 +32,6 @@ static const char history_file[] = {'/', 'B', REGION_LETTER, 'D', 'A', 'T', 'A',
 static const char history_icon[] = {'/', 'B', REGION_LETTER, 'D', 'A', 'T', 'A', '-', 'S', 'Y', 'S', 'T', 'E', 'M', '/',
                                     'i', 'c', 'o', 'n', '.', 's', 'y', 's', 0};
 
-struct CardNamed { // What a call with a name sends
-    u32 port, slot, flags;
-    s32 most;
-    u32 answer_at;
-    char name[1024];
-    u32 pad[3];
-};
-struct CardAsked { // What a call on an open file sends
-    s32 file;
-    u32 port, slot;
-    s32 size, offset, origin;
-    u32 memory, answer_at;
-    u8 first[16];
-};
 struct Load {
     u32 size, address;
     char name[252], arguments[252];

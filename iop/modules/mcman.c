@@ -15,6 +15,7 @@
 
 #define PIECE "MCMAN"
 #include "common.c"
+#include "cardcalls.h"
 
 // What it asks of the core, or of whoever has these libraries, through its import tables
 // (mcman.S). The layouts are the libraries' own, as PS2SDK's public headers give them.
@@ -82,8 +83,15 @@ static void lib_cd_clock(u8* to) {
     }
 }
 
+// Whole words, which aren't for a list of ints: a list that holds one stops being ints
+// What a console's card driver was measured to set the cards' ports to
+#define SETTING_1 0xFFC00505u
+#define SETTING_2 0x000201F4u
+#define TAKEN 0x80000000u // In an entry of the table: the cluster is in use
+#define LAST 0xFFFFFFFFu  // The entry of a file's last cluster
+
 enum {
-    CARD_SERVICE = 0x80000400,
+    // The older protocol's numbers: the newer's are cardcalls.h's
     CALL_START = 0x70,
     CALL_OPEN = 0x71, // And making a folder, by a flag
     CALL_CLOSE = 0x72,
@@ -105,24 +113,10 @@ enum {
     SERVER_VERSION = 0x208, // What Sony's newer modules were watched to answer with
     MANAGER_VERSION = 0x20B,
 
-    NOTHING_THERE = -11,
-    NEWER_NOTHING_THERE = -12, // The newer protocol's, for all but the question what's there
-    NOT_ASKED = -14,           // The newer protocol's: formatting a card not asked about since it changed
-    NEW_CARD = -1,
-    NOT_FORMATTED = -2,
-    NOT_WRITTEN = -5,
-    NOT_FOUND = -4, // And a folder that's there already, made again
-    BAD_FILE = -5,
-    NOT_EMPTY = -6,
-    NO_ROOM = -3,   // A full card
-    TOO_MANY = -7,  // Every file's number in use: three may be open at once
     NO_SUCH_NAME = 1,   // Setting what an entry says: these two aren't below 0
     NO_SUCH_FOLDER = 2,
     TYPE_PS2 = 2,
 
-    // What a console's card driver was measured to set the cards' ports to
-    SETTING_1 = 0xFFC00505,
-    SETTING_2 = 0x000201F4,
     FIRST_PORT = 2, // The cards' two ports of SIO2's four
 
     ASK = 0x11,
@@ -142,8 +136,6 @@ enum {
     QUARTER = 128, // A page is read in four
     SPARE = 16,  // Beside each page: three error-correcting bytes for each piece, and four of 0
     BLOCK = 16,  // Pages erased together
-    TAKEN = 0x80000000, // In an entry of the table: the cluster is in use
-    LAST = 0xFFFFFFFF,  // The entry of a file's last cluster
     FREE = 0x7FFFFFFF,
     CLUSTER = 2 * PAGE,
     ENTRIES = CLUSTER / 4, // Of the table, to a cluster
@@ -173,10 +165,6 @@ enum {
     CLOSED = 0x0080,    // The newer protocol adds it to a file's mode when it's flushed or closed
     MODE_KEPT = 0x8030, // What setting a mode leaves as it was: there, and file or folder
     MODE_ABOVE = 0xA426, // The first folder's second entry
-    SET_MADE = 1,
-    SET_CHANGED = 2,
-    SET_MODE = 4,
-    SET_NAME = 0x10, // The newer protocol's only
 
     // A card as Sony's formats it. Only the one size was watched: 8 megabytes
     CARD_BLOCKS = 1024,
@@ -188,9 +176,6 @@ enum {
     FORMAT_CLUSTERS = 0x1FC7,    // The table's entries that are clusters
     FORMAT_LIMIT = 0x1F41,
 
-    OPEN_READ = 1,
-    OPEN_MAKE = 0x200,
-    OPEN_FOLDER = 0x40,
     FILES = 3, // Open at once, as watched: a fourth is refused
     WRITE_PIECE = 8192,
     HELD = 3,  // Blocks kept: the table's, a folder's and a file's
@@ -864,7 +849,7 @@ static s32 open_file(u32 slot, const char* path, u32 flags) {
     if (index >= 0 && (entry_word(slot, folder.first, (u32)index, E_MODE) & FOLDER)) {
         return NOT_FOUND;
     }
-    if (flags & OPEN_MAKE) {
+    if (flags & CARD_MAKING) {
         // One that's there is made anew, in the entry it had
         if (index >= 0) {
             remove_entry(slot, &folder, (u32)index);
@@ -876,7 +861,7 @@ static s32 open_file(u32 slot, const char* path, u32 flags) {
     } else if (index < 0) {
         return NOT_FOUND;
     }
-    files[number] = (struct CardFile){1, slot, flags, folder.first, (u32)index, 0, 0, LAST, (flags & OPEN_MAKE) != 0};
+    files[number] = (struct CardFile){1, slot, flags, folder.first, (u32)index, 0, 0, LAST, (flags & CARD_MAKING) != 0};
     return (s32)number;
 }
 
@@ -958,21 +943,6 @@ static struct CardFile* file_of(s32 number) {
 
 // --- What a program's library asks, as it was watched to ask it.
 
-struct CardAsked { // 0x30 bytes: a file's number and what's to be done with it
-    s32 file;
-    u32 port, slot;
-    s32 size, offset, origin;
-    u32 memory, answer_at;
-    u8 first[16]; // A write's first bytes, when its memory doesn't start on sixteen
-};
-
-struct CardNamed { // 0x414 bytes: a name and what's to be done with it
-    u32 port, slot, flags;
-    s32 most;
-    u32 answer_at;
-    char name[1024];
-};
-
 // What a read's first and last bytes go back in, when they aren't whole sixteens
 static struct Ends {
     s32 first_size, last_size;
@@ -989,7 +959,7 @@ static s32 read_asked(const struct CardAsked* asked) {
         ((u32*)&ends)[i] = 0;
     }
     s32 total = BAD_FILE;
-    if (file && (file->flags & OPEN_READ) && asked->size >= 0) {
+    if (file && (file->flags & CARD_READING) && asked->size >= 0) {
         const u32 size = (u32)asked->size, to_sixteen = (16 - (asked->memory & 15)) & 15;
         const u32 first = to_sixteen < size ? to_sixteen : size;
         const u32 last = (size - first) & 15, whole = size - first - last;
@@ -1072,7 +1042,7 @@ static s32 read_newer(const struct CardAsked* asked) {
         ((u32*)&newer_ends)[i] = 0;
     }
     s32 total = BAD_FILE;
-    if (file && (file->flags & OPEN_READ) && asked->size >= 0) {
+    if (file && (file->flags & CARD_READING) && asked->size >= 0) {
         const u32 length = entry_word(file->slot, file->folder, file->index, E_LENGTH);
         const u32 left = file->at < length ? length - file->at : 0;
         const u32 asked_size = (u32)asked->size, there = asked_size < left ? asked_size : left;
@@ -1466,17 +1436,18 @@ struct Question {
     u32 pad;
     u32 answer_at; // In the program's memory: the kind, and what's free
 };
-static u32 card_buffer[0x420 / 4];
+static u32 card_buffer[sizeof(struct CardNamed) / 4];
 static s32 card_answer[4];
 static u32 about[48] __attribute__((aligned(16))); // The older protocol's is its first 16
 static s32 versions[2]; // The newer protocol's, from its start on
 
 // The newer protocol's numbers, and the older's for the same
 static const u16 newer_calls[][2] = {
-    {0x01, CALL_WHATS_THERE}, {0x02, CALL_OPEN}, {0x03, CALL_CLOSE},    {0x04, CALL_SEEK},
-    {0x05, CALL_READ},        {0x06, CALL_WRITE}, {0x0A, CALL_FLUSH},   {0x0C, CALL_GO_TO},
-    {0x0D, CALL_LIST},        {0x0E, CALL_SET},   {0x0F, CALL_DELETE},  {0x10, CALL_FORMAT},
-    {0x11, CALL_UNFORMAT},    {0x12, CALL_ENTRIES_FREE}, {0xFE, CALL_NEWER_START},
+    {CARD_THERE, CALL_WHATS_THERE}, {CARD_OPEN, CALL_OPEN},     {CARD_CLOSE, CALL_CLOSE},
+    {CARD_SEEK, CALL_SEEK},         {CARD_READ, CALL_READ},     {CARD_WRITE, CALL_WRITE},
+    {CARD_FLUSH, CALL_FLUSH},       {CARD_GO_TO, CALL_GO_TO},   {CARD_LIST, CALL_LIST},
+    {CARD_SET, CALL_SET},           {CARD_DELETE, CALL_DELETE}, {CARD_FORMAT, CALL_FORMAT},
+    {CARD_UNFORMAT, CALL_UNFORMAT}, {CARD_ENTRIES_FREE, CALL_ENTRIES_FREE}, {CARD_START, CALL_NEWER_START},
 };
 
 static void* card_service(s32 number, void* buffer, s32 size) {
@@ -1545,7 +1516,7 @@ static void* card_service(s32 number, void* buffer, s32 size) {
             card_answer[0] = set_named(named->port, named);
         } else if (number == CALL_ENTRIES_FREE) {
             card_answer[0] = entries_free(named->port, named->name);
-        } else if (named->flags & OPEN_FOLDER) {
+        } else if (named->flags & CARD_FOLDER) {
             card_answer[0] = make_folder(named->port, named->name);
         } else {
             card_answer[0] = open_file(named->port, named->name, named->flags);

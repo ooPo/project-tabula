@@ -64,7 +64,7 @@ FIXUP_sysmem := --allow-zero-text
 PIECE_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -mno-explicit-relocs -fno-toplevel-reorder -DTABULA_PIECE -Iiop
 build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/modules/piece.inc \
-    iop/modules/common.c $(wildcard iop/*.c iop/tables/*.inc)
+    iop/modules/common.c iop/modules/cardcalls.h $(wildcard iop/*.c iop/tables/*.inc)
 	@mkdir -p build/modules
 	scripts/ps2dev sh -c "$(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.S -o build/modules/$*-s.o && \
 	    $(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.c -o build/modules/$*-c.o && \
@@ -84,7 +84,7 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/
 # (osdsys/history.h). build/osdsys-plain.elf never does: it's the one a hand-over carries,
 # over an IOP that isn't Tabula's.
 OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/settings.h osdsys/history.h osdsys/screens.h osdsys/font.h \
-    osdsys/osdsys.ld eeload/link.h
+    osdsys/osdsys.ld eeload/link.h iop/modules/cardcalls.h
 build/osdsys.elf: $(OSDSYS_SOURCES) build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DHISTORY -DREGION=\'$(REGION)\') $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"

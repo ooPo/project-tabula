@@ -32,6 +32,10 @@ typedef unsigned long long u64;
 #define D2_QWC (*(volatile u32*)0x1000A020)
 #define D_CTRL (*(volatile u32*)0x1000E000)
 
+// Not a button: a card was put in, taken out or changed. A word's top bit, which isn't
+// for a list of ints: a list that holds one stops being ints
+#define CARDS (1u << 31)
+
 enum {
     K_SetGsCrt = 0x02,
     PAL = REGION == 'E',
@@ -48,14 +52,10 @@ enum {
     EITHER_PORT = 2,          // Asked of it in a port's place: the buttons down on either port
     UP = 1 << 4, RIGHT = 1 << 5, DOWN = 1 << 6, LEFT = 1 << 7,
     TRIANGLE = 1 << 12, CIRCLE = 1 << 13, CROSS = 1 << 14,
-    CARDS = 1u << 31, // Not a button: a card was put in, taken out or changed
     TICK = 1 << 30,   // Nor this: a quarter second went by, on a screen that shows the clock
     CARD_ASKED_EVERY = 15, // Fields: a slot is asked four times a second, each of the two twice
     REPEATS_AFTER = 30, REPEATS_EVERY = 13, // Fields a direction is held before it repeats, and between
 
-    CARD_THERE = 0x01, CARD_DELETE = 0x0F, CARD_FORMAT = 0x10,
-    SET_NAME = 0x10,
-    NOTHING_THERE = -11,
     IS_FOLDER = 0x20,
     MOST_SAVES = 32, MOST_FILES = 32, LISTED = 64, TITLE = 68,
     PIECE = 0x10000, // A file is copied so much at a time
