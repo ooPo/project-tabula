@@ -243,8 +243,10 @@ handover:
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --handover || exit 1; done; \
 	    echo "handover: passed"
 
+# What's built goes; the emulator's kept runs stay (scripts/kept-run), since the half of them
+# under Sony's BIOS takes over half an hour to make again and hangs on nothing built here.
 clean:
-	rm -rf build
+	find build -mindepth 1 -maxdepth 1 ! -name kept-runs -exec rm -rf {} +
 
 # The kernel's reboot, by the call and by the watch (docs/ee-kernel/reboot.md).
 reboot: build/tabula.bin
