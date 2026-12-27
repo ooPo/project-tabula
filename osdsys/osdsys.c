@@ -16,7 +16,7 @@
 #include "screens.h"
 #endif
 
-enum { FILE_SERVICE = 0x80000001, OPEN = 0, CLOSE = 1, READ = 2, FOR_READING = 1, TEXT = 1024 };
+enum { OPEN = 0, CLOSE = 1, READ = 2, FOR_READING = 1, TEXT = 1024 };
 
 struct Ends { // What a read sends back of the bytes that don't fill 16 at either end
     u32 size1, size2;

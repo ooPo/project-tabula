@@ -13,6 +13,7 @@
 // doing, so the wait ends.
 
 #include "kernel.h"
+#include "../iop/linkcalls.h"
 
 #define D5_CHCR REGISTER(0xB000C000)
 #define D5_QWC REGISTER(0xB000C020)
@@ -209,7 +210,7 @@ void restart_iop(void) {
         out[i] = 0;
     }
     out[0] = 16 + 22 * 4;
-    out[2] = 0x80000003; // The IOP's command for it
+    out[2] = RESTART;
     out[4] = sizeof how;
     for (u32 i = 0; i < sizeof how; ++i) {
         ((volatile char*)&out[6])[i] = how[i];

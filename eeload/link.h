@@ -8,17 +8,14 @@ typedef unsigned char u8;
 typedef signed int s32;
 typedef unsigned int u32;
 
+#include "../iop/linkcalls.h"
+
 enum {
     K_LoadExecPS2 = 0x06, K_ExecPS2 = 0x07, K_SleepThread = 0x32, K_FlushCache = 0x64,
     K_SifDmaStat = 0x76,
     K_SifSetDma = 0x77, K_SifSetDChain = 0x78, K_SifSetReg = 0x79, K_SifGetReg = 0x7A,
 
     IOP_BUFFER = 2, IOP_FLAGS = 4, // The link's registers, by the kernel's numbers
-    LINK_UP = 0x10000, COMMANDS_UP = 0x20000, STARTED = 0x40000,
-
-    START = 0x80000002, SET_NUMBER = 0x80000001, RESET = 0x80000003,
-    FETCH = 0x8000000C, // The IOP asks for memory of this side's
-    CALL_END = 0x80000008, BIND = 0x80000009, CALL = 0x8000000A,
     INTERRUPT_AND_END = 0x44, // A transfer's attributes: the IOP is told, and its chain ends
     WORDS = 32,
 };

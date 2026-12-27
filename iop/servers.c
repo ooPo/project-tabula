@@ -9,10 +9,10 @@
 // registers a handler for, which is REBOOT's place in the boot list.
 
 #include "core.h"
+#include "linkcalls.h"
 
 enum {
-    ADD_HANDLER = 10, REGISTER = 17, SET_QUEUE = 19, SERVE = 22, FETCH = 23, // SIFCMD's calls
-    RESTART = 0x80000003,
+    ADD_HANDLER = 10, REGISTER = 17, SET_QUEUE = 19, SERVE = 22, FETCH_MEMORY = 23, // SIFCMD's calls
 };
 
 static struct Queue queue;
@@ -35,7 +35,7 @@ void add_server(struct Server* server) {
 
 void fetch_from_ee(u32 from, void* to, u32 bytes) {
     static u32 about[16]; // SIFCMD's, to keep what it asked in
-    ((s32 (*)(void*, u32, void*, u32, s32))sifcmd(FETCH))(about, from, to, bytes, 0);
+    ((s32 (*)(void*, u32, void*, u32, s32))sifcmd(FETCH_MEMORY))(about, from, to, bytes, 0);
 }
 
 static void serve(void) {

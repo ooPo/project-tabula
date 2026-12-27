@@ -10,7 +10,7 @@
 
 #include "link.h"
 
-enum { LOAD_SERVICE = 0x80000006, LOAD_PROGRAM = 1 };
+enum { LOAD_PROGRAM = 1 };
 
 struct Program { // What the loading service's call is given, and answers in its first two
     u32 entry, gp;
@@ -40,7 +40,7 @@ static void restart_iop(void) {
         ((char*)&packet[6])[i] = how[i];
     }
     sys(K_SifSetReg, IOP_FLAGS, LINK_UP | COMMANDS_UP | STARTED, 0, 0);
-    send(RESET, 0, 22, 0, 0, 0);
+    send(RESTART, 0, 22, 0, 0, 0);
     while (!(sys(K_SifGetReg, IOP_FLAGS, 0, 0, 0) & STARTED)) {
     }
 }

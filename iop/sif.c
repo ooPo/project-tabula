@@ -13,6 +13,7 @@
 
 #include "core.h"
 #include "handed.h"
+#include "linkcalls.h"
 
 #define SMCOM REGISTER(0xBD000010)
 #define SMFLG REGISTER(0xBD000030)
@@ -39,15 +40,7 @@ enum {
     TAG_END = 0x80000000,
     EE_TAG_DATA = 0x10000000,    // The EE puts what follows at the tag's address
     EE_TAG_COMMAND = 0x90000000, // The same, and then its channel stops and its handler runs
-    LINK_UP = 0x10000, COMMANDS_UP = 0x20000, STARTED = 0x40000, // SMFLG's bits
-
     CHANGE_ADDRESS = 0x80000000, // The EE's buffer for commands is elsewhere now
-    SET_NUMBER = 0x80000001,
-    START = 0x80000002,
-    CALL_END = 0x80000008,
-    BIND = 0x80000009,
-    CALL = 0x8000000A,
-    FETCH = 0x8000000C, // Memory is asked for from the other side
     SYSTEM = 0x80000000, SYSTEM_HANDLERS = 32,
 };
 

@@ -7,7 +7,7 @@
 #include "piece.h"
 #include "../again.h"
 
-enum { RESTART = 0x80000003 };
+#include "../linkcalls.h"
 
 void add_command_handler(u32 command, void (*handler)(void*, void*), void* given); // sifcmd's 10
 void reset(void);

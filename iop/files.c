@@ -9,7 +9,7 @@
 #include "core.h"
 #include "handed.h"
 
-enum { HEAP_SERVICE = 0x80000003, FILE_SERVICE = 0x80000001 };
+#include "linkcalls.h"
 // What a console's file service answered (probes/file.c), but for the last, not measured
 enum { NO_SUCH_FILE = -2, NOT_OPEN = -9, NOT_ALLOWED = -13, NO_SUCH_DEVICE = -19,
        NOT_A_WAY_TO_SEEK = -22, TOO_MANY_OPEN = -24 };

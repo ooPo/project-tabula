@@ -48,7 +48,6 @@ enum {
     LEFT_EDGE = 40, TOP_EDGE = 24,
     COLUMNS = (WIDE - 2 * LEFT_EDGE) / CELL_WIDE, ROWS = (HIGH - 2 * TOP_EDGE) / CELL_HIGH,
 
-    PAD_SERVICE = 0x7AB10001, // The server of Tabula's own module, OSDPAD (iop/modules/pad.c)
     EITHER_PORT = 2,          // Asked of it in a port's place: the buttons down on either port
     UP = 1 << 4, RIGHT = 1 << 5, DOWN = 1 << 6, LEFT = 1 << 7,
     TRIANGLE = 1 << 12, CIRCLE = 1 << 13, CROSS = 1 << 14,

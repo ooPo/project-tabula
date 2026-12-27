@@ -10,6 +10,7 @@
 
 #define PIECE "OSDPAD"
 #include "common.c"
+#include "../linkcalls.h"
 
 struct Transfer { // sio2man's, as PS2SDK's public headers give it
     u32 status_1;
@@ -42,7 +43,6 @@ s32 lib_start_thread(s32 number, u32 argument);         // thbase's 6
 s32 lib_thread_id(void);                                // thbase's 20
 
 enum {
-    PAD_SERVICE = 0x7AB10001, // Tabula's own: no number of Sony's
     SETTING_1 = 0xFFC00505,
     SETTING_2 = 0x00020014,
     READ = 0x42,

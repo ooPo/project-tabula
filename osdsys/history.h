@@ -14,7 +14,6 @@
 #include "../iop/modules/cardcalls.h" // The card's calls, as the module takes them
 
 enum {
-    LOAD_SERVICE = 0x80000006,
     FOLDER_MODE = 0xA027, // The mode Sony's leaves on the folder
     ENTRIES = 21, ENTRY = 22, NAMED = 16, HISTORY_BYTES = ENTRIES * ENTRY,
     AT_COUNT = 16, AT_BITS = 17, AT_BIT = 18, AT_DAY = 20,

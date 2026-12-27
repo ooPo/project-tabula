@@ -25,7 +25,7 @@ build/reset.bin: rom/reset.S rom/reset.c rom/reset.ld
 	    -o build/reset.elf && $(OBJCOPY) -O binary build/reset.elf $@"
 
 KERNEL := ee/start.S ee/exception.S ee/cache.S $(wildcard ee/*.c)
-build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld
+build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld iop/linkcalls.h
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld $(KERNEL) \
 	    -o build/kernel.elf && $(OBJCOPY) -O binary build/kernel.elf $@"
@@ -64,7 +64,7 @@ FIXUP_sysmem := --allow-zero-text
 PIECE_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -mno-explicit-relocs -fno-toplevel-reorder -DTABULA_PIECE -Iiop
 build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/modules/piece.inc \
-    iop/modules/common.c iop/modules/cardcalls.h iop/registers.h $(wildcard iop/*.c iop/tables/*.inc)
+    iop/modules/common.c iop/modules/cardcalls.h iop/registers.h iop/linkcalls.h $(wildcard iop/*.c iop/tables/*.inc)
 	@mkdir -p build/modules
 	scripts/ps2dev sh -c "$(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.S -o build/modules/$*-s.o && \
 	    $(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.c -o build/modules/$*-c.o && \
@@ -74,7 +74,7 @@ build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/mod
 	    -o build/modules/$*.stripped.elf build/modules/$*.elf && \
 	    iopfixup $(FIXUP_$*) -o $@ build/modules/$*.stripped.elf"
 
-build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/notes.h iop/registers.h iop/core.ld build/starter.bin build/flags
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/notes.h iop/registers.h iop/linkcalls.h iop/core.ld build/starter.bin build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
@@ -84,7 +84,7 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/
 # (osdsys/history.h). build/osdsys-plain.elf never does: it's the one a hand-over carries,
 # over an IOP that isn't Tabula's.
 OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/settings.h osdsys/history.h osdsys/screens.h osdsys/font.h \
-    osdsys/osdsys.ld eeload/link.h iop/modules/cardcalls.h
+    osdsys/osdsys.ld eeload/link.h iop/modules/cardcalls.h iop/linkcalls.h
 build/osdsys.elf: $(OSDSYS_SOURCES) build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DHISTORY -DREGION=\'$(REGION)\') $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
@@ -93,7 +93,7 @@ build/osdsys-plain.elf: $(OSDSYS_SOURCES)
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
 
 # EELOAD, which the kernel runs to start a program from a file (docs/ee-kernel/loadexec.md).
-build/eeload.elf: eeload/start.S eeload/eeload.c eeload/eeload.ld eeload/link.h
+build/eeload.elf: eeload/start.S eeload/eeload.c eeload/eeload.ld eeload/link.h iop/linkcalls.h
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T eeload/eeload.ld eeload/start.S eeload/eeload.c -o $@"
 

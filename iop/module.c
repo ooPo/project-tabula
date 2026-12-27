@@ -22,6 +22,7 @@ void not_written(void);
 
 
 #include "irx.h"
+#include "linkcalls.h"
 
 // --- Joining it to the libraries. A module has a table for each library it calls:
 // 0x41E00000, 0, a version, the name, then for each function two instructions, a return and
@@ -232,7 +233,6 @@ s32 lib_load_start_module(const char* name, s32 size, const char* arguments, s32
 // arguments in 252 more, and answers the module's number and what its start returned
 // (PS2SDK's loadfile-common.h has the layout, and the wire was watched).
 
-enum { LOAD_SERVICE = 0x80000006 };
 
 struct Load {
     u32 size, address;
