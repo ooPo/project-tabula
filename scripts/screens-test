@@ -190,6 +190,12 @@ CLOCK_MORE = [
 SET = "cdvd: the clock is set with "
 
 
+def zone_minutes(settings):
+    """The time zone of a settings file: minutes ahead of Greenwich, eleven bits with a sign."""
+    minutes = (settings[BLOCK_AT + 2] & 7) << 8 | settings[BLOCK_AT + 3]
+    return minutes - 2048 if minutes & 1024 else minutes
+
+
 def option_walk(downs, name, presses, keep):
     """Tabula's: to System Configuration, the clock's options, down to one, into it, the
     presses, and cross or circle."""
@@ -639,16 +645,31 @@ def main():
                 but for the bytes named and the block's sum."""
                 def case():
                     ours, theirs = copy("ours.cfg", console), copy("theirs.cfg", console)
-                    walk = [("down", None), ("down", None), ("down", None), ("left", None), ("left", None)] \
-                        if name == "Time Zone" else [("right", None)] * presses
                     presses_made, seconds = option_steps(downs, ["right"] * presses)
-                    both(lambda: tabula(None, option_walk(downs, name, [button for button, _ in walk], True), settings=ours),
-                         lambda: sony(None, seconds, presses_made, settings=theirs))
+                    if name == "Time Zone":
+                        # Sony's steps through a list of places, which isn't the same list in
+                        # every BIOS: 1.60's next place from these settings is an hour ahead
+                        # of Greenwich, 2.00's five. So Sony's goes first, and Tabula, which
+                        # has no list, is walked to the minutes Sony's left.
+                        sony(None, seconds, presses_made, settings=theirs)
+                        if theirs.read_bytes() == console:
+                            sys.exit(f"screens: Sony's didn't change the clock's {name}")
+                        by = zone_minutes(theirs.read_bytes()) - zone_minutes(console)
+                        hours, quarters = divmod(abs(by), 60)
+                        walk = ["up" if by > 0 else "down"] * hours + ["right" if by > 0 else "left"] * (quarters // 15)
+                        tabula(None, option_walk(downs, name, walk, True), settings=ours)
+                    else:
+                        both(lambda: tabula(None, option_walk(downs, name, ["right"] * presses, True), settings=ours),
+                             lambda: sony(None, seconds, presses_made, settings=theirs))
                     if theirs.read_bytes() == console:
                         sys.exit(f"screens: Sony's didn't change the clock's {name}")
                     apart_at = [i for i, (a, b) in enumerate(zip(ours.read_bytes(), theirs.read_bytes())) if a != b]
                     if [i for i in apart_at if i - BLOCK_AT not in (*but_for, BLOCK - 1)]:
-                        fault(f"the clock's {name} leaves settings other than Sony's does, at {apart_at}")
+                        mine, sonys_ = ours.read_bytes(), theirs.read_bytes()
+                        fault(f"the clock's {name} leaves settings other than Sony's does, at {apart_at}: "
+                              f"{' '.join(f'{mine[i]:02x}' for i in apart_at)} here, "
+                              f"{' '.join(f'{sonys_[i]:02x}' for i in apart_at)} Sony's, "
+                              f"from {' '.join(f'{console[i]:02x}' for i in apart_at)}")
                     return f"the clock's {name} changed leaves the settings Sony's leaves" + \
                         (", but for the place's number in Sony's list" if but_for else "")
                 return case

@@ -282,6 +282,11 @@ has the bits too), and Tabula's core sends the drive its four commands for them
   number disagreed, showed the time by the minutes and the place's name by the number.
   So after Tabula changes the zone both show the same time, and Sony's may name a place
   that isn't in that zone until a place is chosen there.
+  **The list isn't the same in every BIOS** (*watched, 2026-12-26*): from settings of four
+  and a half hours ahead with place 0, one press right leaves an hour ahead under 1.60, and
+  five hours ahead with place 57 under 2.00. So `scripts/screens-test` lets Sony's go first
+  and walks Tabula to the minutes Sony's left: what's held is that the two then leave the
+  same settings, but for the place's number.
 - **The other three of the clock's options have Tabula's words for their choices:**
   "24 hour clock" and "12 hour clock", the three orders of a date written out, and
   "Standard Time" and "Summer Time".

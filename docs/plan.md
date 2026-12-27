@@ -37,7 +37,7 @@ Sony's 2.00 image where each check takes Sony's BIOS:
 | `tests/history/watch.py --check` | 38 of 38 lines |
 | `scripts/save-test` | Each save loads on both |
 | `scripts/game-test` for `sonic` and `ttt` | The same by steps and modules |
-| `scripts/screens-test` | All but one of its checks |
+| `scripts/screens-test` | All but one of its checks, and that one the check's own (2 below) |
 
 And on the SCPH-70011 itself ([console.md](console.md)): Tabula's kernel took the EE from
 Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and Sony's
@@ -48,7 +48,7 @@ Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and
 | | What | Held by | State |
 |---|---|---|---|
 | 1 | **The card's file attributes.** Sony's 2.00 writes a file's with one more bit set, 0x8497 where 1.10 writes 0x8417, and the folder's page with it | `scripts/card-test`, whose records are 2.00's now | Done, 2026-12-26: the newer protocol keeps the bit when a mode is set ([iop/card.md](iop/card.md)) |
-| 2 | **The clock's Time Zone.** Changed, it leaves four bytes of the settings other than Sony's 2.00 does (530, 531, 533 and 543) | `scripts/screens-test --bios` with the 2.00 image | To do |
+| 2 | **The clock's Time Zone.** Beside 2.00 the check left four bytes of the settings other than Sony's | `scripts/screens-test --bios` with the 2.00 image | Done, 2026-12-26: it was the check's, not Tabula's. Sony's list of places differs between 1.60 and 2.00, so one press there isn't the same zone; the check now walks Tabula to the minutes Sony's left ([osdsys.md](osdsys.md)) |
 | 3 | **Two alarms set.** The SCPH-70011 gave one call where the SCPH-30001 gave two, and the other's argument first; the emulator under 2.00 gives the SCPH-30001's. Which of the console, the version and the emulator it is isn't known, and `alarm`'s record is still the first console's | `scripts/probe alarm` | To look into |
 | 4 | **The version Tabula says it is,** `0160AC` and a date ([romver.md](romver.md)): whether that becomes 2.00's | `scripts/screens-test` | To decide |
 | 5 | **The records and the watched lines made again under 2.00,** and the checks' own BIOS moved to it: `make handover`, `make iophandover`, `scripts/sony-check`, `scripts/probe` | `make sony` | To do, after 1 to 4 |
