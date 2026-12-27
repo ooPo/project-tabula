@@ -46,8 +46,10 @@ import sys
 import tempfile
 import tomllib
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SECOND = 294_912_000
+SECOND = shared.SECOND
 # Tabula's lines that every start has, and say nothing is missing
 ROUTINE = ("the EE's kernel is up", "the IOP's core is up", "the IOP's reset is reached",
            "the IOP starts again", "OSDSYS starts ", "the image has its own ")
@@ -104,7 +106,7 @@ def pixels(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("game")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's, to compare with: 2.00 by default")
     parser.add_argument("--after", type=float, help="seconds from the last step to the picture: 10, "
                         "or for a game with no steps what its outcome says")
@@ -130,14 +132,14 @@ def main():
     steps = game.get("steps", [])
     outcome = game.get("outcome", {})
     disc = options.emotion / "roms/discs" / game["disc"]
-    emulator = options.emotion / "build/release/src/ps2emu"
+    emulator = shared.emulator(options.emotion)
     # Sony's shows its own screens between the disc's SYSTEM.CNF and the disc's program, and
     # Tabula doesn't, so times are counted from the first read of the program's own file
     program = program_of(emulator, options.emotion, disc) if emulator.exists() and disc.exists() else None
     milestone = f"step {len(steps)}" if steps else options.since or program or outcome["picture"]
     options.after = options.after or (10 if steps else outcome["after"])
     options.seconds = options.seconds or (60 if steps else outcome["seconds"] + 15)
-    sony = options.bios or options.emotion / "bios/SCPH-70011_BIOS_USA_200.BIN"
+    sony = options.bios or shared.held(options.emotion)
     for needed in (disc, sony, emulator, ROOT / "build/tabula.bin"):
         if not needed.exists():
             sys.exit(f"game-test: {needed} isn't there")
@@ -211,11 +213,11 @@ def main():
             read[name] = [((at - zero) / SECOND, path) for at, path in every[start:]]
             runs[name] = [((at - zero) / SECOND, path, sector) for at, path, sector in each if at >= zero]
         ours, theirs_read = read["Tabula"], read["Sony's"]
-        shared = min(len(ours), len(theirs_read))
-        first = next((i for i in range(shared) if ours[i][1] != theirs_read[i][1]), None)
+        both = min(len(ours), len(theirs_read))
+        first = next((i for i in range(both) if ours[i][1] != theirs_read[i][1]), None)
         if first is None:
             drift = max((abs(a[0] - b[0]) for a, b in list(zip(ours, theirs_read))[1:]), default=0)
-            last = ours[shared - 1] if shared else (0, "none")
+            last = ours[both - 1] if both else (0, "none")
             print(f"game-test: files of the disc first read, from {program}: {len(ours)} on Tabula, "
                   f"{len(theirs_read)} under Sony's, the same in order as far as both go; the last of them "
                   f"{last[1]} at {last[0]:.1f} s; times differ by {drift:.2f} s at most")

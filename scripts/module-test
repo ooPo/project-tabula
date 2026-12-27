@@ -30,6 +30,8 @@ import re
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = r'''
 set -e
@@ -76,7 +78,7 @@ def main():
     parser.add_argument("name")
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
     parser.add_argument("--record", action="store_true")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--over", action="append", default=[], metavar="NAME=piece",
                         help="with --bios: first restart the IOP with Tabula's piece (build/modules/"
                         "<piece>.irx) in the place of the BIOS's module of that name")
@@ -171,7 +173,7 @@ def main():
         disc = ["--disc", image]
     def lines_with(disc):
         run = subprocess.run(
-            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+            [shared.emulator(options.emotion), "--bios", options.bios, "--software-gs",
              "--iop-console-port", "--host", host, *disc, "--stop-on", "all finished", "--elf",
              loader, "8000000000"], capture_output=True, text=True, errors="replace")
         log = [line for line in (run.stdout + run.stderr).splitlines() if "console: watch:" in line]
@@ -184,15 +186,11 @@ def main():
     lines = lines_with(disc)
     if options.over:  # Compared with the same restart and nothing stood in for
         wanted = lines_with(["--disc", OUT / "over-none.iso"])
-        differ = [(a, b) for a, b in zip(wanted, lines) if comparable(a) != comparable(b)]
-        for a, b in differ[:12]:
-            print(f"  the BIOS's own: {a}\n  over the pieces: {b}")
-        if len(lines) != len(wanted):
-            print(f"  {len(lines)} lines over the pieces, {len(wanted)} over the BIOS's own")
-        same = len(wanted) - len(differ) - max(0, len(wanted) - len(lines))
+        same, whole = shared.as_watched(wanted, lines, lambda a, b: comparable(a) == comparable(b),
+                                        "over the BIOS's own", "over the pieces")
         print(f"module-test {options.name} over {', '.join(options.over)}: {same} of {len(wanted)} "
               "lines as over the BIOS's own")
-        sys.exit(1 if differ or len(lines) != len(wanted) or not wanted else 0)
+        sys.exit(0 if whole else 1)
     if options.record:
         if options.bios == ROOT / "build/tabula.bin":
             sys.exit("module-test: the record is Sony's: --record goes with --bios")
@@ -206,14 +204,9 @@ def main():
         own = re.compile(r"words 0012[0-9a-f]{4} ")
         lines = [own.sub("words <the loader's> ", line) for line in lines]
         wanted = [own.sub("words <the loader's> ", line) for line in wanted]
-    differ = [(a, b) for a, b in zip(wanted, lines) if comparable(a) != comparable(b)]
-    for a, b in differ[:12]:
-        print(f"  watched: {a}\n  here:    {b}")
-    if len(lines) != len(wanted):
-        print(f"  {len(lines)} lines here, {len(wanted)} watched")
-    same = len(wanted) - len(differ) - max(0, len(wanted) - len(lines))
+    same, whole = shared.as_watched(wanted, lines, lambda a, b: comparable(a) == comparable(b))
     print(f"module-test {options.name}: {same} of {len(wanted)} lines as watched")
-    sys.exit(1 if differ or len(lines) != len(wanted) else 0)
+    sys.exit(0 if whole else 1)
 
 
 if __name__ == "__main__":

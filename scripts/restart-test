@@ -16,6 +16,8 @@ import pathlib
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CASES = (1, 2, 3, 4, 5)
 BUILD = r'''
@@ -39,7 +41,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
     parser.add_argument("--record", action="store_true")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--show", action="store_true", help="print every console line")
     parser.add_argument("--case", type=int, action="append")
     parser.add_argument("--handover", action="store_true",
@@ -83,7 +85,7 @@ def main():
     # but for the handed ones, which are given a folder of the host's
     def run_case(case):
         return subprocess.run(
-            [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+            [ROOT / "scripts/kept-run", shared.emulator(options.emotion), "--bios", options.bios.resolve(),
              "--software-gs", "--iop-console-port", "--disc", out / "disc.iso", *host,
              "--stop-on", "all finished", "--elf", out / f"{kind}{case}.elf", "6000000000"],
             capture_output=True, text=True, errors="replace", cwd=options.emotion)
@@ -108,13 +110,9 @@ def main():
     wanted = record.read_text().splitlines() if record.exists() else []
     if options.case:
         wanted = [line for line in wanted if int(line.split(":")[0]) in options.case]
-    different = [(a, b) for a, b in zip(wanted, lines) if a != b]
-    for a, b in different[:16]:
-        print(f"  watched: {a}\n      got: {b}")
-    same = len(wanted) - len(different) - max(0, len(wanted) - len(lines))
-    print(f"restart-test: {same} of {len(wanted)} lines as watched"
-          + ("" if len(lines) == len(wanted) else f", and {len(lines)} lines came"))
-    sys.exit(0 if wanted and lines == wanted else 1)
+    same, whole = shared.as_watched(wanted, lines)
+    print(f"restart-test: {same} of {len(wanted)} lines as watched")
+    sys.exit(0 if whole else 1)
 
 
 main()

@@ -14,6 +14,8 @@ import pathlib
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # What has to come, in this order, each after the one before
 WANTED = ["first: asking the IOP to load the hand-over's module",
@@ -30,8 +32,8 @@ NEVER = ["Soft reboot", "tabula: the IOP's core stops", "tabula: the kernel stop
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path,
-                        default=ROOT.parent / "project-emotion/bios/SCPH-70011_BIOS_USA_200.BIN")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+                        default=shared.held())
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp/build/console/ps2mcp.elf")
     parser.add_argument("--show", action="store_true", help="print every console line")
     options = parser.parse_args()
@@ -56,7 +58,7 @@ def main():
                     "console/start.S console/takeover.c ee/cache.S -o build/iophandover/handed.elf"],
                    cwd=ROOT, check=True)
     run = subprocess.run(
-        [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(), "--software-gs",
+        [shared.emulator(options.emotion), "--bios", options.bios.resolve(), "--software-gs",
          "--iop-console-port", "--host", out / "host", "--stop-on", "listening on port", "--elf",
          out / "handed.elf", "9000000000"], capture_output=True, text=True, errors="replace",
         cwd=options.emotion)

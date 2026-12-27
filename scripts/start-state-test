@@ -14,6 +14,8 @@ it ends the loader's part on the EE, as ExecPS2 does under any kernel.
 """
 import argparse
 import sys
+
+import shared
 sys.dont_write_bytecode = True
 import importlib.machinery
 import importlib.util
@@ -56,7 +58,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sony", action="store_true")
     parser.add_argument("--console", metavar="ADDRESS")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp")
     options = parser.parse_args()
     wanted = table()

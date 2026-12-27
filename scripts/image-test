@@ -19,6 +19,8 @@ import pathlib
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "build/imagedevice"
 BUILD = r'''
@@ -52,8 +54,8 @@ $ee '-DRESTART=""' '-DAS_MODULE="host:OVER.IMG"' $src/loader.c -o $out/loader-mo
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bios", type=pathlib.Path,
-                        default=ROOT.parent / "project-emotion/bios/SCPH-70011_BIOS_USA_200.BIN")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+                        default=shared.held())
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     options = parser.parse_args()
     (OUT / "host").mkdir(parents=True, exist_ok=True)
     subprocess.run(["make", "-s", "build/modules/intrman.irx"], cwd=ROOT, check=True)
@@ -70,7 +72,7 @@ def main():
 
     def run(loader, disc):
         result = subprocess.run(
-            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+            [shared.emulator(options.emotion), "--bios", options.bios, "--software-gs",
              "--iop-console-port", "--host", OUT / "host", *disc, "--stop-on", "all finished",
              "--elf", OUT / loader, "8000000000"], capture_output=True, text=True, errors="replace")
         return [line.split("console: ", 1)[1] for line in (result.stdout + result.stderr).splitlines()

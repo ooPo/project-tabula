@@ -18,9 +18,11 @@ import pathlib
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EMOTION = ROOT.parent / "project-emotion"
-EMULATOR = EMOTION / "build/release/src/ps2emu"
+EMOTION = shared.EMOTION
+EMULATOR = shared.emulator()
 FLAGS = ("-O2 -G0 -Wall -Wextra -Werror -ffreestanding -fno-builtin -nostdlib "
          "-fno-tree-loop-distribute-patterns -fno-pic -mno-abicalls -Wl,--build-id=none "
          "-Wl,-zmax-page-size=128 -T console/console.ld")
@@ -35,7 +37,7 @@ def run(*arguments, cycles):
 
 def main():
     # The BIOS Tabula is held to, 2.00, an SCPH-70011's (docs/plan.md)
-    images = sorted((EMOTION / "bios").glob("SCPH-70011_BIOS_USA_200.BIN"))
+    images = [image for image in [shared.held()] if image.exists()]
     made = subprocess.run(["make", "-s", "-C", ROOT, "build/whole/tabula-reboot.bin",
                            "build/console/tabula-reboot.elf", "build/probes/sema.elf",
                            "build/console/image.bin"], capture_output=True, text=True)

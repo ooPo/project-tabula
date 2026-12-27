@@ -20,8 +20,10 @@ import re
 import struct
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EMOTION = ROOT.parent / "project-emotion"
+EMOTION = shared.EMOTION
 
 census = {"__name__": "census", "__file__": str(ROOT / "scripts/census")}
 exec(compile((ROOT / "scripts/census").read_text().replace("\nmain()\n", "\n"), "census", "exec"),

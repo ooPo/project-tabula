@@ -36,10 +36,12 @@ import subprocess
 import sys
 import time
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EMOTION = ROOT.parent / "project-emotion"
+EMOTION = shared.EMOTION
 OLD = EMOTION / "bios/ps2-0110a-20000727.bin"
-HELD = EMOTION / "bios/SCPH-70011_BIOS_USA_200.BIN"  # The BIOS Tabula is held to (docs/plan.md)
+HELD = shared.held()  # The BIOS Tabula is held to (docs/plan.md)
 CHECKS = [
     ("the pieces inside Sony's BIOS", [ROOT / "scripts/pieces-test", "--bios", HELD]),
     ("the card's records under Sony's", [ROOT / "scripts/card-test", "--bios", HELD]),

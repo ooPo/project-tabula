@@ -20,6 +20,8 @@ import shutil
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
          "-I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib "
@@ -36,7 +38,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
     parser.add_argument("--record", action="store_true")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--settings", type=pathlib.Path,
                         help="a console's settings, for Sony's BIOS: a copy is used")
     parser.add_argument("--show", action="store_true", help="print every console line")
@@ -66,7 +68,7 @@ def main():
     for name, contents in (("watched.txt", usual), ("watched-options.txt", bytes(other))):
         (out / "console.cfg").write_bytes(contents)
         run = subprocess.run(
-            [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+            [ROOT / "scripts/kept-run", shared.emulator(options.emotion), "--bios", options.bios.resolve(),
              "--software-gs", "--iop-console-port", "--config", out / "console.cfg", "--disc", out / "disc.iso",
              "--stop-on", "all finished", "30000000000"], capture_output=True, text=True,
             errors="replace", cwd=options.emotion)
@@ -82,13 +84,9 @@ def main():
             print(f"boot-test: {len(lines)} lines kept in {name} from {options.bios.name}")
             continue
         wanted = record.read_text().splitlines() if record.exists() else []
-        different = [(a, b) for a, b in zip(wanted, lines) if a != b]
-        for a, b in different:
-            print(f"  watched: {a}\n      got: {b}")
-        same = len(wanted) - len(different) - max(0, len(wanted) - len(lines))
-        print(f"boot-test: {same} of {len(wanted)} lines as watched in {name}"
-              + ("" if len(lines) == len(wanted) else f", and {len(lines)} lines came"))
-        all_same &= bool(wanted) and lines == wanted
+        same, whole = shared.as_watched(wanted, lines)
+        print(f"boot-test: {same} of {len(wanted)} lines as watched in {name}")
+        all_same &= whole
     sys.exit(0 if all_same or options.record else 1)
 
 

@@ -16,6 +16,8 @@ import pathlib
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CASES = {"SYSMEM": ["SYSMEM"], "LOADCORE": ["LOADCORE"], "BOTH": ["SYSMEM", "LOADCORE"],
          "THREADMAN": ["THREADMAN"],  # This has its own module, tests/corestart/threads.c
@@ -54,7 +56,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
     parser.add_argument("--record", action="store_true")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--version", default="0x7fff", help="the version the image gives the module")
     parser.add_argument("--returns", default="0", help="what the module answers its starter")
     parser.add_argument("--case", action="append", choices=list(CASES))
@@ -82,7 +84,7 @@ def main():
     lines = []
     for image in options.case or CASES:
         run = subprocess.run(
-            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+            [shared.emulator(options.emotion), "--bios", options.bios.resolve(),
              "--software-gs", "--iop-console-port", "--disc", out / "disc.iso",
              "--stop-on", "all finished", "--elf", out / f"loader-{image}.elf", "6000000000"],
             capture_output=True, text=True, errors="replace", cwd=options.emotion)

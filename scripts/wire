@@ -15,6 +15,8 @@ import pathlib
 import re
 import subprocess
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TRANSFER = re.compile(r"sif: to the (EE|IOP) (tag |data) ((?:[0-9a-f]{8} ?){4})")
 
@@ -25,14 +27,14 @@ def main():
     parser.add_argument("program", type=pathlib.Path, nargs="?")
     parser.add_argument("--seconds", type=float, default=8)
     parser.add_argument("--from", dest="start", default="")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     args = parser.parse_args()
 
-    command = [args.emotion / "build/release/src/ps2emu", "--bios", args.bios, "--software-gs",
+    command = [shared.emulator(args.emotion), "--bios", args.bios, "--software-gs",
                "--watch-sif", "--iop-console-port"]
     if args.program:
         command += ["--elf", args.program]
-    command.append(str(int(args.seconds * 294_912_000)))
+    command.append(str(int(args.seconds * shared.SECOND)))
     log = subprocess.run(command, capture_output=True).stderr.decode(errors="replace")
 
     items, transfer, started = [], None, not args.start

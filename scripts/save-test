@@ -35,11 +35,13 @@ import sys
 import tempfile
 import tomllib
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests/card"))
 import cards  # noqa: E402
 
-SECOND = 294912000
+SECOND = shared.SECOND
 PAGE, WHOLE = 512, 528
 # Each game: its save's folder and main file; how many of games.toml's steps are used and
 # what's pressed after them; seconds to save in; the file whose first read the picture is
@@ -141,8 +143,8 @@ def one(options, key):
     about = GAMES[key]
     game = tomllib.loads((options.emotion / "scripts/games.toml").read_text())[key]
     disc = options.emotion / "roms/discs" / game["disc"]
-    sony = (options.bios or options.emotion / "bios/SCPH-70011_BIOS_USA_200.BIN").resolve()
-    emulator = options.emotion / "build/release/src/ps2emu"
+    sony = (options.bios or shared.held(options.emotion)).resolve()
+    emulator = shared.emulator(options.emotion)
     formatted = options.emotion / "build/bench/formatted.ps2"
     for needed in (disc, sony, emulator, formatted, ROOT / "build/tabula.bin"):
         if not needed.exists():
@@ -238,7 +240,7 @@ def one(options, key):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("game", nargs="?", choices=sorted(GAMES), help="one game: every one without this")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 2.00 without this")
     parser.add_argument("--pictures", type=pathlib.Path, help="a folder to keep the pictures in, to look at")
     options = parser.parse_args()

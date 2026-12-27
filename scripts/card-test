@@ -42,6 +42,8 @@ import re
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests/card"))
 import cards  # noqa: E402
@@ -92,7 +94,7 @@ def files(options, tabula, out, formatted):
         subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD_FILES], cwd=ROOT, check=True)
     used = out / "files-in-the-slot.ps2"
     used.write_bytes(formatted)
-    command = [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+    command = [ROOT / "scripts/kept-run", shared.emulator(options.emotion), "--bios", options.bios, "--software-gs",
                "--iop-console-port", "--stop-on", "all finished", "--memcard", used]
     if tabula:
         command.append("--trace-io")
@@ -112,14 +114,9 @@ def files(options, tabula, out, formatted):
     good = True
     for what, here, record in (("lines", said, records[0]), ("pages of the card", pages, records[1])):
         wanted = record.read_text().splitlines()
-        differ = [(a, b) for a, b in zip(wanted, here) if a != b]
-        for a, b in differ[:8]:
-            print(f"  watched: {a}\n  here:    {b}")
-        if len(here) != len(wanted):
-            print(f"  {len(here)} {what} here, {len(wanted)} watched")
-        same = len(wanted) - len(differ) - max(0, len(wanted) - len(here))
+        same, whole = shared.as_watched(wanted, here, what=what, show=8)
         print(f"card-test: the card's files: {same} of {len(wanted)} {what} as watched")
-        good &= not differ and len(here) == len(wanted)
+        good &= whole
     if tabula:
         wrong, sent = cards.check(card), magicgate(log)
         if wrong:
@@ -149,7 +146,7 @@ def more(options, tabula, out, formatted):
         protocol, way = case
         used = out / f"more-{protocol}-{way.replace(' ', '-')}.ps2"
         used.write_bytes(ways[way][0])
-        command = [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios, "--software-gs",
+        command = [ROOT / "scripts/kept-run", shared.emulator(options.emotion), "--bios", options.bios, "--software-gs",
                    "--iop-console-port", "--stop-on", ways[way][1], "--memcard", used]
         if tabula:
             command.append("--trace-io")
@@ -191,14 +188,9 @@ def more(options, tabula, out, formatted):
         return True
     for what, here, record in (("lines", said, records[0]), ("pages of the cards", pages, records[1])):
         wanted = record.read_text().splitlines()
-        differ = [(a, b) for a, b in zip(wanted, here) if a != b]
-        for a, b in differ[:8]:
-            print(f"  watched: {a}\n  here:    {b}")
-        if len(here) != len(wanted):
-            print(f"  {len(here)} {what} here, {len(wanted)} watched")
-        same = len(wanted) - len(differ) - max(0, len(wanted) - len(here))
+        same, whole = shared.as_watched(wanted, here, what=what, show=8)
         print(f"card-test: the rest of the card's calls: {same} of {len(wanted)} {what} as watched")
-        good &= not differ and len(here) == len(wanted)
+        good &= whole
     return good
 
 
@@ -206,7 +198,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--bios", type=pathlib.Path, default=ROOT / "build/tabula.bin")
     parser.add_argument("--record", action="store_true")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     options = parser.parse_args()
     tabula = options.bios == ROOT / "build/tabula.bin"
     if options.record and tabula:
@@ -227,7 +219,7 @@ def main():
     for name in names:
         card = out / f"{name}.ps2"
         used = out / "in-the-slot.ps2"
-        command = [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios,
+        command = [ROOT / "scripts/kept-run", shared.emulator(options.emotion), "--bios", options.bios,
                    "--software-gs", "--iop-console-port", "--stop-on", "all finished"]
         if name != "none":
             used.write_bytes(card.read_bytes())
@@ -253,17 +245,12 @@ def main():
         print(f"card-test: {len(lines)} lines kept in {record.relative_to(ROOT)}")
         return
     wanted = record.read_text().splitlines()
-    differ = [(a, b) for a, b in zip(wanted, lines) if a != b]
-    for a, b in differ[:12]:
-        print(f"  watched: {a}\n  here:    {b}")
+    same, whole = shared.as_watched(wanted, lines)
     for fault in faults:
         print(f"  {fault}")
-    if len(lines) != len(wanted):
-        print(f"  {len(lines)} lines here, {len(wanted)} watched")
-    same = len(wanted) - len(differ) - max(0, len(wanted) - len(lines))
     print(f"card-test: {same} of {len(wanted)} lines as watched" +
           (", cards unchanged, nothing of MagicGate's sent" if tabula and not faults else ""))
-    sys.exit(1 if differ or faults or len(lines) != len(wanted) or not files_good else 0)
+    sys.exit(0 if whole and not faults and files_good else 1)
 
 
 if __name__ == "__main__":

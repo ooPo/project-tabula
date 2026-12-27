@@ -58,11 +58,13 @@ import sys
 import tempfile
 import tomllib
 
+import shared
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tests/card"))
 import cards  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SECOND, WHOLE, PAGE = 294912000, 528, 512
+SECOND, WHOLE, PAGE = shared.SECOND, 528, 512
 PRESS = "for 0.15"  # A press held longer repeats
 
 # Sony's screens take their time (docs/osdsys-screens.md): the seconds before each press,
@@ -299,12 +301,12 @@ def apart(one, other):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--bios", type=pathlib.Path, help="a BIOS of Sony's, to do the same beside")
     parser.add_argument("--game", default="gt4", help="with --bios: the game Sony's starts to leave its save")
     options = parser.parse_args()
     emotion = options.emotion.resolve()
-    emulator = emotion / "build/release/src/ps2emu"
+    emulator = shared.emulator(emotion)
     formatted = (emotion / "build/bench/formatted.ps2").read_bytes()
     console = (emotion / "build/checks/console.cfg").read_bytes()
     faults = []

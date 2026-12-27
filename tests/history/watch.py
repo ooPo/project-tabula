@@ -27,10 +27,12 @@ import tempfile
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import shared  # noqa: E402
 sys.path.insert(0, str(ROOT / "tests/card"))
 import cards  # noqa: E402
 
-SECOND, WHOLE, PAGE, SLOTS, ENTRY = 294912000, 528, 512, 21, 22
+SECOND, WHOLE, PAGE, SLOTS, ENTRY = shared.SECOND, 528, 512, 21, 22
 SECONDS = 30  # The file is written before the game's own program starts
 
 
@@ -85,7 +87,7 @@ def other(slot, count=5, when=date(2001, 12, 10)):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 2.00 without this")
     parser.add_argument("--tabula", action="store_true", help="on Tabula's image, held to the record")
     parser.add_argument("--check", action="store_true", help="under Sony's: held to the record, not printed")
@@ -93,7 +95,7 @@ def main():
     parser.add_argument("--game", default="gt4", help="the game of Project Emotion's scripts/games.toml to start")
     options = parser.parse_args()
     emotion = options.emotion.resolve()
-    sony = (options.bios or emotion / "bios/SCPH-70011_BIOS_USA_200.BIN").resolve()
+    sony = (options.bios or shared.held(emotion)).resolve()
     said = []
 
     with tempfile.TemporaryDirectory() as scratch:
@@ -120,7 +122,7 @@ def main():
                 shutil.copy(emotion / "build/checks/console.cfg", settings)
                 own = ["--config", settings]
             return subprocess.Popen(
-                [ROOT / "scripts/kept-run", emotion / "build/release/src/ps2emu", *machine, *own, "--memcard", card, "--disc", disc,
+                [ROOT / "scripts/kept-run", shared.emulator(emotion), *machine, *own, "--memcard", card, "--disc", disc,
                  "--software-gs", str(seconds * SECOND)],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=emotion)
 

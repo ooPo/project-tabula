@@ -35,6 +35,8 @@ import struct
 import sys
 import tomllib
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 SYSCALLS = {
@@ -199,7 +201,7 @@ def read(paths):
 
 def main():
     parser = argparse.ArgumentParser(description="write docs/census.md")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--output", type=pathlib.Path, default=ROOT / "docs/census.md")
     options = parser.parse_args()
 

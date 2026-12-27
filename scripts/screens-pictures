@@ -20,8 +20,10 @@ import subprocess
 import sys
 import tempfile
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SECOND = 294912000
+SECOND = shared.SECOND
 BUILD = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
          "-I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib "
          "-Wl,-zmax-page-size=128 tests/screens/saves.c -o build/screens/saves.elf -lmc -lkernel")
@@ -45,10 +47,10 @@ WALKS = [
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     options = parser.parse_args()
     emotion = options.emotion.resolve()
-    emulator = emotion / "build/release/src/ps2emu"
+    emulator = shared.emulator(emotion)
     image = ROOT / "build/tabula.bin"
     pictures = ROOT / "docs/pictures"
     pictures.mkdir(exist_ok=True)

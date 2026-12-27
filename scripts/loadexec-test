@@ -19,6 +19,8 @@ import shutil
 import subprocess
 import sys
 
+import shared
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = " && ".join(
     "mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
@@ -33,7 +35,7 @@ def main():
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--handover", action="store_true",
                         help="with --bios: Tabula's kernel is handed the EE first, and Sony's IOP goes on")
-    parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
+    parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--show", action="store_true", help="print every console line")
     options = parser.parse_args()
 
@@ -71,7 +73,7 @@ def main():
         shutil.copy(out / "second.elf", host / "second.elf")
         (host / "case").write_text(case)
         run = subprocess.run(
-            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios,
+            [shared.emulator(options.emotion), "--bios", options.bios,
              "--software-gs", "--iop-console-port", "--host", host, "--stop-on", "all finished",
              "--elf", program, "2500000000" if case == "missing" else "6000000000"], capture_output=True, text=True,
             errors="replace")
@@ -98,14 +100,9 @@ def main():
         print(f"loadexec-test: {len(lines)} lines kept in {record.relative_to(ROOT)}")
         return
     wanted = record.read_text().splitlines()
-    differ = [(a, b) for a, b in zip(wanted, lines) if a != b]
-    for a, b in differ[:12]:
-        print(f"  watched: {a}\n  here:    {b}")
-    if len(lines) != len(wanted):
-        print(f"  {len(lines)} lines here, {len(wanted)} watched")
-    same = len(wanted) - len(differ) - max(0, len(wanted) - len(lines))
+    same, whole = shared.as_watched(wanted, lines)
     print(f"loadexec-test: {same} of {len(wanted)} lines as watched")
-    sys.exit(1 if differ or len(lines) != len(wanted) else 0)
+    sys.exit(0 if whole else 1)
 
 
 if __name__ == "__main__":
