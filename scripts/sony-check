@@ -56,9 +56,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--only", help="run the checks whose names hold this text, and keep no result")
     options = parser.parse_args()
-    for needed in (HELD,):
-        if not needed.exists():
-            sys.exit(f"sony-check: {needed} isn't there")
+    if not HELD.exists():
+        sys.exit(f"sony-check: {HELD} isn't there")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True,
                            text=True).stdout.strip()
