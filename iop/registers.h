@@ -10,7 +10,7 @@
 #define I_STAT REGISTER(0xBF801070)
 #define I_MASK REGISTER(0xBF801074)
 #define I_CTRL REGISTER(0xBF801078)
-enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
+enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3 };
 
 // The DMA's interrupts, for its first seven channels and for the rest
 #define DICR REGISTER(0xBF8010F4)

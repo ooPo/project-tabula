@@ -910,12 +910,6 @@ static s32 file_bytes(struct CardFile* file, u8* memory, u32 size, int write) {
         if (!in) {
             break;
         }
-        // A cluster that's written is written whole, so its other page has its
-        // error-correcting bytes too
-        if (write && !cluster_page(file->slot, number, 1 - file->at % CLUSTER / PAGE, 1)) {
-            break;
-        }
-        in = cluster_page(file->slot, number, file->at % CLUSTER / PAGE, write);
         const u32 here = PAGE - file->at % PAGE, piece = size - done < here ? size - done : here;
         for (u32 i = 0; i < piece; ++i) {
             if (write) {

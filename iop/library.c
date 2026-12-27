@@ -11,7 +11,7 @@ s32 nothing(void) {
 }
 
 void not_written(void) {
-    stop("tabula: a module called a library's function that isn't written\n");
+    stop("a module called a library's function that isn't written");
 }
 
 // --- stdio and sysclib: printing by a format.
