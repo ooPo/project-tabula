@@ -45,12 +45,13 @@ page says which:
 
 - **Measured:** asked of a console by a small program kept here (`probes/`), with the
   console's answers kept as the record (`tests/results/`). Tabula's kernel is held to the
-  record (`make test`). Seventeen of the records are an SCPH-70011's, with BIOS 2.00;
-  the rest are still an SCPH-30001's, with BIOS 1.10.
+  record (`make test`). Twenty-three of the records are an SCPH-70011's, with BIOS
+  2.00; `alarm`, `exec` and `execkeep` are still an SCPH-30001's, with BIOS 1.10
+  ([plan.md](plan.md#toward-bios-200)).
 - **Watched:** seen in Project Emotion's emulator running Sony's BIOS, where a console
   can't be asked or hasn't been. The IOP's side is specified this way: a test module or
-  program runs under Sony's BIOS 1.10, what it prints is kept, 1.60 is checked against it,
-  and Tabula's core is held to it (`tests/`, `make whole`). A watched fact is the
+  program runs under Sony's BIOS 2.00, what it prints is kept, and Tabula's core is held
+  to it; until 2026-12-26 the records were 1.10's, with 1.60 checked against them (`tests/`, `make whole`). A watched fact is the
   emulator's account of Sony's code, and is weaker than a measured one.
 
 Some of what a kernel writes can't be read back from a console, the GS's registers for a

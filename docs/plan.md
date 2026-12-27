@@ -41,7 +41,7 @@ Sony's 2.00 image where each check takes Sony's BIOS:
 
 And on the SCPH-70011 itself ([console.md](console.md)): Tabula's kernel took the EE from
 Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and Sony's
-2.00 kernel gave seventeen records, which `make test` passes against.
+2.00 kernel gave seventeen records, which `make test` passes against, and six more since.
 
 **What's to do,** in the order it'd be taken:
 
@@ -51,7 +51,7 @@ Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and
 | 2 | **The clock's Time Zone.** Beside 2.00 the check left four bytes of the settings other than Sony's | `scripts/screens-test --bios` with the 2.00 image | Done, 2026-12-26: it was the check's, not Tabula's. Sony's list of places differs between 1.60 and 2.00, so one press there isn't the same zone; the check now walks Tabula to the minutes Sony's left ([osdsys.md](osdsys.md)) |
 | 3 | **Two alarms set.** The SCPH-70011 gave one call where the SCPH-30001 gave two | `scripts/probe alarm`, `probes/alarmorder.c` | Left, 2026-12-26: it's the library's alarm code on that console and not the kernel's, a second probe doesn't show it there or in the emulator, and Tabula's own alarms aren't touched by it. `alarm`'s record stays the first console's ([ee-kernel/alarms.md](ee-kernel/alarms.md)) |
 | 4 | **The version Tabula says it is,** `0160AC` and a date ([romver.md](romver.md)): whether that becomes 2.00's | `scripts/screens-test` | To decide |
-| 5 | **The records and the watched lines made again under 2.00,** and the checks' own BIOS moved to it: `make handover`, `make iophandover`, `scripts/sony-check`, `scripts/probe` | `make sony` | To do, after 1 to 4 |
+| 5 | **The records and the watched lines made again under 2.00,** and the checks' own BIOS moved to it | `make sony`, `make whole`, `make handover`, `make iophandover` | Done, 2026-12-26. Six more probe records are the SCPH-70011's; the watched records are 2.00's, the same lines as 1.10's but for the boot's, where 2.00 hands a program other settings' bits and keeps a disc's program from setting the clock ([osdsys.md](osdsys.md)). `make sony` still runs the screens beside 1.10 too |
 | 6 | **`exec`, `execkeep` and `deci2`** aren't for a console under Sony's kernel: the first two cost its button. Their records stay the SCPH-30001's or watched | [console.md](console.md) | Stays |
 
 What these don't show: the two games are held by their steps and modules, which wouldn't
@@ -65,7 +65,7 @@ Sony's 2.00, not the console's.
 | `make check` | The image boots in the emulator |
 | `make test` | The kernel gives 22 probes the answers on record: 20 measured on the console, one watched, one of a choice of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
-| `make handover` | The probes under Sony's BIOS 1.10 with Tabula's kernel handed the EE, as on a console |
+| `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
 | `make startstate`, `make reboot` | The start state, and the reboot |
 | `scripts/game-test <game>` | A game on Tabula and under Sony's BIOS, side by side |
 | `make sony` | Everything that needs a BIOS of Sony's, in one go: the pieces each standing in for Sony's module, the card's and the history's records made again, a save loaded on both, two games side by side. Its result and date are kept in `tests/sony-checked.txt` |

@@ -53,13 +53,20 @@ static int settings_call(u32 number, const u8* given) {
         }
         answer[0] = 1;
         return 1;
+    // A set is refused once the IOP was started with the list for games, as BIOS 2.00's
+    // was watched to (1.10's and 1.60's set it): a word of 0, a byte of 0, and the drive
+    // isn't asked. So a game can't set the console's clock, and what starts first can.
     case CALL_WRITE_CLOCK:
-        lib_cd_s_command(S_WRITE_CLOCK, given + 1, 7, back);
+        if (started_for_a_game) {
+            back[0] = 0;
+        } else {
+            lib_cd_s_command(S_WRITE_CLOCK, given + 1, 7, back);
+        }
         clock[0] = back[0];
         for (u32 i = 1; i < 8; ++i) {
             clock[i] = given[i];
         }
-        answer[0] = 1;
+        answer[0] = !started_for_a_game;
         return 1;
     case CALL_OPEN_SETTINGS:
         blocks_open = given[2] <= MOST_BLOCKS ? given[2] : MOST_BLOCKS;

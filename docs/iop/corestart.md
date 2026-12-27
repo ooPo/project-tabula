@@ -14,7 +14,8 @@ from this is [milestone-4.md](../history/milestone-4.md)'s.
 by the games that use it (`scripts/game-test`).
 
 **Watched, not measured:** `scripts/core-watch`, in Project Emotion's emulator, under BIOS
-1.10 and 1.60, which gave the same lines but for addresses. The module, the images and the
+1.10 and 1.60, which gave the same lines but for addresses, and under 2.00 since 2026-12-26
+(`tests/corestart/watched-SCPH-70011.txt`), whose addresses are again its own. The module, the images and the
 disc are nobody's (`tests/corestart`): the module imports nothing, keeps every register it's
 started with, and says what they are and what they point at. The records,
 `tests/corestart/watched-*.txt`, hold addresses, small numbers and the marks of tables and

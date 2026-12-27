@@ -1,4 +1,4 @@
-# Project Emotion's emulator, SCPH-30001_BIOS_USA_110.BIN
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
 deci2: open 5
 deci2: open-again -3
 deci2: open-another-protocol 6

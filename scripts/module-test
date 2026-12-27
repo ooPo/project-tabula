@@ -17,8 +17,9 @@ loader.c, with the libraries it imports and the record.
     sio2     SIO2MAN's transfers to the pads' port, and who waits for whom
     cdvd     CDVDMAN's calls that read, with a disc of nobody's in the drive (disc.txt)
 
-A record, watched.txt, is of the console's own BIOS 1.10, read out and run in Project
-Emotion's emulator: watched, not measured (docs/design.md).
+A record, watched.txt, is of BIOS 2.00, an SCPH-70011's, run in Project Emotion's emulator:
+watched, not measured (docs/design.md). Until 2026-12-26 they were 1.10's, which gave the
+same lines but for three addresses.
 Where a module is put and the numbers it and its threads are given are the loader's own
 business, so addresses and numbers are left out of the comparison. The module and its loader are built with PS2SDK,
 as a probe may be.

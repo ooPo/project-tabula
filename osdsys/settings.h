@@ -45,14 +45,18 @@ static void settings_open(u32 mode) {
 
 // The word a game is handed when it asks for the settings, as Sony's makes it of them: a
 // fit to what a disc's program was handed under Sony's with each setting changed
-// (tests/boot). Bits 13 to 15 were 1 every time, whatever they are.
+// (tests/boot). Bits 13 to 15 were 2 every time under BIOS 2.00, and 1 under 1.60: they're
+// taken to say which form the settings have.
 static void hand_settings_to_kernel(void) {
     const u8* own = OWN_SETTINGS;
-    settings_word = (own[0] & 0x1Fu) | 1u << 13 | (own[1] & 0x1Fu) << 16 | ((own[2] & 7u) << 8 | own[3]) << 21;
+    settings_word = (own[0] & 0x1Fu) | 2u << 13 | (own[1] & 0x1Fu) << 16 | ((own[2] & 7u) << 8 | own[3]) << 21;
     sys(K_SetOsdConfigParam, (u32)&settings_word, 0, 0, 0);
     // And by the kernel's second call, three of the clock's options: the top four bits of
     // its second byte were daylight saving, the 12 hour clock and the date's format, as
     // they are in the drive's byte, in what a disc's program was handed under Sony's
+    // The first, third and fourth bytes were 2, 2 and 1 under BIOS 2.00 whatever the
+    // options, and 0 under 1.60: what they say isn't known
+    settings_more[0] = 2, settings_more[2] = 2, settings_more[3] = 1;
     settings_more[1] = (u8)((own[2] >> 3 & 0xF) << 4);
     sys(K_SetOsdConfigParam2, (u32)settings_more, sizeof settings_more, 0, 0);
 }

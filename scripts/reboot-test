@@ -34,8 +34,8 @@ def run(*arguments, cycles):
 
 
 def main():
-    # The console's BIOS, 1.10, as an image with no modchip's bytes in it (docs/discoveries.md)
-    images = sorted((EMOTION / "bios").glob("ps2-0110a-*.bin"))
+    # The BIOS Tabula is held to, 2.00, an SCPH-70011's (docs/plan.md)
+    images = sorted((EMOTION / "bios").glob("SCPH-70011_BIOS_USA_200.BIN"))
     made = subprocess.run(["make", "-s", "-C", ROOT, "build/whole/tabula-reboot.bin",
                            "build/console/tabula-reboot.elf", "build/probes/sema.elf",
                            "build/console/image.bin"], capture_output=True, text=True)

@@ -199,7 +199,17 @@ image was built.
   saving reach a disc's program by the kernel's second call for the settings, in the top
   four bits of its second byte, and the time zone in the first call's word:
   `scripts/boot-test` runs its program a second time with all four set otherwise, and
-  holds Tabula to what Sony's 1.60 handed it then (`tests/boot/watched-options.txt`).
+  holds Tabula to what Sony's handed it then (`tests/boot/watched-options.txt`). **The
+  records are BIOS 2.00's since 2026-12-26,** which hands a program three things other
+  than 1.60 did: the word's bits 13 to 15 are 2 and not 1; the second call's first, third
+  and fourth bytes are 2, 2 and 1 and not 0; and **a disc's program can't set the drive's
+  clock.** Under 2.00 the set call of the drive's server answers a word of 0 and the
+  clock reads as before, once the IOP has been started with the ROM's list for games,
+  rom0:EELOADCNF, as it is for a disc's program. A program started without that restart,
+  or after a restart that names no list, sets it as under 1.60 (*watched* with
+  `tests/boot/program.c` and two copies that restart the IOP first). Tabula's core notes
+  a restart with that list and refuses the set after it (`iop/boot.c`, `iop/cdvdfsv.c`);
+  its own screens run before, and set the clock.
 - **Clock Adjustment's fields and ends are Sony's too.** The date's three fields come in
   the order the date's format has them, and on the 12 hour clock the hour is shown so,
   with AM or PM after, and still goes through all 24. A day past its month's last becomes

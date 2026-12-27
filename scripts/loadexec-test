@@ -10,7 +10,7 @@ host:, with a module of the IOP's left behind by the first.
 Three cases: the second program is there, it isn't, and it's a second thread that asks.
 When it isn't there the kernel was watched to start rom0:OSDSYS instead, which the test
 knows by what the IOP's loader says under Sony's BIOS and by what Tabula's OSDSYS says. A record, tests/loadexec/watched.txt,
-is of the console's own BIOS 1.10, read out and run in Project Emotion's emulator: watched,
+is of BIOS 2.00, an SCPH-70011's, run in Project Emotion's emulator: watched,
 not measured (docs/design.md). Never run on a console.
 """
 import argparse

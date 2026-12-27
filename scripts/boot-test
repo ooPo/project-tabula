@@ -7,10 +7,10 @@ on a disc of nobody's that tools/mkiso makes here, named by the disc's SYSTEM.CN
     scripts/boot-test --bios <image>   under another BIOS, to watch it
     scripts/boot-test --record         with --bios: keeps what's printed as the record
 
-The record, tests/boot/watched.txt, is of Sony's BIOS 1.60 run in Project Emotion's emulator:
+The record, tests/boot/watched.txt, is of Sony's BIOS 2.00 run in Project Emotion's emulator:
 watched, not measured (docs/design.md). Sony's goes to a disc only once the console's
 settings are made, so the emulator is given a copy of the settings Project Emotion's checks
-use (--settings), which are that BIOS's; the console's own 1.10 with none stops at its first
+use (--settings), which are BIOS 1.60's and which 2.00 takes; 1.10 with none stops at its first
 screen. Tabula is given the same, since the program prints the word the kernel hands it of
 them. Never run on a console.
 """

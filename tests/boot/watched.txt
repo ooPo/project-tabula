@@ -2,10 +2,10 @@ boot: arguments 1
 boot: argument-0 cdrom0:\TEST_000.01;1
 boot: thread 1
 boot: read-own-disc 31 Hello from a disc of nobody's.
-boot: settings 21c12010
-boot: more-settings 0 00 00 00 00 00 00 00 00 00 00 00 00
+boot: settings 21c14010
+boot: more-settings 0 02 00 02 01 00 00 00 00 00 00 00 00
 boot: more-settings-asked-128 0 wrote 128
 boot: more-settings-set-8 0 then-4-at-4 0 55 66 77 88 ee
 boot: clock 0 01 00 00 00 | 00 .. 00 00 00 01 01 02 | 00 00 00 00
-boot: clock-set 0 01 00 00 00 | 00 00 59 23
-boot: clock-after 0 01 00 00 00 | 00 .. 59 23 00 29 02 24
+boot: clock-set 0 00 00 00 00 | 00 00 59 23
+boot: clock-after 0 01 00 00 00 | 00 .. 00 00 00 01 01 02

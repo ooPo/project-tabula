@@ -1,11 +1,11 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 sifdma: iop-heap-lent-memory 1
 sifdma: set-dma-id-is-not-0 1
 sifdma: stat-at-once-is-not-negative 0
 sifdma: stat-turns-negative 1
 sifdma: stat-when-done -1
 sifdma: second-id-differs 1
-sifdma: first-id-as-started 7803393
-sifdma: second-id-as-started 7803649
+sifdma: first-id-as-started 9899009
+sifdma: second-id-as-started 9899265
 sifdma: stat-of-first-after-second -1
 sifdma: finished, 9 answers

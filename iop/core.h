@@ -47,6 +47,7 @@ void forget_callers(const u8* from, const u8* to);
 const u32* library_named(const u32* name);
 void restart_with(const char* text) __attribute__((noreturn));
 extern int hold_threads; // thread.c: no other thread is given its turn
+extern int started_for_a_game; // boot.c: this start was asked for with the ROM's list for games
 
 // --- heap.c: the memory the core lends
 void set_heap(u32 end);

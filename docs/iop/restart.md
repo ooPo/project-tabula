@@ -6,7 +6,7 @@ does.
 **State, 2026-12-13: built, for the pieces the core has nothing of.** What Sony's BIOS does
 when a program restarts the IOP and names an image of modules on its disc, as nine games of
 the census's ten do ([milestone-3.md](../history/milestone-3.md)), and what Tabula's core does.
-`scripts/restart-test` has the record, 90 lines, the same under BIOS 1.10 and 1.60 in
+`scripts/restart-test` has the record, 90 lines, the same under BIOS 1.10, 1.60 and 2.00 in
 Project Emotion's emulator, and Tabula's image gives all 90: it's one of `make whole`'s.
 An image may bring its own SIFCMD, CDVDMAN and FILEIO, as the census's first game's does,
 and that game runs on it; **an image with a module for any other piece of the core stops

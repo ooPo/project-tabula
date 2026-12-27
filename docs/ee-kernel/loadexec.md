@@ -10,7 +10,7 @@ and the arguments. Every game in the census makes it twice on its way up
 **Held by:** `make whole` (`scripts/loadexec-test`).
 
 *Watched, 2026-12-12,* under the console's own BIOS 1.10, read out and run in Project
-Emotion's emulator, and under 1.60, which agree in every line: `tests/loadexec/first.c`
+Emotion's emulator, and under 1.60 and 2.00, which agree in every line: `tests/loadexec/first.c`
 leaves a module with a server on the IOP, a semaphore, a thread and three words in memory,
 and asks for `second.c`'s program from `host:`, which says what it finds. Three cases: the
 file is there, it isn't, and it's a second thread that asks, and more since. 49 lines in

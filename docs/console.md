@@ -40,11 +40,18 @@ that console's, under ps2mcp 2.0.0: `sema`, the three of threads, `start`, `intc
 `setsyscall`. Every answer that changed is one the records list as the loader's, and
 `make test` passes against them: at what these probes ask, 2.00's kernel is 1.10's.
 
+**Six more, 2026-12-26,** each rehearsed in the emulator through ps2mcp with a program run
+after it: `entry`, `file`, `gspage`, `hardware`, `sifdma` and `tlbwrite`. `file` and
+`tlbwrite` gave the SCPH-30001's answers, every one; `sifdma` and `gspage` differ in two
+numbers as started and a time; `entry` and `hardware`, which say as much of the loader as
+of the kernel, differ in 21 and 18 lines.
+
 Three aren't that console's yet:
 
 - **`alarm`** gave two answers there that aren't the SCPH-30001's: with two alarms set,
   one call where there were two, and the other's argument first. The emulator under 2.00
-  gives the SCPH-30001's. Not looked into, and the record kept is still the first
+  gives the SCPH-30001's. Looked into the same day and not explained
+  ([ee-kernel/alarms.md](ee-kernel/alarms.md)), and the record kept is still the first
   console's.
 - **`exec` cost the console's button,** as this page says below that it does under Sony's
   kernel, and its answers were lost with it. In the emulator ps2mcp's module got the

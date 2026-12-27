@@ -7,7 +7,7 @@ of nobody's that tools/mkiso makes here.
     scripts/disc-test --bios <image>   under another BIOS, to watch it
     scripts/disc-test --record         with --bios: keeps what's printed as the record
 
-The record, tests/disc/watched.txt, is of the console's own BIOS 1.10, read out and run in
+The record, tests/disc/watched.txt, is of BIOS 2.00, an SCPH-70011's, run in
 Project Emotion's emulator: watched, not measured (docs/design.md). Never run on a console.
 """
 import argparse

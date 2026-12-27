@@ -1,4 +1,4 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 gspage: entry-11-hi 301989888
 gspage: entry-11-lo0-before 4718613
 gspage: entry-11-lo1-before 4718679
@@ -7,6 +7,6 @@ gspage: a-write-returns 1
 gspage: entry-11-lo0-after 4718613
 gspage: entry-11-lo1-after 4718679
 gspage: first-page-writes-take-over-4-times-the-second's 0
-gspage: first-page-ticks-id 28060
+gspage: first-page-ticks-id 27292
 gspage: second-page-ticks-id 9478
 gspage: finished, 10 answers

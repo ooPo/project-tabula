@@ -86,14 +86,14 @@ def other(slot, count=5, when=date(2001, 12, 10)):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
-    parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 1.60 without this")
+    parser.add_argument("--bios", type=pathlib.Path, help="Sony's BIOS: Project Emotion's 2.00 without this")
     parser.add_argument("--tabula", action="store_true", help="on Tabula's image, held to the record")
     parser.add_argument("--check", action="store_true", help="under Sony's: held to the record, not printed")
     parser.add_argument("--lines", action="store_true", help="with --tabula: print its lines too")
     parser.add_argument("--game", default="gt4", help="the game of Project Emotion's scripts/games.toml to start")
     options = parser.parse_args()
     emotion = options.emotion.resolve()
-    sony = (options.bios or emotion / "bios/SCPH-39001_BIOS_V7_USA_160.BIN").resolve()
+    sony = (options.bios or emotion / "bios/SCPH-70011_BIOS_USA_200.BIN").resolve()
     said = []
 
     with tempfile.TemporaryDirectory() as scratch:

@@ -7,7 +7,7 @@ and images of nobody's made here (docs/iop/restart.md).
     scripts/restart-test --bios <image>   under another BIOS, to watch it
     scripts/restart-test --record         with --bios: keeps what's printed as the record
 
-The record, tests/restart/watched.txt, is of the console's own BIOS 1.10, read out and run
+The record, tests/restart/watched.txt, is of BIOS 2.00, an SCPH-70011's, run
 in Project Emotion's emulator: watched, not measured (docs/design.md). Never run on a console.
 """
 import argparse

@@ -14,7 +14,7 @@ there to do it.
 **Nothing here was measured on a console.** It's *watched:* `tests/disc/watch.c`, an EE
 program that asks through the file service as PS2SDK's library does, run in Project
 Emotion's emulator under the console's own BIOS 1.10 (`tests/disc/watched.txt`) and under
-1.60, which gave the same 63 lines.
+1.60 and 2.00, which gave the same 63 lines.
 
 **The disc is nobody's.** `tools/mkiso` makes an ISO 9660 image (ECMA-119, the public
 standard) from a folder that `scripts/disc-test` fills: a text of 31 bytes, a file of

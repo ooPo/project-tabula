@@ -129,6 +129,23 @@ struct Note {
 #define NOTE ((struct Note*)0x8001FFF0) // Above the core and under what it lends
 enum { NOTED = 0x474D4954 };
 
+// Whether this start was asked for with the ROM's list for games, rom0:EELOADCNF, which is
+// how a game is started: noted in the word after the note, over the restart. BIOS 2.00's
+// modules of that list were watched to differ from its first start's in one thing, the
+// drive's clock (cdvdfsv.c).
+#define FOR_A_GAME (*(volatile u32*)0x8001FFFC)
+enum { A_GAME = 0x454D4147 };
+int started_for_a_game;
+
+static int names_games_list(const char* name) {
+    static const char list[] = "rom0:EELOADCNF";
+    u32 i = 0;
+    while (list[i] && name[i] == list[i]) {
+        ++i;
+    }
+    return !list[i] && (!name[i] || name[i] == ' ');
+}
+
 // Where what the core lends ends: under the image carried for it, when it was handed an IOP.
 static u32 heap_top(void) {
     return HANDED->magic == WAS_HANDED ? HANDED->at : 0x801F0000;
@@ -261,6 +278,7 @@ static void last_piece(void) {
         if (*name && !(name[0] == 'r' && name[1] == 'o' && name[2] == 'm')) {
             restart_with(AGAIN->text);
         }
+        started_for_a_game = names_games_list(name);
     }
     sif_started();
 }
@@ -351,6 +369,8 @@ void boot_first(void) {
         image_size = NOTE->size;
     }
     NOTE->magic = 0;
+    started_for_a_game = FOR_A_GAME == A_GAME;
+    FOR_A_GAME = 0;
     for (u32 i = 0; i < PIECES; ++i) {
         if (pieces[i].first) {
             start_piece(&pieces[i]);
@@ -387,6 +407,7 @@ void restart_with(const char* text) {
     name[length] = 0;
     NOTE->magic = 0;
     const int roms = name[0] == 'r' && name[1] == 'o' && name[2] == 'm';
+    FOR_A_GAME = names_games_list(name) ? A_GAME : 0;
     if (length && !roms) {
         const s32 file = core_open(name, 1);
         const s32 size = file < 0 ? -1 : core_lseek(file, 0, 2);

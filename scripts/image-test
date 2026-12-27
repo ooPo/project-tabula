@@ -52,7 +52,7 @@ $ee '-DRESTART=""' '-DAS_MODULE="host:OVER.IMG"' $src/loader.c -o $out/loader-mo
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bios", type=pathlib.Path,
-                        default=ROOT.parent / "project-emotion/bios/ps2-0110a-20000727.bin")
+                        default=ROOT.parent / "project-emotion/bios/SCPH-70011_BIOS_USA_200.BIN")
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     options = parser.parse_args()
     (OUT / "host").mkdir(parents=True, exist_ok=True)
