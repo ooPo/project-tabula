@@ -287,9 +287,24 @@ starts nothing more, and `rom0:XSIO2MAN` starts the core's SIO2 as `rom0:SIO2MAN
   not seen, its terminator set (0x27), its first page read and its table counted. -1 the
   first time, 0 after; -11 for none; -2 for one never formatted.
 - **Blocks are held.** A page that's wanted brings in its block of sixteen, and up to
-  three blocks are kept: the table's, a folder's and a file's. Changes are made in what's
+  four blocks are kept: a file's, its folder's and two of the table's, since a long file's
+  entries run from one of the table's blocks into the next. Changes are made in what's
   kept, and at the end of each call every changed block goes to the card, the furthest
-  in first, so the table's goes last.
+  in first, so the table's goes last. The table's own clusters are kept by number from
+  when the card is first seen, and the search for a free cluster starts where the last
+  one ended, or at the lowest given back.
+- **How long it takes** was measured on 2026-12-27 in the emulator
+  (`experiments/2026-12-27/cardtime`): files of 64 KB, 256 KB and 1 MB written and the
+  last read back, on a formatted card and on one with 5,000 clusters taken. Sony's takes
+  28, 59 and 219 fields to write and 87 to read, on either card. Tabula's took 132, 550
+  and 1,576 to write on the formatted card and 901, 3,587 and 18,765 on the used one,
+  five minutes for the megabyte: every new cluster was searched for from the table's
+  start, and each entry looked at cost a look in the table's listing, which pushed the
+  file's block out of the three held. It takes 81, 305 and 1,205 to write and 170 to
+  read now, on either card, and sends what Sony's sends, 84,000 commands and 7.0 MB
+  against Sony's 83,000 and 7.0 MB. **What's left is how they're sent:** Sony's puts six
+  commands in a transfer on average and sends its bytes by DMA, and Tabula's sends one
+  command a transfer, so 84,000 transfers against 13,600.
 - **Reading a page** is 0x23 for the address, 0x43 four times for 128 bytes each, and
   0x81. **Writing one** is 0x22, 0x42 four times and once more for the sixteen bytes
   beside it, and 0x81. **Erasing a block** is 0x21, 0x82 and 0x12. The lengths are the
@@ -311,6 +326,9 @@ starts nothing more, and `rom0:XSIO2MAN` starts the core's SIO2 as `rom0:SIO2MAN
 - **A console's card.** Nothing here has written to one, and a console's card wants
   MagicGate's authentication first, which Tabula won't write. On a console Sony's own
   modules stay in use.
+- **Several commands in a transfer.** Tabula's sends one, and takes five times as long as
+  Sony's to write and twice as long to read, in the emulator, for the same commands
+  ("How long it takes", above). A page's seven commands would go in one transfer.
 - **Sony's second backup block,** which it writes and erases around each block's write so
   that a write cut short can be finished: Tabula doesn't use it, and doesn't look for an
   unfinished write when it first reads a card. The card left is the same either way.

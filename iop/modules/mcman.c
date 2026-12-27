@@ -178,7 +178,11 @@ enum {
 
     FILES = 3, // Open at once, as watched: a fourth is refused
     WRITE_PIECE = 8192,
-    HELD = 3,  // Blocks kept: the table's, a folder's and a file's
+    // Blocks kept: a file's, its folder's, and two of the table's, since a long file's
+    // entries run from one of the table's blocks into the next. With three, a megabyte
+    // written past that point took five times as long (experiments/2026-12-27/cardtime)
+    HELD = 4,
+    TABLES = 32, // The table's clusters that are kept by number: all of them, on a card of 8 MB
 };
 static const char format[] = "Sony PS2 Memory Card Format ";
 
@@ -192,6 +196,11 @@ static struct Slot {
     s32 told;  // The newer protocol's: it's been said once that the card isn't formatted
     s32 result, free;
     u32 first, root, backup, table, limit; // From its first page
+    // The table's own clusters, as the cluster that lists them has them: read once, since
+    // nothing but a format changes them, and looking each up on the card for every entry
+    // of the table cost a held block that a folder or a file then had to do without
+    u32 tables[TABLES];
+    u32 lowest; // No cluster under this one is free: where the search for one starts
     u32 here, here_owner, here_index;      // The folder a name without a `/` first is in
     char path[64];
 } slots[2];
@@ -333,6 +342,10 @@ static s32 whats_there(u32 slot, u32* type, u32* free) {
     known->backup = word_at(page + AT_BACKUP);
     known->table = word_at(page + AT_TABLES);
     known->limit = word_at(page + AT_LIMIT);
+    for (u32 i = 0; i < TABLES; ++i) { // count_free has just read the cluster that lists them
+        known->tables[i] = word_at(listing + i * 4);
+    }
+    known->lowest = 0;
     known->here = known->here_owner = known->root;
     known->here_index = 0;
     known->path[0] = '/';
@@ -509,11 +522,16 @@ static void put_word(u8* to, u32 value) {
 
 // Where an entry is: its page and the place in it.
 static u8* table_entry(u32 slot, u32 number, int change) {
-    const u8* list = card_page(slot, slots[slot].table * 2 + number / ENTRIES * 4 / PAGE, 0);
-    if (!list) {
-        return 0;
+    u32 cluster_of;
+    if (number / ENTRIES < TABLES) {
+        cluster_of = slots[slot].tables[number / ENTRIES];
+    } else { // A larger card than any there is: looked up on the card
+        const u8* list = card_page(slot, slots[slot].table * 2 + number / ENTRIES * 4 / PAGE, 0);
+        if (!list) {
+            return 0;
+        }
+        cluster_of = word_at(list + number / ENTRIES * 4 % PAGE);
     }
-    const u32 cluster_of = word_at(list + number / ENTRIES * 4 % PAGE);
     u8* in = card_page(slot, cluster_of * 2 + number % ENTRIES * 4 / PAGE, change);
     return in ? in + number % ENTRIES * 4 % PAGE : 0;
 }
@@ -538,10 +556,11 @@ static u32 after(u32 slot, u32 number) {
 
 // The lowest free cluster, taken as the last of something. LAST if there's none.
 static u32 take_cluster(u32 slot) {
-    for (u32 number = 0; number < slots[slot].limit; ++number) {
+    for (u32 number = slots[slot].lowest; number < slots[slot].limit; ++number) {
         if (!(table_at(slot, number) & TAKEN)) {
             table_set(slot, number, LAST);
             --slots[slot].free;
+            slots[slot].lowest = number + 1;
             return number;
         }
     }
@@ -558,6 +577,9 @@ static void give_clusters(u32 slot, u32 number) {
         }
         table_set(slot, number, entry & ~(u32)TAKEN);
         ++slots[slot].free;
+        if (number < slots[slot].lowest) {
+            slots[slot].lowest = number;
+        }
         number = entry == LAST ? LAST : entry & ~(u32)TAKEN;
     }
 }

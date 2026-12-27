@@ -1,0 +1,28 @@
+SCPH-70011_BIOS_USA_200.BIN, formatted: 13630 transfers, 82854 commands, 7022901 bytes
+  info -1, free 8000
+  folder 0
+  wrote 65536 of 65536 bytes in 28 fields
+  wrote 262144 of 262144 bytes in 59 fields
+  wrote 1048576 of 1048576 bytes in 219 fields
+  read 1048576 bytes in 87 fields
+SCPH-70011_BIOS_USA_200.BIN, 5,000 taken: 13836 transfers, 84064 commands, 7127269 bytes
+  info -1, free 3000
+  folder 0
+  wrote 65536 of 65536 bytes in 28 fields
+  wrote 262144 of 262144 bytes in 60 fields
+  wrote 1048576 of 1048576 bytes in 220 fields
+  read 1048576 bytes in 87 fields
+tabula.bin, formatted: 83623 transfers, 83623 commands, 7001750 bytes
+  info -1, free 8000
+  folder 0
+  wrote 65536 of 65536 bytes in 81 fields
+  wrote 262144 of 262144 bytes in 304 fields
+  wrote 1048576 of 1048576 bytes in 1201 fields
+  read 1048576 bytes in 167 fields
+tabula.bin, 5,000 taken: 85849 transfers, 85849 commands, 7197212 bytes
+  info -1, free 3000
+  folder 0
+  wrote 65536 of 65536 bytes in 81 fields
+  wrote 262144 of 262144 bytes in 306 fields
+  wrote 1048576 of 1048576 bytes in 1212 fields
+  read 1048576 bytes in 172 fields
