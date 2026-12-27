@@ -3,13 +3,14 @@
 The census's ten games on Tabula and under Sony's BIOS, side by side: how each is held to
 the other, and where they part.
 
-**State, 2026-12-15:** each of the census's ten games was run on Tabula's image and under
-Sony's BIOS 1.60 side by side in Project Emotion's emulator, for two to twelve minutes of
-the game's own time. **On all ten, every step of input came on both, the disc's files were
+**State, 2026-12-27:** each of the census's ten games was run on Tabula's image and under
+Sony's BIOS 2.00, the one Tabula is held to, side by side in Project Emotion's emulator,
+for two to twelve minutes of the game's own time; the same runs were first made beside
+1.60 on 2026-12-15, and gave the same account. **On all ten, every step of input came on both, the disc's files were
 first read in the same order, the games' modules printed the same lines, and Tabula
 stopped nowhere.** By every read of the disc, five went the same way but for reads of
-the BIOS's own, three chose something different to show after a minute, and two had one
-to three reads on Tabula that Sony's run hadn't. Nothing was played through. This is milestone 4 of [plan.md](plan.md), and where it stands.
+the BIOS's own, three chose something different to show after a minute, and two had a
+read on Tabula that Sony's run hadn't. Nothing was played through. This is milestone 4 of [plan.md](plan.md), and where it stands.
 
 **Held by:** `scripts/game-test` and `scripts/save-test`, which need a BIOS of Sony's and
 the games' discs: `make sony` runs a short set.
@@ -41,18 +42,21 @@ the game does, so the same steps mean the same thing under either BIOS.
 - **A picture** some seconds after the last step, by how many pixels differ. A picture
   that moves needn't be the same, and most of these move.
 
-## The runs of 2026-12-15
+## The runs of 2026-12-27
+
+Beside BIOS 2.00. In brackets, what the runs of 2026-12-15 beside 1.60 gave where it
+was different.
 
 | Game | Disc | Steps come, both | Files first read, both, in the same order | Runs of sectors: Tabula, Sony's, the same in order | Times differ by at most | Run past the last step, or the program |
 |---|---|---|---|---|---|---|
-| Tekken Tag Tournament (demo) | CD | 3 of 3 | 9 | 34, 36, 30 | 0.12 s | 60 s |
-| Tekken 5 (demo) | CD | none to make | 4 | 30, 30, 22 | 0.11 s | 120 s |
-| Disgaea | CD | none | 6 | 206, 199, 185 | 0.31 s | 120 s |
-| Okami | DVD | none | 7 | 67, 68, 65 | 0.75 s | 120 s |
-| Shadow of the Colossus | DVD | none | 16 | 98, 97, 95 | 0.34 s | 120 s |
-| Jak: The Lost Frontier | DVD | none | 23 | 49, 50, 49 | 0.29 s | 120 s |
-| Sega Genesis Collection | DVD | 12 of 12 | 10 | 39, 44, 37 | 1.58 s | 30 s |
-| Gran Turismo 4 | DVD | 32 of 32 | 28 | 271, 276, 271 | 0.35 s | 30 s |
+| Tekken Tag Tournament (demo) | CD | 3 of 3 | 9 | 34, 36, 30 | 0.09 s (0.12) | 60 s |
+| Tekken 5 (demo) | CD | none to make | 4 | 30, 28, 21 (30, 30, 22) | 0.12 s | 120 s |
+| Disgaea | CD | none | 6 | 222, 199, 186 (206, 199, 185) | 0.32 s | 120 s |
+| Okami | DVD | none | 7 | 67, 69, 66 (67, 68, 65) | 0.75 s | 120 s |
+| Shadow of the Colossus | DVD | none | 16 | 96, 98, 95 (98, 97, 95) | 0.33 s | 120 s |
+| Jak: The Lost Frontier | DVD | none | 23 | 49, 50, 49 | 0.27 s | 120 s |
+| Sega Genesis Collection | DVD | 12 of 12 | 10 | 39, 43, 37 (39, 44, 37) | 1.22 s (1.58) | 30 s |
+| Gran Turismo 4 | DVD | 32 of 32 | 28 | 271, 276, 271 | 0.34 s | 30 s |
 | Katamari Damacy | DVD | 212 of 212 | 5 | 30, 32, 30 | 1.25 s | 30 s |
 | Final Fantasy X | DVD | 105 of 105 | 9 | 261, 263, 261 | 0.76 s | 30 s |
 
@@ -73,9 +77,16 @@ Tabula reads less of it (below).
   Disgaea from 64 s: the same file read at other places, by turns, where each is showing
   itself off with nothing pressed. Likely chosen by the time, which is a tenth of a
   second apart by then. Not shown: see [below](#what-was-tried-to-show-a-choice-by-the-time).
-- **A read made twice, only on Tabula,** in Shadow of the Colossus at 54 s and 114 s. The
-  cause is how long the kernel's calls take
-  ([below](#a-game-that-keeps-time-by-its-own-idling)).
+- **A read made twice, only on Tabula,** in Shadow of the Colossus: at 54 s and 114 s
+  beside 1.60, where the cause was found to be how long the kernel's calls take
+  ([below](#a-game-that-keeps-time-by-its-own-idling)). Beside 2.00 there was one read
+  only on Tabula, at 12.6 s, and one only under Sony's, at 14.5 s, both of the same large
+  file; that run wasn't looked into further.
+- **One read only on Tabula** in the Sega Genesis Collection, at 142.6 s, of the game it
+  had started: not looked into.
+- **Disgaea's run on Tabula goes further,** twenty-one reads of its sounds from 146 s that
+  Sony's run hasn't reached: Sony's shows its own screens first, and both runs are given
+  the same time.
 
 What Tabula said of itself, all of it known and none of it a stop: one game's modules
 import ten of ioman's functions that aren't written and never call them, and ask eighteen
@@ -165,17 +176,18 @@ decision not made ([plan.md](plan.md)).
 
 ## The memory card after a run
 
-*Watched, 2026-12-15:* each run starts with a formatted card of its own, and
-`scripts/game-test` compares the two afterwards. Five games, the ones with steps of input.
+*Watched, 2026-12-27,* beside BIOS 2.00: each run starts with a formatted card of its
+own, and `scripts/game-test` compares the two afterwards. All ten games.
 
 | Game | Pages changed on Tabula | Under Sony's |
 |---|---|---|
-| Gran Turismo 4 | 3,031 | 3,047 |
-| Katamari Damacy, Final Fantasy X, Sega Genesis Collection, Tekken Tag Tournament (demo) | 0 | 26 |
+| Gran Turismo 4 | 3,047 | 3,047 |
+| The other nine | 22 | 26 |
 
-- **Sony's first program writes to the card at every game's start:** a folder
-  `BADATA-SYSTEM` with a `history` of 462 bytes and an `icon.sys`. That's the 26 pages.
-  **Tabula's `OSDSYS` doesn't** ([osdsys.md](osdsys.md)).
+- **The first program writes to the card at every game's start,** Sony's and Tabula's: a
+  folder `BADATA-SYSTEM` with a `history` and an `icon.sys`. Sony's is 26 pages and
+  Tabula's 22, since its `icon.sys` is its own and smaller ([osdsys.md](osdsys.md)). On
+  2026-12-15 Tabula's wrote nothing.
 - **Gran Turismo 4 saves on both,** through its own card modules from its disc: the same
   folder, the same five files, the same sizes. Three files are the same byte for byte.
   Two, the game's data and its garage, differ in nearly every byte: 236,848 of 237,760
@@ -188,7 +200,7 @@ decision not made ([plan.md](plan.md)).
   for byte, on Tabula and under Sony's. So the game scrambles what it saves by something
   that turns on when things happen, finer than the clock's second, and two runs that
   don't keep the same time can't be compared by these files' bytes.
-- The other four don't write in the steps they have.
+- The other nine write nothing of their own in the time they're run.
 
 So a game's own modules do write a card on Tabula. Whether what's written is a good save
 the bytes can't say: only loading it again can.
@@ -282,7 +294,7 @@ version file. The build remembers the region now, as it does `NO_SECRMAN`.
 - Whether the kernel's calls should take as long as Sony's: one game can tell, harmlessly.
 - Whether the two Tekken demos and Disgaea choose what to show by the time: tried, and
   not shown either way.
-- What Sony's BIOS 1.10, the console's, does to load a program: the watch above is 1.60's.
+- What Sony's BIOS 2.00 does to load a program: the watch above is 1.60's.
 - What the census can't tell apart: the files the BIOS's own programs open on the way to
   a game, and a game's own.
 - A save loaded again in the eight games but Gran Turismo 4 and Sega Genesis Collection,
