@@ -91,6 +91,21 @@ static int reached(const u32* time, const u32* until) {
 
 // --- Who runs.
 
+// Whether a thread is waiting, and for this
+static int waits(const struct Thread* thread, u32 kind) {
+    return thread->number && thread->state == WAITING && thread->waits_for == kind;
+}
+
+// The running thread waits for something, from where interrupts were turned off: it gives
+// way, and when it's let on, this returns the answer whoever let it on left it.
+static s32 wait_as(u32 kind, u32 status) {
+    current->state = WAITING;
+    current->waits_for = kind;
+    interrupts_back(status);
+    give_way();
+    return current->answer;
+}
+
 static void make_ready(struct Thread* thread) {
     thread->state = READY;
     thread->waits_for = 0;
@@ -115,8 +130,7 @@ static void wake_delayed(void) {
     time_now(time);
     for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
-        if (thread->number && thread->state == WAITING && thread->waits_for == DELAYED &&
-            reached(time, thread->until)) {
+        if (waits(thread, DELAYED) && reached(time, thread->until)) {
             make_ready(thread);
         }
     }
@@ -259,7 +273,7 @@ s32 lib_exit_thread(void) {
     current->state = DORMANT;
     struct Thread* told = current->tell ? thread_numbered((s32)current->tell) : 0;
     current->tell = 0;
-    if (told && told->state == WAITING && told->waits_for == SLEEPING) {
+    if (told && waits(told, SLEEPING)) {
         make_ready(told);
     } else if (told) {
         ++told->wakeups;
@@ -371,11 +385,7 @@ s32 lib_sleep_thread(void) {
         return 0;
     }
     current->answer = 0;
-    current->state = WAITING;
-    current->waits_for = SLEEPING;
-    interrupts_back(status);
-    give_way();
-    return current->answer;
+    return wait_as(SLEEPING, status);
 }
 
 s32 lib_wakeup_thread(s32 number) {
@@ -385,7 +395,7 @@ s32 lib_wakeup_thread(s32 number) {
         interrupts_back(status);
         return KE_UNKNOWN_THREAD;
     }
-    if (thread->state == WAITING && thread->waits_for == SLEEPING) {
+    if (waits(thread, SLEEPING)) {
         make_ready(thread);
     } else {
         ++thread->wakeups;
@@ -404,10 +414,7 @@ void core_wait(void) {
         interrupts_back(status);
         return;
     }
-    current->state = WAITING;
-    current->waits_for = FOR_THE_CORE;
-    interrupts_back(status);
-    give_way();
+    wait_as(FOR_THE_CORE, status);
 }
 
 void core_wake(s32 number) {
@@ -417,7 +424,7 @@ void core_wake(s32 number) {
         interrupts_back(status);
         return;
     }
-    if (thread->state == WAITING && thread->waits_for == FOR_THE_CORE) {
+    if (waits(thread, FOR_THE_CORE)) {
         make_ready(thread);
     } else {
         ++thread->passes;
@@ -445,11 +452,7 @@ s32 lib_delay_thread(u32 microseconds) {
     current->until[0] = time[0] + ticks;
     current->until[1] = time[1] + (current->until[0] < time[0]);
     current->answer = 0;
-    current->state = WAITING;
-    current->waits_for = DELAYED;
-    interrupts_back(status);
-    give_way();
-    return current->answer;
+    return wait_as(DELAYED, status);
 }
 
 // --- A thread ended, or let go of its wait, from outside (tests/modules/boxes).
@@ -578,9 +581,8 @@ static void see_to_waiters(struct Flag* flag) {
         struct Thread* next = 0;
         for (u32 i = 1; i < places; ++i) {
             struct Thread* thread = &threads[i];
-            if (thread->number && thread->state == WAITING && thread->waits_for == FOR_AN_EVENT &&
-                thread->flag == flag->number && has(flag, thread->bits, thread->mode) &&
-                (!next || thread->asked < next->asked)) {
+            if (waits(thread, FOR_AN_EVENT) && thread->flag == flag->number &&
+                has(flag, thread->bits, thread->mode) && (!next || thread->asked < next->asked)) {
                 next = thread;
             }
         }
@@ -644,8 +646,7 @@ static s32 ask_flag(s32 number, u32 bits, u32 mode, u32* got, int wait) {
     }
     if (flag->attribute != FOR_MANY) {
         for (u32 i = 1; i < places; ++i) {
-            if (threads[i].number && threads[i].state == WAITING &&
-                threads[i].waits_for == FOR_AN_EVENT && threads[i].flag == flag->number) {
+            if (waits(&threads[i], FOR_AN_EVENT) && threads[i].flag == flag->number) {
                 interrupts_back(status);
                 return ONE_WAITER;
             }
@@ -656,11 +657,7 @@ static s32 ask_flag(s32 number, u32 bits, u32 mode, u32* got, int wait) {
     current->mode = mode;
     current->got = got;
     current->asked = ++order;
-    current->state = WAITING;
-    current->waits_for = FOR_AN_EVENT;
-    interrupts_back(status);
-    give_way();
-    return current->answer;
+    return wait_as(FOR_AN_EVENT, status);
 }
 
 s32 lib_wait_flag(s32 number, u32 bits, u32 mode, u32* got) {
@@ -680,8 +677,7 @@ s32 lib_delete_flag(s32 number) { // Its waiters go on, told it's gone
     }
     for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
-        if (thread->number && thread->state == WAITING && thread->waits_for == FOR_AN_EVENT &&
-            thread->flag == flag->number) {
+        if (waits(thread, FOR_AN_EVENT) && thread->flag == flag->number) {
             thread->answer = DELETED;
             make_ready(thread);
         }
@@ -739,8 +735,8 @@ static struct Thread* first_waiter(const struct Semaphore* semaphore) {
     struct Thread* first = 0;
     for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
-        if (thread->number && thread->state == WAITING && thread->waits_for == FOR_A_SEMAPHORE &&
-            thread->flag == semaphore->number && (!first || thread->asked < first->asked)) {
+        if (waits(thread, FOR_A_SEMAPHORE) && thread->flag == semaphore->number &&
+            (!first || thread->asked < first->asked)) {
             first = thread;
         }
     }
@@ -804,11 +800,7 @@ static s32 take_semaphore(s32 number, int wait) {
     }
     current->flag = semaphore->number;
     current->asked = ++order;
-    current->state = WAITING;
-    current->waits_for = FOR_A_SEMAPHORE;
-    interrupts_back(status);
-    give_way();
-    return current->answer;
+    return wait_as(FOR_A_SEMAPHORE, status);
 }
 
 s32 lib_wait_semaphore(s32 number) { return take_semaphore(number, 1); }
@@ -964,8 +956,7 @@ static struct Thread* box_waiter(const struct Box* box) {
     struct Thread* first = 0;
     for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
-        if (!thread->number || thread->state != WAITING || thread->waits_for != FOR_A_BOX ||
-            thread->flag != box->number) {
+        if (!waits(thread, FOR_A_BOX) || thread->flag != box->number) {
             continue;
         }
         const int better = !first ? 1
@@ -1041,11 +1032,7 @@ static s32 take_from_box(struct Message** to, s32 number, int wait) {
     current->flag = box->number;
     current->got = (u32*)to;
     current->asked = ++order;
-    current->state = WAITING;
-    current->waits_for = FOR_A_BOX;
-    interrupts_back(status);
-    give_way();
-    return current->answer;
+    return wait_as(FOR_A_BOX, status);
 }
 
 s32 lib_receive_box(struct Message** to, s32 number) { return take_from_box(to, number, 1); }
