@@ -92,6 +92,8 @@ def main():
 
     record = ROOT / "tests/loadexec/watched.txt"
     if options.record:
+        if options.bios == ROOT / "build/tabula.bin":
+            sys.exit("loadexec-test: the record is Sony's: --record goes with --bios")
         record.write_text("".join(line + "\n" for line in lines))
         print(f"loadexec-test: {len(lines)} lines kept in {record.relative_to(ROOT)}")
         return

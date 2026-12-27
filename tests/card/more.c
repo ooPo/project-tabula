@@ -256,6 +256,31 @@ int main(void) {
     mcMkDir(0, 0, "/LAST");
     printf("files: make /LAST: %d\n", done());
     list("/*");
+    // A folder made where an entry is free for it and, on a full card, no cluster is
+    mcDelete(0, 0, "/SMALL.BIN");
+    printf("files: delete SMALL.BIN: %d\n", done());
+    mcMkDir(0, 0, "/FITS");
+    printf("files: make /FITS in its entry: %d\n", done());
+    list("/*");
+    mcDelete(0, 0, "/FITS");
+    printf("files: delete /FITS: %d\n", done());
+    list("/*");
+    // More files open at once than may be, and then one made anew over one that's there
+    static const char* const many[6] = {"/EXACT.BIN", "/TWICE.BIN", "/EMPTY.BIN", "/BIG.BIN", "/LESS/C.BIN", "/LESS/B.BIN"};
+    int opened[6];
+    for (int i = 0; i < 6; ++i) {
+        opened[i] = open_file(many[i], READ);
+    }
+    file = open_file("/LESS/F.BIN", WRITE | CREATE);
+    if (file >= 0) {
+        close_file(file);
+    }
+    for (int i = 0; i < 6; ++i) {
+        if (opened[i] >= 0) {
+            close_file(opened[i]);
+        }
+    }
+    list("/LESS/*");
     info("before the unformat");
     pause("with files");
 

@@ -165,7 +165,41 @@ newer, whole:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, chan
 newer, whole:   BIG.BIN      size 70100 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   SMALL.BIN    size 100 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-newer, whole: before the unformat: info 0, type 2, free 7915, format 1
+newer, whole: delete SMALL.BIN: 0
+newer, whole: make /FITS in its entry: 0
+newer, whole: list /*: 7
+newer, whole:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   BIG.BIN      size 70100 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   FITS         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: delete /FITS: 0
+newer, whole: list /*: 6
+newer, whole:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   BIG.BIN      size 70100 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole: open /EXACT.BIN mode 1: 0
+newer, whole: open /TWICE.BIN mode 1: 1
+newer, whole: open /EMPTY.BIN mode 1: 2
+newer, whole: open /BIG.BIN mode 1: -7
+newer, whole: open /LESS/C.BIN mode 1: -7
+newer, whole: open /LESS/B.BIN mode 1: -7
+newer, whole: open /LESS/F.BIN mode 202: -7
+newer, whole: close: 0
+newer, whole: close: 0
+newer, whole: close: 0
+newer, whole: list /LESS/*: 5
+newer, whole:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   B.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole:   D.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, whole:   F.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, whole: before the unformat: info 0, type 2, free 7916, format 1
 newer, whole: paused with files
 newer, whole: unformat: 0
 newer, whole: unformatted: info -2, type 2, free 0, format 0
@@ -368,6 +402,37 @@ newer, full:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, chang
 newer, full:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 newer, full:   SMALL.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: delete SMALL.BIN: 0
+newer, full: make /FITS in its entry: -3
+newer, full: list /*: 5
+newer, full:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: delete /FITS: -4
+newer, full: list /*: 5
+newer, full:   LESS         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   EMPTY.BIN    size 0 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   EXACT.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   TWICE.BIN    size 2048 attr 8497, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full: open /EXACT.BIN mode 1: 0
+newer, full: open /TWICE.BIN mode 1: 1
+newer, full: open /EMPTY.BIN mode 1: 2
+newer, full: open /BIG.BIN mode 1: -7
+newer, full: open /LESS/C.BIN mode 1: -7
+newer, full: open /LESS/B.BIN mode 1: -7
+newer, full: open /LESS/F.BIN mode 202: -7
+newer, full: close: 0
+newer, full: close: 0
+newer, full: close: 0
+newer, full: list /LESS/*: 5
+newer, full:   .            size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   ..           size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   B.BIN        size 300 attr 8090, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+newer, full:   D.BIN        size 10 attr ffdf, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+newer, full:   F.BIN        size 10 attr 8497, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
 newer, full: before the unformat: info 0, type 2, free 0, format 1
 newer, full: paused with files
 newer, blank: starting
@@ -467,6 +532,19 @@ newer, blank: write 100 bytes: -5
 newer, blank: close: -5
 newer, blank: make /LAST: -2
 newer, blank: list /*: -2
+newer, blank: delete SMALL.BIN: -2
+newer, blank: make /FITS in its entry: -2
+newer, blank: list /*: -2
+newer, blank: delete /FITS: -2
+newer, blank: list /*: -2
+newer, blank: open /EXACT.BIN mode 1: -2
+newer, blank: open /TWICE.BIN mode 1: -2
+newer, blank: open /EMPTY.BIN mode 1: -2
+newer, blank: open /BIG.BIN mode 1: -2
+newer, blank: open /LESS/C.BIN mode 1: -2
+newer, blank: open /LESS/B.BIN mode 1: -2
+newer, blank: open /LESS/F.BIN mode 202: -2
+newer, blank: list /LESS/*: -2
 newer, blank: before the unformat: info 0, type 2, free 0, format 0
 newer, blank: paused with files
 newer, blank: unformat: 0
@@ -665,7 +743,36 @@ older, whole:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, chan
 older, whole:   BIG.BIN      size 70100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 older, whole:   SMALL.BIN    size 100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 older, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
-older, whole: before the unformat: info 0, type 2, free 7915, format 1
+older, whole: delete SMALL.BIN: 0
+older, whole: make /FITS in its entry: 0
+older, whole: list /*: 7
+older, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   BIG.BIN      size 70100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   FITS         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: delete /FITS: 0
+older, whole: list /*: 6
+older, whole:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, whole:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   BIG.BIN      size 70100 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole:   LAST         size 0 attr 8427, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, whole: open /EXACT.BIN mode 1: 0
+older, whole: open /TWICE.BIN mode 1: 1
+older, whole: open /EMPTY.BIN mode 1: 2
+older, whole: open /BIG.BIN mode 1: -7
+older, whole: open /LESS/C.BIN mode 1: -7
+older, whole: open /LESS/B.BIN mode 1: -7
+older, whole: open /LESS/F.BIN mode 202: -7
+older, whole: close: 0
+older, whole: close: 0
+older, whole: close: 0
+older, whole: list /LESS/*: -4
+older, whole: before the unformat: info 0, type 2, free 7916, format 1
 older, whole: paused with files
 older, whole: unformat: 0
 older, whole: unformatted: info -2, type 2, free 0, format 0
@@ -862,6 +969,32 @@ older, full:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, chang
 older, full:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 older, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
 older, full:   SMALL.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: delete SMALL.BIN: 0
+older, full: make /FITS in its entry: -3
+older, full: list /*: 5
+older, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: delete /FITS: -4
+older, full: list /*: 5
+older, full:   MORE         size 0 attr a427, made 1999-03-04 05:06:07, changed 2001-08-09 10:11:12
+older, full:   EMPTY.BIN    size 0 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   EXACT.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   TWICE.BIN    size 2048 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full:   BIG.BIN      size 24576 attr 8417, made 2002-01-01 00:00:--, changed 2002-01-01 00:00:--
+older, full: open /EXACT.BIN mode 1: 0
+older, full: open /TWICE.BIN mode 1: 1
+older, full: open /EMPTY.BIN mode 1: 2
+older, full: open /BIG.BIN mode 1: -7
+older, full: open /LESS/C.BIN mode 1: -7
+older, full: open /LESS/B.BIN mode 1: -7
+older, full: open /LESS/F.BIN mode 202: -7
+older, full: close: 0
+older, full: close: 0
+older, full: close: 0
+older, full: list /LESS/*: -4
 older, full: before the unformat: info 0, type 2, free 0, format 1
 older, full: paused with files
 older, blank: starting
@@ -955,6 +1088,19 @@ older, blank: write 100 bytes: -5
 older, blank: close: -5
 older, blank: make /LAST: -2
 older, blank: list /*: -2
+older, blank: delete SMALL.BIN: -2
+older, blank: make /FITS in its entry: -2
+older, blank: list /*: -2
+older, blank: delete /FITS: -2
+older, blank: list /*: -2
+older, blank: open /EXACT.BIN mode 1: -2
+older, blank: open /TWICE.BIN mode 1: -2
+older, blank: open /EMPTY.BIN mode 1: -2
+older, blank: open /BIG.BIN mode 1: -2
+older, blank: open /LESS/C.BIN mode 1: -2
+older, blank: open /LESS/B.BIN mode 1: -2
+older, blank: open /LESS/F.BIN mode 202: -2
+older, blank: list /LESS/*: -2
 older, blank: before the unformat: info -2, type 2, free 0, format 0
 older, blank: paused with files
 older, blank: unformat: 0

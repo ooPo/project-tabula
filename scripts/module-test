@@ -194,6 +194,8 @@ def main():
               "lines as over the BIOS's own")
         sys.exit(1 if differ or len(lines) != len(wanted) or not wanted else 0)
     if options.record:
+        if options.bios == ROOT / "build/tabula.bin":
+            sys.exit("module-test: the record is Sony's: --record goes with --bios")
         RECORD.write_text("".join(line + "\n" for line in lines))
         print(f"module-test {options.name}: {len(lines)} lines kept in {RECORD.relative_to(ROOT)}")
         return

@@ -238,6 +238,14 @@ What else differs, each watched:
   isn't told apart: no file the test sets a mode of is without it. The
   answer for a name that isn't there is 1, and for a folder on the way that isn't there 2:
   neither is below 0.
+- **Three files may be open at once** (*watched, 2026-12-26,* by both protocols). A
+  fourth open answers -7, and it's answered before the file is looked for: a name that
+  isn't there gets -7 too, and a file that was to be made anew over one that's there is
+  left as it was. Tabula answered -3 and had made the file anew first, until then.
+- **A folder made on a full card answers -3 and its entry isn't written,** even where an
+  entry was free for it: a deleted file's entry stays as the delete left it, and a delete
+  of the folder then answers -4. Tabula wrote the entry first until 2026-12-26, which left
+  a folder listed that pointed at the root's cluster.
 - **Renaming is that call with flag 0x10,** and the new name in the entry sent. Only the
   newer protocol does it: -4 if the name is taken, 0 if it was a deleted file's. **The
   older answers 0 and renames nothing.**
@@ -314,9 +322,8 @@ starts nothing more, and `rom0:XSIO2MAN` starts the core's SIO2 as `rom0:SIO2MAN
   8 megabyte layout whatever the card.
 - Where a write's pieces of 8,192 bytes start was watched for a write from a file's start
   only. Tabula counts them from where each write starts.
-- `..` in a path, more than two files open at once, renaming a file to its own name, and
-  the newer protocol's format of a card never asked about since the program started: not
-  watched. No free file number is answered -3, a guess.
+- `..` in a path, renaming a file to its own name, and the newer protocol's format of a
+  card never asked about since the program started: not watched.
 - A later ROM's `XSIO2MAN` has functions under other numbers than `SIO2MAN`
   ([sio2man.md](sio2man.md)), and its `XPADMAN` and `XMTAPMAN` aren't written. Tabula's
   card module doesn't need them; a program's own modules might.

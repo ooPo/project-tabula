@@ -209,6 +209,8 @@ def main():
     parser.add_argument("--emotion", type=pathlib.Path, default=ROOT.parent / "project-emotion")
     options = parser.parse_args()
     tabula = options.bios == ROOT / "build/tabula.bin"
+    if options.record and tabula:
+        sys.exit("card-test: the records are Sony's: --record goes with --bios")
 
     out = ROOT / "build/card"
     out.mkdir(parents=True, exist_ok=True)

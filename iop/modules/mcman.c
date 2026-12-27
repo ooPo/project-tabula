@@ -114,7 +114,8 @@ enum {
     NOT_FOUND = -4, // And a folder that's there already, made again
     BAD_FILE = -5,
     NOT_EMPTY = -6,
-    NO_ROOM = -3,   // A full card. Not watched: every file's number in use
+    NO_ROOM = -3,   // A full card
+    TOO_MANY = -7,  // Every file's number in use: three may be open at once
     NO_SUCH_NAME = 1,   // Setting what an entry says: these two aren't below 0
     NO_SUCH_FOLDER = 2,
     TYPE_PS2 = 2,
@@ -190,7 +191,7 @@ enum {
     OPEN_READ = 1,
     OPEN_MAKE = 0x200,
     OPEN_FOLDER = 0x40,
-    FILES = 3, // Open at once: not watched past two
+    FILES = 3, // Open at once, as watched: a fourth is refused
     WRITE_PIECE = 8192,
     HELD = 3,  // Blocks kept: the table's, a folder's and a file's
 };
@@ -491,8 +492,11 @@ static u8* card_page(u32 slot, u32 number, int change) {
         }
         if (hold->block >= 0 && hold->changed) {
             const u8* data = held[hold - holds];
-            write_block(hold->slot, slots[hold->slot].backup, data);
-            write_block(hold->slot, (u32)hold->block, data);
+            int good = write_block(hold->slot, slots[hold->slot].backup, data);
+            good &= write_block(hold->slot, (u32)hold->block, data);
+            if (!good) {
+                return 0; // What was changed is still held, and the page asked for isn't got
+            }
         }
         hold->block = -1;
         hold->changed = 0;
@@ -771,9 +775,17 @@ static s32 make_folder(u32 slot, const char* path) {
         above[i] = first_above[i];
     }
     put_word(above + E_LENGTH, 0);
-    const s32 index = add_entry(slot, &folder, name, length, MODE_FOLDER, 0);
+    // A full card is said before the entry is written, as watched: the entry stays whatever
+    // it was
+    if (!slots[slot].free) {
+        return NO_ROOM;
+    }
+    const s32 index = add_entry(slot, &folder, name, length, MODE_FOLDER, LAST);
     const u32 cluster_of = index < 0 ? LAST : take_cluster(slot);
     if (cluster_of == LAST) {
+        if (index >= 0) { // The entry took the last cluster: it's taken away again. Not watched
+            remove_entry(slot, &folder, (u32)index);
+        }
         return NO_ROOM;
     }
     set_entry_word(slot, folder.first, (u32)index, E_CLUSTER, cluster_of);
@@ -833,6 +845,15 @@ static struct CardFile {
 } files[FILES];
 
 static s32 open_file(u32 slot, const char* path, u32 flags) {
+    // No number left for it is said before the file is looked for, as watched: so one
+    // that was to be made anew is left as it was
+    u32 number = 0;
+    while (number < FILES && files[number].open) {
+        ++number;
+    }
+    if (number == FILES) {
+        return TOO_MANY;
+    }
     struct CardFolder folder;
     const char* name = folder_of(slot, path, &folder);
     const u32 length = name ? name_length(name) : 0;
@@ -855,13 +876,8 @@ static s32 open_file(u32 slot, const char* path, u32 flags) {
     } else if (index < 0) {
         return NOT_FOUND;
     }
-    for (u32 i = 0; i < FILES; ++i) {
-        if (!files[i].open) {
-            files[i] = (struct CardFile){1, slot, flags, folder.first, (u32)index, 0, 0, LAST, (flags & OPEN_MAKE) != 0};
-            return (s32)i;
-        }
-    }
-    return NO_ROOM;
+    files[number] = (struct CardFile){1, slot, flags, folder.first, (u32)index, 0, 0, LAST, (flags & OPEN_MAKE) != 0};
+    return (s32)number;
 }
 
 // The file's cluster `which`, counted from 0. With `grow`, clusters are added to reach it.

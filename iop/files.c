@@ -15,7 +15,6 @@ enum { NO_SUCH_FILE = -2, NOT_OPEN = -9, NOT_ALLOWED = -13, NO_SUCH_DEVICE = -19
        NOT_A_WAY_TO_SEEK = -22, TOO_MANY_OPEN = -24 };
 enum { FOR_WRITING = 0x0002 };
 
-#define CONSOLE (*(volatile u8*)0xBF802023)
 
 // --- rom0: the image's directory is an entry of 16 bytes for each file, a name in ten and a
 // size in the last four, found by its first name, and the files lie in its order from the
@@ -315,7 +314,7 @@ s32 core_write(s32 number, const void* from, s32 size) {
     }
     if (opened(number)) { // A disc's file: Sony's put the bytes on the console and said they were taken
         for (s32 i = 0; i < size; ++i) {
-            CONSOLE = ((const u8*)from)[i];
+            say_byte(((const char*)from)[i]);
         }
         return size;
     }
@@ -323,7 +322,7 @@ s32 core_write(s32 number, const void* from, s32 size) {
         return NOT_OPEN;
     }
     for (s32 i = 0; i < size; ++i) {
-        CONSOLE = ((const u8*)from)[i];
+        say_byte(((const char*)from)[i]); // By the core's own way: a handed IOP may have no port
     }
     return size;
 }

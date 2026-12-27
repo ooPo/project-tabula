@@ -55,12 +55,14 @@ WATCHED = {"deci2"}
 # Probes of what Tabula chose where Sony's kernel has no answer of its own: their record is
 # Tabula's, made with --tabula --record, and they're run on no other kernel.
 CHOSEN = {"alarmsign"}
+# The image of the BIOS Tabula is held to, in Project Emotion's bios folder: no other is taken
+# in its place, since a record would then say what another BIOS does
+HELD = "SCPH-70011_BIOS_USA_200.BIN"
 
 
 def in_emulator(name, emotion):
     # The BIOS Tabula is held to, 2.00, an SCPH-70011's (docs/plan.md)
-    images = (sorted((emotion / "bios").glob("SCPH-70011_BIOS_USA_200.BIN")) + sorted((emotion / "bios").glob("*.BIN"))
-              + sorted((emotion / "bios").glob("*.bin")))
+    images = sorted((emotion / "bios").glob(HELD))
     emulator = emotion / "build/release/src/ps2emu"
     if not images or not emulator.exists():
         sys.exit(f"probe: no emulator or no BIOS in {emotion}")
@@ -85,7 +87,7 @@ def handed_over(name, emotion):
     built = subprocess.run(["make", "-s", "-C", ROOT, f"build/probes/{name}.elf",
                             str(program.relative_to(ROOT))], capture_output=True, text=True)
     # The BIOS Tabula is held to, 2.00, an SCPH-70011's (docs/plan.md)
-    images = sorted((emotion / "bios").glob("SCPH-70011_BIOS_USA_200.BIN")) + sorted((emotion / "bios").glob("*.BIN"))
+    images = sorted((emotion / "bios").glob(HELD))
     emulator = emotion / "build/release/src/ps2emu"
     if built.returncode != 0 or not emulator.exists() or not images:
         sys.exit(f"probe: no program, no emulator or no BIOS: {built.stderr[-400:]}")
