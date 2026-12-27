@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Runs the checks of `make whole` that take the longest, at once: the card, the disc, a
+disc's program, a restart, LoadExecPS2, the play history and the screens, each on Tabula's
+image in Project Emotion's emulator. Each has files of its own, and the emulators they
+start wait their turn (scripts/kept-run), so together they take as long as the longest.
+
+    scripts/whole-check              every one
+    scripts/whole-check card disc    the ones whose names hold a text
+
+The probes and the module tests come before these in `make whole`, one after another: they
+take seconds, and LoadExecPS2's test uses a module that a module test builds.
+"""
+import concurrent.futures
+import pathlib
+import subprocess
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CHECKS = [
+    ("the card", ["scripts/card-test"]),
+    ("the disc", ["scripts/disc-test"]),
+    ("a disc's program", ["scripts/boot-test"]),
+    ("a restart", ["scripts/restart-test"]),
+    ("LoadExecPS2", ["scripts/loadexec-test"]),
+    ("the play history", ["tests/history/watch.py", "--tabula"]),
+    ("the screens", ["scripts/screens-test"]),
+]
+
+
+def main():
+    wanted = sys.argv[1:]
+    checks = [check for check in CHECKS if not wanted or any(text in check[0] for text in wanted)]
+    if not checks:
+        sys.exit(f"whole-check: no check's name holds any of {wanted}")
+
+    def check(what, command):
+        started = time.time()
+        run = subprocess.run([ROOT / command[0], *command[1:]], cwd=ROOT, capture_output=True, text=True,
+                             errors="replace")
+        said = (run.stdout + run.stderr).strip().splitlines() or ["nothing said"]
+        print(f"{'passed' if run.returncode == 0 else 'FAILED'}: {what}: {said[-1][:160]} ({time.time() - started:.0f} s)",
+              flush=True)
+        if run.returncode:
+            print("\n".join(f"    {line[:200]}" for line in said[-40:-1]), flush=True)
+        return run.returncode != 0
+
+    with concurrent.futures.ThreadPoolExecutor(len(checks)) as pool:
+        failed = sum(pool.map(lambda each: check(*each), checks))
+    sys.exit(f"whole-check: {failed} of {len(checks)} failed" if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -11,6 +11,7 @@ The record, tests/restart/watched.txt, is of BIOS 2.00, an SCPH-70011's, run
 in Project Emotion's emulator: watched, not measured (docs/design.md). Never run on a console.
 """
 import argparse
+import concurrent.futures
 import pathlib
 import subprocess
 import sys
@@ -78,13 +79,20 @@ def main():
                                   f"build/restart/handed{case}.o build/restart/handed.o -o build/restart/handed{case}.elf -lkernel\n"
                                   for case in CASES)], cwd=ROOT, check=True)
         host, kind = ["--host", out / "handed"], "handed"
-    lines = []
-    for case in options.case or CASES:
-        run = subprocess.run(
-            [options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
+    # Each case is a run of its own, so they're made at once, and kept (scripts/kept-run)
+    # but for the handed ones, which are given a folder of the host's
+    def run_case(case):
+        return subprocess.run(
+            [ROOT / "scripts/kept-run", options.emotion / "build/release/src/ps2emu", "--bios", options.bios.resolve(),
              "--software-gs", "--iop-console-port", "--disc", out / "disc.iso", *host,
              "--stop-on", "all finished", "--elf", out / f"{kind}{case}.elf", "6000000000"],
             capture_output=True, text=True, errors="replace", cwd=options.emotion)
+
+    cases = options.case or CASES
+    with concurrent.futures.ThreadPoolExecutor(len(cases)) as pool:
+        runs = list(pool.map(run_case, cases))
+    lines = []
+    for case, run in zip(cases, runs):
         log = (run.stdout + run.stderr).splitlines()
         if options.show:
             print("\n".join(line for line in log if "console: " in line))

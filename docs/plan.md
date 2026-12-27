@@ -81,6 +81,14 @@ change to Tabula makes Tabula's half again. While working on one thing,
 result: every check is run once before a batch is pushed. `KEPT_RUNS=0` runs everything
 afresh.
 
+As measured on 2026-12-26, on sixteen processors: `make check` 1 s, `make test` 9 s,
+`make handover` 28 s, `make iophandover` 32 s, `make startstate` 2 s, `make reboot` two
+minutes, and `make whole` about a minute with its runs kept and about five after a change
+to Tabula's image, which makes its half of every run again. A probe's run ends at its last
+line; `make whole`'s seven longest checks run at once (`scripts/whole-check`, which takes
+names to run a few); a run asked for twice at once is made once. So while working, the
+check a change touches is run by itself, and the whole set once before a batch.
+
 `make whole` includes the card's module and the play history. All run in Project Emotion's emulator. Nothing here runs on a console by itself: each try
 there is asked for ([console.md](console.md)).
 
