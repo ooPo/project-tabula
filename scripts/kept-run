@@ -17,8 +17,14 @@ run is made again; nothing has to be told.
 
 A game's disc is taken by its path, size and time and not its contents, which are gigabytes. A
 run that's given a folder of the host's, a window or a target isn't kept, nor one with an
-option this doesn't know. KEPT_RUNS=0 in the environment runs everything; a run not asked
-for in thirty days is forgotten.
+option this doesn't know. KEPT_RUNS=0 in the environment runs everything. A run not asked
+for in thirty days is forgotten, and so is one not asked for since the emulator was built,
+which was another emulator's and can't be asked for again. What a run printed is kept
+compressed: a card's trace is hundreds of megabytes.
+
+The same run asked for twice at once is made once: the second waits for the first and is
+given what it kept. The checks of `make sony` asked for the same runs on Tabula's image
+two to four times at once, and each was made each time.
 
 Runs that are made wait their turn: only as many emulators run at once on the machine as
 it has processors, whatever number of checks and cases ask at once. Sixteen runs took 153 s
@@ -117,7 +123,13 @@ def main():
         held = turn()
         sys.exit(subprocess.run([emulator, *arguments]).returncode)
 
-    kept = KEPT / hashlib.sha256(json.dumps(given).encode()).hexdigest()[:32]
+    key = hashlib.sha256(json.dumps(given).encode()).hexdigest()[:32]
+    kept = KEPT / key
+    # One at a time for a run: whoever asks second finds it kept. The lock is one of some
+    # thousands of files, by the key's first letters
+    (KEPT / "locks").mkdir(parents=True, exist_ok=True)
+    asking = open(KEPT / "locks" / key[:3], "w")
+    fcntl.flock(asking, fcntl.LOCK_EX)
     if (kept / "about.json").exists():
         about = json.loads((kept / "about.json").read_text())
         for number, (folder, names) in enumerate(about["files"]):
@@ -129,8 +141,10 @@ def main():
                 whole = to.with_name(f"{to.name}.{os.getpid()}.part")
                 whole.write_bytes(zlib.decompress((kept / folder / name).read_bytes()))
                 whole.replace(to)
-        sys.stdout.write((kept / "out").read_text(errors="replace"))
-        sys.stderr.write((kept / "err").read_text(errors="replace"))
+        for name, stream in (("out", sys.stdout), ("err", sys.stderr)):
+            stream.buffer.write(zlib.decompress((kept / f"{name}.z").read_bytes()) if (kept / f"{name}.z").exists()
+                                else (kept / name).read_bytes())  # One kept before 2026-12-26 is as it was printed
+            stream.flush()
         os.utime(kept / "about.json")
         sys.exit(about["returned"])
 
@@ -142,8 +156,8 @@ def main():
     sys.stdout.flush()
     making = KEPT / f"making-{os.getpid()}"
     making.mkdir(parents=True, exist_ok=True)
-    (making / "out").write_bytes(run.stdout)
-    (making / "err").write_bytes(run.stderr)
+    (making / "out.z").write_bytes(zlib.compress(run.stdout, 1))
+    (making / "err.z").write_bytes(zlib.compress(run.stderr, 1))
     left = []
     for number, (option, value) in enumerate(files):
         (making / str(number)).mkdir()
@@ -157,10 +171,14 @@ def main():
         making.rename(kept)
     except OSError:  # The same run, made at the same time by another
         shutil.rmtree(making, ignore_errors=True)
+    asking.close()
+    built = os.stat(emulator).st_mtime
     for old in KEPT.iterdir():
         about = old / "about.json"
-        if old.is_dir() and about.exists() and time.time() - about.stat().st_mtime > FORGOTTEN_AFTER:
-            shutil.rmtree(old, ignore_errors=True)
+        if old.is_dir() and about.exists():
+            asked = about.stat().st_mtime
+            if time.time() - asked > FORGOTTEN_AFTER or asked < built:
+                shutil.rmtree(old, ignore_errors=True)
     sys.exit(run.returncode)
 
 
