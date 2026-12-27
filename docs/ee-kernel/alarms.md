@@ -33,7 +33,21 @@ runs it again.
 - **The function is called once,** with the alarm's number, **the timer's count it was due
   at** (the count when it was set plus the lines asked for, exactly), and its argument.
 - It's called as an interrupt handler is: Status's low bits and EIE read 0x10010.
-- Two alarms ring in the order they're due, whichever was set first.
+- Two alarms ring in the order they're due when the later is set first. **Set the earlier
+  first and it never rings** (*measured, 2026-12-26,* on an SCPH-70011 under BIOS 2.00, and
+  the same in the emulator, by `probes/alarmorder.c`): the second set puts its own time in
+  the timer's compare value, the later alarm rings alone, and the earlier is still set
+  after, and still set when the program has ended. That's the library's code, and nothing
+  holds Tabula to it.
+- **Not explained: `probes/alarm.c` on the SCPH-70011** rang only the alarm of 600 lines
+  of its pair, set first, and never the one of 300, three runs of three, where the
+  SCPH-30001 and the emulator under BIOS 2.00 ring both. That console started with 31
+  alarms free and not 32. `probes/alarmorder.c` doesn't show it there, with the same pair
+  alone, around the timer's wrap, after a release, with another alarm held, or after all
+  that `alarm.c` does before its pair; nor does the emulator with an alarm left unrung.
+  What starts ps2mcp on that console, FreeMcBoot, may leave an alarm of its own library's
+  behind, which hasn't been measured. Tabula's kernel has its own alarms, so nothing of
+  this reaches it, and `alarm`'s record stays the SCPH-30001's.
 - **An alarm that has rung is set no longer:** releasing it returns -1.
 - ReleaseAlarm on one that hasn't rung stops it ringing. **It returned the timer's count less
   the 2000 lines the alarm was set for,** in the one case asked. A second release, and a
