@@ -72,7 +72,8 @@ static void over(void) {
     HANDED->console = EMULATOR;
     HANDED->commands = commands;
     AGAIN->magic = 0;
-    *(unsigned*)0x8001FFF0 = 0; // The core's note of a restart's image (iop/boot.c)
+    *(unsigned*)NOTE_AT = 0; // The core's own two, of a restart's image and of a game's list (iop/boot.c)
+    *(unsigned*)FOR_A_GAME_AT = 0;
     core = core_in(at, &core_size);
     copy(CORE, core, (core_size + 3) & ~3u);
     // No instruction of the old kernel's is to be found in the cache where the core's now

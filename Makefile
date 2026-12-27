@@ -74,7 +74,7 @@ build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/mod
 	    -o build/modules/$*.stripped.elf build/modules/$*.elf && \
 	    iopfixup $(FIXUP_$*) -o $@ build/modules/$*.stripped.elf"
 
-build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/core.ld build/starter.bin build/flags
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/notes.h iop/core.ld build/starter.bin build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
@@ -223,7 +223,7 @@ build/console/carried.bin: build/iopcore.bin tools/mkrom $(PIECE_FILES) build/fl
 	tools/mkrom --modules -o $@ IOPCORE=build/iopcore.bin \
 	    $(foreach piece,$(ROM_PIECES),$(firstword $(subst =, ,$(piece)))=build/modules/$(lastword $(subst =, ,$(piece))).irx)
 
-IOPOVER := build/console/carried.bin $(wildcard console/iopover/*) iop/handed.h iop/again.h scripts/build-iopover
+IOPOVER := build/console/carried.bin $(wildcard console/iopover/*) iop/handed.h iop/again.h iop/notes.h scripts/build-iopover
 build/console/iopover-emulator.irx: $(IOPOVER)
 	scripts/ps2dev scripts/build-iopover $@ 0 1
 build/console/iopover-emulator-flag.irx: $(IOPOVER)

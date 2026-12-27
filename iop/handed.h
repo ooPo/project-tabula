@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "notes.h"
+
 struct Handed {
     unsigned magic;
     unsigned at, size; // The carried image, which what the core lends ends under
@@ -16,7 +18,8 @@ struct Handed {
     // there until its first restart, and puts 0 here then.
     unsigned commands;
 };
-#define HANDED ((struct Handed*)0x8001FEC0)
+#define HANDED ((struct Handed*)HANDED_AT)
+NOTE_FITS(struct Handed, HANDED_AT, AGAIN_AT);
 enum { WAS_HANDED = 0x444E4148 };
 
 // A command of Tabula's own, which its kernel sends before a reboot (ee/sif.c): the next
@@ -26,6 +29,3 @@ enum { GIVE_BACK = 0x8000001E };
 
 // Where the core itself takes commands: where Sony's BIOS 1.10 and 1.60 do (core.ld)
 #define COMMANDS_KEPT 0x00019600
-
-// Where the core puts the few instructions that copy it in afresh (start.S, again_copy)
-#define AGAIN_CODE 0x8001FE00

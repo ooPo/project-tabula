@@ -127,14 +127,15 @@ struct Note {
 };
 #include "again.h"
 #include "handed.h"
-#define NOTE ((struct Note*)0x8001FFF0) // Above the core and under what it lends
+#define NOTE ((struct Note*)NOTE_AT) // Above the core and under what it lends (notes.h)
+NOTE_FITS(struct Note, NOTE_AT, FOR_A_GAME_AT);
 enum { NOTED = 0x474D4954 };
 
 // Whether this start was asked for with the ROM's list for games, rom0:EELOADCNF, which is
 // how a game is started: noted in the word after the note, over the restart. BIOS 2.00's
 // modules of that list were watched to differ from its first start's in one thing, the
 // drive's clock (cdvdfsv.c).
-#define FOR_A_GAME (*(volatile u32*)0x8001FFFC)
+#define FOR_A_GAME (*(volatile u32*)FOR_A_GAME_AT)
 enum { A_GAME = 0x454D4147 };
 int started_for_a_game;
 

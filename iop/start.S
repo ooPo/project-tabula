@@ -36,7 +36,7 @@ _start:
     nop
 
 # Copies the core in afresh and enters it, for a restart where the reset's address isn't the
-# core's (handed.h): again_copy(from, bytes). It's put outside the core before it's run,
+# core's (handed.h): again_copy(from, bytes). It's put outside the core before it's run (notes.h),
 # so it goes by nothing but its own place.
     .globl  again_copy
     .globl  again_copy_end
