@@ -79,7 +79,8 @@ asked for or not, and the first that needs the driver starts it.
 ## Open
 
 - **Transfers by DMA,** the two blocks at the end of the transfer's structure: Sony's card
-  driver uses them. Not watched and not written; Tabula's own card module doesn't need them
+  driver uses them. Not watched and not written; Tabula's own card module keeps its
+  transfers to 256 bytes without them, and would send a page in one with them
   ([card.md](card.md)).
 - `sio2_mc_transfer_init`, and the calls that write a register or send and take one byte.
 - What a transfer does when the port never answers: Sony's waits for the interrupt, and so

@@ -182,12 +182,15 @@ enum {
     // entries run from one of the table's blocks into the next. With three, a megabyte
     // written past that point took five times as long (experiments/2026-12-27/cardtime)
     HELD = 4,
+    // The most bytes in one transfer. The port's queue is said to hold 256, which nothing
+    // here has measured; Sony's sends more than that by DMA, which the core hasn't
+    AT_ONCE = 256,
     TABLES = 32, // The table's clusters that are kept by number: all of them, on a card of 8 MB
 };
 static const char format[] = "Sony PS2 Memory Card Format ";
 
 static struct Transfer transfer;
-static u8 out[160], in[160];
+static u8 out[AT_ONCE], in[AT_ONCE];
 static u8 page[PAGE], listing[2 * PAGE], cluster[2 * PAGE];
 static u8 held[HELD][BLOCK * PAGE] __attribute__((aligned(16)));
 static u8 staging[2048] __attribute__((aligned(16)));
@@ -206,55 +209,103 @@ static struct Slot {
 } slots[2];
 static int newer; // Started as XMCMAN: the newer protocol's numbers and answers
 
-// One command to a card and its reply, `length` bytes each way. Returns whether the card
-// acknowledged at `ack`.
-static int command(u32 slot, u32 length, u32 ack, u8 number, const u8* arguments, u32 count) {
-    for (u32 i = 0; i < length; ++i) {
-        out[i] = 0;
-    }
-    out[0] = 0x81;
-    out[1] = number;
-    for (u32 i = 0; i < count; ++i) {
-        out[2 + i] = arguments[i];
-    }
-    for (u32 i = 0; i < sizeof transfer / 4; ++i) {
-        ((u32*)&transfer)[i] = 0;
-    }
-    for (u32 port = 0; port < 4; ++port) {
-        transfer.setting_1[port] = SETTING_1;
-        transfer.setting_2[port] = SETTING_2;
-    }
-    transfer.commands[0] = (FIRST_PORT + slot) | 0x40 | length << 8 | length << 18;
-    transfer.out_size = transfer.in_size = length;
+// A transfer's commands are queued, each `length` bytes each way, and go to the card
+// together, as Sony's sends some six commands in each: when the next wouldn't fit in a
+// transfer, what's queued is sent first.
+static u32 queued, queued_bytes, queued_acks[16];
+static int queued_good = 1;
+
+static void send(void) {
+    transfer.out_size = transfer.in_size = queued_bytes;
     transfer.out = out;
     transfer.in = in;
     lib_sio2_take();
     lib_sio2_transfer(&transfer);
-    return in[ack] == ACKNOWLEDGE;
+    for (u32 i = 0; i < queued; ++i) {
+        queued_good &= in[queued_acks[i]] == ACKNOWLEDGE;
+    }
+    queued = 0;
 }
 
-// A page of the card, checked against the sum each piece comes with.
-static int read_page(u32 slot, u32 number, u8* to) {
-    const u8 address[5] = {(u8)number, (u8)(number >> 8), (u8)(number >> 16), (u8)(number >> 24),
-                           (u8)(number ^ number >> 8 ^ number >> 16 ^ number >> 24)};
-    if (!command(slot, 9, 7, SET_ADDRESS, address, sizeof address)) {
-        return 0;
+static void add(u32 slot, u32 length, u32 ack, u8 number, const u8* arguments, u32 count) {
+    if (queued && (queued == 16 || queued_bytes + length > AT_ONCE)) {
+        send();
     }
+    if (queued == 0) {
+        for (u32 i = 0; i < sizeof transfer / 4; ++i) {
+            ((u32*)&transfer)[i] = 0;
+        }
+        for (u32 port = 0; port < 4; ++port) {
+            transfer.setting_1[port] = SETTING_1;
+            transfer.setting_2[port] = SETTING_2;
+        }
+        queued_bytes = 0;
+    }
+    u8* bytes = out + queued_bytes;
+    for (u32 i = 0; i < length; ++i) {
+        bytes[i] = 0;
+    }
+    bytes[0] = 0x81;
+    bytes[1] = number;
+    for (u32 i = 0; i < count; ++i) {
+        bytes[2 + i] = arguments[i];
+    }
+    transfer.commands[queued] = (FIRST_PORT + slot) | 0x40 | length << 8 | length << 18;
+    queued_acks[queued++] = queued_bytes + ack;
+    queued_bytes += length;
+}
+
+// Sends what's left queued. Returns whether the card acknowledged every command since the
+// last time this was asked, where each said its acknowledgement comes; the replies of the
+// last transfer are in `in`, one after another.
+static int send_queued(void) {
+    if (queued) {
+        send();
+    }
+    const int good = queued_good;
+    queued_good = 1;
+    return good;
+}
+
+// One command to a card and its reply. Returns whether the card acknowledged at `ack`.
+static int command(u32 slot, u32 length, u32 ack, u8 number, const u8* arguments, u32 count) {
+    add(slot, length, ack, number, arguments, count);
+    return send_queued();
+}
+
+static void add_address(u32 slot, u8 number, u32 of_page) {
+    const u8 bytes[5] = {(u8)of_page, (u8)(of_page >> 8), (u8)(of_page >> 16), (u8)(of_page >> 24),
+                         (u8)(of_page ^ of_page >> 8 ^ of_page >> 16 ^ of_page >> 24)};
+    add(slot, 9, 7, number, bytes, sizeof bytes);
+}
+
+// A page of the card, checked against the sum each piece comes with: four transfers, the
+// address with the first piece and the end with the last.
+static int read_page(u32 slot, u32 number, u8* to) {
     for (u32 piece = 0; piece < PAGE / QUARTER; ++piece) {
         const u8 size[1] = {QUARTER};
-        if (!command(slot, QUARTER + 6, 3, READ, size, sizeof size)) {
+        const u8* reply = in + 4;
+        if (piece == 0) {
+            add_address(slot, SET_ADDRESS, number);
+            reply += 9;
+        }
+        add(slot, QUARTER + 6, 3, READ, size, sizeof size);
+        if (piece == PAGE / QUARTER - 1) {
+            add(slot, 4, 2, READ_END, 0, 0);
+        }
+        if (!send_queued()) {
             return 0;
         }
         u8 sum = 0;
         for (u32 i = 0; i < QUARTER; ++i) {
-            to[piece * QUARTER + i] = in[4 + i];
-            sum ^= in[4 + i];
+            to[piece * QUARTER + i] = reply[i];
+            sum ^= reply[i];
         }
-        if (sum != in[4 + QUARTER]) {
+        if (sum != reply[QUARTER]) {
             return 0;
         }
     }
-    return command(slot, 4, 2, READ_END, 0, 0);
+    return 1;
 }
 
 static u32 word_at(const u8* from) {
@@ -381,11 +432,21 @@ static int odd(u32 value) {
 static void correcting(const u8* piece, u8* to) {
     static const u8 masks[7] = {0x55, 0x33, 0x0F, 0x00, 0xAA, 0xCC, 0xF0};
     u32 columns = 0x77, lines0 = 0x7F, lines1 = 0x7F;
-    for (u32 i = 0; i < QUARTER; ++i) {
-        for (u32 bit = 0; bit < 7; ++bit) {
-            columns ^= (u32)odd(piece[i] & masks[bit]) << bit;
+    // What each value of a byte adds: its columns' parities, and at bit 7 whether it's odd.
+    // Worked out once, since a megabyte written is sixteen thousand pieces
+    static u8 adds[256];
+    if (!adds[1]) {
+        for (u32 value = 0; value < 256; ++value) {
+            for (u32 bit = 0; bit < 7; ++bit) {
+                adds[value] |= (u8)(odd(value & masks[bit]) << bit);
+            }
+            adds[value] |= (u8)(odd(value) << 7);
         }
-        if (odd(piece[i])) {
+    }
+    for (u32 i = 0; i < QUARTER; ++i) {
+        const u32 add = adds[piece[i]];
+        columns ^= add & 0x7F;
+        if (add & 0x80) {
             lines0 ^= ~i & 0x7F;
             lines1 ^= i & 0x7F;
         }
@@ -395,15 +456,9 @@ static void correcting(const u8* piece, u8* to) {
     to[2] = (u8)lines1;
 }
 
-static int address(u32 slot, u8 number, u32 of_page) {
-    const u8 bytes[5] = {(u8)of_page, (u8)(of_page >> 8), (u8)(of_page >> 16), (u8)(of_page >> 24),
-                         (u8)(of_page ^ of_page >> 8 ^ of_page >> 16 ^ of_page >> 24)};
-    return command(slot, 9, 7, number, bytes, sizeof bytes);
-}
-
 // Some bytes of a page being written, with their sum after them.
-static int write_piece(u32 slot, const u8* from, u32 size) {
-    static u8 sent[QUARTER + 2];
+static void add_piece(u32 slot, const u8* from, u32 size) {
+    u8 sent[QUARTER + 2];
     u8 sum = 0;
     sent[0] = (u8)size;
     for (u32 i = 0; i < size; ++i) {
@@ -411,12 +466,14 @@ static int write_piece(u32 slot, const u8* from, u32 size) {
         sum ^= from[i];
     }
     sent[1 + size] = sum;
-    return command(slot, size + 6, size + 4, WRITE, sent, size + 2);
+    add(slot, size + 6, size + 4, WRITE, sent, size + 2);
 }
 
 static int erase_block(u32 slot, u32 block) {
-    return address(slot, SET_ERASE_ADDRESS, block * BLOCK) && command(slot, 4, 2, ERASE, 0, 0) &&
-           command(slot, 4, 2, ERASE_END, 0, 0);
+    add_address(slot, SET_ERASE_ADDRESS, block * BLOCK);
+    add(slot, 4, 2, ERASE, 0, 0);
+    add(slot, 4, 2, ERASE_END, 0, 0);
+    return send_queued();
 }
 
 static int write_block(u32 slot, u32 block, const u8* from) {
@@ -426,17 +483,15 @@ static int write_block(u32 slot, u32 block, const u8* from) {
     }
     for (u32 i = 0; i < BLOCK; ++i) {
         const u8* data = from + i * PAGE;
-        if (!address(slot, SET_WRITE_ADDRESS, block * BLOCK + i)) {
-            return 0;
-        }
+        add_address(slot, SET_WRITE_ADDRESS, block * BLOCK + i);
         for (u32 piece = 0; piece < PAGE / QUARTER; ++piece) {
             correcting(data + piece * QUARTER, spare + piece * 3);
-            if (!write_piece(slot, data + piece * QUARTER, QUARTER)) {
-                return 0;
-            }
+            add_piece(slot, data + piece * QUARTER, QUARTER);
         }
         spare[12] = spare[13] = spare[14] = spare[15] = 0;
-        if (!write_piece(slot, spare, SPARE) || !command(slot, 4, 2, READ_END, 0, 0)) {
+        add_piece(slot, spare, SPARE);
+        add(slot, 4, 2, READ_END, 0, 0);
+        if (!send_queued()) {
             return 0;
         }
     }
