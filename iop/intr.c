@@ -13,8 +13,6 @@
 #include "core.h"
 #endif
 
-#define DICR REGISTER(0xBF8010F4)
-#define DICR2 REGISTER(0xBF801574)
 
 enum {
     NOT_A_LINE = -101, OFF_ALREADY = -102, NOT_LET_THROUGH = -103, HAS_A_HANDLER = -104,

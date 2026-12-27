@@ -51,7 +51,7 @@ IOPCORE := iop/start.S iop/imports.S iop/exports.S iop/blob.S $(wildcard iop/*.c
 
 # What starts a game's own SYSMEM and LOADCORE (iop/starter/starter.c): the core has it to
 # copy to its place.
-build/starter.bin: iop/starter/start.S iop/starter/starter.c iop/starter/starter.ld iop/irx.h
+build/starter.bin: iop/starter/start.S iop/starter/starter.c iop/starter/starter.ld iop/irx.h iop/registers.h
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/starter/starter.ld iop/starter/start.S \
 	    iop/starter/starter.c -lgcc -o build/starter.elf && \
@@ -64,7 +64,7 @@ FIXUP_sysmem := --allow-zero-text
 PIECE_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
     -mno-explicit-relocs -fno-toplevel-reorder -DTABULA_PIECE -Iiop
 build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/modules/piece.inc \
-    iop/modules/common.c iop/modules/cardcalls.h $(wildcard iop/*.c iop/tables/*.inc)
+    iop/modules/common.c iop/modules/cardcalls.h iop/registers.h $(wildcard iop/*.c iop/tables/*.inc)
 	@mkdir -p build/modules
 	scripts/ps2dev sh -c "$(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.S -o build/modules/$*-s.o && \
 	    $(IOP_CC) $(PIECE_CFLAGS) -c iop/modules/$*.c -o build/modules/$*-c.o && \
@@ -74,7 +74,7 @@ build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/mod
 	    -o build/modules/$*.stripped.elf build/modules/$*.elf && \
 	    iopfixup $(FIXUP_$*) -o $@ build/modules/$*.stripped.elf"
 
-build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/notes.h iop/core.ld build/starter.bin build/flags
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/notes.h iop/registers.h iop/core.ld build/starter.bin build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"

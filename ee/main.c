@@ -215,7 +215,6 @@ u32 load_from_rom(const char* name) {
     return entry;
 }
 
-#define GS_BGCOLOR (*(volatile u64*)0xB20000E0)
 
 // At the reset `given` is nothing. On a console it's what TABULA.ELF hands over
 // (handover.h): the kernel was copied into place over another, memory and the caches are fit

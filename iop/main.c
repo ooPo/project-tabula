@@ -9,7 +9,6 @@
 
 extern const u8 again_copy[], again_copy_end[];
 
-#define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port (docs/history/sif-and-iop.md)
 
 // Handed an IOP that isn't an emulator's, there's no such port, and nothing is written.
 static int quiet(void) {

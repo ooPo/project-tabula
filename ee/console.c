@@ -48,7 +48,6 @@ void say_number(s32 value) {
 // A stop blinks, against black: white for a system call the kernel hasn't got, cyan for an
 // exception of the TLB's, yellow for an address or a bus error, red for any other.
 
-#define GS_BGCOLOR (*(volatile u64*)0xB20000E0)
 
 u32 colours;
 static u32 stage, blinking;
@@ -70,8 +69,6 @@ void show_stage(u32 reached) {
 // and then the word. After the log come the registers of the link and the interrupts as they
 // stand, with 0xA6 in the marker's top byte. scripts/console-trace reads it on the host.
 
-#define REGISTER(address) (*(volatile u32*)(address))
-#define MSCOM REGISTER(0xB000F200)
 enum { LOG = 768, HOLD = 12000000 }; // Of Count's ticks: some hundredths of a second
 static u32 log_words[LOG];
 static volatile u32 logged;

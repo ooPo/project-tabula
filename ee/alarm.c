@@ -10,7 +10,6 @@
 #define T3_COUNT (*(volatile u32*)0xB0001800)
 #define T3_MODE (*(volatile u32*)0xB0001810)
 #define T3_COMP (*(volatile u32*)0xB0001820)
-#define I_MASK (*(volatile u32*)0xB000F010)
 
 enum {
     ALARMS = 32, LINE = 12,

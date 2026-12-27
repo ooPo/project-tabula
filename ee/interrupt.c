@@ -9,8 +9,6 @@
 
 #include "kernel.h"
 
-#define I_STAT (*(volatile u32*)0xB000F000)
-#define I_MASK (*(volatile u32*)0xB000F010)
 #define D_STAT (*(volatile u32*)0xB000E010)
 
 enum { HANDLERS = 128, LINES = 16, INTC = 0, DMAC = 1 };

@@ -14,16 +14,11 @@
 
 #include "kernel.h"
 
-#define REGISTER(address) (*(volatile u32*)(address))
 #define D5_CHCR REGISTER(0xB000C000)
 #define D5_QWC REGISTER(0xB000C020)
 #define D6_CHCR REGISTER(0xB000C400)
 #define D6_QWC REGISTER(0xB000C420)
 #define D6_TADR REGISTER(0xB000C430)
-#define MSCOM REGISTER(0xB000F200)
-#define SMCOM REGISTER(0xB000F210)
-#define MSFLG REGISTER(0xB000F220)
-#define SMFLG REGISTER(0xB000F230)
 
 enum {
     CHCR_START = 0x100,

@@ -10,11 +10,7 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef int s32;
 
-#define REGISTER(address) (*(volatile u32*)(address))
-#define I_STAT REGISTER(0xBF801070)
-#define I_MASK REGISTER(0xBF801074)
-#define I_CTRL REGISTER(0xBF801078)
-enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
+#include "../registers.h"
 
 u32 interrupts_off(void);         // Returns Status as it was
 void interrupts_back(u32 status); // Puts back what interrupts_off returned

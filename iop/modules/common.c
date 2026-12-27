@@ -3,7 +3,6 @@
 
 #include "piece.h"
 
-#define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port
 
 void say(const char* text) {
     while (*text) {

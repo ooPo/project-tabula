@@ -9,7 +9,7 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef int s32;
 
-#define REGISTER(address) (*(volatile u32*)(address))
+#include "registers.h"
 
 // --- start.S
 u32 interrupts_off(void);         // Returns Status as it was
@@ -156,10 +156,6 @@ struct Transfer {
 void lib_sio2_take(void);
 s32 lib_sio2_transfer(struct Transfer* transfer);
 void sio2_interrupt(void);
-#define I_STAT REGISTER(0xBF801070)
-#define I_MASK REGISTER(0xBF801074)
-#define I_CTRL REGISTER(0xBF801078)
-enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3, LINE_SIO2 = 1 << 17 };
 // --- intr.c: the lines' handlers
 void run_interrupts(void);
 s32 lib_register_handler(s32 line, s32 mode, s32 (*function)(void*), void* given);

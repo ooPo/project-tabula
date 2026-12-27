@@ -17,7 +17,6 @@
 
 #include "kernel.h"
 
-#define SMFLG (*(volatile u32*)0xB000F230)
 
 u32 watch_bits;          // 0 for no watch
 int restart_wanted;      // Read at an interrupt's end (syscall.c), which is where it's done

@@ -19,9 +19,8 @@ typedef unsigned int u32;
 typedef int s32;
 
 #include "../irx.h"
+#include "../registers.h"
 
-#define CONSOLE (*(volatile u8*)0xBF802023) // The emulator's form's port
-#define I_CTRL (*(volatile u32*)0xBF801078)
 
 enum {
     MEMORY = 0x00200000,

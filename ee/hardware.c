@@ -9,7 +9,6 @@
 
 #include "kernel.h"
 
-#define REGISTER(address) (*(volatile u32*)(address))
 
 // Codes for a VIF, given through its FIFO a quadword at a time.
 enum {

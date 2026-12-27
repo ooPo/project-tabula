@@ -196,7 +196,6 @@ void* lib_memset(void* to, s32 value, u32 bytes) {
 // --- intrman: all interrupts off and back, by the register that lets them through. A read
 // of it says whether they were let through and stops them.
 
-#define I_CTRL REGISTER(0xBF801078)
 enum { KE_CPUDI = -102, KE_NO_TIMER = -150 };
 
 // --- timrman: the IOP's timers, lent one at a time (docs/iop/timers.md). A timer is asked

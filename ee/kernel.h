@@ -46,6 +46,16 @@ typedef int s32;
 typedef unsigned long long u64;
 typedef long long s64;
 
+// The registers more than one file uses. One that a single file uses is defined there
+#define REGISTER(address) (*(volatile u32*)(address))
+#define I_STAT REGISTER(0xB000F000) // The interrupts' lines: what's waiting
+#define I_MASK REGISTER(0xB000F010) // And what's let through
+#define MSCOM REGISTER(0xB000F200)  // The link to the IOP: a word each way, and flags each way
+#define SMCOM REGISTER(0xB000F210)
+#define MSFLG REGISTER(0xB000F220)
+#define SMFLG REGISTER(0xB000F230)
+#define GS_BGCOLOR (*(volatile u64*)0xB20000E0) // The colour around the picture
+
 struct Register {
     u64 lo, hi;
 } __attribute__((aligned(16)));
