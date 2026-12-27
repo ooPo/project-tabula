@@ -151,7 +151,12 @@ struct Transfer {
     u32 out_size, in_size; // Out to the device, and in from it
     const u8* out;
     u8* in;
-    u32 out_block[3], in_block[3]; // For the DMA's channels: not used yet
+    // By DMA, as a card's driver sends: blocks of so many words, a command's bytes at the
+    // start of each on the way out, and its reply at the start of each on the way back
+    struct Blocks {
+        void* at;
+        u32 words, count;
+    } out_blocks, in_blocks;
 };
 void lib_sio2_take(void);
 s32 lib_sio2_transfer(struct Transfer* transfer);

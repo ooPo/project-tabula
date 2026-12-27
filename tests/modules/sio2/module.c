@@ -47,6 +47,43 @@ static void send(const char* what, int first_port, int second_port, u32 length) 
     printf("\n");
 }
 
+// A transfer by DMA, as a memory card's driver makes them: `count` commands of five bytes to
+// port 0, each at the start of a block of `words` words, and the replies back in blocks of
+// the same size. Nothing goes by the port's own bytes.
+static u8 blocks_out[288] __attribute__((aligned(16))), blocks_in[296] __attribute__((aligned(16)));
+
+static void send_blocks(const char* what, int words, int count) {
+    memset(&transfer, 0, sizeof transfer);
+    memset(blocks_out, 0, sizeof blocks_out);
+    memset(blocks_in, 0xEE, sizeof blocks_in);
+    for (int p = 0; p < 4; ++p) {
+        transfer.port_ctrl1[p] = SETTING_1;
+        transfer.port_ctrl2[p] = SETTING_2;
+    }
+    for (int i = 0; i < count; ++i) {
+        transfer.regdata[i] = 0x40 | (5 << 8) | (5 << 18);
+        blocks_out[i * words * 4] = 0x01;
+        blocks_out[i * words * 4 + 1] = 0x42;
+    }
+    transfer.in_dma.addr = blocks_out;
+    transfer.in_dma.size = words;
+    transfer.in_dma.count = count;
+    transfer.out_dma.addr = blocks_in;
+    transfer.out_dma.size = words;
+    transfer.out_dma.count = count;
+    sio2_pad_transfer_init();
+    const int result = sio2_transfer(&transfer);
+    printf("watch: %s: returned %d, status %08x %08x %08x\n", what, result,
+           (unsigned)transfer.stat6c, (unsigned)transfer.stat70, (unsigned)transfer.stat74);
+    for (int i = 0; i < count; ++i) {
+        const u8* block = blocks_in + i * words * 4;
+        printf("watch: %s: block %d came back %02x %02x %02x %02x %02x\n", what, i, block[0],
+               block[1], block[2], block[3], block[4]);
+    }
+    const u8* past = blocks_in + count * words * 4;
+    printf("watch: %s: past the blocks %02x %02x\n", what, past[0], past[1]);
+}
+
 static void say_registers(const char* when) {
     printf("watch: %s: control %08x, port 0's settings %08x %08x, port 1's %08x %08x\n", when,
            (unsigned)sio2_ctrl_get(), (unsigned)sio2_portN_ctrl1_get(0),
@@ -142,6 +179,11 @@ int _start(int argc, char* argv[]) {
     send("both ports in one", 0, 1, 5);
     say_registers("after both");
     send("three bytes to port 0", 0, -1, 3);
+    send_blocks("by DMA, one block of 8 words", 8, 1);
+    send_blocks("by DMA, three blocks of 8 words", 8, 3);
+    send_blocks("by DMA, two blocks of 36 words", 36, 2);
+    say_registers("after those by DMA");
+    send("five bytes to port 0 again", 0, -1, 5);
 
     // Who waits for whom: this thread takes the port, a thread above it asks, and this one
     // goes on only because that one can't.

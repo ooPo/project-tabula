@@ -21,7 +21,7 @@ struct Transfer { // sio2man's, as PS2SDK's public headers give it
     u32 out_size, in_size;
     const u8* out;
     u8* in;
-    u32 out_block[3], in_block[3];
+    u32 out_blocks[3], in_blocks[3]; // By DMA: not a pad's
 };
 void lib_sio2_take(void);                         // sio2man's 23
 s32 lib_sio2_transfer(struct Transfer* transfer); // sio2man's 25

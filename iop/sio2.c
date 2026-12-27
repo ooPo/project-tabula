@@ -15,6 +15,13 @@
 
 #define SIO2(offset) REGISTER(0xBF808200 + (offset))
 #define SIO2_BYTE(offset) (*(volatile u8*)(0xBF808200 + (offset)))
+// The port's two DMA channels, 11 out to the device and 12 back from it: where, the blocks,
+// and how, at 0, 4 and 8
+#define CHANNEL(which, offset) REGISTER(0xBF801540 + (which) * 0x10 + (offset))
+#define FROM_MEMORY 0x00000201u // In blocks, from memory: what Sony's writes for channel 11
+#define TO_MEMORY 0x40000200u   // And for channel 12
+#define CHANNEL_GO 0x01000000u
+enum { CHANNEL_OUT, CHANNEL_IN };
 enum {
     COMMAND = 0x00,   // 16 of them: a port, and the lengths out and in
     SETTING_1 = 0x40, // And SETTING_2 at 0x44, for each of 4 ports, 8 apart
@@ -47,6 +54,15 @@ void sio2_interrupt(void) {
     core_wake(driver);
 }
 
+// One of the port's two DMA channels, set going as Sony's was watched to: where, the
+// blocks' size and count, how, and then the same with the bit that starts it.
+static void start_channel(u32 channel, const struct Blocks* blocks, u32 how) {
+    CHANNEL(channel, 0) = (u32)blocks->at;
+    CHANNEL(channel, 4) = blocks->count << 16 | blocks->words;
+    CHANNEL(channel, 8) = how;
+    CHANNEL(channel, 8) = CHANNEL(channel, 8) | CHANNEL_GO;
+}
+
 static void make(struct Transfer* transfer) {
     SIO2(CONTROL) = SIO2(CONTROL) | CONTROL_CLEAR;
     for (u32 port = 0; port < 4; ++port) {
@@ -58,6 +74,12 @@ static void make(struct Transfer* transfer) {
     }
     for (u32 i = 0; i < transfer->out_size; ++i) {
         SIO2_BYTE(BYTES_OUT) = transfer->out[i];
+    }
+    if (transfer->out_blocks.at) {
+        start_channel(CHANNEL_OUT, &transfer->out_blocks, FROM_MEMORY);
+    }
+    if (transfer->in_blocks.at) {
+        start_channel(CHANNEL_IN, &transfer->in_blocks, TO_MEMORY);
     }
     answered = 0;
     SIO2(CONTROL) = SIO2(CONTROL) | CONTROL_GO;
@@ -145,6 +167,11 @@ void start_sio2(void) {
     extern const u32 sio2man_exports[];
     add_library(sio2man_exports); // There once the ROM's SIO2MAN is asked for, as Sony's is
     SIO2(CONTROL) = CONTROL_AT_REST;
+    // The port's two DMA channels are let through, in the four steps Sony's was watched to take
+    DPCR2 = DPCR2 & ~0x00040000u;
+    DPCR2 = DPCR2 & ~0x00400000u;
+    DPCR2 = DPCR2 | 0x00080000u;
+    DPCR2 = DPCR2 | 0x00800000u;
     const struct Asked asked_thread = {0x02000000, 0, (u32)drive, 0x800, PRIORITY};
     driver = make_thread(&asked_thread, 0);
     if (driver < 0) {

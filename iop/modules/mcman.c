@@ -28,7 +28,10 @@ struct Transfer { // sio2man's
     u32 out_size, in_size;
     const u8* out;
     u8* in;
-    u32 out_block[3], in_block[3];
+    struct Blocks { // By DMA: blocks of so many words, a command at the start of each
+        void* at;
+        u32 words, count;
+    } out_blocks, in_blocks;
 };
 void lib_sio2_take(void);                            // sio2man's 23
 s32 lib_sio2_transfer(struct Transfer* transfer);    // sio2man's 25
@@ -182,15 +185,15 @@ enum {
     // entries run from one of the table's blocks into the next. With three, a megabyte
     // written past that point took five times as long (experiments/2026-12-27/cardtime)
     HELD = 4,
-    // The most bytes in one transfer. The port's queue is said to hold 256, which nothing
-    // here has measured; Sony's sends more than that by DMA, which the core hasn't
-    AT_ONCE = 256,
+    // A transfer's commands go by DMA, each in a block of its own of 36 words, the size
+    // Sony's was watched to use for a card's
+    EACH = 144,
     TABLES = 32, // The table's clusters that are kept by number: all of them, on a card of 8 MB
 };
 static const char format[] = "Sony PS2 Memory Card Format ";
 
 static struct Transfer transfer;
-static u8 out[AT_ONCE], in[AT_ONCE];
+static u8 out[16 * EACH] __attribute__((aligned(16))), in[16 * EACH] __attribute__((aligned(16)));
 static u8 page[PAGE], listing[2 * PAGE], cluster[2 * PAGE];
 static u8 held[HELD][BLOCK * PAGE] __attribute__((aligned(16)));
 static u8 staging[2048] __attribute__((aligned(16)));
@@ -210,27 +213,12 @@ static struct Slot {
 static int newer; // Started as XMCMAN: the newer protocol's numbers and answers
 
 // A transfer's commands are queued, each `length` bytes each way, and go to the card
-// together, as Sony's sends some six commands in each: when the next wouldn't fit in a
-// transfer, what's queued is sent first.
-static u32 queued, queued_bytes, queued_acks[16];
-static int queued_good = 1;
-
-static void send(void) {
-    transfer.out_size = transfer.in_size = queued_bytes;
-    transfer.out = out;
-    transfer.in = in;
-    lib_sio2_take();
-    lib_sio2_transfer(&transfer);
-    for (u32 i = 0; i < queued; ++i) {
-        queued_good &= in[queued_acks[i]] == ACKNOWLEDGE;
-    }
-    queued = 0;
-}
+// together by DMA, a page's in one transfer, as Sony's sends them: each command at the
+// start of a block, and its reply at the start of the same block coming back.
+static u32 queued;
+static u8 queued_acks[16];
 
 static void add(u32 slot, u32 length, u32 ack, u8 number, const u8* arguments, u32 count) {
-    if (queued && (queued == 16 || queued_bytes + length > AT_ONCE)) {
-        send();
-    }
     if (queued == 0) {
         for (u32 i = 0; i < sizeof transfer / 4; ++i) {
             ((u32*)&transfer)[i] = 0;
@@ -239,9 +227,8 @@ static void add(u32 slot, u32 length, u32 ack, u8 number, const u8* arguments, u
             transfer.setting_1[port] = SETTING_1;
             transfer.setting_2[port] = SETTING_2;
         }
-        queued_bytes = 0;
     }
-    u8* bytes = out + queued_bytes;
+    u8* bytes = out + queued * EACH;
     for (u32 i = 0; i < length; ++i) {
         bytes[i] = 0;
     }
@@ -251,19 +238,21 @@ static void add(u32 slot, u32 length, u32 ack, u8 number, const u8* arguments, u
         bytes[2 + i] = arguments[i];
     }
     transfer.commands[queued] = (FIRST_PORT + slot) | 0x40 | length << 8 | length << 18;
-    queued_acks[queued++] = queued_bytes + ack;
-    queued_bytes += length;
+    queued_acks[queued++] = (u8)ack;
 }
 
-// Sends what's left queued. Returns whether the card acknowledged every command since the
-// last time this was asked, where each said its acknowledgement comes; the replies of the
-// last transfer are in `in`, one after another.
+// Sends what's queued. Returns whether the card acknowledged every command, where each
+// said its acknowledgement comes; the replies are in `in`, each in its block.
 static int send_queued(void) {
-    if (queued) {
-        send();
+    transfer.out_blocks = (struct Blocks){out, EACH / 4, queued};
+    transfer.in_blocks = (struct Blocks){in, EACH / 4, queued};
+    lib_sio2_take();
+    lib_sio2_transfer(&transfer);
+    int good = 1;
+    for (u32 i = 0; i < queued; ++i) {
+        good &= in[i * EACH + queued_acks[i]] == ACKNOWLEDGE;
     }
-    const int good = queued_good;
-    queued_good = 1;
+    queued = 0;
     return good;
 }
 
@@ -279,23 +268,19 @@ static void add_address(u32 slot, u8 number, u32 of_page) {
     add(slot, 9, 7, number, bytes, sizeof bytes);
 }
 
-// A page of the card, checked against the sum each piece comes with: four transfers, the
-// address with the first piece and the end with the last.
+// A page of the card, checked against the sum each piece comes with.
 static int read_page(u32 slot, u32 number, u8* to) {
+    add_address(slot, SET_ADDRESS, number);
     for (u32 piece = 0; piece < PAGE / QUARTER; ++piece) {
         const u8 size[1] = {QUARTER};
-        const u8* reply = in + 4;
-        if (piece == 0) {
-            add_address(slot, SET_ADDRESS, number);
-            reply += 9;
-        }
         add(slot, QUARTER + 6, 3, READ, size, sizeof size);
-        if (piece == PAGE / QUARTER - 1) {
-            add(slot, 4, 2, READ_END, 0, 0);
-        }
-        if (!send_queued()) {
-            return 0;
-        }
+    }
+    add(slot, 4, 2, READ_END, 0, 0);
+    if (!send_queued()) {
+        return 0;
+    }
+    for (u32 piece = 0; piece < PAGE / QUARTER; ++piece) {
+        const u8* reply = in + (1 + piece) * EACH + 4;
         u8 sum = 0;
         for (u32 i = 0; i < QUARTER; ++i) {
             to[piece * QUARTER + i] = reply[i];

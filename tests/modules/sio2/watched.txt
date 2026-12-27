@@ -17,6 +17,22 @@ watch: after both: control 000003bc, port 0's settings ffc00505 00020014, port 1
 watch: after both: commands 00140540 00140541 00000000, status 0002d100 0000000f 00050000, interrupt's 00000000
 watch: three bytes to port 0: returned 1, status 00001100 0000000f 00030000
 watch: three bytes to port 0: back ff 41 5a ee ee
+watch: by DMA, one block of 8 words: returned 1, status 00001100 0000000f 00050000
+watch: by DMA, one block of 8 words: block 0 came back ff 41 5a ff ff
+watch: by DMA, one block of 8 words: past the blocks ee ee
+watch: by DMA, three blocks of 8 words: returned 1, status 00001100 0000000f 00050000
+watch: by DMA, three blocks of 8 words: block 0 came back ff 41 5a ff ff
+watch: by DMA, three blocks of 8 words: block 1 came back ff 41 5a ff ff
+watch: by DMA, three blocks of 8 words: block 2 came back ff 41 5a ff ff
+watch: by DMA, three blocks of 8 words: past the blocks ee ee
+watch: by DMA, two blocks of 36 words: returned 1, status 00001100 0000000f 00050000
+watch: by DMA, two blocks of 36 words: block 0 came back ff 41 5a ff ff
+watch: by DMA, two blocks of 36 words: block 1 came back ff 41 5a ff ff
+watch: by DMA, two blocks of 36 words: past the blocks ee ee
+watch: after those by DMA: control 000003bc, port 0's settings ffc00505 00020014, port 1's ffc00505 00020014
+watch: after those by DMA: commands 00140540 00140540 00000000, status 00001100 0000000f 00050000, interrupt's 00000000
+watch: five bytes to port 0 again: returned 1, status 00001100 0000000f 00050000
+watch: five bytes to port 0 again: back ff 41 5a ff ff ee ee
 watch: the first thread has the port
 watch: the second thread asks for the port
 watch: the first thread goes on; the second is in state 4

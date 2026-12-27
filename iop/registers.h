@@ -14,6 +14,7 @@ enum { LINE_CDVD = 1 << 2, LINE_DMA = 1 << 3 };
 
 // The DMA's interrupts, for its first seven channels and for the rest
 #define DICR REGISTER(0xBF8010F4)
+#define DPCR2 REGISTER(0xBF801570)
 #define DICR2 REGISTER(0xBF801574)
 
 // The emulator's form's console port (docs/history/sif-and-iop.md): a console has nothing there
