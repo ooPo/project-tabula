@@ -52,6 +52,6 @@ static s32 deci2_call(u32 what, const u32* given) {
     return NOT_KNOWN;
 }
 
-void set_deci2(void) {
+void set_deci2_calls(void) {
     system_calls[0x7C] = CALL(deci2_call);
 }

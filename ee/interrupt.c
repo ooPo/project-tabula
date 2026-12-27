@@ -254,7 +254,6 @@ static s32 remove_sbus(u32 cause) {
 }
 
 void set_interrupt_calls(void) {
-    reset_handlers();
     for (u32 cause = 0; cause < SBUS_CAUSES; ++cause) {
         sbus_handlers[cause] = 0;
     }

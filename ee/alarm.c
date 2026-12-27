@@ -121,7 +121,6 @@ static s64 set_or_release(u64 a, u64 function, u64 argument) {
 }
 
 void set_alarm_calls(void) {
-    reset_alarms();
     system_calls[0xFC] = CALL(set_alarm);
     system_calls[0xFD] = system_calls[0xFE] = CALL(set_or_release);
     system_calls[0xFF] = CALL(release_alarm);

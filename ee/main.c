@@ -239,6 +239,14 @@ void kernel_main(const struct Handover* given) {
     }
     set_system_calls();
 
+    // The start state, as ExecPS2 makes it again for each program after (thread.c): no
+    // handlers and no alarms, the link's flag up, the hardware as a program finds it, and
+    // then the interrupts' masks, which are turned over by writing and so go last
+    reset_handlers();
+    reset_sif();
+    set_hardware();
+    set_masks();
+
     if (handed.magic == HANDOVER) {
         rom = (const u8*)handed.files;
         rom_size = handed.files_size;

@@ -207,6 +207,7 @@ static s64 set_common_handler(u64 cause, u64 function) {
     return (s64)(u32)function;
 }
 
+// Fills the table, and nothing else: what the kernel resets as it starts is main.c's.
 void set_system_calls(void) {
     system_calls[0x0D] = CALL(set_refill_handler);
     system_calls[0x0E] = CALL(set_common_handler);
@@ -224,12 +225,9 @@ void set_system_calls(void) {
     set_display_calls();
     set_sif_calls();
     set_reboot_calls();
-    reset_sif();
-    set_hardware();
-    set_masks();
     set_thread_calls();
     set_sema_calls();
-    set_deci2();
+    set_deci2_calls();
 
     // The short way's list: threads' calls but for the ones that end a thread or start a
     // program, the semaphores', the link's, and a few that only answer.

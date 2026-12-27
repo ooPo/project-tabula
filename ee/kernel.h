@@ -195,7 +195,7 @@ void reset_handlers(void);
 
 // --- sema.c
 void set_sema_calls(void);
-void set_deci2(void); // deci2.c: the development link's call
+void set_deci2_calls(void); // deci2.c: the development link's call
 void end_deci2(void);
 void leave_sema(struct Thread* thread); // A waiting thread is taken out of its line
 
