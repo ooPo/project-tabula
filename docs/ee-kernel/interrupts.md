@@ -105,7 +105,8 @@ without a console's answer.
 `tests/results/sbus.txt`, ten answers. The emulator under the console's own BIOS 1.10 had
 given the same ten first. PS2SDK's public header names the two AddSbusIntcHandler and
 RemoveSbusIntcHandler. One census game, Gran Turismo 4, removes cause 0's sixteen times and
-adds none, which is why they're here.
+adds none, which is why they're here. A handler added stays across ExecPS2, watched under
+BIOS 2.00 in the emulator ([exec.md](exec.md)).
 
 - **Removing answers the cause,** whether it had a handler or not: 0, 1 and 2 for causes 0,
   1 and 2 with none added, and the same a second time.

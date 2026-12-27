@@ -234,7 +234,8 @@ void reset_handlers(void) {
 // under Sony's kernel in the emulator): adding answers the cause, and -1 when it has a
 // handler already; removing answers the cause whether it had one or not. A handler is kept
 // and never called: nothing here raises a cause, and no game of the census adds one. One
-// removes cause 0's, sixteen times.
+// removes cause 0's, sixteen times. A handler stays across ExecPS2, as BIOS 2.00's was
+// watched to (probes/exec.c): reset_handlers leaves these.
 enum { SBUS_CAUSES = 32 };
 static u32 sbus_handlers[SBUS_CAUSES];
 

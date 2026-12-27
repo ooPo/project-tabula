@@ -14,12 +14,12 @@
 #include "probe.h"
 
 enum {
-    K_ExecPS2 = 0x07, K_AddIntcHandler = 0x10, K_RemoveIntcHandler = 0x11, K_EnableIntc = 0x14,
+    K_ExecPS2 = 0x07, K_AddSbusIntcHandler = 0x0A, K_RemoveSbusIntcHandler = 0x0B, K_AddIntcHandler = 0x10, K_RemoveIntcHandler = 0x11, K_EnableIntc = 0x14,
     K_CreateThread = 0x20, K_StartThread = 0x22, K_ChangeThreadPriority = 0x29,
     K_GetThreadId = 0x2F, K_ReferThreadStatus = 0x30, K_CreateSema = 0x40,
     K_ReferSemaStatus = 0x47, K_EndOfHeap = 0x3E, K_GetMemorySize = 0x7F,
 };
-enum { VBLANK_START = 2 };
+enum { VBLANK_START = 2, SBUS_CAUSE = 2 }; // The cause probes/sbus.c adds one for
 
 extern void* _gp;
 
@@ -94,6 +94,7 @@ static void first_run(void) {
     SYS2(K_StartThread, first_ready, 0);
     first_handler = sys(K_AddIntcHandler, VBLANK_START, (u32)on_vblank, 0, 0);
     SYS1(K_EnableIntc, VBLANK_START);
+    SYS2(K_AddSbusIntcHandler, SBUS_CAUSE, on_vblank); // Never called: nothing raises the cause
     run = 2;
     {
         register u32 sp __asm__("$29");
@@ -165,6 +166,9 @@ int main(int argc, char** argv) {
     for (spin = 0; spin < 30000000; ++spin) {
     }
     note("old-handler-still-called", handler_calls != before);
+    // Adding answers -1 for a cause that has a handler (probes/sbus.c)
+    note("old-sbus-handler-still-there", SYS2(K_AddSbusIntcHandler, SBUS_CAUSE, on_vblank) == -1);
+    SYS1(K_RemoveSbusIntcHandler, SBUS_CAUSE);
 
     report("exec");
     for (;;) {

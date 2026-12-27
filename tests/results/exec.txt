@@ -26,4 +26,5 @@ exec: old-dormant-thread-status 0
 exec: old-ready-thread-status 0
 exec: old-sema-still-there 0
 exec: old-handler-still-called 0
-exec: finished, 27 answers
+exec: old-sbus-handler-still-there 1
+exec: finished, 28 answers

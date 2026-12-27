@@ -15,12 +15,14 @@ enum {
     READY = 2,
     WAITING = 4,
     DORMANT = 16,
-    SLEEPING = 1, // What a waiting thread waits for
+    // What a waiting thread waits for, as its status gives it: the numbers Sony's were
+    // watched to give (tests/modules/threads, boxes), which are PS2SDK's public ones
+    SLEEPING = 1,
     DELAYED = 2,
-    FOR_THE_CORE = 4,
-    FOR_AN_EVENT = 8,
-    FOR_A_SEMAPHORE = 16,
-    FOR_A_BOX = 5, // As a thread's status gives it, which a box's waiter was watched to read
+    FOR_A_SEMAPHORE = 3,
+    FOR_AN_EVENT = 4,
+    FOR_A_BOX = 5,
+    FOR_THE_CORE = 0x80, // The core's own wait, which no module's thread is in: no number of Sony's
     FRAME = 160 / 4, // The frame's words (start.S)
     F_ARGUMENT = (16 + 4 * 3) / 4,
     F_FUNCTION = (16 + 4 * 7) / 4,
@@ -51,7 +53,8 @@ struct Thread {
     u32 passes;      // The same for the core's own waits
     u32 until[2];    // When a delay ends, low word first
     u32 tell;        // A thread to wake when this one ends, for the core's own use
-    u32 flag, bits;  // The event flag it waits on, and for which bits
+    u32 waits_on;    // The semaphore, event flag or box it waits on, or a delay's microseconds
+    u32 bits;        // Of an event flag: for which bits
     u32 mode, asked; // All of them or any, and to clear; and when it began, by `order`
     u32* got;        // Where what was set goes
     s32 answer;      // What its wait returns
@@ -368,7 +371,8 @@ s32 lib_thread_status(s32 number, struct Status* to) {
     }
     *to = (struct Status){thread->attribute, thread->option, thread->state, thread->function,
                           (u32)thread->stack, (s32)thread->stack_size, thread->gp,
-                          thread->first_priority, thread->priority, thread->waits_for, 0,
+                          thread->first_priority, thread->priority, thread->waits_for,
+                          thread->state == WAITING ? (s32)thread->waits_on : 0,
                           (s32)thread->wakeups, 0, {0, 0, 0, 0}};
     interrupts_back(status);
     return 0;
@@ -385,6 +389,7 @@ s32 lib_sleep_thread(void) {
         return 0;
     }
     current->answer = 0;
+    current->waits_on = 0;
     return wait_as(SLEEPING, status);
 }
 
@@ -452,6 +457,7 @@ s32 lib_delay_thread(u32 microseconds) {
     current->until[0] = time[0] + ticks;
     current->until[1] = time[1] + (current->until[0] < time[0]);
     current->answer = 0;
+    current->waits_on = microseconds; // Watched: a delayed thread's status gives what it asked for
     return wait_as(DELAYED, status);
 }
 
@@ -581,7 +587,7 @@ static void see_to_waiters(struct Flag* flag) {
         struct Thread* next = 0;
         for (u32 i = 1; i < places; ++i) {
             struct Thread* thread = &threads[i];
-            if (waits(thread, FOR_AN_EVENT) && thread->flag == flag->number &&
+            if (waits(thread, FOR_AN_EVENT) && thread->waits_on == flag->number &&
                 has(flag, thread->bits, thread->mode) && (!next || thread->asked < next->asked)) {
                 next = thread;
             }
@@ -646,13 +652,13 @@ static s32 ask_flag(s32 number, u32 bits, u32 mode, u32* got, int wait) {
     }
     if (flag->attribute != FOR_MANY) {
         for (u32 i = 1; i < places; ++i) {
-            if (waits(&threads[i], FOR_AN_EVENT) && threads[i].flag == flag->number) {
+            if (waits(&threads[i], FOR_AN_EVENT) && threads[i].waits_on == flag->number) {
                 interrupts_back(status);
                 return ONE_WAITER;
             }
         }
     }
-    current->flag = flag->number;
+    current->waits_on = flag->number;
     current->bits = bits;
     current->mode = mode;
     current->got = got;
@@ -677,7 +683,7 @@ s32 lib_delete_flag(s32 number) { // Its waiters go on, told it's gone
     }
     for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
-        if (waits(thread, FOR_AN_EVENT) && thread->flag == flag->number) {
+        if (waits(thread, FOR_AN_EVENT) && thread->waits_on == flag->number) {
             thread->answer = DELETED;
             make_ready(thread);
         }
@@ -735,7 +741,7 @@ static struct Thread* first_waiter(const struct Semaphore* semaphore) {
     struct Thread* first = 0;
     for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
-        if (waits(thread, FOR_A_SEMAPHORE) && thread->flag == semaphore->number &&
+        if (waits(thread, FOR_A_SEMAPHORE) && thread->waits_on == semaphore->number &&
             (!first || thread->asked < first->asked)) {
             first = thread;
         }
@@ -798,7 +804,7 @@ static s32 take_semaphore(s32 number, int wait) {
         interrupts_back(status);
         return NOTHING_TO_TAKE;
     }
-    current->flag = semaphore->number;
+    current->waits_on = semaphore->number;
     current->asked = ++order;
     return wait_as(FOR_A_SEMAPHORE, status);
 }
@@ -956,7 +962,7 @@ static struct Thread* box_waiter(const struct Box* box) {
     struct Thread* first = 0;
     for (u32 i = 1; i < places; ++i) {
         struct Thread* thread = &threads[i];
-        if (!waits(thread, FOR_A_BOX) || thread->flag != box->number) {
+        if (!waits(thread, FOR_A_BOX) || thread->waits_on != box->number) {
             continue;
         }
         const int better = !first ? 1
@@ -1029,7 +1035,7 @@ static s32 take_from_box(struct Message** to, s32 number, int wait) {
         interrupts_back(status);
         return NO_MESSAGE;
     }
-    current->flag = box->number;
+    current->waits_on = box->number;
     current->got = (u32*)to;
     current->asked = ++order;
     return wait_as(FOR_A_BOX, status);

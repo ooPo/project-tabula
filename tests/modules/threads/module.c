@@ -6,6 +6,8 @@
 #include <loadcore.h>
 #include <stdio.h>
 #include <thbase.h>
+#include <thevent.h>
+#include <thsemap.h>
 
 static int main_thread;
 static int sleeper;
@@ -41,6 +43,24 @@ static void sleeps(void* arg) {
     printf("watch: the sleeper ends\n");
     ExitThread();
     printf("watch: after its end, which mustn't print\n");
+}
+
+// What a thread's status says it waits for and on, for each thing a thread can wait for
+static int waited_sema, waited_flag;
+
+static void waits(void* arg) {
+    u32 got;
+    SleepThread();
+    DelayThread(20000);
+    WaitSema(waited_sema);
+    WaitEventFlag(waited_flag, 1, WEF_OR, &got);
+} // And returns
+
+static void say_wait(const char* what, int thread, int on) {
+    iop_thread_info_t info;
+    const int result = ReferThreadStatus(thread, &info);
+    printf("watch: one that %s: refer-returns %d status %d wait %d on-nothing %d on-the-thing %d\n", what,
+           result, info.status, info.waitType, info.waitId == 0, info.waitId == on);
 }
 
 static int make(void (*function)(void*), int priority, int stack) {
@@ -81,6 +101,22 @@ int _start(int argc, char* argv[]) {
            make(runs, mine, 0x100) > 0);
     printf("watch: start-of-none %d wakeup-of-none %d delete-of-none %d\n",
            StartThread(0x7FFF0000, 0), WakeupThread(0x7FFF0000), DeleteThread(0x7FFF0000));
+
+    iop_sema_t sema = {0, 0, 0, 1};
+    iop_event_t flag = {0, 0, 0};
+    waited_sema = CreateSema(&sema);
+    waited_flag = CreateEventFlag(&flag);
+    const int waiter = make(waits, mine - 1, 0x1000);
+    StartThread(waiter, 0);
+    say_wait("sleeps", waiter, waiter);
+    WakeupThread(waiter);
+    say_wait("is delayed", waiter, 20000); // The microseconds it asked for
+    DelayThread(40000);
+    say_wait("waits for a semaphore", waiter, waited_sema);
+    SignalSema(waited_sema);
+    say_wait("waits for an event flag", waiter, waited_flag);
+    SetEventFlag(waited_flag, 1);
+    say_wait("has ended", waiter, waiter);
 
     sleeper = make(sleeps, mine - 1, 0x1000);
     StartThread(sleeper, 0);

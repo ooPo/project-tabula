@@ -50,6 +50,11 @@ ready, answer as threads that don't exist. Its semaphore is gone: the number ans
 when the start-up code's own new semaphores have taken it, so the probe knows its own by
 what it was made with. Its vertical-blank handler is no longer called.
 
+**But a handler for one of the link's own causes stays.** *Watched, 2026-12-27,* under BIOS
+2.00 in the emulator: the first run adds one for cause 2 with call 10
+([interrupts.md](interrupts.md)), and in the second run adding one for that cause answers
+-1, as it does for a cause that has a handler. It's the record's 28th answer.
+
 Sony's kernel of BIOS 1.60 says what it does on the way, on the serial port in the emulator: it initializes the GS, the
 interrupt controller, the timers, the DMA controller, VU1, VIF1, the GIF, VU0, VIF0, the
 IPU, the FPU and the scratchpad, "without memory clear".
@@ -62,9 +67,10 @@ clear memory, and restarts the IOP.
 
 ## What Tabula does
 
-All of the above but the hardware's initializing, in `ee/thread.c`, with BIOS 1.10's Status:
-`scripts/probe exec --tabula` gets the console's 27 answers. Of the hardware it puts back
-the interrupt and DMA controllers' masks and nothing else yet.
+All of the above, in `ee/thread.c`, with BIOS 2.00's Status: `scripts/probe exec --tabula`
+gets the record's 28 answers. The hardware is set to the start state
+([../start-state.md](../start-state.md)), and the handlers for the link's own causes are
+left as they are.
 
 What it writes for InitMainThread is a count, sixteen addresses and 256 bytes of text,
 which is what PS2SDK's start-up code reads; that it's what Sony's kernel writes rests on

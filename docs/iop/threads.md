@@ -3,7 +3,7 @@
 Threads for modules: making, starting, waiting and waking them.
 
 **State, 2026-12-12:** the core has threads, and the twelve calls of `thbase` that the watch
-makes. The watching module prints on Tabula's image what it printed under Sony's, all 36
+makes. The watching module prints on Tabula's image what it printed under Sony's, all 41
 lines but for the threads' numbers (`scripts/module-test threads`, part of `make whole`).
 The link's commands are answered in the interrupt, and remote calls made on threads.
 
@@ -15,7 +15,8 @@ Sony's IOP was seen to do with a module's threads, and how Tabula's core is to d
 
 **Nothing here was measured on a console** ([modules.md](modules.md) says why). It's
 *watched:* `tests/modules/threads/module.c`, loaded in Project Emotion's emulator under the
-console's own BIOS 1.10 and under 1.60, which gave the same 36 lines
+console's own BIOS 1.10 and under 1.60, which gave the same 36 lines, and since 2026-12-26
+under 2.00, which the record is of: 41 lines with what a waiter's status says
 (`tests/modules/threads/watched.txt`). The calls' names, numbers and structures are PS2SDK's
 public ones (`thbase.h`).
 
@@ -48,6 +49,21 @@ public ones (`thbase.h`).
 - **ChangeThreadPriority to a lower one returns 0 and lets what's now above run first:** the
   thread started below ran before the call returned. The caller's current priority read 10
   after, and the priority it began with still 8.
+
+**What a waiting thread's status says,** *watched, 2026-12-27,* under BIOS 2.00, of a thread
+that waited for each thing in turn while another read its status (ReferThreadStatus):
+
+| It | Status | Waits for | Waits on |
+|---|---|---|---|
+| Sleeps | 4 | 1 | 0 |
+| Is delayed | 4 | 2 | The microseconds it asked for |
+| Waits for a semaphore | 4 | 3 | The semaphore's number |
+| Waits for an event flag | 4 | 4 | The event flag's number |
+| Waits for a message box ([boxes](modules.md)) | 4 | 5 | Not asked |
+| Has ended | 16 | 0 | 0 |
+
+Tabula's core gave 16 and 8 for a semaphore's and an event flag's waiter, and never what it
+waits on, until this was watched.
 
 **Sleeping:**
 
