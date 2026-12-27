@@ -82,7 +82,7 @@ static void read_console_settings(void) {
 
 // Written back to the drive, at once when one is changed, as Sony's does. Only the screens
 // change one, and an image without them has no use for this.
-#ifdef HISTORY
+#ifdef STANDS_ALONE
 static void write_console_settings(void) {
     u8* sent = AROUND_THE_CACHE(settings_sent);
     if (!settings_server) {

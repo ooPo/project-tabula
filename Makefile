@@ -81,13 +81,13 @@ build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/
 
 # The program the kernel starts, which starts a disc's program (docs/osdsys.md).
 # In an image with the cards' module it keeps the play history on the card too
-# (osdsys/history.h). build/osdsys-plain.elf never does: it's the one a hand-over carries,
+# (osdsys/history.c). build/osdsys-plain.elf never does: it's the one a hand-over carries,
 # over an IOP that isn't Tabula's.
-OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/settings.h osdsys/history.h osdsys/screens.h osdsys/font.h \
+OSDSYS_SOURCES := osdsys/start.S osdsys/osdsys.c osdsys/settings.c osdsys/history.c osdsys/screens.c osdsys/font.h \
     osdsys/osdsys.ld eeload/link.h iop/modules/cardcalls.h iop/linkcalls.h
 build/osdsys.elf: $(OSDSYS_SOURCES) build/flags
 	@mkdir -p build
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DHISTORY -DREGION=\'$(REGION)\') $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(if $(NO_SECRMAN),,-DSTANDS_ALONE -DREGION=\'$(REGION)\') $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
 build/osdsys-plain.elf: $(OSDSYS_SOURCES)
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T osdsys/osdsys.ld osdsys/start.S osdsys/osdsys.c -o $@"
@@ -112,18 +112,12 @@ build/romver: Makefile build/flags $(wildcard .git/HEAD .git/refs/heads/*)
 # emulator only: an image for a console is made with NO_SECRMAN=1, and has no such file.
 ROM_PIECES := SYSMEM=sysmem EXCEPMAN=excepman INTRMANP=intrman INTRMANI=intrman SSBUSC=ssbusc DMACMAN=dmacman \
     TIMEMANP=leaves HEAPLIB=heaplib EECONF=leaves VBLANK=vblank IGREETING=leaves REBOOT=reboot
+# An image that stands alone has three more. The cards' module is the ROM's MCMAN; it's
+# written for an emulator's card (docs/iop/card.md), so an image for a console is made
+# without it. OSDPAD is the controllers' module of the first program's screens
+# (docs/osdsys.md), which need the cards' module too.
 ifndef NO_SECRMAN
-ROM_PIECES += SECRMAN=secrman
-endif
-# The cards' module is the ROM's MCMAN in an image that stands alone. It's written for an
-# emulator's card (docs/iop/card.md), so an image for a console is made without it too.
-ifndef NO_SECRMAN
-ROM_PIECES += MCMAN=mcman
-endif
-# The controllers' module of the first program's screens (docs/osdsys.md), which need the
-# cards' module too.
-ifndef NO_SECRMAN
-ROM_PIECES += OSDPAD=pad
+ROM_PIECES += SECRMAN=secrman MCMAN=mcman OSDPAD=pad
 endif
 PIECE_FILES := $(sort $(foreach piece,$(ROM_PIECES),build/modules/$(lastword $(subst =, ,$(piece))).irx))
 

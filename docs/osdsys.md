@@ -103,7 +103,7 @@ What reads the file isn't shown here. No census game asks for it.
 
 ## The history as Tabula keeps it
 
-`osdsys/history.h`, since 2026-12-16. `tests/history/watch.py --tabula`, part of
+`osdsys/history.c`, since 2026-12-16. `tests/history/watch.py --tabula`, part of
 `make whole`, starts Tabula's image on the same 38 cards and holds the file to Sony's
 record: 22 lines are the same, and 16 differ only in which empty entry or which clear bit
 was drawn, which the check lets be any.
@@ -131,7 +131,7 @@ the rules above, and writes it back. With no card, or one not formatted, it does
 
 ## The screens
 
-`osdsys/screens.h`, since 2026-12-17: what's shown when there's no disc to start. The
+`osdsys/screens.c`, since 2026-12-17: what's shown when there's no disc to start. The
 places are the ones Sony's has ([osdsys-screens.md](osdsys-screens.md)), and so is
 everything that touches a card. The look is Tabula's own.
 
@@ -268,7 +268,7 @@ What's Tabula's own:
 
 ## The settings
 
-`osdsys/settings.h`, since 2026-12-17. As it starts, before it looks for a disc, Tabula's
+`osdsys/settings.c`, since 2026-12-17. As it starts, before it looks for a disc, Tabula's
 first program asks the drive's server for the console's settings by the four calls Sony's
 makes ([osdsys-screens.md](osdsys-screens.md#what-the-settings-ask-of-the-drive), which
 has the bits too), and Tabula's core sends the drive its four commands for them

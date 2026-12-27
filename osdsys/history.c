@@ -4,7 +4,7 @@
 //
 // It's written through Tabula's own card module, asked for as the ROM's XMCMAN (docs/iop/card.md), which
 // is for an emulator's card. So this is built only into an image that has that module
-// (the Makefile's HISTORY), and even there does nothing when the IOP was running before
+// (the Makefile's STANDS_ALONE), and even there does nothing when the IOP was running before
 // this kernel was: an IOP that isn't Tabula's would load a card module that isn't.
 //
 // The rules are the ones watched. Two things are Tabula's own: the number that chooses an

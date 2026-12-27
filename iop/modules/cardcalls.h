@@ -1,6 +1,6 @@
 // What a program on the EE and the card's module say to each other (docs/iop/card.md): the
 // server's number, the calls' numbers, what's sent with them, and the answers. The module
-// (mcman.c) and Tabula's first program (osdsys/history.h, screens.h) both go by this.
+// (mcman.c) and Tabula's first program (osdsys/history.c, screens.c) both go by this.
 // Whoever includes it has u8, u32 and s32 already.
 //
 // The numbers are the newer protocol's, which is the one Sony's OSDSYS was seen to use. The

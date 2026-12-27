@@ -1,7 +1,7 @@
 // OSDSYS: the program the kernel starts. On a console it's what shows the browser and starts a
 // disc. Tabula's starts the disc's program if a disc names one, and says what it found on
 // the EE's serial port either way; with no disc to start, an image that has the card's and
-// the pad's modules shows screens of its own (screens.h, docs/osdsys.md).
+// the pad's modules shows screens of its own (screens.c, docs/osdsys.md).
 //
 // The name is part of the interface: programs start `rom0:OSDSYS` to go back to it, and
 // Project Emotion's emulator swaps a program given with --elf in where the image's starts.
@@ -10,11 +10,14 @@
 // name. It's read through the IOP's file service as a program's library reads a file
 // (PS2SDK's public fileio-common.h), and the program is started with LoadExecPS2.
 
+// The program is compiled as one file: its parts are included here, in the order each needs.
+// The card's parts are for an image that stands alone, with the card's and the
+// controllers' modules in it (the Makefile's STANDS_ALONE)
 #include "../eeload/link.h"
-#include "settings.h"
-#ifdef HISTORY
-#include "history.h"
-#include "screens.h"
+#include "settings.c"
+#ifdef STANDS_ALONE
+#include "history.c"
+#include "screens.c"
 #endif
 
 enum { OPEN = 0, CLOSE = 1, READ = 2, FOR_READING = 1, TEXT = 1024 };
@@ -120,7 +123,7 @@ void osdsys_main(void) {
         say("tabula: OSDSYS starts ");
         say(name);
         say("\n");
-#ifdef HISTORY
+#ifdef STANDS_ALONE
         if (!handed) {
             keep_history(name);
         }
@@ -129,7 +132,7 @@ void osdsys_main(void) {
 #endif
         sys(K_LoadExecPS2, (u32)name, 0, 0, 0);
     }
-#ifdef HISTORY
+#ifdef STANDS_ALONE
     if (!handed) {
         if (read_text("rom0:ROMVER") >= 14) { // What the image says of itself, for the version's screen
             const char* around = AROUND_THE_CACHE(text);

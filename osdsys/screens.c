@@ -1,6 +1,6 @@
 // What Tabula's first program shows when there's no disc to start (docs/osdsys.md): a first
 // screen, the memory cards and their saves, a save deleted, a card formatted, and what
-// version this is. Included by osdsys.c, after history.h, whose card calls it uses.
+// version this is. Included by osdsys.c, after history.c, whose card calls it uses.
 //
 // The places are Sony's, as its screens were watched (docs/osdsys-screens.md), and so is
 // everything that touches a card: a save is deleted as the later of Sony's programs
@@ -781,7 +781,7 @@ static void browser_screen(void) {
 }
 
 // The settings Sony's list has, but for the clock: where each is in the drive's bytes
-// (settings.h), and its choices in the order of their numbers.
+// (settings.c), and its choices in the order of their numbers.
 static const struct Setting {
     const char* name;
     u32 byte, shift, mask, first; // `first` is the number of the first choice
@@ -841,7 +841,7 @@ static void setting_screen(const struct Setting* setting) {
 }
 
 // The clock. The drive keeps it in Japan's time, and Sony's first program was watched to
-// show it by four of the settings (settings.h): moved to the time zone, an hour on for
+// show it by four of the settings (settings.c): moved to the time zone, an hour on for
 // daylight saving, and written as the two formats say (docs/osdsys-screens.md). Tabula
 // shows it the same way, so that the two say the same time on one console. The years are
 // the drive's two digits: 2000 to 2099.
@@ -1042,7 +1042,7 @@ static void clock_screen(void) {
 
 // The clock's options, which Sony's has behind triangle on Clock Adjustment: three that are
 // a choice of two or three, kept in the bits Sony's was watched to keep them in
-// (settings.h), and the time zone. The choices' words are Tabula's.
+// (settings.c), and the time zone. The choices' words are Tabula's.
 static const struct Setting clock_options[] = {
     {"Time Format", 2, 4, 1, 0, 2, {"24 hour clock", "12 hour clock"}},
     {"Date Format", 2, 5, 3, 0, 3, {"YYYY/MM/DD", "MM/DD/YYYY", "DD/MM/YYYY"}},
