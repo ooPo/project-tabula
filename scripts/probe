@@ -44,7 +44,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "tests/results"
 OWN = RESULTS / "loaders.txt"  # Answers that are a loader's doing, with the kernel's own
-SECONDS = 25  # Of the EE's time in the emulator: more than a probe takes, ExecPS2's restart included
+SECONDS = 25  # Of the EE's time in the emulator, at most: a run ends at the probe's last line
 LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 # Probes that can only print by the EE's serial port, of which a console as sold shows nothing:
 # their record is Sony's kernel run in the emulator, and says so on its first line. None now.
@@ -63,6 +63,15 @@ CHOSEN = {"alarmsign"}
 HELD = "SCPH-70011_BIOS_USA_200.BIN"
 
 
+def emulate(emotion, name, *machine):
+    """A run of the emulator that ends when the probe says it has finished, which is its last
+    line, or after SECONDS if it never does: the run's lines."""
+    run = subprocess.run([emotion / "build/release/src/ps2emu", *machine, "--software-gs",
+                          "--stop-on", f"{name}: finished", str(SECONDS * 294_912_000)],
+                         capture_output=True, text=True, errors="replace", cwd=emotion)
+    return (run.stdout + run.stderr).splitlines()
+
+
 def in_emulator(name, emotion):
     # The BIOS Tabula is held to, 2.00, an SCPH-70011's (docs/plan.md)
     images = sorted((emotion / "bios").glob(HELD))
@@ -73,12 +82,8 @@ def in_emulator(name, emotion):
     if serial:
         subprocess.run(["make", "-s", "-C", ROOT, f"build/probes/serial/{name}.elf"], check=True)
     program = ROOT / (f"build/probes/serial/{name}.elf" if serial else f"build/probes/{name}.elf")
-    seconds = 25 if serial else SECONDS
-    run = subprocess.run([emulator, "--bios", images[0], "--software-gs", "--elf", program,
-                          str(seconds * 294_912_000)],
-                         capture_output=True, text=True, errors="replace", cwd=emotion)
     tag = "] console: " if serial else "iop console: "
-    lines = [line.split(tag, 1)[1] for line in (run.stdout + run.stderr).splitlines()
+    lines = [line.split(tag, 1)[1] for line in emulate(emotion, name, "--bios", images[0], "--elf", program)
              if f"{tag}{name}: " in line]
     return f"Project Emotion's emulator, {images[0].name}", lines
 
@@ -94,10 +99,7 @@ def handed_over(name, emotion):
     emulator = emotion / "build/release/src/ps2emu"
     if built.returncode != 0 or not emulator.exists() or not images:
         sys.exit(f"probe: no program, no emulator or no BIOS: {built.stderr[-400:]}")
-    run = subprocess.run([emulator, "--bios", images[0], "--software-gs", "--elf", program,
-                          str(SECONDS * 294_912_000)],
-                         capture_output=True, text=True, errors="replace", cwd=emotion)
-    log = (run.stdout + run.stderr).splitlines()
+    log = emulate(emotion, name, "--bios", images[0], "--elf", program)
     lines = [line.split("iop console: ", 1)[1] for line in log if f"iop console: {name}: " in line]
     ours = [line.split("] console: ", 1)[1] for line in log if "] console: tabula: " in line]
     if not any("kernel is up" in line for line in ours):
@@ -115,10 +117,7 @@ def on_tabula(name, emotion, whole):
     emulator = emotion / "build/release/src/ps2emu"
     if built.returncode != 0 or not emulator.exists():
         sys.exit(f"probe: no image or no emulator: {built.stderr[-400:]}")
-    run = subprocess.run([emulator, "--bios", image, "--software-gs", "--iop-console-port",
-                          str(SECONDS * 294_912_000)],
-                         capture_output=True, text=True, errors="replace", cwd=emotion)
-    said = [line.split("console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines()
+    said = [line.split("console: ", 1)[1] for line in emulate(emotion, name, "--bios", image, "--iop-console-port")
             if "console: " in line]
     lines = [line for line in said if line.startswith(f"{name}: ")]
     if not lines or "finished" not in lines[-1]:
