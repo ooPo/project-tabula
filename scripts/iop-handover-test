@@ -3,8 +3,9 @@
 Sony's BIOS, Tabula's kernel is handed the EE, the hand-over's module puts Tabula's core in
 Sony's IOP's place, the core raises ps2mcp's "start again" flag, the kernel's watch starts
 the first program again, and ps2mcp's own loader, unchanged, makes its cold start on the
-core: a restart, its six modules, and its module saying it listens. The emulator has no
-network adapter, so that's where it ends. tests/iophandover/first.c stands in for the host.
+core: a restart, its modules, and its module saying it listens. The emulator's network
+adapter has no wire (--network none), so that's where it ends. tests/iophandover/first.c
+stands in for the host. It's one of `make iophandover`'s.
 
     scripts/iop-handover-test [--bios <Sony's>] [--show]
 
@@ -26,7 +27,8 @@ WANTED = ["first: asking the IOP to load the hand-over's module",
           "ioptrap starts.",
           "listening on port"]
 # And what mustn't: Sony's IOP starting again, which is its ROM's own line
-NEVER = ["Soft reboot", "tabula: the IOP's core stops", "tabula: the kernel stops"]
+NEVER = ["Soft reboot", "tabula: the IOP's core stops", "tabula: the kernel stops",
+         "a relocation of a kind not written", "the bay after: not asked"]
 
 
 def main():
@@ -59,7 +61,7 @@ def main():
                    cwd=ROOT, check=True)
     run = subprocess.run(
         [shared.emulator(options.emotion), "--bios", options.bios.resolve(), "--software-gs",
-         "--iop-console-port", "--host", out / "host", "--stop-on", "listening on port", "--elf",
+         "--iop-console-port", "--network", "none", "--host", out / "host", "--stop-on", "listening on port", "--elf",
          out / "handed.elf", "9000000000"], capture_output=True, text=True, errors="replace",
         cwd=options.emotion)
     log = [line.split("console: ", 1)[1] for line in (run.stdout + run.stderr).splitlines() if "console: " in line]

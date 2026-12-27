@@ -35,7 +35,9 @@ An ELF of the IOP's own type, 0xFF80, as PS2SDK's `iopfixup` makes it:
 - Its sections of relocations say **what to put right** once it's somewhere else. A module
   built by PS2SDK has three kinds: a whole address (2), a jump's 26 bits (4), and an
   address in two halves (5 and 6), where a high half goes with the low half that next
-  follows it.
+  follows it. It may also have entries of kind 0, which the ELF format has for nothing to
+  be done: two of ps2mcp 2.0.0's small modules do, and the core refused them until
+  2026-12-27.
 - For each library it calls it has **an import table:** 0x41E00000, a zero, the version it
   wants, the library's name in eight bytes, then two instructions for each function, a
   return and one that does nothing but hold the function's number, and two zero words.

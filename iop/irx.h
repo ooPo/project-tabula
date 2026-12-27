@@ -45,6 +45,8 @@ static int relocate(const u8* file, const struct Elf* elf, u8* base, u32* unknow
             u32* at = (u32*)(base + word(entries + i * 8));
             const u32 kind = word(entries + i * 8 + 4) & 0xFF;
             switch (kind) {
+            case 0: // None: the entry is there and nothing is to be done (the ELF format's R_MIPS_NONE)
+                break;
             case 2: // A whole address
                 *at += (u32)base;
                 break;

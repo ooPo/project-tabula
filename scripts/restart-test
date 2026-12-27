@@ -19,7 +19,7 @@ import sys
 import shared
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CASES = (1, 2, 3, 4, 5)
+CASES = (1, 2, 3, 4, 5, 6)
 BUILD = r'''
 set -e
 out=build/restart
@@ -31,7 +31,13 @@ mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/build-imports.c -o $out
 mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/module.elf $out/module.o $out/imports.o -nostdlib -dc -r
 mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/module.stripped.elf $out/module.elf
 iopfixup -o $out/module.irx $out/module.stripped.elf
-for case in 1 2 3 4 5; do
+mipsel-none-elf-gcc $flags -c $src/asker.c -o $out/asker.o
+{ echo "#include \"irx_imports.h\""; echo "#include <modload.h>"; cat $src/asker.lst; } > $out/asker-imports.c
+mipsel-none-elf-gcc $flags -fno-toplevel-reorder -c $out/asker-imports.c -o $out/asker-imports.o
+mipsel-none-elf-gcc -T$PS2SDK/iop/startup/linkfile -Os -o $out/asker.elf $out/asker.o $out/asker-imports.o -nostdlib -dc -r
+mipsel-none-elf-strip --strip-unneeded --remove-section=.pdr --remove-section=.comment -o $out/asker.stripped.elf $out/asker.elf
+iopfixup -o $out/asker.irx $out/asker.stripped.elf
+for case in 1 2 3 4 5 6; do
 mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -DCASE=$case -I$PS2SDK/ee/include -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 $src/loader.c -o $out/loader$case.elf -lkernel
 done
 '''
@@ -53,7 +59,7 @@ def main():
     (out / "files").mkdir(parents=True, exist_ok=True)
     products = [out / "module.irx"] + [out / f"loader{case}.elf" for case in CASES]
     if not all(p.exists() for p in products) or min(p.stat().st_mtime for p in products) < max(
-            s.stat().st_mtime for s in source.glob("*.[ch]")):
+            s.stat().st_mtime for s in [*source.glob("*.[ch]"), *source.glob("*.lst"), pathlib.Path(__file__)]):
         subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", BUILD], cwd=ROOT, check=True)
     module, files = out / "module.irx", out / "files"
     mkrom = [ROOT / "tools/mkrom", "--modules", "-o"]
@@ -63,6 +69,7 @@ def main():
                    capture_output=True)
     subprocess.run([*mkrom, files / "OLDER.IMG", f"SECRMAN={module}@0x102"], check=True,
                    capture_output=True)
+    (files / "ASKER.IRX").write_bytes((out / "asker.irx").read_bytes())
     (files / "HELLO.TXT").write_bytes(b"Hello from a disc of nobody's.\n")
     subprocess.run([ROOT / "tools/mkiso", files, out / "disc.iso"], check=True)
 

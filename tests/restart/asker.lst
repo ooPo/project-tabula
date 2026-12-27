@@ -1,0 +1,13 @@
+stdio_IMPORTS_start
+I_printf
+stdio_IMPORTS_end
+
+thbase_IMPORTS_start
+I_CreateThread
+I_StartThread
+I_DelayThread
+thbase_IMPORTS_end
+
+modload_IMPORTS_start
+I_ReBootStart
+modload_IMPORTS_end

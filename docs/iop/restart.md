@@ -6,8 +6,9 @@ does.
 **State, 2026-12-13: built, for the pieces the core has nothing of.** What Sony's BIOS does
 when a program restarts the IOP and names an image of modules on its disc, as nine games of
 the census's ten do ([milestone-3.md](../history/milestone-3.md)), and what Tabula's core does.
-`scripts/restart-test` has the record, 90 lines, the same under BIOS 1.10, 1.60 and 2.00 in
-Project Emotion's emulator, and Tabula's image gives all 90: it's one of `make whole`'s.
+`scripts/restart-test` has the record, 164 lines of BIOS 2.00 in Project Emotion's emulator,
+and Tabula's image gives all 164: it's one of `make whole`'s. The first five cases' 90
+lines were the same under 1.10 and 1.60.
 An image may bring its own SIFCMD, CDVDMAN and FILEIO, as the census's first game's does,
 and that game runs on it; **an image with a module for any other piece of the core stops
 the core,** with a line that names it. An image that brings its own LOADCORE replaces the
@@ -26,6 +27,14 @@ image, the disc and the module in them are nobody's, made by `tools/mkrom --modu
 for it and what to start with. The BIOS's own requests name files of the ROM,
 `rom0:UDNL rom0:OSDCNF` and `rom0:UDNL rom0:EELOADCNF`; the census's first game sends
 `rom0:UDNL cdrom:\IRX\IOPRP165.IMG;1`; and many programs send no text at all.
+
+**A module may ask too,** with `modload`'s ReBootStart and the same text. *Watched,
+2026-12-27,* under BIOS 2.00: a module loaded from the disc (`tests/restart/asker.c`) asks
+from a thread with the first case's text, and what follows is the first case's line for
+line, the image's module started in the list's place and the IOP back for the program.
+The program first puts down what SifIopReset puts down on its side, since nothing has
+asked on its side. It's how ps2mcp 2.0.0's module restarts the IOP when its host asks for a
+restart from ROM. The call's second argument was 0, and nothing is known of another.
 
 **An image is a ROM's directory and files** with a first file of no bytes. The ROM's
 `EELOADCNF` is one that holds only a boot list. The ten games' images hold modules and no

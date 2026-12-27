@@ -227,11 +227,15 @@ build/console/IOPOVER.IRX: $(IOPOVER)
 
 # Every module test on a core that was handed the IOP under Sony's BIOS, by the hand-over's
 # module, and restarted once from the image it carries (docs/history/iop-handover.md). SONY names
-# the BIOS; it's the one Tabula is held to, 2.00, unless given.
+# the BIOS; it's the one Tabula is held to, 2.00, unless given. And ps2mcp's own loader, as
+# it's built beside this folder, started on such a core (scripts/iop-handover-test).
 SONY ?= ../project-emotion/bios/SCPH-70011_BIOS_USA_200.BIN
 iophandover: build/tabula.bin
 	@for test in $(sort $(notdir $(patsubst %/,%,$(wildcard tests/modules/*/)))); do \
-	    scripts/module-test $$test --bios $(SONY) --handover || exit 1; done; echo "iophandover: passed"
+	    scripts/module-test $$test --bios $(SONY) --handover || exit 1; done; \
+	    if [ -e ../ps2mcp/build/console/ps2mcp.elf ]; then scripts/iop-handover-test --bios $(SONY) || exit 1; \
+	    else echo "iophandover: ps2mcp's loader isn't built beside this folder, so its start on the core wasn't tried"; fi; \
+	    echo "iophandover: passed"
 
 handover:
 	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --handover || exit 1; done; \

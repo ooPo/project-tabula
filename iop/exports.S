@@ -282,7 +282,8 @@ modload_exports:
     .word   0x41C00000, 0, 0x0101
     .ascii  "modload\0"
     .word   nothing, nothing, nothing, nothing
-    .word   not_written, not_written, not_written   # 4 to 6
+    .word   lib_reboot_start                        # 4
+    .word   not_written, not_written                # 5, 6
     .word   lib_load_start_module                   # 7
     .word   not_written, not_written                # 8, 9
     .word   not_written, not_written, not_written   # 10 to 12

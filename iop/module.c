@@ -223,6 +223,15 @@ s32 start_module(const u8* file, const char* name, const char* arguments, u32 si
     return 0;
 }
 
+// modload's ReBootStart: a module asks for the IOP to be started again, with the words the
+// EE's request has (servers.c). BIOS 2.00's was watched to start again with the image the
+// words name, as for the EE's (tests/restart's sixth case); the second argument was 0 there
+// and nothing is known of another. It doesn't return.
+s32 lib_reboot_start(const char* text, u32 flag) {
+    (void)flag;
+    restart_with(text);
+}
+
 // modload's LoadStartModule: a module loads and starts another.
 s32 lib_load_start_module(const char* name, s32 size, const char* arguments, s32* result) {
     return load_module(name, arguments, size > 0 ? (u32)size : 0, result);

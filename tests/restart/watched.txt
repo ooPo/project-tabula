@@ -88,3 +88,77 @@
 5: the IOP is back
 5: read-the-disc-after 31
 5: load-a-rom-module-after 1
+6: case 6 asks
+6: the asking module loaded 1
+6: the module asks
+6: a module of the image's is started
+6: arguments 0
+6: on-a-thread 1 in-interrupt 0
+6: the system's flag polled 0 with 208
+6: boot-modes 4:00040003
+6: memory 2097152 free-over-a-megabyte 1
+6: finds sysmem yes
+6: finds loadcore yes
+6: finds excepman yes
+6: finds intrman yes
+6: finds ssbusc yes
+6: finds dmacman yes
+6: finds timrman yes
+6: finds sysclib yes
+6: finds heaplib yes
+6: finds thbase yes
+6: finds thevent yes
+6: finds thsemap yes
+6: finds thmsgbx yes
+6: finds thfpool yes
+6: finds thvpool yes
+6: finds vblank yes
+6: finds ioman yes
+6: finds modload yes
+6: finds stdio yes
+6: finds sifman yes
+6: finds sifcmd no
+6: finds cdvdman no
+6: finds secrman no
+6: finds sysclib asked-at 0001 no
+6: finds sysclib asked-at 0100 yes
+6: finds sysclib asked-at 0101 yes
+6: finds sysclib asked-at 0102 yes
+6: finds sysclib asked-at 0201 no
+6: a module of the image's is started
+6: arguments 0
+6: on-a-thread 1 in-interrupt 0
+6: the system's flag polled 0 with 208
+6: boot-modes 4:00040003
+6: memory 2097152 free-over-a-megabyte 1
+6: finds sysmem yes
+6: finds loadcore yes
+6: finds excepman yes
+6: finds intrman yes
+6: finds ssbusc yes
+6: finds dmacman yes
+6: finds timrman yes
+6: finds sysclib yes
+6: finds heaplib yes
+6: finds thbase yes
+6: finds thevent yes
+6: finds thsemap yes
+6: finds thmsgbx yes
+6: finds thfpool yes
+6: finds thvpool yes
+6: finds vblank yes
+6: finds ioman yes
+6: finds modload yes
+6: finds stdio yes
+6: finds sifman yes
+6: finds sifcmd yes
+6: finds cdvdman yes
+6: finds secrman no
+6: finds sysclib asked-at 0001 no
+6: finds sysclib asked-at 0100 yes
+6: finds sysclib asked-at 0101 yes
+6: finds sysclib asked-at 0102 yes
+6: finds sysclib asked-at 0201 no
+6: the IOP is back
+6: read-the-disc-after 31
+6: load-a-rom-module-after 1
