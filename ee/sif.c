@@ -196,7 +196,6 @@ static s64 stop_dma(void) {
     return 0;
 }
 
-// The numbers the kernel before this one kept, on a console (handover.h).
 // For the kernel's reboot: the IOP is asked to start again with the words EELOAD sends
 // (eeload/eeload.c), its flags put down first so that the one seen after is the new IOP's.
 // It's waited for, but not for ever: an IOP that doesn't answer is left behind. Interrupts
@@ -239,6 +238,7 @@ void restart_iop(void) {
     }
 }
 
+// The numbers the kernel before this one kept, on a console (handover.h).
 void keep_numbers(const u32* kept) {
     for (u32 i = 0; i < 32; ++i) {
         numbers[i] = kept[i];

@@ -1,6 +1,6 @@
 // The letters Tabula's screens are written in: its own, 5 dots wide and 8 high, a byte a row
-// Written by font.py, where they're drawn: change them there.
 // with the leftmost dot in bit 4, for the characters from a space to a tilde.
+// Written by font.py, where they're drawn: change them there.
 static const u8 font[95][8] = {
     {0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000}, //  
     {0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00000, 0b00100, 0b00000}, // !

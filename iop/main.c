@@ -1,8 +1,8 @@
-// The IOP's core: what runs on the IOP in place of Sony's kernel and modules. So far it is one
-// flow and its interrupts, with no threads: it brings up the link to the EE and then answers
-// what comes over it, one thing at a time (sif.c), which is what a program's start and its
-// printing need. Threads and loaded modules come with the first thing that needs them
-// (docs/history/sif-and-iop.md).
+// The IOP's core: what runs on the IOP in place of Sony's kernel and the modules of its boot
+// list (docs/iop/modules.md). This file is its start: it sets the hardware and the heap, and
+// goes on to the list's pieces (boot.c), which bring up threads, interrupts, the link to the
+// EE (sif.c), files and the loading of modules. It's also where the core says something on
+// the emulator's console port, and where it starts over when it was handed another's IOP.
 
 #include "core.h"
 #include "handed.h"

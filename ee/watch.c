@@ -17,7 +17,6 @@
 
 #include "kernel.h"
 
-
 u32 watch_bits;          // 0 for no watch
 int restart_wanted;      // Read at an interrupt's end (syscall.c), which is where it's done
 static u32 reboot_bit;   // The bit that asks for a reboot (reboot.c) in place of the first program

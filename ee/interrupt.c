@@ -2,7 +2,8 @@
 // channel's end, and the kernel calls them when it comes. docs/ee-kernel/interrupts.md is
 // what a console's kernel showed, and this does that.
 //
-// A handler is called in user mode with interrupts off, on the kernel's stack, and it returns
+// A handler is called in user mode with interrupts off, on a stack of the kernel's that's
+// kept for handlers (SHARED_STACK_TOP), and it returns
 // to the kernel through a system call of the kernel's own, -5. A handler that returns -1 stops
 // the ones after it. The interrupt's bit is cleared before its handlers run, so one that comes
 // while its line is disabled waits in the hardware until the line is enabled.

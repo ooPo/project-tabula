@@ -454,8 +454,8 @@ s32 lib_delay_thread(u32 microseconds) {
 
 // --- A thread ended, or let go of its wait, from outside (tests/modules/boxes).
 
-// ExitDeleteThread: the ROM's hasn't got it. Under BIOS 1.10 and 1.60 it returned -1 and the
-// thread went on.
+// ExitDeleteThread: the ROM's hasn't got it. Under BIOS 2.00, as under 1.10 and 1.60, it
+// returned -1 and the thread went on.
 s32 lib_exit_delete_thread(void) {
     return -1;
 }

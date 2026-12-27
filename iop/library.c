@@ -1,5 +1,6 @@
-// What the core's libraries do, behind the tables in exports.S: the few functions Project
-// Emotion's modules call so far, each answering as Sony's was watched to (docs/iop/modules.md).
+// What the core's libraries do, behind the tables in exports.S: the functions that the
+// modules of the games tried were seen to call, each answering as Sony's was watched to
+// (docs/iop/modules.md). Threads, interrupts, the link and files have files of their own.
 
 #include "core.h"
 
@@ -193,10 +194,7 @@ void* lib_memset(void* to, s32 value, u32 bytes) {
     return to;
 }
 
-// --- intrman: all interrupts off and back, by the register that lets them through. A read
-// of it says whether they were let through and stops them.
-
-enum { KE_CPUDI = -102, KE_NO_TIMER = -150 };
+enum { KE_NO_TIMER = -150 };
 
 // --- timrman: the IOP's timers, lent one at a time (docs/iop/timers.md). A timer is asked
 // for by what it counts, a bit for each (1 the IOP's clock, 2 the picture's dots, 4 its

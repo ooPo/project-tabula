@@ -115,9 +115,8 @@ static void settle(void) {
 }
 
 // A number that no display has leaves the display as it was (measured), and so for now do
-// the displays that aren't in the table yet. Only a
-// television is interlaced or not as asked, and has fields or frames as asked when it is;
-// the rest are what they are (watched).
+// the displays that aren't in the table yet. Only a television is interlaced or not as
+// asked, and has fields or frames as asked when it is; the rest are what they are (watched).
 static s64 set_gs_crt(u64 interlaced, u64 number, u64 frames) {
     const struct Display* display = 0;
     // 0 and 1 are NTSC's television on an NTSC console (measured); a PAL console wasn't asked

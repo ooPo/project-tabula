@@ -331,10 +331,6 @@ static void give_arguments(struct Arguments* to) {
     }
 }
 
-// Starts another program in place of the one that asks: ExecPS2(where it starts, its gp, the
-// count of its arguments, the arguments). The thread that asks goes on as the new program's
-// first, its registers as they were but for where it runs and its gp; every other thread,
-// every semaphore and every handler goes. docs/ee-kernel/exec.md has what was seen of Sony's.
 // Keeps a program's arguments, with the one that comes before them when there is one.
 static void keep_arguments(const char* first, u32 count, const u32* given) {
     u32 at = 0;
@@ -408,6 +404,10 @@ void restart_program(u32 entry, u32 gp, const char* name) {
     keep_arguments(name, 0, 0);
 }
 
+// Starts another program in place of the one that asks: ExecPS2(where it starts, its gp, the
+// count of its arguments, the arguments). The thread that asks goes on as the new program's
+// first, its registers as they were but for where it runs and its gp; every other thread,
+// every semaphore and every handler goes. docs/ee-kernel/exec.md has what was seen of Sony's.
 static s64 exec(u64 entry, u64 gp, u64 count, u64 arguments) {
     keep_arguments(0, (u32)count, (const u32*)(u32)arguments);
     start_over((u32)entry, (u32)gp);

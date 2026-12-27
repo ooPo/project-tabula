@@ -116,7 +116,7 @@ typedef s64 (*SystemCall)(u64, u64, u64, u64, u64, u64, u64, u64);
 #define CALL(function) ((SystemCall)(void (*)(void))(function))
 extern SystemCall fast_calls[]; // The calls that go the short way
 extern u32 call_done;
-extern int reschedule;
+extern int reschedule; // Set by a call after which another thread may be the one to run
 extern SystemCall system_calls[SYSTEM_CALLS];
 extern struct Context* calling; // The registers of whoever made the call now being answered
 struct Context* exception(struct Context* frame);
@@ -152,7 +152,6 @@ extern u8 live[THREADS]; // The threads there are
 extern s32 live_count;
 extern s32 current;
 extern u32 turns;
-extern int reschedule; // Set by a call after which another thread may be the one to run
 
 void set_threads(u32 entry, u32 gp, const char* name);
 void schedule(void);
@@ -169,20 +168,24 @@ void set_alarm_calls(void);
 
 // --- hardware.c
 void set_hardware(void);
+void set_masks(void);
+
+// --- watch.c: on a console, the IOP's flags watched for a request to start over
 extern u32 watch_bits;
 extern int restart_wanted;
 void set_watch(u32 bits, u32 reboot_bit, u32 after, u32 entry, u32 gp, const char* name);
 void watch_look(void);
+void watch_restart(void);
+void restart_program(u32 entry, u32 gp, const char* name); // thread.c
+
+// --- reboot.c
 enum { REBOOT_CALL = 0x1FF }; // Tabula's own call, the table's last: no console's kernel has it
 void reboot(void) __attribute__((noreturn));
-void restart_iop(void);
 void set_reboot_calls(void);
-void watch_restart(void);
-void restart_program(u32 entry, u32 gp, const char* name);
-void set_masks(void);
 
 // --- sif.c
 void reset_sif(void);
+void restart_iop(void);
 void keep_numbers(const u32* kept);
 void set_sif_calls(void);
 

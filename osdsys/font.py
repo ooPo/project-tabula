@@ -103,8 +103,8 @@ g('}', "##...", "..#..", "..#..", "...#.", "..#..", "..#..", "##...")
 g('~', ".....", ".....", ".#...", "#.#.#", "...#.", ".....", ".....")
 assert len(G) == 95, len(G)
 out = ["// The letters Tabula's screens are written in: its own, 5 dots wide and 8 high, a byte a row",
-       "// Written by font.py, where they're drawn: change them there.",
        "// with the leftmost dot in bit 4, for the characters from a space to a tilde.",
+       "// Written by font.py, where they're drawn: change them there.",
        "static const u8 font[95][8] = {"]
 for code in range(32, 127):
     rows = G[chr(code)]

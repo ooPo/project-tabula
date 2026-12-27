@@ -2,7 +2,7 @@
 // memory and loads a file into it, and the file service (0x80000001). The calls' numbers and
 // what's passed are PS2SDK's public ones (fileio-common.h, iopheap.h).
 //
-// Files so far: the console, for writing, as 0, 1 and 2; `rom0:`, the image's own files, for
+// The files there are: the console, for writing, as 0, 1 and 2; `rom0:`, the image's own files, for
 // reading; `cdrom0:`, the disc's (disc.c); and in the emulator `host:`, which is the
 // emulator's own (imports.S).
 

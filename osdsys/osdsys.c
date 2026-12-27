@@ -1,6 +1,7 @@
 // OSDSYS: the program the kernel starts. On a console it's what shows the browser and starts a
-// disc. Tabula's has nothing to show: it starts the disc's program if a disc names one, and
-// says what it found on the EE's serial port either way (docs/osdsys.md).
+// disc. Tabula's starts the disc's program if a disc names one, and says what it found on
+// the EE's serial port either way; with no disc to start, an image that has the card's and
+// the pad's modules shows screens of its own (screens.h, docs/osdsys.md).
 //
 // The name is part of the interface: programs start `rom0:OSDSYS` to go back to it, and
 // Project Emotion's emulator swaps a program given with --elf in where the image's starts.
