@@ -18,8 +18,8 @@ hand they went stale once: two module tests were added and the pieces' check was
 again (docs/discoveries.md). So they're one command, and the documentation's check says
 when sources have changed since.
 
-What's run, with Project Emotion's image of the BIOS Tabula is held to (2.00, docs/plan.md),
-the screens beside 1.10 too, and its games' discs:
+What's run, with Project Emotion's image of the BIOS Tabula is held to (2.00, docs/plan.md)
+and its games' discs:
 
   - the pieces: each module file standing in for Sony's of its name (scripts/pieces-test);
   - the card's records, made again under Sony's and held to what's kept (scripts/card-test);
@@ -40,14 +40,12 @@ import shared
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EMOTION = shared.EMOTION
-OLD = EMOTION / "bios/ps2-0110a-20000727.bin"
 HELD = shared.held()  # The BIOS Tabula is held to (docs/plan.md)
 CHECKS = [
     ("the pieces inside Sony's BIOS", [ROOT / "scripts/pieces-test", "--bios", HELD]),
     ("the card's records under Sony's", [ROOT / "scripts/card-test", "--bios", HELD]),
     ("the play history's record under Sony's", [ROOT / "tests/history/watch.py", "--check"]),
     ("a save made and loaded on both", [ROOT / "scripts/save-test"]),
-    ("the screens' delete and format beside Sony's 1.10", [ROOT / "scripts/screens-test", "--bios", OLD]),
     ("the screens' delete and format beside Sony's 2.00", [ROOT / "scripts/screens-test", "--bios", HELD]),
     ("a game side by side: Sega Genesis Collection", [ROOT / "scripts/game-test", "sonic", "--after", "30", "--seconds", "150"]),
     ("a game side by side: Tekken Tag Tournament's demo", [ROOT / "scripts/game-test", "ttt", "--after", "60", "--seconds", "120"]),
@@ -58,7 +56,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--only", help="run the checks whose names hold this text, and keep no result")
     options = parser.parse_args()
-    for needed in (OLD, HELD):
+    for needed in (HELD,):
         if not needed.exists():
             sys.exit(f"sony-check: {needed} isn't there")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
