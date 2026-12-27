@@ -1,9 +1,9 @@
-2026-12-17 1d1508a3aa655f87fac0180141183d57d0dc4154
+2026-12-26 47a9c68464652a6bc162b0ce2a37c6a95eae0a44
 passed: the pieces inside Sony's BIOS: pieces-test: passed
 passed: the card's records under Sony's: card-test: 126 of 126 lines as watched
 passed: the play history's record under Sony's: history: 38 of 38 lines as watched
 passed: a save made and loaded on both: save-test: passed: each save loads on both
 passed: the screens' delete and format beside Sony's 1.10: screens: passed, beside Sony's
-passed: the screens' delete and format beside Sony's 1.60: screens: passed, beside Sony's
+passed: the screens' delete and format beside Sony's 2.00: screens: passed, beside Sony's
 passed: a game side by side: Sega Genesis Collection: game-test sonic: the same by steps and modules
 passed: a game side by side: Tekken Tag Tournament's demo: game-test ttt: the same by steps and modules
