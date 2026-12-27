@@ -8,10 +8,64 @@ The error-correcting bytes are three for each 128 of a page's 512: a parity over
 the byte's bit columns, and two over which bytes have odd parity. That rule is from public
 documentation of the card's file system; `check` holds it to every page of the formatted
 card before anything is made.
+
+`Card` reads an image by the layout docs/iop/card.md has, for the checks that look at what a
+run left on a card: the folders and files, their clusters and their bytes.
 """
 import struct
 
 PAGE, SPARE = 512, 16
+WHOLE = PAGE + SPARE  # A page as an image holds it
+FOLDER, IN_USE, LAST = 0x20, 0x8000, 0xFFFFFFFF
+
+
+class Card:
+    """An image's folders and files. A cluster is two pages; an entry of a folder is a page,
+    and says a name, a mode, a length (a folder's is its count of entries) and a first
+    cluster, which the table of clusters chains on from."""
+
+    def __init__(self, image):
+        self.image = image
+        self.formatted = self.page(0)[:28] == b"Sony PS2 Memory Card Format "
+        self.first, self.root, lists = (struct.unpack_from("<I", self.page(0), at)[0] for at in (0x34, 0x3C, 0x50))
+        self.listed = struct.unpack("<256I", self.cluster(lists)) if self.formatted else ()
+
+    def page(self, number):
+        return self.image[number * WHOLE:number * WHOLE + PAGE]
+
+    def cluster(self, number):
+        return self.page(number * 2) + self.page(number * 2 + 1)
+
+    def chain(self, number):
+        """A file's or folder's clusters from its first, as its entry numbers them."""
+        found = []
+        while number != LAST:
+            found.append(number)
+            entry = struct.unpack_from("<I", self.cluster(self.listed[number // 256]), number % 256 * 4)[0]
+            if entry == LAST or not entry & 0x80000000:
+                break
+            number = entry & 0x7FFFFFFF
+        return found
+
+    def entries(self, number=None, count=None):
+        """A folder's entries that are in use, the first folder's with nothing given: each
+        one's name, mode, length and first cluster."""
+        if number is None:
+            number = self.root
+            count = struct.unpack_from("<I", self.page((self.first + number) * 2), 4)[0]
+        chained = self.chain(number)
+        for i in range(count):
+            entry = self.page((self.first + chained[i // 2]) * 2 + i % 2)
+            mode, length, at = struct.unpack_from("<H2xI8xI", entry, 0)
+            if mode & IN_USE:
+                yield entry[0x40:0x60].split(b"\0")[0].decode("latin1"), mode, length, at
+
+    def clusters(self, at):
+        """A file's clusters as the card numbers all of its clusters."""
+        return [self.first + number for number in self.chain(at)]
+
+    def data(self, at, size):
+        return b"".join(self.cluster(number) for number in self.clusters(at))[:size]
 MASKS = [0x55, 0x33, 0x0F, 0x00, 0xAA, 0xCC, 0xF0]
 
 

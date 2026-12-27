@@ -32,40 +32,19 @@ import shared  # noqa: E402
 sys.path.insert(0, str(ROOT / "tests/card"))
 import cards  # noqa: E402
 
-SECOND, WHOLE, PAGE, SLOTS, ENTRY = shared.SECOND, 528, 512, 21, 22
+SECOND, WHOLE, PAGE, SLOTS, ENTRY = shared.SECOND, cards.WHOLE, cards.PAGE, 21, 22
 SECONDS = 30  # The file is written before the game's own program starts
 
 
 def history(card):
     """The history file's bytes and the pages they're in: the file's own, and a copy if the
     backup block still has one. Found by the layout docs/iop/card.md has."""
-    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
-    cluster = lambda n: page(n * 2) + page(n * 2 + 1)
-    first, root, lists = (struct.unpack_from("<I", page(0), at)[0] for at in (0x34, 0x3C, 0x50))
-    listed = struct.unpack("<256I", cluster(lists))
-
-    def chain(number):
-        found = [number]
-        while True:
-            entry = struct.unpack_from("<I", cluster(listed[number // 256]), number % 256 * 4)[0]
-            if entry == 0xFFFFFFFF or not entry & 0x80000000:
-                return found
-            number = entry & 0x7FFFFFFF
-            found.append(number)
-
-    def entries(number, count):
-        chained = chain(number)
-        for i in range(count):
-            entry = page((first + chained[i // 2]) * 2 + i % 2)
-            mode, length, at = struct.unpack_from("<H2xI8xI", entry, 0)
-            if mode & 0x8000:
-                yield entry[0x40:0x60].split(b"\0")[0].decode("latin1"), mode, length, at
-
-    for name, mode, length, at in entries(root, struct.unpack_from("<I", page((first + root) * 2), 4)[0]):
-        if name.endswith("DATA-SYSTEM") and mode & 0x20:
-            for inner, _, size, where in entries(at, length):
+    read = cards.Card(card)
+    for name, mode, length, at in read.entries():
+        if name.endswith("DATA-SYSTEM") and mode & cards.FOLDER:
+            for inner, _, size, where in read.entries(at, length):
                 if inner == "history":
-                    held = bytes(page((first + where) * 2)[:size])
+                    held = bytes(read.page((read.first + where) * 2)[:size])
                     return held, [n for n in range(len(card) // WHOLE) if card[n * WHOLE:n * WHOLE + size] == held]
     return b"", []
 

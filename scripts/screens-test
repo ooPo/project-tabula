@@ -64,7 +64,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tests/c
 import cards  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SECOND, WHOLE, PAGE = shared.SECOND, 528, 512
+SECOND, WHOLE, PAGE = shared.SECOND, cards.WHOLE, cards.PAGE
 PRESS = "for 0.15"  # A press held longer repeats
 
 # Sony's screens take their time (docs/osdsys-screens.md): the seconds before each press,
@@ -235,55 +235,21 @@ def filled(card):
 
 def first_folder(card):
     """The names in the card's first folder, by the layout docs/iop/card.md has."""
-    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
-    cluster = lambda n: page(n * 2) + page(n * 2 + 1)
-    if page(0)[:28] != b"Sony PS2 Memory Card Format ":
+    card = cards.Card(card)
+    if not card.formatted:
         return None
-    first, root, lists = (struct.unpack_from("<I", page(0), at)[0] for at in (0x34, 0x3C, 0x50))
-    listed = struct.unpack("<256I", cluster(lists))
-    chain = [root]
-    while True:
-        entry = struct.unpack_from("<I", cluster(listed[chain[-1] // 256]), chain[-1] % 256 * 4)[0]
-        if entry == 0xFFFFFFFF or not entry & 0x80000000:
-            break
-        chain.append(entry & 0x7FFFFFFF)
-    names = []
-    for i in range(struct.unpack_from("<I", page((first + root) * 2), 4)[0]):
-        entry = page((first + chain[i // 2]) * 2 + i % 2)
-        if struct.unpack_from("<H", entry, 0)[0] & 0x8000:
-            names.append(entry[0x40:0x60].split(b"\0")[0].decode("latin1"))
-    return [name for name in names if name not in (".", "..")]
+    return [name for name, _, _, _ in card.entries() if name not in (".", "..")]
 
 
 def saves(card):
     """Each save of a card: its folder's name and mode, and each file's name, mode and bytes."""
-    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
-    cluster = lambda n: page(n * 2) + page(n * 2 + 1)
-    first, root, lists = (struct.unpack_from("<I", page(0), at)[0] for at in (0x34, 0x3C, 0x50))
-    listed = struct.unpack("<256I", cluster(lists))
-
-    def chain(number):
-        found = [number]
-        while True:
-            entry = struct.unpack_from("<I", cluster(listed[found[-1] // 256]), found[-1] % 256 * 4)[0]
-            if entry == 0xFFFFFFFF or not entry & 0x80000000:
-                return found
-            found.append(entry & 0x7FFFFFFF)
-
-    def entries(number, count):
-        chained = chain(number)
-        for i in range(count):
-            entry = page((first + chained[i // 2]) * 2 + i % 2)
-            mode, length, at = struct.unpack_from("<H2xI8xI", entry, 0)
-            name = entry[0x40:0x60].split(b"\0")[0].decode("latin1")
-            if mode & 0x8000 and name not in (".", ".."):
-                yield name, mode, length, at
-
+    card = cards.Card(card)
     found = []
-    for name, mode, length, at in entries(root, struct.unpack_from("<I", page((first + root) * 2), 4)[0]):
-        files = [(inner, inner_mode, b"".join(cluster(first + c) for c in chain(where))[:size])
-                 for inner, inner_mode, size, where in entries(at, length)]
-        found.append((name, mode, sorted(files)))
+    for name, mode, length, at in card.entries():
+        if name not in (".", ".."):
+            files = [(inner, inner_mode, card.data(where, size))
+                     for inner, inner_mode, size, where in card.entries(at, length) if inner not in (".", "..")]
+            found.append((name, mode, sorted(files)))
     return found
 
 

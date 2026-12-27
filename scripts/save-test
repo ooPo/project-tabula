@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT / "tests/card"))
 import cards  # noqa: E402
 
 SECOND = shared.SECOND
-PAGE, WHOLE = 512, 528
+PAGE, WHOLE = cards.PAGE, cards.WHOLE
 # Each game: its save's folder and main file; how many of games.toml's steps are used and
 # what's pressed after them; seconds to save in; the file whose first read the picture is
 # taken so long after; seconds to load in; how much of the picture the question and the
@@ -63,35 +63,11 @@ GAMES = {
 def folder_files(card, folder):
     """Each file of a folder of the card's first folder, by the layout docs/iop/card.md has:
     its clusters, as the card numbers all of its clusters, and its length, by its name."""
-    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
-    cluster = lambda n: page(n * 2) + page(n * 2 + 1)
-    first, root, lists = (struct.unpack_from("<I", page(0), at)[0] for at in (0x34, 0x3C, 0x50))
-    listed = struct.unpack("<256I", cluster(lists))
-    entry_of = lambda n: struct.unpack_from("<I", cluster(listed[n // 256]), n % 256 * 4)[0]
-
-    def chain(number):
-        found = []
-        while number != 0xFFFFFFFF:
-            found.append(number)
-            entry = entry_of(number)
-            if entry == 0xFFFFFFFF or not entry & 0x80000000:
-                break
-            number = entry & 0x7FFFFFFF
-        return found
-
-    def entries(number, count):
-        chained = chain(number)
-        for i in range(count):
-            entry = page((first + chained[i // 2]) * 2 + i % 2)
-            mode, length, at = struct.unpack_from("<H2xI8xI", entry, 0)
-            if mode & 0x8000:
-                yield entry[0x40:0x60].split(b"\0")[0].decode("latin1"), mode, length, at
-
-    count = struct.unpack_from("<I", page((first + root) * 2), 4)[0]
-    for name, mode, length, at in entries(root, count):
-        if name == folder and mode & 0x20:
-            return {inner: ([first + number for number in chain(inner_at)], size) for inner, inner_mode, size, inner_at in entries(at, length)
-                    if not inner_mode & 0x20}
+    card = cards.Card(card)
+    for name, mode, length, at in card.entries():
+        if name == folder and mode & cards.FOLDER:
+            return {inner: (card.clusters(inner_at), size)
+                    for inner, inner_mode, size, inner_at in card.entries(at, length) if not inner_mode & cards.FOLDER}
     return {}
 
 
@@ -102,10 +78,9 @@ def clusters(card, wanted):
 
 def saved_files(card, folder):
     """Each file of the folder, by name: its length and a sum of its bytes."""
-    page = lambda n: card[n * WHOLE:n * WHOLE + PAGE]
     found = {}
     for name, (chained, size) in folder_files(card, folder).items():
-        data = b"".join(page(n * 2) + page(n * 2 + 1) for n in chained)[:size]
+        data = b"".join(cards.Card(card).cluster(n) for n in chained)[:size]
         found[name] = (size, hashlib.sha256(data).hexdigest())
     return found
 
