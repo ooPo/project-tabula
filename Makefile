@@ -105,7 +105,7 @@ build/eeload.elf: eeload/start.S eeload/eeload.c eeload/eeload.ld eeload/link.h
 ROMVER_DATE := $(shell git log -1 --format=%cd --date=format:%Y%m%d 2>/dev/null || echo 20261212)
 build/romver: Makefile build/flags $(wildcard .git/HEAD .git/refs/heads/*)
 	@mkdir -p build
-	printf '0160%sC%s\n\0' "$(REGION)" "$(ROMVER_DATE)" > $@
+	printf '0200%sC%s\n\0' "$(REGION)" "$(ROMVER_DATE)" > $@
 
 # The pieces' files, each under the name the boot list has for it (docs/iop/pieces.md): what
 # a game's own LOADCORE loads for the names its image leaves out. SECRMAN's is for the

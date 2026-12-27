@@ -14,14 +14,17 @@ source's last commit.
 the kind of machine, a date as year, month and day, a new line and a zero. The SCPH-30001's
 is `0110AC20000727`, and the bytes after it are 0x0A and 0x00.
 
-## What Tabula's says (agreed with Naomi, 2026-12-12)
+## What Tabula's says (agreed with Naomi, 2026-12-12; the version hers, 2026-12-26)
 
-`0160AC` and the date of the source's last commit: `0160AC20261212` as this is written.
+`0200AC` and the date of the source's last commit: `0200AC20261226` as this is written.
+Until 2026-12-26 it said `0160AC`.
 
-- **The version is 0160:** the Sony BIOS whose behaviour Tabula gives. Programs don't read
+- **The version is 0200:** the Sony BIOS whose behaviour Tabula gives. Programs don't read
   the number as a name. They hold it against Sony's numbers to choose what to work around,
-  so a number of Tabula's own would be misread. What's built so far was measured on 1.10
-  and watched under 1.60, and the two have agreed wherever both were asked.
+  so a number of Tabula's own would be misread. Tabula is held to 2.00 since 2026-12-26
+  ([plan.md](plan.md#toward-bios-200)): its records are an SCPH-70011's and 2.00's in the
+  emulator, and where 2.00 hands a program something other than 1.60 did, Tabula gives
+  2.00's. It said 0160 while it was measured on 1.10 and watched under 1.60.
 - **The region is A,** the Americas, as the console and the BIOS that Tabula is held to. It's
   `REGION` in the Makefile: `make REGION=E` for Europe, `J` for Japan. The build remembers
   which it last was, so a plain `make` afterwards makes the American image again. Programs read it to
