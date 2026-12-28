@@ -102,10 +102,6 @@ got would have shown in the games' runs, and doesn't. The census itself is of BI
 
 **With no page:**
 
-- **Message boxes** (`thmsgbx`, six games): watched, 63 lines (`scripts/module-test
-  boxes`), and written nowhere but as a line of [iop/threads.md](iop/threads.md)'s table.
-- **The IOP's C library** (`sysclib` and `stdio`, all ten): two tests, `calls` and `clib`,
-  and a paragraph of [iop/modules.md](iop/modules.md).
 - **A module calling a server on the EE** (`sifcmd`'s client side): `scripts/module-test
   client`, 21 lines.
 - **LOADCORE's list of libraries, a module loading another, and a module loaded from
@@ -160,6 +156,7 @@ list is here.
 **The IOP's core:**
 
 - [iop/modules.md](iop/modules.md#open), [iop/threads.md](iop/threads.md#open),
+  [iop/boxes.md](iop/boxes.md#open), [iop/clib.md](iop/clib.md#open),
   [iop/sifcmd.md](iop/sifcmd.md#open), [iop/sio2man.md](iop/sio2man.md#open) and
   [iop/cdvdman.md](iop/cdvdman.md#open): what no module has asked yet.
 

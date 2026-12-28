@@ -59,7 +59,7 @@ that waited for each thing in turn while another read its status (ReferThreadSta
 | Is delayed | 4 | 2 | The microseconds it asked for |
 | Waits for a semaphore | 4 | 3 | The semaphore's number |
 | Waits for an event flag | 4 | 4 | The event flag's number |
-| Waits for a message box ([boxes](modules.md)) | 4 | 5 | Not asked |
+| Waits for a message box ([boxes.md](boxes.md)) | 4 | 5 | Not asked |
 | Has ended | 16 | 0 | 0 |
 
 Tabula's core gave 16 and 8 for a semaphore's and an event flag's waiter, and never what it
