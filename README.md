@@ -18,8 +18,9 @@ same documented state. It does three things, in this order
 
 **Ten games start and run on it in an emulator, and its kernel has run on a console.** In
 an emulator the image boots with nothing of Sony's, and each game of the census is held
-against the same game under Sony's BIOS for two to twelve minutes. On an SCPH-30001 the
-kernel takes the EE from Sony's, and probes get there the answers the console's own gave.
+against the same game under Sony's BIOS 2.00 for two to twelve minutes. On two consoles,
+an SCPH-30001 and an SCPH-70011, the kernel takes the EE from Sony's, and probes get
+there the answers the console's own kernel gave.
 
 **With no disc to start, it shows the memory cards and the console's settings** on screens
 of its own ([docs/osdsys.md](docs/osdsys.md#the-screens) has the rest of them):
@@ -132,6 +133,22 @@ line comes:
 answers are the console's (`scripts/probe <name> --tabula` for one). `make whole` asks the
 kernel and the IOP's core together, with the IOP's tests.
 
+**What each check needs.** Nothing of Sony's is here, and the first two rows need none:
+
+| | Needs |
+|---|---|
+| `make` | Docker and Python |
+| `make check`, `make test` | Project Emotion's emulator, built. The image run is Tabula's alone |
+| `make whole` | and the formatted memory card and the console's settings that Project Emotion's own checks make, which it makes under a BIOS of Sony's. The discs are made here, of nobody's files |
+| `make handover`, `make iophandover`, `make startstate`, `make reboot` | and a BIOS image of your own console's, an SCPH-70011's 2.00, in Project Emotion's `bios` folder: Tabula's kernel or core is put in the place of Sony's while Sony's runs |
+| `make sony`, `scripts/game-test`, `scripts/save-test`, `scripts/census` | and the games' discs, from your own copies, where Project Emotion keeps them |
+| A probe on a console | a PlayStation 2 with [ps2mcp](https://github.com/ooPo/ps2mcp)'s loader running, and [docs/console.md](docs/console.md) read first: some probes can stop a console |
+
+The records those checks hold Tabula to are kept here as text: a console's answers, and
+the lines Sony's BIOS was watched to print. So `make test` says whether Tabula's kernel
+still answers as a console's does without Sony's being there, and `make whole` the same
+of the rest once a card has been formatted.
+
 | Folder | What's in it |
 |---|---|
 | `rom/` | The reset: the first instructions either processor runs, and the loading of the kernel |
@@ -155,6 +172,26 @@ kernel and the IOP's core together, with the IOP's tests.
 - [ps2mcp](https://github.com/ooPo/ps2mcp) reaches a console's memory, runs programs on it
   and debugs them. It's how everything here gets to a console, and it's Tabula's debugger:
   Tabula has none of its own.
+
+## Sources and credits
+
+The code is this project's own, and what it does was asked of a console or of Sony's BIOS
+running in an emulator. No code, data or keys of Sony's are here, and nothing was taken
+from disassembling its BIOS ([docs/design.md](docs/design.md)).
+
+- **[PS2SDK](https://github.com/ps2dev/ps2sdk)**, from the ps2dev community, under the
+  Academic Free License 2.0. The probes and the tests are built with it, and it starts
+  them and prints for them. Its public headers are read as documentation: the names and
+  numbers of calls and the layouts of what's passed are its, and each page says so where
+  it uses them. None of its code is in the kernel, the IOP's core or the first program,
+  and its modules may be loaded as they're built, as any program's are.
+- **The [ps2dev](https://github.com/ps2dev/ps2dev) toolchain**, by its container, is the
+  compiler and the linker (`scripts/ps2dev`).
+- **[Project Emotion](https://github.com/ooPo/project-emotion)** and
+  **[ps2mcp](https://github.com/ooPo/ps2mcp)**, this project's relatives, run everything
+  here: the first in an emulator, the second on a console.
+- **The ten games** of the census are run from their discs and nothing of them is kept:
+  names of files and counts only.
 
 ## Licence
 

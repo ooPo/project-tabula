@@ -4,8 +4,8 @@
 probes/leftover.c reads after a program that left its marks everywhere and started itself
 again. Both are to read the table.
 
-    scripts/start-state-test               on Tabula's image, and handed over under BIOS 1.10
-    scripts/start-state-test --sony        under BIOS 1.10 alone, to see what it leaves
+    scripts/start-state-test               on Tabula's image, and handed over under Sony's BIOS
+    scripts/start-state-test --sony        under Sony's BIOS alone, to see what it leaves
     scripts/start-state-test --console A   on a console under ps2mcp, whatever kernel is there
 
 The table's lines are the probes' own, "name value". A name the table hasn't got isn't

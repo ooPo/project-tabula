@@ -1,6 +1,6 @@
 # What a BIOS does, and where Tabula is with each
 
-**State, 2026-12-16.** One row for each thing a PlayStation 2's BIOS does for the programs
+**State, 2026-12-28.** One row for each thing a PlayStation 2's BIOS does for the programs
 it starts and the person in front of it. [plan.md](plan.md) has the milestones and the
 open list; this is the same ground by feature.
 
@@ -38,13 +38,19 @@ line that says what was asked.
 | PlayStation discs | Not built |  | Only a PlayStation 2 disc's `BOOT2` is read |
 | The DVD player | Not built |  | |
 | Sound, network and USB modules | Not built |  | Games bring their own, and none of the ten asks the ROM for one |
-| The kernel on a console | Done, for probing | `make handover`; on the console, by hand | 17 probes got the console's own answers on an SCPH-30001, with the console's IOP kept ([console.md](console.md)) |
+| The kernel on a console | Done, for probing | `make handover`; on the console, by hand | 17 probes got the console's own answers on an SCPH-30001 and on an SCPH-70011, with the console's IOP kept ([console.md](console.md)) |
 | The IOP's core on a console | Shelved |  | It has run on no console ([history/](history/README.md)) |
 
 ## How far the games are held to Sony's
 
 Each of the ten starts and runs for two to twelve minutes on Tabula and under Sony's BIOS
-side by side ([games.md](games.md)).
+2.00 side by side ([games.md](games.md)). On all ten every step of input comes on both,
+the disc's files are first read in the same order, and the games' modules print the same
+lines.
+
+- Where the screen is still, five show the same picture to the pixel, two the same
+  screen with a few squares different, and three the same screen with a part of it
+  moving.
 
 - Five read their discs the same way but for Sony's own reads when the IOP is started
   again.
@@ -58,8 +64,10 @@ side by side ([games.md](games.md)).
 
 ## What all of it rests on
 
-- One console, an SCPH-30001 with BIOS 1.10, for everything measured.
-- BIOS 1.60 in Project Emotion's emulator for the games.
+- Two consoles for everything measured: an SCPH-70011 with BIOS 2.00, which Tabula is
+  held to and whose answers most of the records are, and an SCPH-30001 with BIOS 1.10,
+  where everything was first asked.
+- BIOS 2.00 in Project Emotion's emulator for the games and for everything watched.
 - Ten games: nine NTSC, and one PAL, the European demo of Tekken Tag Tournament, whose
   disc says so. All ten are run under an American BIOS; the PAL one was also run under a
   European BIOS, with Tabula built for Europe, and came out the same ([games.md](games.md)).
