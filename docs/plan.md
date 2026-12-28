@@ -92,6 +92,39 @@ check a change touches is run by itself, and the whole set once before a batch.
 `make whole` includes the card's module and the play history. All run in Project Emotion's emulator. Nothing here runs on a console by itself: each try
 there is asked for ([console.md](console.md)).
 
+## The documentation against the census (milestone 5)
+
+*Audited, 2026-12-28:* every row of [census.md](census.md), which is what the ten games
+and the probes ask of a BIOS, was looked for on a page and in a probe or a module's test;
+and every probe and test was looked for on a page. What a game asks and Tabula hasn't
+got would have shown in the games' runs, and doesn't. The census itself is of BIOS 1.10,
+2026-12-13.
+
+**With no page:**
+
+- **Message boxes** (`thmsgbx`, six games): watched, 63 lines (`scripts/module-test
+  boxes`), and written nowhere but as a line of [iop/threads.md](iop/threads.md)'s table.
+- **The IOP's C library** (`sysclib` and `stdio`, all ten): two tests, `calls` and `clib`,
+  and a paragraph of [iop/modules.md](iop/modules.md).
+- **A module calling a server on the EE** (`sifcmd`'s client side): `scripts/module-test
+  client`, 21 lines.
+- **LOADCORE's list of libraries, a module loading another, and a module loaded from
+  memory** (`loadcore`, `modload`, nine games): `scripts/module-test lists` and
+  `frombuffer`; [iop/modules.md](iop/modules.md) has the load itself.
+- **GetOsdConfigParam2** (system call 111, two games): no page and no probe.
+- **The numbers programs replace with SetSyscall,** fifteen of them in the census:
+  [ee-kernel/setsyscall.md](ee-kernel/setsyscall.md) names one.
+- **Memory pools** (`thfpool`, `thvpool`, one game) and the terminal, `tty00:`, one
+  game's one open.
+- Two probes, `file` and `alarmsign`, are named by no page: what they found is on
+  [iop/devices.md](iop/devices.md) and [ee-kernel/alarms.md](ee-kernel/alarms.md).
+
+**With a page and no record of their own:** SetOsdConfigParam, and the forms for a
+handler of DisableIntc, DisableDmac and ReferThreadStatus.
+
+**Not Tabula's to document:** the libraries games bring themselves and call (sound,
+network, USB, their own card and pad drivers), fifteen of the census's.
+
 ## Open
 
 **What's open is on each page, under its own "Open", and nowhere else.** This is the way

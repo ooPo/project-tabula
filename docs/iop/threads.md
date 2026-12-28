@@ -115,8 +115,8 @@ One scheduler in the core, of the core's own, with Sony's calls as a layer over 
 
 ## Open
 
-- Everything not watched yet: semaphores, event flags, message boxes; suspending; a
-  thread's ending while others wait on it; what the refused stack sizes answer, and the
+- Suspending; a thread's ending while a semaphore's or an event flag's waiters wait on
+  it; what the refused stack sizes answer, and the
   least that's taken.
 - What interrupts a module may make its own (`intrman`'s other calls), and what state an
   interrupt handler of a module's runs in.
