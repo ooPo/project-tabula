@@ -54,3 +54,6 @@ call-signal-and-wait                    586    314    260
 call-refer-sema-status                  101    133    134
 call-irefer-sema-status                  70    134    134
 call-create-and-delete-sema             444    443    443
+
+# And with iSignalSema and iPollSema on the shortest way, the same day: the one line changed.
+call-isignal-and-ipoll                  130    318    130

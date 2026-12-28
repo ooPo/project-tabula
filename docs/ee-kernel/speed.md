@@ -5,7 +5,7 @@ round trips has one take 18,330 of the EE's cycles on a console; under Tabula's 
 took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
 
 **State, 2026-12-28:** the calls were made quicker than they were, and most are now quicker
-than Sony's. Six of the 21 timed are still longer. Open, below.
+than Sony's. Five of the 21 timed are still longer. Open, below.
 
 **The rule,** Naomi's, 2026-12-27: **a call may take less time than Sony's, unless it's a
 great deal less, and shouldn't take more.** A program that leans on a call's time leans on
@@ -47,7 +47,7 @@ that go the short way, each made by its number (`experiments/2026-12-12/calltime
 | CreateThread and DeleteThread | 504 | 315 | 315 | Shorter by 38% |
 | SignalSema and PollSema | 410 | 318 | 260 | Shorter by 37% |
 | SignalSema and WaitSema | 586 | 314 | 260 | Shorter by 56% |
-| iSignalSema and iPollSema | 130 | 318 | 260 | **Longer, twice as long** |
+| iSignalSema and iPollSema | 130 | 318 | 130 | The same |
 | ReferThreadStatus | 130 | 147 | 147 | **Longer, by 13%** |
 | iReferThreadStatus | 99 | 147 | 147 | **Longer, by 48%** |
 | ReferSemaStatus | 101 | 133 | 134 | **Longer, by 33%** |
@@ -58,7 +58,8 @@ Not timed: SleepThread, WakeupThread and the calls that suspend, which need a se
 to bring the first back, and the link's that send.
 
 Sony's kernel is quicker by a handler's form than by the thread's for every call that has
-both, by 30 to 60 cycles a call; Tabula's take the same either way.
+both, by 30 to 60 cycles a call, and by 140 for the semaphores' pair. Tabula's take the same
+either way but for that pair.
 
 **What comes back from a call.** `probes/sysregs.c` gives every register a pattern in both
 its halves, makes a call, and looks: one call that only answers, one that changes something,
@@ -104,7 +105,10 @@ Four things, found one after the other.
   and putting back is about a hundred cycles, and Sony's kernel answers GetThreadId in 78.
   There's a **shortest way** now (`ee/shortest.S`), for nine calls that only answer or turn
   one bit of a mask: GetThreadId, GetMemorySize, GsGetIMR, GsPutIMR, SifDmaStat, and the
-  four that let an interrupt or a DMA channel through or stop it, in both their forms. Each
+  four that let an interrupt or a DMA channel through or stop it, in both their forms. And
+  for iSignalSema and iPollSema, which a program's handlers make every frame: the routines
+  are `ee/sema.c`'s functions over again, which stay the rule, and a signal to a semaphore
+  a thread waits on goes the short way to the function. Each
   is a few instructions that use the two registers kept for the kernel and $v0, so nothing
   is kept, because nothing is touched. The list has such a routine with its address's top
   bit clear, which is how the way in tells it from a function. Each call's function stays,
@@ -142,12 +146,11 @@ put in to make it wait.
   there, and allowed by the rule. That was counted on 2026-12-27; the three calls take about
   300 cycles together since the next day where they took 421, and the loop hasn't been counted
   again.
-- **Six calls take longer than Sony's,** and by the rule shouldn't: iSignalSema and
-  iPollSema, ReferThreadStatus and ReferSemaStatus in both forms, and ChangeThreadPriority.
-  All but the last are the short way's hundred cycles of keeping; a handler's form of
+- **Five calls take longer than Sony's,** and by the rule shouldn't: ReferThreadStatus and
+  ReferSemaStatus in both forms, and ChangeThreadPriority. All but the last are the short way's hundred cycles of keeping; a handler's form of
   Sony's is done in 65 or 70 all told. The last goes the long way, to let another thread
   of the same priority have its turn, and Sony's does that in 50 cycles less. Not decided:
-  whether these get routines on the shortest way, which is each call written twice, or the
+  whether these get routines on the shortest way too, which is each call written twice, or the
   kernel is built so that every function keeps what it changes, which makes the short way
   short for all forty calls and asks the same of every routine in assembly.
 - **The calls that need a second thread haven't been timed:** SleepThread, WakeupThread,

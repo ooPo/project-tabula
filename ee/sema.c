@@ -11,7 +11,11 @@ struct Sema {
     s32 used, count, max_count, waiting;
     u32 attr, option;
 };
-static struct Sema semas[SEMAS];
+struct Sema semas[SEMAS]; // Read by the shortest way too (shortest.S), which counts on this:
+_Static_assert(sizeof(struct Sema) == 24 && __builtin_offsetof(struct Sema, used) == 0
+                   && __builtin_offsetof(struct Sema, count) == 4
+                   && __builtin_offsetof(struct Sema, waiting) == 12,
+               "shortest.S has a semaphore's size and places");
 static u32 arrivals;
 
 struct SemaParameters {
@@ -87,7 +91,7 @@ static s64 delete_sema(u64 id) {
     return (s32)id;
 }
 
-static s64 signal_sema(u64 id) {
+s64 signal_sema(u64 id) { // Reached from the shortest way when a thread waits
     struct Sema* sema = sema_of(id);
     if (!sema) {
         return -1;

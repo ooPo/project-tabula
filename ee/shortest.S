@@ -20,6 +20,9 @@
     .text
     .align  3
 
+# The semaphores' two are the forms made with interrupts off only: the threads' forms take
+# less time than Sony's by the short way as it is (docs/ee-kernel/speed.md).
+
 # GetThreadId.
     .globl  shortest_thread_id
 shortest_thread_id:
@@ -116,6 +119,55 @@ shortest_enable_intc:
     MASK_CALL shortest_disable_intc, 0, -0x0FF0, 0
     MASK_CALL shortest_enable_dmac, 1, -0x1FF0, 1
     MASK_CALL shortest_disable_dmac, 1, -0x1FF0, 0
+
+# iSignalSema and iPollSema(a semaphore's number), the forms made with interrupts off, which
+# a program's handlers make every frame: sema.c's signal_sema and poll_sema again, and what
+# those say is the rule. A semaphore is 24 bytes, and has whether it's there at 0, its count
+# at 4 and how many threads wait on it at 12 (sema.c holds the compiler to that). A signal
+# to one that has a waiter goes the short way, to the function that wakes it.
+    .macro  SEMA_OF                     # Its address in $k1, or to 9 with no such semaphore
+    sll     $26, $4, 0
+    sltiu   $27, $26, 256               # SEMAS; a negative number fails too
+    beqz    $27, 9f
+    sll     $27, $26, 3
+    sll     $2, $26, 4
+    addu    $27, $27, $2                # 24 times the number
+    lui     $2, %hi(semas)
+    addiu   $2, $2, %lo(semas)
+    addu    $27, $27, $2
+    lw      $2, 0($27)
+    beqz    $2, 9f                      # None of that number
+    .endm
+
+    .globl  shortest_signal_sema
+shortest_signal_sema:
+    SEMA_OF
+    lw      $2, 12($27)
+    bnez    $2, 1f                      # A thread waits
+    lw      $2, 4($27)
+    addiu   $2, $2, 1                   # Past its maximum too
+    sw      $2, 4($27)
+    j       shortest_done
+    sll     $2, $4, 0                   # The number, as the answer
+1:  lui     $26, %hi(signal_sema)
+    addiu   $26, $26, %lo(signal_sema)
+    lui     $27, %hi(nesting)
+    j       short_way
+    lw      $27, %lo(nesting)($27)
+9:  j       shortest_done
+    addiu   $2, $0, -1
+
+    .globl  shortest_poll_sema
+shortest_poll_sema:
+    SEMA_OF
+    lw      $2, 4($27)
+    blez    $2, 9f                      # Nothing to take
+    addiu   $2, $2, -1
+    sw      $2, 4($27)
+    j       shortest_done
+    sll     $2, $4, 0
+9:  j       shortest_done
+    addiu   $2, $0, -1
 
 # The way out: past the `syscall`, and back.
     .globl  shortest_done
