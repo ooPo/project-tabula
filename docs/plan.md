@@ -100,23 +100,20 @@ and every probe and test was looked for on a page. What a game asks and Tabula h
 got would have shown in the games' runs, and doesn't. The census itself is of BIOS 1.10,
 2026-12-13.
 
-**With no page:**
+*Written since, 2026-12-28:* [iop/boxes.md](iop/boxes.md), [iop/clib.md](iop/clib.md)
+and [iop/files.md](iop/files.md), which the file service had only in the history; a
+module's calls to the EE on [iop/sifcmd.md](iop/sifcmd.md); and LOADCORE's list, a
+module loading another and one loaded from memory on [iop/modules.md](iop/modules.md).
+GetOsdConfigParam2 was on [ee-kernel/start.md](ee-kernel/start.md) by its number, with
+a record in `tests/boot`, and is named there now. The numbers programs replace are the
+census's own table, which [ee-kernel/setsyscall.md](ee-kernel/setsyscall.md) points to.
 
-- **A module calling a server on the EE** (`sifcmd`'s client side): `scripts/module-test
-  client`, 21 lines.
-- **LOADCORE's list of libraries, a module loading another, and a module loaded from
-  memory** (`loadcore`, `modload`, nine games): `scripts/module-test lists` and
-  `frombuffer`; [iop/modules.md](iop/modules.md) has the load itself.
-- **GetOsdConfigParam2** (system call 111, two games): no page and no probe.
-- **The numbers programs replace with SetSyscall,** fifteen of them in the census:
-  [ee-kernel/setsyscall.md](ee-kernel/setsyscall.md) names one.
-- **Memory pools** (`thfpool`, `thvpool`, one game) and the terminal, `tty00:`, one
-  game's one open.
-- Two probes, `file` and `alarmsign`, are named by no page: what they found is on
-  [iop/devices.md](iop/devices.md) and [ee-kernel/alarms.md](ee-kernel/alarms.md).
+**Nothing watched, and said so under a page's "Open":** memory pools (`thfpool`,
+`thvpool`, one game), on [iop/threads.md](iop/threads.md); the terminal, `tty00:`, one
+game's one open, on [iop/files.md](iop/files.md).
 
-**With a page and no record of their own:** SetOsdConfigParam, and the forms for a
-handler of DisableIntc, DisableDmac and ReferThreadStatus.
+**With a page and no record of their own:** the forms for a handler of DisableIntc,
+DisableDmac and ReferThreadStatus.
 
 **Not Tabula's to document:** the libraries games bring themselves and call (sound,
 network, USB, their own card and pad drivers), fifteen of the census's.
@@ -157,6 +154,7 @@ list is here.
 
 - [iop/modules.md](iop/modules.md#open), [iop/threads.md](iop/threads.md#open),
   [iop/boxes.md](iop/boxes.md#open), [iop/clib.md](iop/clib.md#open),
+  [iop/files.md](iop/files.md#open),
   [iop/sifcmd.md](iop/sifcmd.md#open), [iop/sio2man.md](iop/sio2man.md#open) and
   [iop/cdvdman.md](iop/cdvdman.md#open): what no module has asked yet.
 

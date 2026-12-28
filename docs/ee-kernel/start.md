@@ -27,10 +27,14 @@ BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader 
   console and in the emulator: a program started this way comes before Sony's first
   program has set it. A disc's program, started after, got 0x21C12010 in the emulator
   ([osdsys-screens.md](../osdsys-screens.md#what-the-settings-ask-of-the-drive)).
-- **A second pair of calls, 0x6E and 0x6F, sets and gets bytes the kernel keeps,** by a
-  size and a place among them. *Watched, 2026-12-17,* by a disc's program under Sony's
-  1.10 and 1.60 in the emulator (`tests/boot`): they were zeros, 128 were got at once,
-  eight set were got back, and each call returned 0. How many are kept wasn't found;
+- **A second pair of calls, SetOsdConfigParam2 (0x6E) and GetOsdConfigParam2 (0x6F),
+  sets and gets bytes the kernel keeps,** by a size and a place among them. *Watched,
+  2026-12-17,* by a disc's program under Sony's 1.10 and 1.60 in the emulator
+  (`tests/boot`, held by `scripts/boot-test` in `make whole`): they were zeros, 128 were
+  got at once, eight set were got back, and each call returned 0. The record since is
+  BIOS 2.00's, where the first four were 02 00 02 01 and the word 0x21C14010: its first
+  program sets them, the second byte from the clock's options in the console's settings,
+  and Tabula's sets the same (`osdsys/settings.c`). What the other three say isn't known. How many are kept wasn't found;
   Tabula keeps 128. PS2SDK's start-up code asks for them when bits 13 to 15 of the first
   word aren't 0, which they are once a first program has set it.
 - **GsPutIMR (0x71) returns the mask there was,** which is what GsGetIMR (0x70) returns:

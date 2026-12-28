@@ -104,18 +104,52 @@ have ([threads.md](threads.md)), and the core waits for that thread to end befor
 answers. A module that wants a library the core hasn't isn't
 loaded, and the answer is -200.
 
+## LOADCORE's list of libraries: what was watched
+
+`tests/modules/lists/module.c`, under BIOS 2.00, 26 lines (`scripts/module-test lists`).
+The list's layout is PS2SDK's public one (`loadcore.h`): a library's table of exports
+begins with a word that joins it to the one registered before it, and a word that heads
+the tables of the modules that call it.
+
+- **The list has the core's libraries,** `loadcore`, `stdio` and `sysclib` among them,
+  the last registered first: `loadcore` is at its end.
+- **A library's callers are listed:** `stdio`'s has this module's own table for it,
+  whose first word is as the module was built.
+- **RegisterLibraryEntries returns 0** and the list has the library first, as the
+  module's table itself: its first word now joins it to the one before, it has no
+  callers, and its flags are 0. Registered again it's -1.
+- **QueryLibraryEntryTable finds it** and answers its functions.
+- **ReleaseLibraryEntries returns 0,** the list has it no more, and its first word is as
+  built again. Released again it's -1. It can be registered after.
+
+## A module that loads another, and one from memory: what was watched
+
+- **LoadStartModule** (`modload`) answers the new module's number and writes what its
+  start returned. The module gets its arguments. One that stays gets the next number.
+  A file that isn't there is -203, with the answer left; one that isn't a module -201.
+  With nowhere given for the answer it loads all the same.
+- **A program can have a module loaded from its own memory,** by the loading service's
+  call 6, as PS2SDK's SifExecModuleBuffer asks (`tests/modules/frombuffer`, 15 lines;
+  ps2mcp's loader loads its modules so). Sony's refuses the call until PS2SDK's patch
+  has been made to its module; Tabula needs none. **The module's first argument, its
+  name, is of six letters,** which the core has as `LBbyEE`. A module that leaves still
+  takes a number: the next was one after. Memory that isn't a module is -201. The
+  answer's second word is then as the call before left it.
+- **The drive asked by a command's number** (`cdvdman`'s sceCdApplySCmd), from the same
+  test: command 3 answered 1 with four bytes and left the rest, and 0x17 answered 1.
+
 ## How it's held
 
-`scripts/module-test calls`, part of `make whole`: the watching module on Tabula's image, its 66
-lines against the record, but for addresses and the modules' numbers. And Project
+`scripts/module-test calls`, `lists` and `frombuffer`, part of `make whole`: the
+watching module on Tabula's image, its lines against the record, but for addresses and the modules' numbers. And Project
 Emotion's IOP timing suite, 124 tests that a console answered, gives under Tabula's image
 what it gives under Sony's.
 
 ## Open
 
-- A module that calls the EE, and the rest of `sifcmd` that [sifcmd.md](sifcmd.md) lists.
-- A module that's kept and has its own export table to register, and one that's started
-  from memory the program sent.
+- The rest of `sifcmd` that [sifcmd.md](sifcmd.md) lists, and of `loadcore` and
+  `modload`: [census.md](../census.md) has what games' modules call of them.
+- What Sony's names a module loaded from memory, past its six letters' first two.
 - What a timer's widths and prescales really are on Sony's: only what the watch asked is
   known. Whether a module's timers come back when it goes: on Sony's they didn't.
 - The kinds of relocation Sony's own modules have, which PS2SDK's don't.

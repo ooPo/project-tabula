@@ -78,7 +78,8 @@ numbering alone, so the demo's every release set another alarm, with whatever it
 registers held for a function, and the kernel stopped at the first that rang
 (2026-12-14). Gran Turismo 4 had been doing the same and got away with it.
 
-**The sign tells them apart.** 253 made as a thread makes a call is the games'
+**The sign tells them apart** (`probes/alarmsign.c`, a probe of what Tabula chose, run
+on no other kernel). 253 made as a thread makes a call is the games'
 ReleaseAlarm, and made as a handler does, negative, is PS2SDK's SetAlarm. 254 is
 answered the same way round, on the guess that the games' library has its SetAlarm for
 a handler there: positive is PS2SDK's ReleaseAlarm, measured, and negative would be the
