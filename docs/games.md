@@ -10,7 +10,7 @@ for two to twelve minutes of the game's own time; the same runs were first made 
 first read in the same order, the games' modules printed the same lines, and Tabula
 stopped nowhere.** By every read of the disc, five went the same way but for reads of
 the BIOS's own, three chose something different to show after a minute, and two had a
-read on Tabula that Sony's run hadn't. Nothing was played through. This is milestone 4 of [plan.md](plan.md), and where it stands.
+read on Tabula that Sony's run hadn't. Nothing was played through. This is milestone 4 of [plan.md](plan.md), which is done by what it's held by: the steps, the modules' lines and the pictures.
 
 **Held by:** `scripts/game-test` and `scripts/save-test`, which need a BIOS of Sony's and
 the games' discs: `make sony` runs a short set.
