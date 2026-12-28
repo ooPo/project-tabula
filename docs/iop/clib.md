@@ -6,7 +6,7 @@ numbers, and `stdio`'s `printf`.
 **State, 2026-12-28:** the core has `printf` and twenty of `sysclib`'s functions, each
 doing what Sony's was watched to do. `scripts/module-test clib` gets Sony's 72 lines from
 Tabula's image and `scripts/module-test calls` has the printing among its 99. All ten
-games of the census call both libraries.
+games of the census call both libraries, nine of them in a SYSCLIB of their own.
 
 **Held by:** `make whole` (`scripts/module-test clib`, `scripts/module-test calls`).
 
@@ -64,13 +64,15 @@ as C's.
 
 **Not written:** the rest of `sysclib`. The census has five of them called under Sony's
 in a game's run: `prnt` (18), `strchr` (21), `index` (25), `strstr` (34) and `wmemset`
-(41). No module loaded on Tabula in the ten games' runs asks for one, or the core would
-say so when the module is loaded ([modules.md](modules.md)).
+(41). **Each of those calls is answered by the game's own SYSCLIB,** which nine of the
+ten bring in their image of modules with a core of their own ([pieces.md](pieces.md)),
+and not by Tabula's (`experiments/2026-12-28/exports`). The tenth, Tekken Tag
+Tournament's demo, runs on Tabula's core and calls only what's written.
 
 ## Open
 
-- The five functions the census has and Tabula hasn't: which modules call them, and
-  whether a game off the census's list would load one.
+- The functions not written: a program that brings no modules of its own and loads one
+  that calls them would stop. None of the census does.
 - `strcat`, `strcmp`, `memcmp` and the rest that were written from what C's do, and
   never watched where Sony's might differ.
 - A format's precision, and the lengths `l` and `h`.

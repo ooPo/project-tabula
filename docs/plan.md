@@ -97,9 +97,20 @@ there is asked for ([console.md](console.md)).
 *Audited, 2026-12-28:* every row of [census.md](census.md), which is what the ten games
 and the probes ask of a BIOS, was looked for on a page and in a probe or a module's test;
 and every probe and test was looked for on a page. What a game asks and Tabula hasn't
-got would have shown in the games' runs, and doesn't. The census was made again under BIOS 2.00 afterwards, the same day: it had been counted
-under 1.60, though it said 1.10, and beside that one 2.00's has the same 70 system calls,
-one export fewer of 503, and the same files, with a later drive module in the ROM.
+got would have shown in the games' runs, and doesn't. The census was made again under
+BIOS 2.00 afterwards, the same day: it had been counted under 1.60, though it said 1.10,
+and beside that one 2.00's has the same 70 system calls, one export fewer of 503, and
+the same files, with a later drive module in the ROM.
+
+**Each export a game's module calls was then held to Tabula's tables**
+(`experiments/2026-12-28/exports`): 4,179 rows of calls, taken by library and number whatever the version. Nine games
+bring a core of their own and take Tabula's pieces for the rest; one runs on Tabula's
+core. **No export that Tabula would answer is unwritten:** 306 are answered by a module
+of the game's own disc, 58 by the core and 36 by the pieces, all written, and the
+security piece's three. The 60 left are of eight libraries in five games whose callers
+are kept inside another file of the disc, where neither they nor what answers them can
+be found: sound, the card, SIO2MAN and USB among them. In those five games' runs on Tabula
+no module wanted a function that isn't written ([games.md](games.md)).
 
 *Written since, 2026-12-28:* [iop/boxes.md](iop/boxes.md), [iop/clib.md](iop/clib.md)
 and [iop/files.md](iop/files.md), which the file service had only in the history; a

@@ -6,7 +6,8 @@ or which is ended itself, by another.
 **State, 2026-12-28:** the core has `thmsgbx`'s five calls and `thbase`'s
 ReleaseWaitThread, TerminateThread, ExitDeleteThread and SysClock2USec, as Sony's were
 watched to behave. `scripts/module-test boxes`, part of `make whole`, gets Sony's 63
-lines from Tabula's image. Six of the census's ten games call `thmsgbx`.
+lines from Tabula's image. Six of the census's ten games call `thmsgbx`, each in
+its own thread manager, which its image brings; Tabula's is for a program that brings none.
 
 **Held by:** `make whole` (`scripts/module-test boxes`).
 

@@ -117,7 +117,7 @@ One scheduler in the core, of the core's own, with Sony's calls as a layer over 
 
 - **Memory pools** (`thfpool`, `thvpool`): the core has the two libraries with no
   functions, so that a module that names them loads. One game of the census, Tekken 5,
-  calls them under Sony's; nothing was watched of them.
+  calls them, in the thread manager its own image brings; nothing was watched of them.
 - Suspending; a thread's ending while a semaphore's or an event flag's waiters wait on
   it; what the refused stack sizes answer, and the
   least that's taken.

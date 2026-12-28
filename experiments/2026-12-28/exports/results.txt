@@ -1,0 +1,21 @@
+core: ['cdvdman', 'dmacman', 'excepman', 'heaplib', 'intrman', 'ioman', 'loadcore', 'modload', 'sifcmd', 'sifman', 'sio2man', 'ssbusc', 'stdio', 'sysclib', 'sysmem', 'thbase', 'thevent', 'thfpool', 'thmsgbx', 'thsemap', 'thvpool', 'timrman', 'vblank']
+pieces: {'dmacman': 'dmacman.S', 'excepman': 'excepman.S', 'heaplib': 'heaplib.S', 'intrman': 'intrman.S', 'ssbusc': 'ssbusc.S', 'sysmem': 'sysmem.S', 'vblank': 'vblank.S'}
+rows: 4179
+== NOBODY: no module found on the disc exports it, and Tabula has no library for it : 2 exports
+   secrman: exports [4, 5]; games ['ttt']; callers ['MCMAN.IRX']
+== NOBODY: no module found on the disc exports it, and Tabula has no piece for it : 63 exports
+   filectrl: exports [4, 6, 7, 8]; games ['katamari']; callers ["a module not found among the disc's files"]
+   libsd: exports [4, 5, 6, 7, 8, 9, 10, 11, 13, 17, 18, 19, 20, 23, 24, 25, 26, 27, 28, 30]; games ['disgaea', 'katamari', 'okami', 'sonic', 'tekken5']; callers ["a module not found among the disc's files"]
+   mcman: exports [12, 21, 22, 24, 37, 38, 39, 42, 53, 62]; games ['disgaea', 'katamari', 'okami', 'sonic', 'tekken5']; callers ["a module not found among the disc's files"]
+   modhsyn: exports [4, 5, 6, 8, 10, 15, 18]; games ['katamari']; callers ["a module not found among the disc's files"]
+   modmidi: exports [4, 5, 6, 14, 15, 16]; games ['katamari']; callers ["a module not found among the disc's files"]
+   modmsin: exports [7, 9]; games ['katamari']; callers ["a module not found among the disc's files"]
+   secrman: exports [4, 5, 6]; games ['disgaea', 'ffx', 'gt4', 'jak', 'katamari', 'okami', 'sonic', 'sotc', 'tekken5']; callers ['MC2_D.IRX', 'MCMAN.IRX', 'SIO2D.IRX', "a module not found among the disc's files"]
+   sio2man: exports [11, 24, 25, 26, 46, 51, 52, 57, 58, 60]; games ['disgaea', 'katamari', 'okami', 'sonic', 'tekken5']; callers ["a module not found among the disc's files"]
+   usbd: exports [4]; games ['disgaea']; callers ["a module not found among the disc's files"]
+== the game's own : 306 exports
+    {'cdvdman': 27, 'ioman': 9, 'loadcore': 16, 'modload': 7, 'sifcmd': 16, 'sifman': 10, 'stdio': 1, 'sysclib': 21, 'thbase': 22, 'thevent': 10, 'thmsgbx': 4, 'thsemap': 6, 'timrman': 13, 'libsd': 18, 'mcman': 16, 'sio2man': 22, 'dbcman': 4, 'inet': 2, 'libpdi': 44, 'msifrpc': 2, 'pdicdvd': 4, 'pdispu2': 15, 'sio2d': 3, 'sysmem': 9, 'usbd': 1, 'thfpool': 1, 'thvpool': 3}
+== written in Tabula's core : 58 exports
+    {'intrman': 9, 'loadcore': 3, 'sifman': 8, 'thbase': 10, 'thevent': 5, 'thsemap': 4, 'timrman': 6, 'dmacman': 2, 'ioman': 2, 'modload': 1, 'stdio': 1, 'sysclib': 6, 'vblank': 1}
+== written in Tabula's piece : 36 exports
+    {'dmacman': 11, 'heaplib': 4, 'intrman': 11, 'sysmem': 6, 'vblank': 4}

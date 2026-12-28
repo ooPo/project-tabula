@@ -98,9 +98,9 @@ wasn't identified.
 
 ## Open
 
-- sceSifInitCmd and sceSifCheckStatRpc, which the census has games' modules call under
-  Sony's and the core hasn't ([census.md](../census.md)), and what sceSifRemoveRpcQueue
-  returns.
+- sceSifInitCmd and sceSifCheckStatRpc, which the core hasn't. Three games' modules call
+  them, each in a SIFCMD the game's image brings (`experiments/2026-12-28/exports`).
+- What sceSifRemoveRpcQueue returns.
 - The end function a server may name, and the system's own table
   (sceSifSetSysCmdBuffer).
 - Two calls for one server before the first is made: the EE's library waits for each, so
