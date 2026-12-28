@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes docs/census.md: what programs ask of Sony's BIOS, counted in Project Emotion's emulator.
 
-usage: census [--emotion <folder>] [--output <file>]
+usage: census [--emotion <folder>] [--bios <image>] [--output <file>]
 
 Project Emotion's emulator, run with --usage, counts what a program asks of the hardware, and
 of the BIOS under the families this reads:
@@ -14,8 +14,10 @@ of the BIOS under the families this reads:
   bios.into-rom     a jump on the IOP from main memory into the ROM, by where to
 
 Its scripts/usage makes the counts, a file for each stretch of each game and one for each probe
-program, in its build/usage: `scripts/usage games`, then `scripts/usage probes`, about half an
-hour. This adds them up by game and by probe and says what was asked, by how many.
+program: `scripts/usage games`, then `scripts/usage probes`, with PS2EMU_BIOS naming the image
+to count under, which keeps them in its build/usage-<the image's name>. About an hour the first
+time, when each game is played from its boot. The image is the one Tabula is held to
+(docs/plan.md) unless --bios names another, and the counts read are that image's. This adds them up by game and by probe and says what was asked, by how many.
 
 A module's import tables are the same in memory as in its file, so the hash tells a module in
 the ROM from one a program brought: the ROM's directory is read here, each file's import tables
@@ -202,10 +204,13 @@ def read(paths):
 def main():
     parser = argparse.ArgumentParser(description="write docs/census.md")
     parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
+    parser.add_argument("--bios", type=pathlib.Path,
+                        help="the image the counts were made under: the one Tabula is held to")
     parser.add_argument("--output", type=pathlib.Path, default=ROOT / "docs/census.md")
     options = parser.parse_args()
 
-    usage = options.emotion / "build/usage"
+    image = options.bios or shared.held(options.emotion)
+    usage = options.emotion / f"build/usage-{image.stem}"
     games = {folder.name: read(sorted(folder.glob("*.tsv")))
              for folder in sorted((usage / "games").iterdir()) if folder.is_dir()}
     games = {name: census for name, census in games.items() if census}
@@ -213,13 +218,8 @@ def main():
     probes = {name: census for name, census in probes.items() if census}
     if not games or not probes:
         sys.exit(f"census: no counts in {usage}: run Project Emotion's scripts/usage games and "
-                 "scripts/usage probes with an emulator that counts the bios families")
-
-    images = sorted((options.emotion / "bios").glob("*.BIN")) + \
-        sorted((options.emotion / "bios").glob("*.bin"))
-    if not images:
-        sys.exit(f"census: no BIOS image in {options.emotion / 'bios'}")
-    rom = images[0].read_bytes()
+                 f"scripts/usage probes with PS2EMU_BIOS={image}")
+    rom = image.read_bytes()
     files = rom_files(rom)
     in_rom = collections.defaultdict(list)  # A module's hash to the ROM's files with it
     for name, offset, size in files:

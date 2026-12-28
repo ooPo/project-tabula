@@ -1,8 +1,8 @@
 # Census
 
-Written by `scripts/census` on 2026-12-13. Don't edit it by hand: run the script again.
+Written by `scripts/census` on 2026-12-28. Don't edit it by hand: run the script again.
 
-What programs ask of Sony's BIOS, counted in Project Emotion's emulator as it runs them under BIOS `0110AC20000727`: 10 games (disgaea, ffx, gt4, jak, katamari, okami, sonic, sotc, tekken5, ttt), each from its boot through the scenes Project Emotion's recipes reach, and 83 of its probe programs, each from when it starts. It's the extent of what Tabula has to answer, as far as these programs show it, and nothing here says what any call does.
+What programs ask of Sony's BIOS, counted in Project Emotion's emulator as it runs them under BIOS `0200AC20040614`: 10 games (disgaea, ffx, gt4, jak, katamari, okami, sonic, sotc, tekken5, ttt), each from its boot through the scenes Project Emotion's recipes reach, and 83 of its probe programs, each from when it starts. It's the extent of what Tabula has to answer, as far as these programs show it, and nothing here says what any call does.
 
 A game's count begins when the BIOS's loader opens the game's program on the disc, the first file opened there after `SYSTEM.CNF`: what the BIOS's own programs ask on the way, the browser and the logo among them, is left out, and summed at the end. The loader's own calls after that open, and the ROM's modules still running, are in the count. A game not run here may ask for more, and so may a part of these games that wasn't reached. The probes are counted as the emulator starts them, with no loader: on a console they start under ps2link, which asks for more of its own.
 
@@ -13,7 +13,7 @@ A game's count begins when the BIOS's loader opens the game's program on the dis
 | Number | Name | Games | Probes | Calls | Made by |
 |---|---|---|---|---|---|
 | 2 (0x02) | SetGsCrt | all 10 | 11 | 27 | a program |
-| -5 (0x05) | the interrupt path's return | all 10 | all 83 | 1,759,629 | the kernel's code under 1 MB |
+| -5 (0x05) | the interrupt path's return | all 10 | all 83 | 1,763,905 | the kernel's code under 1 MB |
 | 6 (0x06) | LoadExecPS2 | 2: sonic, ttt | none | 2 | a program |
 | 7 (0x07) | ExecPS2 | all 10 | none | 12 | the kernel's code under 1 MB, a program |
 | 11 (0x0B) |  | 1: gt4 | none | 16 | a program |
@@ -21,62 +21,62 @@ A game's count begins when the BIOS's loader opens the game's program on the dis
 | 14 (0x0E) |  | 1: sotc | none | 9 | a program |
 | 16 (0x10) | AddIntcHandler | 9 | all 83 | 130 | a program |
 | 17 (0x11) | RemoveIntcHandler | 2: gt4, sonic | 1: ee-probe | 17 | a program |
-| 18 (0x12) | AddDmacHandler | all 10 | all 83 | 5,230 | the kernel's code under 1 MB, a program |
-| 19 (0x13) | RemoveDmacHandler | all 10 | 1: ee-probe | 5,139 | the kernel's code under 1 MB, a program |
+| 18 (0x12) | AddDmacHandler | all 10 | all 83 | 5,268 | the kernel's code under 1 MB, a program |
+| 19 (0x13) | RemoveDmacHandler | all 10 | 1: ee-probe | 5,176 | the kernel's code under 1 MB, a program |
 | 20 (0x14) | EnableIntc | 9 | all 83 | 910 | a program |
 | 21 (0x15) | DisableIntc | 3: gt4, sonic, tekken5 | 1: ee-probe | 44 | a program |
-| 22 (0x16) | EnableDmac | all 10 | all 83 | 14,102 | the kernel's code under 1 MB, a program |
-| 23 (0x17) | DisableDmac | all 10 | 1: ee-probe | 8,903 | the kernel's code under 1 MB, a program |
+| 22 (0x16) | EnableDmac | all 10 | all 83 | 14,723 | the kernel's code under 1 MB, a program |
+| 23 (0x17) | DisableDmac | all 10 | 1: ee-probe | 8,939 | the kernel's code under 1 MB, a program |
 | -27 (0x1B) | iDisableIntc | 1: gt4 | none | 790 | a program |
-| -29 (0x1D) | iDisableDmac | 1: ttt | none | 5,130 | a program |
+| -29 (0x1D) | iDisableDmac | 1: ttt | none | 5,712 | a program |
 | 32 (0x20) | CreateThread | 9 | all 83 | 174 | a program |
 | 33 (0x21) | DeleteThread | 4: gt4, okami, sonic, sotc | none | 10 | a program |
 | 34 (0x22) | StartThread | 9 | all 83 | 165 | a program |
 | 36 (0x24) | ExitDeleteThread | 4: gt4, jak, okami, sotc | none | 18 | a program |
 | 37 (0x25) | TerminateThread | 4: gt4, okami, sonic, sotc | none | 10 | a program |
-| 41 (0x29) | ChangeThreadPriority | 9 | all 83 | 5,305,819 | a program |
-| 47 (0x2F) | GetThreadId | all 10 | all 83 | 18,620,194 | a program |
-| -47 (0x2F) | GetThreadId | 5 | none | 61,003 | a program |
-| 48 (0x30) | ReferThreadStatus | all 10 | none | 3,412,568 | a program |
-| -49 (0x31) | iReferThreadStatus | 1: okami | none | 19,592 | a program |
-| 50 (0x32) | SleepThread | 7 | all 83 | 225,960 | a program |
-| 51 (0x33) | WakeupThread | 4: gt4, katamari, okami, sotc | none | 165,634 | a program |
-| -52 (0x34) | iWakeupThread | 5 | none | 60,215 | a program |
-| 53 (0x35) | CancelWakeupThread | 2: gt4, katamari | none | 30,342 | a program |
-| 55 (0x37) | SuspendThread | 1: okami | none | 1,696,710 | a program |
-| 57 (0x39) | ResumeThread | 1: okami | none | 1,696,708 | a program |
+| 41 (0x29) | ChangeThreadPriority | 9 | all 83 | 5,339,625 | a program |
+| 47 (0x2F) | GetThreadId | all 10 | all 83 | 18,668,692 | a program |
+| -47 (0x2F) | GetThreadId | 5 | none | 61,230 | a program |
+| 48 (0x30) | ReferThreadStatus | all 10 | none | 3,447,982 | a program |
+| -49 (0x31) | iReferThreadStatus | 1: okami | none | 19,708 | a program |
+| 50 (0x32) | SleepThread | 7 | all 83 | 226,331 | a program |
+| 51 (0x33) | WakeupThread | 4: gt4, katamari, okami, sotc | none | 165,777 | a program |
+| -52 (0x34) | iWakeupThread | 5 | none | 60,440 | a program |
+| 53 (0x35) | CancelWakeupThread | 2: gt4, katamari | none | 30,403 | a program |
+| 55 (0x37) | SuspendThread | 1: okami | none | 1,714,358 | a program |
+| 57 (0x39) | ResumeThread | 1: okami | none | 1,714,356 | a program |
 | 60 (0x3C) | InitMainThread | all 10 | all 83 | 97 | the kernel's code under 1 MB, a program |
 | 61 (0x3D) | InitHeap | all 10 | all 83 | 97 | the kernel's code under 1 MB, a program |
-| 62 (0x3E) | EndOfHeap | 6 | all 83 | 664 | a program |
-| 64 (0x40) | CreateSema | all 10 | all 83 | 247,059 | the kernel's code under 1 MB, a program |
-| 65 (0x41) | DeleteSema | all 10 | all 83 | 244,953 | the kernel's code under 1 MB, a program |
-| 66 (0x42) | SignalSema | all 10 | all 83 | 11,082,917 | a program |
-| -67 (0x43) | iSignalSema | all 10 | all 83 | 468,118 | the kernel's code under 1 MB, a program |
-| 68 (0x44) | WaitSema | all 10 | all 83 | 11,508,776 | the kernel's code under 1 MB, a program |
-| 69 (0x45) | PollSema | all 10 | none | 532,775 | a program |
-| 71 (0x47) | ReferSemaStatus | 3: ffx, jak, tekken5 | none | 45,183 | a program |
-| -72 (0x48) | iReferSemaStatus | 1: tekken5 | none | 2,578 | a program |
+| 62 (0x3E) | EndOfHeap | 6 | all 83 | 653 | a program |
+| 64 (0x40) | CreateSema | all 10 | all 83 | 249,159 | the kernel's code under 1 MB, a program |
+| 65 (0x41) | DeleteSema | all 10 | all 83 | 247,053 | the kernel's code under 1 MB, a program |
+| 66 (0x42) | SignalSema | all 10 | all 83 | 11,100,675 | a program |
+| -67 (0x43) | iSignalSema | all 10 | all 83 | 470,510 | the kernel's code under 1 MB, a program |
+| 68 (0x44) | WaitSema | all 10 | all 83 | 11,528,737 | the kernel's code under 1 MB, a program |
+| 69 (0x45) | PollSema | all 10 | none | 532,528 | a program |
+| 71 (0x47) | ReferSemaStatus | 3: ffx, jak, tekken5 | none | 45,265 | a program |
+| -72 (0x48) | iReferSemaStatus | 1: tekken5 | none | 2,595 | a program |
 | 74 (0x4A) | SetOsdConfigParam | 8 | all 83 | 186 | a program |
 | 75 (0x4B) | GetOsdConfigParam | 8 | all 83 | 367 | a program |
 | 86 (0x56) |  | 2: gt4, sonic | none | 96 | a program |
 | 90 (0x5A) |  | 9 | all 83 | 295 | a program |
 | 91 (0x5B) |  | 9 | all 83 | 1,122 | a program |
-| 100 (0x64) | FlushCache | all 10 | all 83 | 1,094,738 | the kernel's code under 1 MB, a program |
+| 100 (0x64) | FlushCache | all 10 | all 83 | 1,099,565 | the kernel's code under 1 MB, a program |
 | 107 (0x6B) | SifStopDma | all 10 | none | 14 | the kernel's code under 1 MB, a program |
 | 111 (0x6F) | GetOsdConfigParam2 | 2: gt4, sonic | none | 5 | a program |
 | 112 (0x70) | GsGetIMR | 3: ffx, sonic, sotc | none | 4,128 | a program |
 | -112 (0x70) | GsGetIMR | 1: sotc | none | 4,054 | a program |
 | 113 (0x71) | GsPutIMR | all 10 | 11 | 2,144 | a program |
 | -113 (0x71) | GsPutIMR | 1: sotc | none | 4,054 | a program |
-| 115 (0x73) | SetVSyncFlag | 2: okami, sonic | none | 3,749 | a program |
+| 115 (0x73) | SetVSyncFlag | 2: okami, sonic | none | 3,791 | a program |
 | 116 (0x74) | SetSyscall | 9 | all 83 | 1,435 | a program |
-| 118 (0x76) | SifDmaStat | 8 | none | 122,872 | a program |
-| 119 (0x77) | SifSetDma | all 10 | all 83 | 288,048 | the kernel's code under 1 MB, a program |
-| -119 (0x77) | SifSetDma | 6 | all 83 | 30,296 | a program |
+| 118 (0x76) | SifDmaStat | 8 | none | 123,614 | a program |
+| 119 (0x77) | SifSetDma | all 10 | all 83 | 290,626 | the kernel's code under 1 MB, a program |
+| -119 (0x77) | SifSetDma | 6 | all 83 | 30,402 | a program |
 | 120 (0x78) | SifSetDChain | all 10 | none | 14 | the kernel's code under 1 MB, a program |
-| -120 (0x78) | SifSetDChain | all 10 | all 83 | 175,365 | the kernel's code under 1 MB, a program |
+| -120 (0x78) | SifSetDChain | all 10 | all 83 | 177,385 | the kernel's code under 1 MB, a program |
 | 121 (0x79) | SifSetReg | all 10 | none | 110 | the kernel's code under 1 MB, a program |
-| 122 (0x7A) | SifGetReg | all 10 | all 83 | 16,555,181 | the kernel's code under 1 MB, a program |
+| 122 (0x7A) | SifGetReg | all 10 | all 83 | 16,586,545 | the kernel's code under 1 MB, a program |
 | 124 (0x7C) | Deci2Call | 5 | none | 49 | a program |
 | 127 (0x7F) | GetMemorySize | 2: gt4, sonic | none | 2 | a program |
 | 131 (0x83) |  | 8 | none | 20 | a program |
@@ -154,13 +154,13 @@ Calls through an import by a module that isn't one of the ROM's, or that is a fi
 | `sio2man` | 2.7 | 3: jak, okami, sonic | none | 24 (3), 25 (3), 26 (3), 57 (3) |
 | `stdio` | 1.2 | 1: ttt | 15 | 4 (1) |
 | `stdio` | 1.3 | 9 | none | 4 (9) |
-| `sysclib` | 1.1 | 1: ttt | 15 | 11 (0), 12 (1), 14 (1), 20 (1), 22 (1), 27 (1), 29 (1), 30 (1) |
+| `sysclib` | 1.1 | 1: ttt | 15 | 11 (0), 12 (1), 14 (1), 22 (1), 27 (1), 29 (1), 30 (1) |
 | `sysclib` | 1.2 | 1: ffx | none | 12 (1), 14 (1), 22 (1), 29 (1) |
 | `sysclib` | 1.3 | 4: disgaea, ffx, gt4, sotc | none | 8 (2), 12 (4), 14 (2), 17 (2), 18 (2), 19 (1), 22 (2), 23 (2), 25 (2), 27 (2), 29 (2), 30 (2), 36 (2) |
 | `sysclib` | 1.4 | 7 | none | 4 (1), 5 (1), 8 (7), 11 (1), 12 (7), 14 (7), 17 (7), 18 (7), 19 (2), 20 (2), 21 (2), 22 (7), 23 (7), 25 (7), 27 (7), 29 (7), 30 (7), 32 (1), 34 (1), 36 (7), 41 (1) |
 | `sysmem` | 1.1 | 5 | none | 4 (2), 5 (2), 6 (2), 9 (2), 10 (2), 14 (4) |
 | `sysmem` | 1.2 | 7 | none | 3 (7), 4 (7), 5 (7), 6 (7), 7 (4), 8 (1), 9 (7), 10 (7), 14 (3) |
-| `thbase` | 1.1 | 3: disgaea, ffx, ttt | 10 | 4 (3), 5 (1), 6 (3), 8 (2), 14 (1), 20 (2), 22 (2), 24 (2), 26 (2), 33 (2), 34 (1), 35 (2), 37 (2), 38 (1), 41 (2) |
+| `thbase` | 1.1 | 3: disgaea, ffx, ttt | 10 | 4 (3), 5 (1), 6 (3), 8 (2), 14 (1), 20 (2), 22 (2), 24 (2), 26 (2), 33 (1), 34 (1), 35 (2), 37 (2), 38 (1), 41 (2) |
 | `thbase` | 1.2 | 8 | none | 4 (8), 5 (4), 6 (8), 8 (8), 14 (8), 20 (8), 22 (8), 23 (2), 24 (8), 25 (5), 26 (8), 27 (2), 33 (8), 34 (2), 35 (8), 36 (4), 37 (7), 38 (8), 39 (5), 40 (3), 41 (8), 43 (1) |
 | `thevent` | 1.1 | all 10 | none | 4 (10), 5 (2), 6 (10), 7 (10), 8 (10), 9 (7), 10 (10), 11 (9), 13 (8), 14 (8) |
 | `thfpool` | 1.1 | 1: tekken5 | none | 4 (1) |
@@ -174,7 +174,7 @@ Calls through an import by a module that isn't one of the ROM's, or that is a fi
 | `usbd` | 1.2 | 2: gt4, sotc | none | 4 (2) |
 | `vblank` | 1.1 | all 10 | none | 4 (2), 5 (3), 8 (9), 9 (2) |
 
-503 exports of 60 libraries, counting each version. Modules of their own that made a call, by game: disgaea 22, ffx 21, gt4 38, jak 22, katamari 25, okami 24, sonic 21, sotc 24, tekken5 22, ttt 10. A library here that isn't in the ROM is one a game brought and its other modules call.
+502 exports of 60 libraries, counting each version. Modules of their own that made a call, by game: disgaea 22, ffx 21, gt4 38, jak 22, katamari 25, okami 24, sonic 21, sotc 24, tekken5 22, ttt 10. A library here that isn't in the ROM is one a game brought and its other modules call.
 
 ## The ROM's modules that run
 
@@ -199,25 +199,25 @@ The ROM's own modules that made a call through an import, and so were at work, a
 | `STDIO` | all 10 | all 83 |
 | `SIFMAN` | all 10 | none |
 | `SIFINIT` | all 10 | none |
+| `EESYNC` | 2: sonic, ttt | none |
 | `SIFCMD` | all 10 | all 83 |
 | `REBOOT` | all 10 | none |
 | `LOADFILE` | 1: ttt | 15 |
 | `XLOADFILE` | all 10 | none |
-| `SIO2MAN` | all 10 | 15 |
-| `EESYNC` | 2: sonic, ttt | none |
 | `SECRMAN` | all 10 | none |
+| `SIO2MAN` | all 10 | 15 |
+| `EECONF` | all 10 | none |
+| `NCDVDMAN` or `XCDVDMAN` | all 10 | none |
 | `MCMAN` | all 10 | 15 |
 | `MCSERV` | none | 15 |
 | `CDVDMAN` | all 10 | 3: iop-disc, iop-dvd, iop-toc |
 | `CDVDFSV` | 9 | none |
 | `FILEIO` or `XFILEIO` | 2: gt4, sonic | all 83 |
-| `EECONF` | all 10 | none |
 | `UDNL` | all 10 | none |
 | `IGREETING` | all 10 | none |
-| `XCDVDMAN` | 9 | none |
 | `OSDSND` | 1: ttt | none |
 
-Modules in the ROM that made none: `PADMAN`, `CLEARSPU`, `TESTSPU`, `LIBSD`, `XSIFCMD`, `XCDVDFSV`, `XSIO2MAN`, `XMTAPMAN`, `XMCMAN`, `XMCSERV`, `XPADMAN`, `ATAD`, `HDDLOAD`.
+Modules in the ROM that made none: `XDEV9SERV`, `RMRESET`, `PADMAN`, `CLEARSPU`, `TESTSPU`, `LIBSD`, `TSIO2MAN`, `TPADMAN`, `XSIFCMD`, `XCDVDFSV`, `XSIO2MAN`, `XMTAPMAN`, `XMCMAN`, `XMCSERV`, `XPADMAN`, `XRMMAN2`, `XDEV9`.
 
 ## Files asked for by name
 
@@ -236,7 +236,7 @@ Opens on the IOP, which is where a program's opens arrive too. A file in the ROM
 
 | Device | Games | Probes | Opens |
 |---|---|---|---|
-| `cdrom0:` | all 10 | none | 119 |
+| `cdrom0:` | all 10 | none | 97 |
 | `cdrom:` | 1: ttt | none | 7 |
 | `host:` | none | 80 | 175 |
 | `tty00:` | 1: okami | none | 1 |
@@ -252,6 +252,6 @@ The IOP's modules run in main memory, so a jump from there into the ROM is the I
 
 ## Left out: before a game's program
 
-What the BIOS's own programs asked on the way to each game's program, in 10 of the games' runs, is counted apart and isn't in the tables above: 48 system call numbers, calls by 43 modules, and these files of the ROM opened: `rom0:ATAD`, `rom0:EELOADCNF`, `rom0:FNTIMAGE`, `rom0:FONTM`, `rom0:HDDLOAD`, `rom0:ICOIMAGE`, `rom0:OSDCNF`, `rom0:OSDSND`, `rom0:OSDSYS`, `rom0:PS2LOGO`, `rom0:ROMVER`, `rom0:SNDIMAGE`, `rom0:TEXIMAGE`, `rom0:TZLIST`, `rom0:UDNL`, `rom1:DVDID`. Tabula has its own programs in their place, so these are Sony's programs' needs and not a game's.
+What the BIOS's own programs asked on the way to each game's program, in 10 of the games' runs, is counted apart and isn't in the tables above: 47 system call numbers, calls by 44 modules, and these files of the ROM opened: `rom0:EELOADCNF`, `rom0:FNTIMAGE`, `rom0:FONTM`, `rom0:ICOIMAGE`, `rom0:OSDCNF`, `rom0:OSDSND`, `rom0:OSDSYS`, `rom0:OSDVER`, `rom0:PS1ID`, `rom0:PS1VERA`, `rom0:PS2LOGO`, `rom0:ROMVER`, `rom0:SNDIMAGE`, `rom0:TEXIMAGE`, `rom0:TZLIST`, `rom0:UDNL`, `rom0:XDEV9`, `rom0:XDEV9SERV`, `rom1:DVDIDU`. Tabula has its own programs in their place, so these are Sony's programs' needs and not a game's.
 
-Modules on a game's disc with the same imports as one of the ROM's, which count as the game's: ffx: LOADCORE of IOPRP234.IMG; ttt: CDVDMAN of IOPRP165.IMG, FILEIO of IOPRP165.IMG, MCMAN.IRX, MCSERV.IRX, MTAPMAN.IRX, PADMAN.IRX, SIFCMD of IOPRP165.IMG, SIO2MAN.IRX.
+Modules on a game's disc with the same imports as one of the ROM's, which count as the game's: ffx: LOADCORE of IOPRP234.IMG; ttt: FILEIO of IOPRP165.IMG, MCMAN.IRX, MCSERV.IRX, MTAPMAN.IRX, PADMAN.IRX, SIFCMD of IOPRP165.IMG, SIO2MAN.IRX.
