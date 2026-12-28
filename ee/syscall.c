@@ -173,7 +173,7 @@ static s64 get_more_settings(u64 to, u64 size, u64 place) {
 }
 
 // The GS's interrupt mask can't be read back from the GS, so the kernel keeps what it wrote.
-static u32 gs_mask = 0xFF00;
+u32 gs_mask = 0xFF00; // Read by the shortest way too (shortest.S)
 static s64 gs_get_mask(void) {
     return gs_mask;
 }
@@ -239,5 +239,26 @@ void set_system_calls(void) {
     };
     for (u32 i = 0; i < sizeof fast / sizeof fast[0]; ++i) {
         fast_calls[fast[i]] = system_calls[fast[i]];
+    }
+
+    // The shortest way's (shortest.S): the calls that only answer or turn a mask's bit,
+    // each by a routine that touches nothing. The list has a routine with its address's top
+    // bit clear, to tell it from a function. The functions above stay for a call made in a
+    // branch's delay slot, which goes the long way, and each routine answers as its
+    // function does.
+    static const struct {
+        u16 number;
+        void (*routine)(void);
+    } shortest[] = {
+        {0x14, shortest_enable_intc}, {0x1A, shortest_enable_intc},
+        {0x15, shortest_disable_intc}, {0x1B, shortest_disable_intc},
+        {0x16, shortest_enable_dmac}, {0x1C, shortest_enable_dmac},
+        {0x17, shortest_disable_dmac}, {0x1D, shortest_disable_dmac},
+        {0x2F, shortest_thread_id}, {0x70, shortest_gs_get_mask},
+        {0x71, shortest_gs_put_mask}, {0x76, shortest_dma_stat},
+        {0x7F, shortest_memory_size},
+    };
+    for (u32 i = 0; i < sizeof shortest / sizeof shortest[0]; ++i) {
+        fast_calls[shortest[i].number] = (SystemCall)((u32)shortest[i].routine & 0x7FFFFFFF);
     }
 }

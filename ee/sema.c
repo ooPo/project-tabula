@@ -92,7 +92,7 @@ static s64 signal_sema(u64 id) {
     if (!sema) {
         return -1;
     }
-    struct Thread* thread = first_waiter((s32)id);
+    struct Thread* thread = sema->waiting ? first_waiter((s32)id) : 0; // Not looked for if none
     if (thread) {
         --sema->waiting;
         wake(thread, (s32)id);

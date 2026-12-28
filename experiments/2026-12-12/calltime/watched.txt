@@ -20,3 +20,37 @@ write-back-64         21     21
 di-ei                 27     27
 flush-cache-0        527    509
 sif-get-reg          131    126
+
+# Again on 2026-12-28, by `run`, with the rest of the short way's calls, each by its number:
+# under Sony's BIOS 2.00, under Tabula's image as it was, and as it is with the shortest way
+# (ee/shortest.S) and a semaphore's waiters looked for only when it has some.
+nothing                                   1      1      1
+get-thread-id                            78    111     50
+signal-and-poll                         402    310    252
+signal-and-wait                         578    310    252
+create-and-delete                       435    435    435
+write-back-64                            21     21     21
+di-ei                                    27     27     27
+flush-cache-0                           527    509    509
+sif-get-reg                             131    126    126
+call-get-thread-id                       78    115     54
+call-get-memory-size                     82    113     52
+call-gs-get-imr                          82    115     53
+call-gs-put-imr-as-it-was               163    230    108
+call-sif-get-reg                        135    130    130
+call-sif-dma-stat                        95    120     57
+call-flush-cache-0                      531    513    513
+call-disable-and-enable-intc            194    256    132
+call-idisable-and-ienable-intc          132    256    132
+call-disable-and-enable-dmac            190    255    130
+call-idisable-and-ienable-dmac          132    255    130
+call-refer-thread-status                130    147    147
+call-irefer-thread-status                99    147    147
+call-change-priority-to-what-it-is      395    445    447
+call-create-and-delete-thread           504    315    315
+call-signal-and-poll                    410    318    260
+call-isignal-and-ipoll                  130    318    260
+call-signal-and-wait                    586    314    260
+call-refer-sema-status                  101    133    134
+call-irefer-sema-status                  70    134    134
+call-create-and-delete-sema             444    443    443

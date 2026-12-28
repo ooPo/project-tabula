@@ -4,8 +4,8 @@ Nothing asked this until a remote call was timed. Project Emotion's suite of the
 round trips has one take 18,330 of the EE's cycles on a console; under Tabula's image it
 took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
 
-**State, 2026-12-15:** the calls were made quicker than they were, and are now quicker than
-Sony's in places. Open, below.
+**State, 2026-12-28:** the calls were made quicker than they were, and most are now quicker
+than Sony's. Six of the 21 timed are still longer. Open, below.
 
 **The rule,** Naomi's, 2026-12-27: **a call may take less time than Sony's, unless it's a
 great deal less, and shouldn't take more.** A program that leans on a call's time leans on
@@ -26,16 +26,39 @@ EE's Count (`experiments/2026-12-12/calltime`).
 | SifGetReg | 131 | 294 | 125 |
 | FlushCache(0) | 527 | 665 | 496 |
 
-*Watched again,* 2026-12-27, beside the BIOS Tabula is held to:
+*Watched again,* 2026-12-28, beside the BIOS Tabula is held to, with the rest of the calls
+that go the short way, each made by its number (`experiments/2026-12-12/calltime/run`).
+"Before" is Tabula's as it was that morning:
 
-| | Sony's 2.00 | Tabula's | By the rule |
-|---|---|---|---|
-| GetThreadId | 78 | 111 | **Longer, by 42%** |
-| SignalSema and PollSema | 402 | 310 | Shorter by 23% |
-| SignalSema and WaitSema | 578 | 310 | Shorter by 46% |
-| CreateSema and DeleteSema | 433 | 435 | Longer by 2 cycles |
-| SifGetReg | 131 | 126 | Shorter |
-| FlushCache(0) | 527 | 509 | Shorter |
+| | Sony's 2.00 | Tabula's, before | Tabula's | By the rule |
+|---|---|---|---|---|
+| GetThreadId | 78 | 115 | 54 | Shorter by 31% |
+| GetMemorySize | 82 | 113 | 52 | Shorter by 37% |
+| GsGetIMR | 82 | 115 | 53 | Shorter by 35% |
+| GsPutIMR | 163 | 230 | 108 | Shorter by 34% |
+| SifDmaStat | 95 | 120 | 57 | Shorter by 40% |
+| DisableIntc and EnableIntc | 194 | 256 | 132 | Shorter by 32% |
+| iDisableIntc and iEnableIntc | 132 | 256 | 132 | The same |
+| DisableDmac and EnableDmac | 190 | 255 | 130 | Shorter by 32% |
+| iDisableDmac and iEnableDmac | 132 | 255 | 130 | Shorter |
+| SifGetReg | 135 | 130 | 130 | Shorter |
+| FlushCache(0) | 531 | 513 | 513 | Shorter |
+| CreateSema and DeleteSema | 444 | 443 | 443 | Shorter |
+| CreateThread and DeleteThread | 504 | 315 | 315 | Shorter by 38% |
+| SignalSema and PollSema | 410 | 318 | 260 | Shorter by 37% |
+| SignalSema and WaitSema | 586 | 314 | 260 | Shorter by 56% |
+| iSignalSema and iPollSema | 130 | 318 | 260 | **Longer, twice as long** |
+| ReferThreadStatus | 130 | 147 | 147 | **Longer, by 13%** |
+| iReferThreadStatus | 99 | 147 | 147 | **Longer, by 48%** |
+| ReferSemaStatus | 101 | 133 | 134 | **Longer, by 33%** |
+| iReferSemaStatus | 70 | 134 | 134 | **Longer, nearly twice** |
+| ChangeThreadPriority, to what it is | 395 | 445 | 447 | **Longer, by 13%** |
+
+Not timed: SleepThread, WakeupThread and the calls that suspend, which need a second thread
+to bring the first back, and the link's that send.
+
+Sony's kernel is quicker by a handler's form than by the thread's for every call that has
+both, by 30 to 60 cycles a call; Tabula's take the same either way.
 
 **What comes back from a call.** `probes/sysregs.c` gives every register a pattern in both
 its halves, makes a call, and looks: one call that only answers, one that changes something,
@@ -55,7 +78,7 @@ same: what it keeps, it keeps by not touching.
 
 ## Where the time went, and what Tabula does now
 
-Two things, found one after the other.
+Four things, found one after the other.
 
 - **Looking through all the threads.** The scheduler and the semaphores looked through
   the whole table of 256 threads, each with the whole of a thread's registers in it, so
@@ -76,6 +99,19 @@ Two things, found one after the other.
   the threads' but for those that end one or start a program, the semaphores', the link's,
   the interrupts' enables, and a few that only answer. A number a program takes with
   SetSyscall leaves the list. A call made in a branch's delay slot goes the long way.
+
+- **Keeping nineteen registers for a call that reads one word.** The short way's keeping
+  and putting back is about a hundred cycles, and Sony's kernel answers GetThreadId in 78.
+  There's a **shortest way** now (`ee/shortest.S`), for nine calls that only answer or turn
+  one bit of a mask: GetThreadId, GetMemorySize, GsGetIMR, GsPutIMR, SifDmaStat, and the
+  four that let an interrupt or a DMA channel through or stop it, in both their forms. Each
+  is a few instructions that use the two registers kept for the kernel and $v0, so nothing
+  is kept, because nothing is touched. The list has such a routine with its address's top
+  bit clear, which is how the way in tells it from a function. Each call's function stays,
+  for a call made in a branch's delay slot.
+- **Looking for a thread to wake when none waits.** SignalSema went through the list of
+  threads for the one that had waited longest, whether or not the semaphore had any. It
+  looks only if the semaphore's count of waiters isn't 0.
 
   **A handler's calls go the short way too:** one made from inside a program's handler,
   on that handler's stack, and one in a handler's form, by a negative number. Neither
@@ -103,12 +139,22 @@ put in to make it wait.
   turns of a loop of GetThreadId, WaitSema and SignalSema to know when to ask the time of
   day; on Tabula the loop turns 14% more often, and twice in two minutes that made the
   game read 72 sectors of its disc a second time ([../games.md](../games.md)). Harmless
-  there, and allowed by the rule.
-- **GetThreadId takes longer than Sony's,** 111 cycles to 78: the short way keeps and puts
-  back nineteen registers for a function that reads one word. By the rule it shouldn't.
-- **Only these calls have been timed.** Every other call on the short way pays the same
-  hundred cycles, and which of them Sony's does in less isn't known.
-- Whether 46% less, for a semaphore signalled and waited for, is a great deal less.
+  there, and allowed by the rule. That was counted on 2026-12-27; the three calls take about
+  300 cycles together since the next day where they took 421, and the loop hasn't been counted
+  again.
+- **Six calls take longer than Sony's,** and by the rule shouldn't: iSignalSema and
+  iPollSema, ReferThreadStatus and ReferSemaStatus in both forms, and ChangeThreadPriority.
+  All but the last are the short way's hundred cycles of keeping; a handler's form of
+  Sony's is done in 65 or 70 all told. The last goes the long way, to let another thread
+  of the same priority have its turn, and Sony's does that in 50 cycles less. Not decided:
+  whether these get routines on the shortest way, which is each call written twice, or the
+  kernel is built so that every function keeps what it changes, which makes the short way
+  short for all forty calls and asks the same of every routine in assembly.
+- **The calls that need a second thread haven't been timed:** SleepThread, WakeupThread,
+  SuspendThread, ResumeThread and their forms, and the link's calls that send.
+- Whether 56% less, for a semaphore signalled and waited for, is a great deal less. It was
+  46% before SignalSema stopped looking for waiters that weren't there.
+- Nothing times a call from inside a handler, where a handler's forms are mostly made.
 - Whether a program anywhere leans on a remote call taking as long as Sony's: none is
   known to.
 - An exception inside a call made the short way, a bad address given to the kernel, is

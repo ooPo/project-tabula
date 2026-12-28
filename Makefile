@@ -24,7 +24,7 @@ build/reset.bin: rom/reset.S rom/reset.c rom/reset.ld
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T rom/reset.ld rom/reset.S rom/reset.c \
 	    -o build/reset.elf && $(OBJCOPY) -O binary build/reset.elf $@"
 
-KERNEL := ee/start.S ee/exception.S ee/cache.S $(wildcard ee/*.c)
+KERNEL := ee/start.S ee/exception.S ee/shortest.S ee/cache.S $(wildcard ee/*.c)
 build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld iop/linkcalls.h
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld $(KERNEL) \

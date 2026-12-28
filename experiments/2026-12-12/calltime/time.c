@@ -26,6 +26,80 @@ static u32 count(void) {
         printf("time: %s %u\n", name, (unsigned)best);                                             \
     } while (0)
 
+// A call by its number, as the probes make them (probes/probe.h): the kernel's own, where
+// PS2SDK's function of the name may do more.
+s32 sys(s32 number, u32 a, u32 b, u32 c, u32 d);
+asm(".set push\n.set noreorder\n.text\n.align 3\n.globl sys\n"
+    "sys:\n"
+    "move $3, $4\n"
+    "move $4, $5\n"
+    "move $5, $6\n"
+    "move $6, $7\n"
+    "move $7, $8\n"
+    "syscall\n"
+    "jr $31\n"
+    "nop\n.set pop\n");
+
+extern void* _gp;
+static void runs(void* given) {
+    (void)given;
+}
+
+// The rest of the calls Tabula's kernel answers by its short way (ee/syscall.c), each by its
+// number and each leaving things as they were. Two interrupts and a channel are given a
+// handler first: Sony's kernel stops at an interrupt that comes with none.
+static int nothing(int cause) {
+    (void)cause;
+    return 0;
+}
+static void more(int sema) {
+    static u8 stack[4096] __attribute__((aligned(16)));
+    static ee_thread_status_t status;
+    static ee_sema_t about;
+    ee_thread_t thread = {0};
+    thread.func = runs;
+    thread.stack = stack;
+    thread.stack_size = sizeof stack;
+    thread.gp_reg = &_gp;
+    thread.initial_priority = 32;
+    const s32 me = sys(0x2F, 0, 0, 0, 0);
+    const s32 for_line = sys(0x10, 3, (u32)nothing, 0, 0);
+    const s32 for_channel = sys(0x12, 8, (u32)nothing, 0, 0);
+    const s32 line_was_off = sys(0x14, 3, 0, 0, 0);
+    const s32 channel_was_off = sys(0x16, 8, 0, 0, 0);
+    TIME("call-get-thread-id", sys(0x2F, 0, 0, 0, 0));
+    TIME("call-get-memory-size", sys(0x7F, 0, 0, 0, 0));
+    TIME("call-gs-get-imr", sys(0x70, 0, 0, 0, 0));
+    TIME("call-gs-put-imr-as-it-was", sys(0x71, (u32)sys(0x70, 0, 0, 0, 0), 0, 0, 0));
+    TIME("call-sif-get-reg", sys(0x7A, 4, 0, 0, 0));
+    TIME("call-sif-dma-stat", sys(0x76, 0, 0, 0, 0));
+    TIME("call-flush-cache-0", sys(0x64, 0, 0, 0, 0));
+    TIME("call-disable-and-enable-intc", sys(0x15, 3, 0, 0, 0); sys(0x14, 3, 0, 0, 0));
+    TIME("call-idisable-and-ienable-intc", sys(-0x1B, 3, 0, 0, 0); sys(-0x1A, 3, 0, 0, 0));
+    TIME("call-disable-and-enable-dmac", sys(0x17, 8, 0, 0, 0); sys(0x16, 8, 0, 0, 0));
+    TIME("call-idisable-and-ienable-dmac", sys(-0x1D, 8, 0, 0, 0); sys(-0x1C, 8, 0, 0, 0));
+    TIME("call-refer-thread-status", sys(0x30, (u32)me, (u32)&status, 0, 0));
+    TIME("call-irefer-thread-status", sys(-0x31, (u32)me, (u32)&status, 0, 0));
+    TIME("call-change-priority-to-what-it-is", sys(0x29, (u32)me, (u32)status.current_priority, 0, 0));
+    TIME("call-create-and-delete-thread", sys(0x21, (u32)sys(0x20, (u32)&thread, 0, 0, 0), 0, 0, 0));
+    // Not timed: waking and sleeping. A thread can't wake itself, and stopped here for good
+    // under both kernels when it slept after trying.
+    TIME("call-signal-and-poll", sys(0x42, (u32)sema, 0, 0, 0); sys(0x45, (u32)sema, 0, 0, 0));
+    TIME("call-isignal-and-ipoll", sys(-0x43, (u32)sema, 0, 0, 0); sys(-0x46, (u32)sema, 0, 0, 0));
+    TIME("call-signal-and-wait", sys(0x42, (u32)sema, 0, 0, 0); sys(0x44, (u32)sema, 0, 0, 0));
+    TIME("call-refer-sema-status", sys(0x47, (u32)sema, (u32)&about, 0, 0));
+    TIME("call-irefer-sema-status", sys(-0x48, (u32)sema, (u32)&about, 0, 0));
+    TIME("call-create-and-delete-sema", sys(0x41, (u32)sys(0x40, (u32)&about, 0, 0, 0), 0, 0, 0));
+    if (line_was_off) {
+        sys(0x15, 3, 0, 0, 0);
+    }
+    if (channel_was_off) {
+        sys(0x17, 8, 0, 0, 0);
+    }
+    sys(0x11, 3, (u32)for_line, 0, 0);
+    sys(0x13, 8, (u32)for_channel, 0, 0);
+}
+
 int main(void) {
     ee_sema_t sema = {0};
     sema.max_count = 1;
@@ -40,6 +114,7 @@ int main(void) {
     TIME("di-ei", DI(); EI());
     TIME("flush-cache-0", FlushCache(0));
     TIME("sif-get-reg", SifGetReg(4));
+    more(id);
     printf("time: finished\n");
     fflush(stdout); // Under BIOS 2.00 nothing is printed until then
     SleepThread();

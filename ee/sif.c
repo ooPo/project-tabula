@@ -65,7 +65,7 @@ static struct Quadword chain[PIECES * 2] __attribute__((aligned(64)));
 static struct Quadword heads[PIECES][1 + HEAD] __attribute__((aligned(64)));
 _Static_assert(sizeof chain % 64 == 0 && sizeof heads % 64 == 0, "whole lines of the cache");
 static u32 sent;    // How many pieces have been taken, since the start
-static s32 last_id; // The id of the chain last started
+s32 last_id; // The id of the chain last started; read by the shortest way too (shortest.S)
 
 // --- The numbers: 1 to 4 are the link's own registers, and 0x80000000 to 0x8000001F are the
 // kernel's to keep for a program's library.

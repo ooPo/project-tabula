@@ -103,7 +103,7 @@ static s64 remove_dmac(u64 line, u64 id) {
 }
 
 // Each returns whether it changed anything. A mask's bit is turned over by writing it.
-static s64 enable_intc(u64 line) {
+s64 enable_intc(u64 line) { // Reached from the shortest way for the vertical blank's start
     const u32 bit = 1u << ((u32)line & 15);
     if (I_MASK & bit) {
         return 0;

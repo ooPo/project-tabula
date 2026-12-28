@@ -115,6 +115,10 @@ typedef s64 (*SystemCall)(u64, u64, u64, u64, u64, u64, u64, u64);
 // A function of fewer arguments is called as one of all eight: it ignores the rest.
 #define CALL(function) ((SystemCall)(void (*)(void))(function))
 extern SystemCall fast_calls[]; // The calls that go the short way
+// The shortest way's routines (shortest.S), which aren't functions and are never called
+void shortest_thread_id(void), shortest_memory_size(void), shortest_gs_get_mask(void);
+void shortest_gs_put_mask(void), shortest_dma_stat(void), shortest_enable_intc(void);
+void shortest_disable_intc(void), shortest_enable_dmac(void), shortest_disable_dmac(void);
 extern u32 call_done;
 extern int reschedule; // Set by a call after which another thread may be the one to run
 extern SystemCall system_calls[SYSTEM_CALLS];

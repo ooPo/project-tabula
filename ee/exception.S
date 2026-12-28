@@ -76,8 +76,10 @@ exception_entry:
     addu    $27, $27, $26
     lw      $26, %lo(fast_calls)($27)
     lui     $27, %hi(nesting)
-    beqz    $26, 9f                 # Not on the list
+    bgez    $26, 7f                 # Not on the list, or one for the shortest way
     lw      $27, %lo(nesting)($27)
+    .globl  short_way
+short_way:
     bnez    $27, 1f                 # From a handler: under where its stack is
     addiu   $27, $29, -336
     lui     $27, %hi(_stack_top - 336)
@@ -161,7 +163,15 @@ exception_entry:
     eret
 8:  lui     $27, %hi(call_done)
     addiu   $26, $0, 1
+    b       9f
     sw      $26, %lo(call_done)($27)
+    # The shortest way (shortest.S): the list has such a call's routine with its address's
+    # top bit clear, which no function of the kernel's has
+7:  lui     $27, 0x8000
+    beqz    $26, 9f                 # Not on the list
+    or      $26, $26, $27
+    jr      $26
+    andi    $27, $4, 15             # For the routines that turn a mask's bit
 9:
     lui     $26, %hi(nesting)
     lw      $27, %lo(nesting)($26)
