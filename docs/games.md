@@ -103,32 +103,38 @@ does Tabula.
 ## The pictures, where they're still
 
 *Watched, 2026-12-27,* beside BIOS 2.00: the picture where it's next still for a second,
-looked for from 30 s after the last step (60 s for Tekken Tag Tournament's demo), or from
-20 s after the program's first read in a game with no steps.
+looked for from 30 s after the last step, or from 20 s after the program's first read in a
+game with no steps, but where the table says otherwise.
 
-| Game | Still after, Tabula and Sony's | Pixels that differ | Squares that differ |
-|---|---|---|---|
-| Sega Genesis Collection | 17.0 s, 17.0 s | none | none |
-| Disgaea | 1.0 s, 1.0 s | none | none |
-| Okami | 1.0 s, 1.6 s | none | none |
-| Jak: The Lost Frontier | 2.3 s, 2.6 s | none | none |
-| Final Fantasy X | 1.0 s, 1.0 s | 8% | 26 of 832 |
-| Shadow of the Colossus | 1.0 s, 1.0 s | 70% | 146 of 896 |
-| Gran Turismo 4 | 10.9 s, 10.5 s | 96% | 217 of 1,120 |
-| Katamari Damacy | 8.1 s, 1.0 s | 79% | 698 of 896 |
-| Tekken Tag Tournament (demo) | 5.5 s, 2.5 s | 94% | 1,054 of 1,280 |
-| Tekken 5 (demo) | 62.2 s, 37.7 s | all | all |
+| Game | Looked for | Still after, Tabula and Sony's | Pixels that differ | Squares that differ |
+|---|---|---|---|---|
+| Sega Genesis Collection | | 17.0 s, 17.0 s | none | none |
+| Disgaea | | 1.0 s, 1.0 s | none | none |
+| Okami | | 1.0 s, 1.6 s | none | none |
+| Jak: The Lost Frontier | | 2.3 s, 2.6 s | none | none |
+| Tekken 5 (demo) | from 5 s | 1.0 s, 1.0 s | none | none |
+| Final Fantasy X | | 1.0 s, 1.0 s | 8% | 26 of 832 |
+| Gran Turismo 4 | still for 3 s | 21.6 s, 22.6 s | 91% | 38 of 1,120 |
+| Shadow of the Colossus | still for 3 s | 5.4 s, 4.5 s | 70% | 144 of 896 |
+| Tekken Tag Tournament (demo) | from 5 s | 22.2 s, 22.2 s | 30% | 342 of 1,280 |
+| Katamari Damacy | from 10 s | 1.0 s, 1.0 s | 68% | 451 of 896 |
 
-- **Five are the same screen:** four to the pixel, and Final Fantasy X within what a
-  still picture may change by, twelve minutes and 105 steps in. At a set time these five
-  differed in 14%, all, 85%, 70% and 16% of their pixels.
-- **The two Tekken demos went still at different moments,** on different screens: they're
-  the ones that choose what to show by the time.
-- **Katamari Damacy too,** seven seconds apart. Not looked into.
-- **Shadow of the Colossus and Gran Turismo 4 were still at the same moment and a fifth
-  of their squares differ:** both are drawing a scene that moves slowly enough to count
-  as still. Whether a longer stillness or another moment would catch them at a screen
-  that doesn't move wasn't tried: each try is most of an hour.
+- **Seven are the same screen:** five to the pixel, and Final Fantasy X and Gran Turismo
+  4 within what a still picture may change by, one square in twenty. Final Fantasy X is
+  twelve minutes and 105 steps in. Gran Turismo 4's pixels nearly all differ and its
+  squares don't: the colour of each square is the same and the grain in it isn't.
+- **Three show the same screen with a part of it moving.** `--squares` shows where the
+  two part: in the Tekken Tag Tournament demo one block of the right half, in Shadow of
+  the Colossus the upper right, in Katamari Damacy bands across the lower half, and the
+  rest of each picture the same. Each has something on it that moves and doesn't stop,
+  caught at two moments.
+- **What was tried first,** and why the table isn't that: from 20 s the Tekken 5 demo
+  went still 25 s apart on two different screens, and from 60 s the Tekken Tag
+  Tournament demo did too, since both choose what to show by the time; Gran Turismo 4
+  and Shadow of the Colossus, still for a second, were a fifth of their squares apart;
+  Katamari Damacy from 30 s went still seven seconds apart.
+- At a set time the seven differed in 14%, all, 85%, 70%, 3%, 16% and 79% of their
+  pixels.
 
 ## Where the times differ, and why
 
@@ -294,7 +300,7 @@ first, and no steps were written for it.
 - **What a game does that doesn't reach the disc.** The reads say two runs went to the
   same places in the same order; they don't say what was drawn or played. Many of a
   game's steps are waits of a set time, which come whatever the game does.
-- **The pictures of five games,** which weren't caught at the same screen
+- **The pictures of three games,** which have a part that moves
   ([above](#the-pictures-where-theyre-still)).
 - **Sound, a save loaded again, and anything past the first minutes.**
 
@@ -321,8 +327,8 @@ version file. The build remembers the region now, as it does `NO_SECRMAN`.
 
 ## Open
 
-- The five games whose pictures weren't caught at the same screen: a moment for each
-  where it shows something that doesn't move.
+- The three games whose pictures have a part that moves: a moment for each where
+  nothing does, if there is one, or a way to compare what doesn't.
 - What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
   image from part-way in.
 - Whether the two Tekken demos and Disgaea choose what to show by the time: tried, and

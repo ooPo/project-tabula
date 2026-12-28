@@ -53,7 +53,6 @@ import shared
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SECOND = shared.SECOND
-STILL = 1.0  # Seconds without a change for a picture to count as still
 # Tabula's lines that every start has, and say nothing is missing
 ROUTINE = ("the EE's kernel is up", "the IOP's core is up", "the IOP's reset is reached",
            "the IOP starts again", "OSDSYS starts ", "the image has its own ")
@@ -126,6 +125,10 @@ def main():
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's, to compare with: 2.00 by default")
     parser.add_argument("--after", type=float, help="seconds from the last step to the picture: 10, "
                         "or for a game with no steps what its outcome says")
+    parser.add_argument("--still", type=float, default=1.0, help="seconds without a change for the picture to "
+                        "count as still: 1, or more for a game that draws something moving slowly")
+    parser.add_argument("--squares", action="store_true", help="show which squares of the still picture differ, "
+                        "a # for each that does: where on the screen the two part")
     parser.add_argument("--same-picture", action="store_true", help="the still picture has to be the same screen "
                         "both ways, by no more squares apart than a still picture may change by, one in twenty")
     parser.add_argument("--files", action="store_true", help="list the disc's files as each was first read, "
@@ -175,7 +178,7 @@ def main():
         # The picture: two steps more that press nothing, one so long after the last step or
         # the file's first read, and one when the picture has then been still for a second
         played = steps + [f"wait after {options.after:g}" if steps else f"wait after file:{since} +{options.after:g}",
-                          f"wait after still:{STILL:g}"]
+                          f"wait after still:{options.still:g}"]
         milestone, after, cycles = f"step {len(played)}:", 0, int(options.seconds * SECOND)
         runs = {
             "Tabula": run(emulator, options.emotion,
@@ -285,7 +288,7 @@ def main():
                 shutil.copy(scratch / "card-tabula.ps2", options.logs / "card-tabula.ps2")
                 shutil.copy(scratch / "card.ps2", options.logs / "card-sony.ps2")
 
-        what = (f"the picture where it's next still for {STILL:g} s, from {options.after:g} s after "
+        what = (f"the picture where it's next still for {options.still:g} s, from {options.after:g} s after "
                 f"{'the last step' if steps else since}")
         stills = {name: stepped(log)[len(steps) + 1:] for name, log in logs.items()}
         if all((scratch / name).exists() for name in ("tabula.ppm", "sony.ppm")):
@@ -310,6 +313,11 @@ def main():
                 print(f"game-test: {what}: it came after {waited}; {width}x{height}, {differ} of "
                       f"{width * height} pixels differ{where}, {apart_squares} of {len(pairs)} squares{blank}")
                 failed |= options.same_picture and apart_squares * 20 > len(pairs)
+                if options.squares:
+                    across = width // 16
+                    marks = "".join("#" if any(abs(a - b) > 8 for a, b in zip(mine, theirs)) else "." for mine, theirs in pairs)
+                    for row in range(0, len(marks), across):
+                        print("    " + marks[row:row + across])
         else:
             came = [name for name in logs if stills[name]]
             print(f"game-test: {what}: it never was in the run's time "
