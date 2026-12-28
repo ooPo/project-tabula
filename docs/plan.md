@@ -13,7 +13,7 @@ Agreed 2026-12-15. An earlier table numbered them differently; the designs in
 | 1 | The EE's kernel, the loader and the least of an IOP, in the emulator | Project Emotion's hardware suites give the same with no ROM of Sony's | Done, 2026-12-12: 260 of 299 suites as the console, the same ones as under Sony's BIOS |
 | 2 | The kernel on a console, for probing | probes run under it on the console and match the record, with ps2mcp brought back after each | Done, 2026-12-14: [console.md](console.md) |
 | 3 | The IOP's core in the emulator | every module test passes, and games start with nothing of Sony's | Done, 2026-12-13: the ten games of the census all start |
-| 4 | **Games in the emulator** | the census's ten games run as they do under Sony's BIOS, held to it by their steps of input, their modules' lines and their pictures | **The work now.** All ten run so for two to twelve minutes ([games.md](games.md)); none is played through |
+| 4 | **Games in the emulator** | the census's ten games run as they do under Sony's BIOS, held to it by their steps of input, their modules' lines and their pictures | **The work now.** All ten run so for two to twelve minutes beside BIOS 2.00 ([games.md](games.md)): the steps come, the modules' lines are the same, and the pictures are the same screen where they're still, which Naomi took as met on 2026-12-28 with three games' pictures having a part that moves. None is played through |
 | 5 | The documentation complete for what 0 to 4 touched | every interface used has its page and its record | Goes on beside 4 |
 
 ## Toward BIOS 2.00

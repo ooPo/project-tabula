@@ -123,7 +123,8 @@ game with no steps, but where the table says otherwise.
   4 within what a still picture may change by, one square in twenty. Final Fantasy X is
   twelve minutes and 105 steps in. Gran Turismo 4's pixels nearly all differ and its
   squares don't: the colour of each square is the same and the grain in it isn't.
-- **Three show the same screen with a part of it moving.** `--squares` shows where the
+- **Three show the same screen with a part of it moving,** which is taken as the same
+  screen: Naomi's decision, 2026-12-28, and with it the milestone's pictures are met. `--squares` shows where the
   two part: in the Tekken Tag Tournament demo one block of the right half, in Shadow of
   the Colossus the upper right, in Katamari Damacy bands across the lower half, and the
   rest of each picture the same. Each has something on it that moves and doesn't stop,
@@ -300,7 +301,7 @@ first, and no steps were written for it.
 - **What a game does that doesn't reach the disc.** The reads say two runs went to the
   same places in the same order; they don't say what was drawn or played. Many of a
   game's steps are waits of a set time, which come whatever the game does.
-- **The pictures of three games,** which have a part that moves
+- **What moves in three games' pictures,** which was caught at two moments
   ([above](#the-pictures-where-theyre-still)).
 - **Sound, a save loaded again, and anything past the first minutes.**
 
@@ -327,8 +328,6 @@ version file. The build remembers the region now, as it does `NO_SECRMAN`.
 
 ## Open
 
-- The three games whose pictures have a part that moves: a moment for each where
-  nothing does, if there is one, or a way to compare what doesn't.
 - What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
   image from part-way in.
 - Whether the two Tekken demos and Disgaea choose what to show by the time: tried, and
