@@ -9,7 +9,7 @@ games call it, from their own thread managers, which keep their records in a hea
 **Held by:** `make whole` (`scripts/module-test heap`).
 
 **Watched, not measured:** `tests/modules/heap/module.c` in Project Emotion's emulator,
-under the console's own BIOS 1.10, and the same under 1.60. Names and numbers are PS2SDK's
+under the console's own BIOS 1.10, and the same under 1.60. Made again under BIOS 2.00, 2026-12-26, it gave the same lines, and they're the record. Names and numbers are PS2SDK's
 public ones (`heaplib.h`). Where a heap keeps things is its own business: what was watched
 is what's given, how far apart, and how the sizes move.
 

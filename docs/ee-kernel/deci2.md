@@ -13,7 +13,7 @@ gives the answers on record.
 
 **Watched, not measured,** 2026-12-13: `probes/deci2.c` under the console's own BIOS 1.10
 in Project Emotion's emulator, 16 answers in `tests/results/deci2.txt`, whose first line
-says where they're from. `scripts/probe` won't run it on a console: it's a kernel call made
+says where they're from: BIOS 2.00 in the emulator, since 2026-12-26. `scripts/probe` won't run it on a console: it's a kernel call made
 by number with arguments nothing has measured there, and two of its numbers stop Sony's
 kernel.
 

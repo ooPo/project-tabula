@@ -12,7 +12,7 @@ on record.
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/intc.c`, whose
 23 answers are the record in `tests/results/intc.txt`. Project Emotion's emulator running
 BIOS 1.60 gives the same 21, and the other two are the loader's: whether the interrupt was
-already enabled, and how many handlers were there before. `scripts/probe intc` runs it again.
+already enabled, and how many handlers were there before. `scripts/probe intc` runs it again. **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers.
 
 The calls, by number: AddIntcHandler 0x10 (the interrupt, the function, where it goes),
 RemoveIntcHandler 0x11 (the interrupt, the handler's number), EnableIntc 0x14, DisableIntc

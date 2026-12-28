@@ -13,7 +13,7 @@ on record.
 `probes/thread2.c`, whose 59 and 35 answers are the records in `tests/results`. Project
 Emotion's emulator running BIOS 1.60 gives the same answers but three of the first probe's,
 which are numbers the loader leaves free. `scripts/probe thread` and `scripts/probe thread2`
-run them again.
+run them again. **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers but for the first thread's number, 7 there and 17 on the first console.
 
 The calls, by number: CreateThread 0x20, DeleteThread 0x21, StartThread 0x22,
 ExitDeleteThread 0x24, ChangeThreadPriority 0x29, GetThreadId 0x2F, ReferThreadStatus 0x30,

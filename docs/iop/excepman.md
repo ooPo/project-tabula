@@ -14,7 +14,7 @@ ps2mcp's module catches a module's fault with ([monitor.md](../history/monitor.m
 BIOS: `make sony`.
 
 **Watched, not measured:** `tests/modules/traps/module.c` in Project Emotion's emulator,
-under the console's own BIOS 1.10, and the same under 1.60. Names and numbers are PS2SDK's
+under the console's own BIOS 1.10, and the same under 1.60. Made again under BIOS 2.00, 2026-12-26, it gave the same lines, and they're the record. Names and numbers are PS2SDK's
 public ones (`excepman.h`), and so is the handler's record.
 
 ## What was watched

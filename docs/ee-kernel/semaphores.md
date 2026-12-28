@@ -12,7 +12,7 @@ on record.
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/sema.c`, whose 70
 answers are the record in `tests/results/sema.txt`. Project Emotion's emulator running BIOS
 1.60 gives the same 68 of them, and the other two are numbers the loader leaves free.
-`scripts/probe sema` runs it again.
+`scripts/probe sema` runs it again. **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers.
 
 The calls, by number, as `$v1` has them: CreateSema 0x40, DeleteSema 0x41, SignalSema 0x42,
 iSignalSema -0x43, WaitSema 0x44, PollSema 0x45, iPollSema -0x46, ReferSemaStatus 0x47,

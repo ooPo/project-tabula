@@ -12,7 +12,7 @@ on record.
 sifdma --tabula --whole`).
 
 *Measured, 2026-12-12,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/sif.c` (25
-answers, nothing sent) and `probes/sifdma.c` (9, a transfer made twice). Project Emotion's
+answers, nothing sent) and `probes/sifdma.c` (9, a transfer made twice). **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers but for those that are as the loader left things. Project Emotion's
 emulator running BIOS 1.60 gives the same but for what the loader left. **Every case uses the
 link the probe's loader is on,** so only what couldn't break it was asked. The rest is
 *watched:* seen in the emulator under BIOS 1.60, by `experiments/2026-12-12/sif/watch`, and

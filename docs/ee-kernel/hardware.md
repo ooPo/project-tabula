@@ -13,7 +13,9 @@ knowing: Project Emotion's VIF suites unpack with the cycle they find.
 anything, in `tests/results/hardware.txt`. Nothing is written. **A loader's doing shows
 too,** so the record alone doesn't say what's the kernel's: it's held beside the same read
 in Project Emotion's emulator under BIOS 1.60, started the emulator's way. 83 are the same
-in both, and those are taken as the kernel's.
+in both, and those are taken as the kernel's. **Since 2026-12-26 the record is the
+SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, where 18 of the 102 read otherwise; the 83
+were counted with the first console's.
 
 ## What both have
 

@@ -19,7 +19,9 @@ with, below. `execkeep`'s is still that console's, and 2.00 in the emulator give
 runs itself a second time through ExecPS2 and says what the second run was given and what
 was left of the first: 27 answers in `tests/results/exec.txt`. Project Emotion's emulator
 running BIOS 1.60 gives the same 26, and the other is a difference between the two BIOSes.
-`scripts/probe exec` runs it again.
+`scripts/probe exec` runs it again. **Since 2026-12-26 the record is BIOS 2.00's in the
+emulator,** for the Status it starts a program with (below): the probe isn't for a console
+under Sony's kernel ([../console.md](../console.md)).
 
 **On a console it costs a press of the reset button.** ExecPS2 ends the loader's own threads.
 The probe still prints, as the IOP's side is left alone, but afterwards ps2mcp's `reset`

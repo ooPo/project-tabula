@@ -9,7 +9,7 @@ Sony's 22 lines from Tabula's image. A game's pad manager asks for it.
 **Held by:** `make whole` (`scripts/module-test vblank`).
 
 **Watched, not measured:** `tests/modules/vblank/module.c` in Project Emotion's emulator,
-under the console's own BIOS 1.10. Names and numbers are PS2SDK's public ones (`vblank.h`).
+under the console's own BIOS 1.10. Made again under BIOS 2.00, 2026-12-26, it gave the same lines, and they're the record. Names and numbers are PS2SDK's public ones (`vblank.h`).
 
 ## What was watched
 

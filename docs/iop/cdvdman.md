@@ -17,7 +17,7 @@ MagicGate's. It sends six N commands, the ones below.
 *watched:* `tests/modules/cdvd/module.c`, in Project Emotion's emulator under the console's
 own BIOS 1.10 and under 1.60, which gave the same 37 lines
 (`tests/modules/cdvd/watched.txt`), and the emulator's log of every read and write of the
-drive's registers while it ran (`--trace-io`). The drive that answers is the emulator's,
+drive's registers while it ran (`--trace-io`). Made again under BIOS 2.00, 2026-12-26, it gave the same lines, and they're the record. The drive that answers is the emulator's,
 which Project Emotion holds to a console's drive. The calls' names, numbers and structures
 are PS2SDK's public ones (`cdvdman.h`, `libcdvd-common.h`).
 

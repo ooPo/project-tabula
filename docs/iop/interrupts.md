@@ -12,7 +12,7 @@ watched, 35 lines (`scripts/module-test events`).
 
 **Watched, not measured:** `tests/modules/intr/module.c` and `tests/modules/events/module.c`
 in Project Emotion's emulator, under the console's own BIOS 1.10; the first gave the same
-under 1.60. The calls' names and numbers are PS2SDK's public ones (`intrman.h`,
+under 1.60. Made again under BIOS 2.00, 2026-12-26, it gave the same lines, and they're the record. The calls' names and numbers are PS2SDK's public ones (`intrman.h`,
 `thevent.h`).
 
 ## Interrupt handlers: what was watched

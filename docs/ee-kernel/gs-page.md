@@ -14,7 +14,7 @@ and Tabula's kernel maps it.
 ## What a console showed
 
 *Measured, 2026-12-12,* on the SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/gspage.c`, 10
-answers in `tests/results/gspage.txt`:
+answers in `tests/results/gspage.txt`. **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers but for one that depends on what ran before. What was found:
 
 - Entry 11 reads the same before and after a write in user mode: 0x00480015 for the first
   4 KB, not valid, and 0x00480057 for the next.

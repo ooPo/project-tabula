@@ -12,7 +12,7 @@ answers in `tests/results/`.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/setsyscall.c`,
 whose 22 answers are the record in `tests/results/setsyscall.txt`. Project Emotion's emulator
-running BIOS 1.60 gives all 22. `scripts/probe setsyscall` runs it again. The probe replaces
+running BIOS 1.60 gives all 22. `scripts/probe setsyscall` runs it again. **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers. The probe replaces
 253 and 254 and doesn't put them back, so it's a probe that changes the console until its
 next reset.
 

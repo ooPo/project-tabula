@@ -12,7 +12,7 @@ on record.
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/start.c`, whose
 19 answers are the record in `tests/results/start.txt`. Project Emotion's emulator running
 BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader left it.
-`scripts/probe start` runs it again.
+`scripts/probe start` runs it again. **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers but for the two of the settings' call (below).
 
 ## What was found
 
@@ -23,9 +23,10 @@ BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader 
 - The first thread's `gp` is the program's, its first priority 0 and its current one 1.
 - **FlushCache (0x64) with 0 or 2 returns 2.** With 1 it stopped the console
   ([discoveries.md](../discoveries.md)).
-- GetOsdConfigParam (0x4B) returns 0 and writes the settings' word, which was 0 on this
-  console and in the emulator: a program started this way comes before Sony's first
-  program has set it. A disc's program, started after, got 0x21C12010 in the emulator
+- GetOsdConfigParam (0x4B) returns 0 and writes the settings' word, which was 0 on the
+  first console and in the emulator: a program started this way comes before Sony's first
+  program has set it. On the SCPH-70011, where ps2mcp is started from the card after it,
+  the word was set. A disc's program, started after, got 0x21C12010 in the emulator
   ([osdsys-screens.md](../osdsys-screens.md#what-the-settings-ask-of-the-drive)).
 - **A second pair of calls, SetOsdConfigParam2 (0x6E) and GetOsdConfigParam2 (0x6F),
   sets and gets bytes the kernel keeps,** by a size and a place among them. *Watched,

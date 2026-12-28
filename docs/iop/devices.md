@@ -10,7 +10,7 @@ image. This is what lets a game's own CDVDMAN bring its `cdrom:`.
 **Held by:** `make whole` (`scripts/module-test device`).
 
 **Watched, not measured:** `tests/modules/device/module.c` in Project Emotion's emulator,
-under the console's own BIOS 1.10, and the same under 1.60. The layouts are PS2SDK's
+under the console's own BIOS 1.10, and the same under 1.60. Made again under BIOS 2.00, 2026-12-26, it gave the same lines, and they're the record. The layouts are PS2SDK's
 public ones (`ioman.h`): a device is a name, a type, a version, a description and its
 functions; each open file has a note with how it was opened, a unit, its device, and a
 word that's the device's to keep.

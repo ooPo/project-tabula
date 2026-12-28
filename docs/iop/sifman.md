@@ -11,7 +11,7 @@ layer of commands doesn't go through it yet.
 **Held by:** `make whole` (`scripts/module-test sifman`).
 
 **Watched, not measured:** `tests/modules/sifman/module.c` in Project Emotion's emulator,
-under the console's own BIOS 1.10. The calls' names and numbers are PS2SDK's public ones
+under the console's own BIOS 1.10. Made again under BIOS 2.00, 2026-12-26, it gave the same lines, and they're the record. The calls' names and numbers are PS2SDK's public ones
 (`sifman.h`). Only calls that leave the link as it was were made, since the ROM's layer of
 commands goes on using it: sceSifInit, sceSifSetDChain and sceSifSetSubAddr weren't called.
 

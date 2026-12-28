@@ -10,7 +10,7 @@ against the console's answers in `tests/results/`.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/display.c` (29
 answers) and `probes/vsync.c` (6), kept in `tests/results`. `scripts/probe display` and
-`scripts/probe vsync` run them again.
+`scripts/probe vsync` run them again. **Since 2026-12-26 the record is the SCPH-70011's** (BIOS 2.00) under ps2mcp 2.0.0, which gave the same answers but for those that are as the loader left things.
 
 ## SetVSyncFlag
 
