@@ -11,7 +11,7 @@ Tabula's security piece keeps its table in C (iop/secrman.c), exports 4 to 6 wri
 shows here as not found. With libraries named, each of their exports is listed with the games and the callers.
 """
 import importlib.machinery, importlib.util, pathlib, re, subprocess, collections, struct, sys, tomllib
-R=pathlib.Path("/home/naomi/Projects/Emulation/project-tabula"); E=R.parent/"project-emotion"
+R=pathlib.Path(__file__).resolve().parents[3]; E=R.parent/"project-emotion"
 sys.path.insert(0,str(R/"scripts"))
 ld=importlib.machinery.SourceFileLoader("census",str(R/"scripts/census")); sp=importlib.util.spec_from_loader("census",ld); C=importlib.util.module_from_spec(sp); ld.exec_module(C)
 # Tabula's tables
