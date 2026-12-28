@@ -141,14 +141,14 @@ sony: build/tabula.bin
 	@scripts/sony-check
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
-TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign
+TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign iforms
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
 
 # The same asked of the kernel and the IOP's core together: each probe as built for a console,
 # which starts and prints through the IOP, and the one that sends to it.
 whole: build/tabula.bin
-	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --tabula --whole || exit 1; done; \
+	@for probe in $(TESTS) sifdma file tty; do scripts/probe $$probe --tabula --whole || exit 1; done; \
 	    for test in $(sort $(notdir $(patsubst %/,%,$(wildcard tests/modules/*/)))); do \
 	        scripts/module-test $$test || exit 1; done; \
 	    scripts/whole-check || exit 1; echo "whole: passed"
@@ -238,7 +238,7 @@ iophandover: build/tabula.bin
 	    echo "iophandover: passed"
 
 handover:
-	@for probe in $(TESTS) sifdma file; do scripts/probe $$probe --handover || exit 1; done; \
+	@for probe in $(TESTS) sifdma file tty; do scripts/probe $$probe --handover || exit 1; done; \
 	    echo "handover: passed"
 
 # What's built goes; the emulator's kept runs stay (scripts/kept-run), since the half of them

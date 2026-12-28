@@ -52,8 +52,8 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 # says so. deci2 isn't for a console yet, a call made by number that nothing has measured
 # there. exec starts itself again, which costs a console's button under Sony's kernel
 # (docs/console.md): an SCPH-30001 answered it once, under BIOS 1.10, and 2.00 starts the
-# program with another Status.
-WATCHED = {"deci2", "exec"}
+# program with another Status. iforms and tty haven't been asked of a console yet.
+WATCHED = {"deci2", "exec", "iforms", "tty"}
 # Probes of what Tabula chose where Sony's kernel has no answer of its own: their record is
 # Tabula's, made with --tabula --record, and they're run on no other kernel.
 CHOSEN = {"alarmsign"}

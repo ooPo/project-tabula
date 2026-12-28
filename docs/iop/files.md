@@ -38,12 +38,22 @@ the core fetches the rest from the EE; a read's whole 16s go straight to the EE'
 and the bytes at either end go back beside the answer, for the program's library to put
 in place.
 
-**Not as Sony's, or not known:** the core has no `tty00:`, which the ROM's has: one game
-of the census, Okami, opens it once, and on Tabula that answers -19. What Sony's answers
-wasn't asked, and the game goes on either way.
+## The terminal: what was watched
+
+*Watched, not measured, 2026-12-28:* `probes/tty.c` under BIOS 2.00 in the emulator, 19
+answers in `tests/results/tty.txt`, held by `make whole` and `make handover`. One game
+of the census, Okami, opens `tty00:` once.
+
+- **`tty00:` opens,** for writing, for reading and for both, and each open has a number
+  of its own. So do `tty:`, `tty0:`, `tty01:` and `tty00:` with a name after it.
+- **A write puts its bytes on the IOP's console and answers 0,** not how many it took.
+- A read answers 0, and so does a seek to the start or the end.
+- Closed, the number answers -9 to a close and to a write.
+
+Tabula's core has it as a file of no bytes (`iop/files.c`), and gives all 19.
 
 ## Open
 
-- `tty00:`, and what a write to it does.
+- The terminal on a console: `probes/tty.c` hasn't been asked of one.
 - The service's other calls: the directory's, remove, and the rest PS2SDK's library has.
 - A write to the console of more than the call carries, on a console.

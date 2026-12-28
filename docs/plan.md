@@ -63,7 +63,7 @@ Sony's 2.00, not the console's.
 | Command | What it holds |
 |---|---|
 | `make check` | The image boots in the emulator |
-| `make test` | The kernel gives 22 probes the answers on record: 19 measured on a console, two watched, one of a choice of Tabula's own |
+| `make test` | The kernel gives 23 probes the answers on record: 19 measured on a console, three watched, one of a choice of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
 | `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
 | `make startstate`, `make reboot` | The start state, and the reboot |
@@ -121,11 +121,15 @@ a record in `tests/boot`, and is named there now. The numbers programs replace a
 census's own table, which [ee-kernel/setsyscall.md](ee-kernel/setsyscall.md) points to.
 
 **Nothing watched, and said so under a page's "Open":** memory pools (`thfpool`,
-`thvpool`, one game), on [iop/threads.md](iop/threads.md); the terminal, `tty00:`, one
-game's one open, on [iop/files.md](iop/files.md).
+`thvpool`), which one game calls in a thread manager of its own, on
+[iop/threads.md](iop/threads.md).
 
-**With a page and no record of their own:** the forms for a handler of DisableIntc,
-DisableDmac and ReferThreadStatus.
+**Given records since, 2026-12-28:** the terminal, `tty00:` (`probes/tty.c`, on
+[iop/files.md](iop/files.md)), which Tabula's core hadn't got and has now; and the forms
+for a handler of the interrupts' and channels' calls and of ReferThreadStatus
+(`probes/iforms.c`, on [ee-kernel/interrupts.md](ee-kernel/interrupts.md)), which
+Tabula's kernel answered as Sony's already. Both are watched under BIOS 2.00 in the
+emulator and not yet asked of a console.
 
 **Not Tabula's to document:** the libraries games bring themselves and call (sound,
 network, USB, their own card and pad drivers), fifteen of the census's.

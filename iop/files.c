@@ -106,6 +106,7 @@ struct Open {
 };
 #define ON_DISC ((const u8*)1)
 #define ON_A_DEVICE ((const u8*)2) // A module's: its own functions do everything
+#define THE_TERMINAL ((const u8*)3) // `tty:`, a file of no bytes: what's written goes to the console
 enum { NO_FILE_ON_DISC = -1 }; // What Sony's answered for every name it didn't find (tests/disc)
 enum { FIRST = 2, OPENS = 16, CHUNK = 1024 };
 static struct Open opens[OPENS];
@@ -215,6 +216,16 @@ static const char* on_disc(const char* path) {
     return rest && *rest == ':' ? rest + 1 : 0;
 }
 
+// The terminal, `tty`, any digits, a colon and anything after: Sony's opened them all, for
+// reading too (probes/tty.c).
+static int is_terminal(const char* path) {
+    const char* rest = after(path, "tty");
+    while (rest && *rest >= '0' && *rest <= '9') {
+        ++rest;
+    }
+    return rest && *rest == ':';
+}
+
 s32 core_open(const char* name, s32 flags) {
     u32 size, sector = 0;
     s32 unit;
@@ -245,6 +256,9 @@ s32 core_open(const char* name, s32 flags) {
             return NO_FILE_ON_DISC;
         }
         file = ON_DISC;
+    } else if (is_terminal(name)) {
+        file = THE_TERMINAL;
+        size = 0;
     } else if (!named) {
         return NO_SUCH_DEVICE;
     } else if (!file) {
@@ -308,6 +322,12 @@ s32 core_read(s32 number, void* to, s32 size) {
 s32 core_write(s32 number, const void* from, s32 size) {
     if (opened(number) && opened(number)->file == ON_A_DEVICE) {
         return files[number].device->functions->write(&files[number], from, size);
+    }
+    if (opened(number) && opened(number)->file == THE_TERMINAL) {
+        for (s32 i = 0; i < size; ++i) {
+            say_byte(((const char*)from)[i]);
+        }
+        return 0; // As Sony's answered, with the text on its console
     }
     if (opened(number) && opened(number)->file != ON_DISC) {
         return 0; // The ROM takes nothing

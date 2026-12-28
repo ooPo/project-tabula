@@ -122,6 +122,11 @@ the number, and **the thread above that they made ready doesn't run:** not when 
 returns, and not after the next call that changes nothing (GetThreadId). It ran at the
 next call that could change which thread runs (ChangeThreadPriority).
 
+**iReferThreadStatus** (-0x31) answers as ReferThreadStatus does, made by a thread or
+from an interrupt handler (*watched, 2026-12-28,* `probes/iforms.c` under BIOS 2.00 in
+the emulator; [interrupts.md](interrupts.md) has the probe). From a handler, the thread
+that waits on a semaphore reads as 4, waiting; **asked of 0 it answers 1, running;** a thread made and not started is 16, and a deleted one answers 0.
+
 **A semaphore deleted with two waiters** wakes both, and they run in order of priority
 before the thread that deleted it goes on. A semaphore made afterwards under the same
 number starts with a count of 0 and none waiting.

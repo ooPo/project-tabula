@@ -1,0 +1,21 @@
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+tty: open-is-not-negative 1
+tty: open-minus-a-rom-file's 1
+tty: write-24 0
+tty: write-0 0
+tty: read-16 0
+tty: seek-start 0
+tty: seek-end 0
+tty: second-open-minus-first 1
+tty: close-minus-open -1
+tty: close-again -9
+tty: write-after-close -9
+tty: close-other-minus-open -1
+tty: open-for-reading-is-not-negative 1
+tty: read-16-of-one-opened-for-reading 0
+tty: open-for-both-is-not-negative 1
+tty: open-with-no-digits 1
+tty: open-with-one-digit 1
+tty: open-unit-1 1
+tty: open-with-a-name-after 1
+tty: finished, 19 answers

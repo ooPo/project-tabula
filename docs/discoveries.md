@@ -875,3 +875,16 @@ year's field goes from 1999 to 2099. A time past either end becomes that end exa
 to the second, which is why a year stepped past 2098 shows 19:29:59 and keeps it on
 the way back down. Tabula had kept the year from 2000 to 2099 as shown, and would have
 set a drive's clock wrongly at the ends: found only by holding the button down.
+
+## Sony's kernel stops at an interrupt that has no handler
+
+*Watched, 2026-12-28.* A probe enabled the interrupt for the vertical blank's end before
+adding a handler for it. BIOS 2.00 in the emulator printed `# INTC(3) Handler does not
+exist.` at the next one and went no further: nothing more ran. So EnableIntc before
+AddIntcHandler is a way to stop a console, and a probe adds its handler first
+(`probes/iforms.c`).
+
+The same day a probe stopped under both kernels before its first answer. The C library's
+`errno` had been put right after the probe's own text of 25 bytes, at an odd address,
+and its first use was a store to a word there. The text is in 32 bytes now
+(`probes/tty.c`).
