@@ -18,12 +18,15 @@ Compared:
     the game, and how many there are is how far it got;
   - every run of sectors read from a file, by the file and where in it the run starts, in
     order: the same for a game that keeps everything in a few large files;
-  - the picture a while after the last step, by how many pixels differ and in which rows.
-    A picture that moves needn't be the same; one that doesn't should be.
+  - the picture where it's next still for a second, a while after the last step, by how
+    many pixels differ and in which rows. Two runs are never at the same moment, so a
+    picture taken at a set time is of two moments of something moving; one that's stopped
+    is the same screen both ways, or it isn't. A game that never stops in the run's time
+    has no picture to compare, which is said and isn't a failure.
 
-A game that needs no presses has no steps. Its picture is taken so long after a file of
-its disc is first read, and what's compared is that a picture of the same size comes both
-ways and how many pixels differ.
+A game that needs no presses has no steps. Its picture is looked for so long after a file
+of its disc is first read, and what's compared is that a picture of the same size comes
+both ways and how many pixels differ.
 
 Each run has a card of its own in slot 1: a copy of Project Emotion's formatted one
 (build/bench/formatted.ps2), which the games' steps were written with, or without that a
@@ -50,6 +53,7 @@ import shared
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SECOND = shared.SECOND
+STILL = 1.0  # Seconds without a change for a picture to count as still
 # Tabula's lines that every start has, and say nothing is missing
 ROUTINE = ("the EE's kernel is up", "the IOP's core is up", "the IOP's reset is reached",
            "the IOP starts again", "OSDSYS starts ", "the image has its own ")
@@ -103,6 +107,18 @@ def pixels(path):
     return width, height, rest[-width * height * 3:]
 
 
+def squares(width, height, data):
+    """The picture in squares of 16 pixels, each by its mean red, green and blue: how
+    Project Emotion's emulator looks at a picture to say whether it's still."""
+    means = []
+    for top in range(0, height - height % 16, 16):
+        rows = [data[(top + y) * width * 3:(top + y + 1) * width * 3] for y in range(16)]
+        for left in range(0, width - width % 16, 16):
+            part = b"".join(row[left * 3:(left + 16) * 3] for row in rows)
+            means.append(tuple(sum(part[channel::3]) / 256 for channel in range(3)))
+    return means
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("game")
@@ -110,6 +126,8 @@ def main():
     parser.add_argument("--bios", type=pathlib.Path, help="Sony's, to compare with: 2.00 by default")
     parser.add_argument("--after", type=float, help="seconds from the last step to the picture: 10, "
                         "or for a game with no steps what its outcome says")
+    parser.add_argument("--same-picture", action="store_true", help="the still picture has to be the same screen "
+                        "both ways, by no more squares apart than a still picture may change by, one in twenty")
     parser.add_argument("--files", action="store_true", help="list the disc's files as each was first read, "
                         "with its seconds from the program's own on Tabula and under Sony's")
     parser.add_argument("--logs", type=pathlib.Path, help="a folder to keep both runs' logs in, as "
@@ -136,7 +154,7 @@ def main():
     # Sony's shows its own screens between the disc's SYSTEM.CNF and the disc's program, and
     # Tabula doesn't, so times are counted from the first read of the program's own file
     program = program_of(emulator, options.emotion, disc) if emulator.exists() and disc.exists() else None
-    milestone = f"step {len(steps)}" if steps else options.since or program or outcome["picture"]
+    since = options.since or program or outcome.get("picture", "")
     options.after = options.after or (10 if steps else outcome["after"])
     options.seconds = options.seconds or (60 if steps else outcome["seconds"] + 15)
     sony = options.bios or shared.held(options.emotion)
@@ -154,17 +172,21 @@ def main():
         for card in ("card-tabula.ps2", "card.ps2"):
             if formatted.exists():
                 shutil.copy(formatted, scratch / card)
-        after, cycles = int(options.after * SECOND), int(options.seconds * SECOND)
+        # The picture: two steps more that press nothing, one so long after the last step or
+        # the file's first read, and one when the picture has then been still for a second
+        played = steps + [f"wait after {options.after:g}" if steps else f"wait after file:{since} +{options.after:g}",
+                          f"wait after still:{STILL:g}"]
+        milestone, after, cycles = f"step {len(played)}:", 0, int(options.seconds * SECOND)
         runs = {
             "Tabula": run(emulator, options.emotion,
                           ["--bios", ROOT / "build/tabula.bin", "--iop-console-port",
                            "--config", scratch / "console-tabula.cfg",
                            "--memcard", scratch / "card-tabula.ps2", "--disc", disc],
-                          steps, milestone, scratch / "tabula.ppm", after, cycles),
+                          played, milestone, scratch / "tabula.ppm", after, cycles),
             "Sony's": run(emulator, options.emotion,
                           ["--bios", sony.resolve(), "--config", scratch / "console.cfg",
                            "--memcard", scratch / "card.ps2", "--disc", disc],
-                          steps, milestone, scratch / "sony.ppm", after, cycles),
+                          played, milestone, scratch / "sony.ppm", after, cycles),
         }
         logs = {name: process.communicate()[0] for name, process in runs.items()}
         if options.logs:
@@ -173,7 +195,7 @@ def main():
                 (options.logs / f"{'tabula' if name == 'Tabula' else 'sony'}.log").write_text(log)
         failed = False
 
-        for name, times in {name: stepped(log) for name, log in logs.items()}.items():
+        for name, times in {name: stepped(log)[:len(steps)] for name, log in logs.items()}.items():
             took = ", ".join(f"{(b - a) / SECOND:.3f}" for a, b in zip(times, times[1:]))
             print(f"game-test: {name}: {len(times)} of {len(steps)} steps came; "
                   f"seconds from each to the next: {took or 'none'}")
@@ -263,10 +285,14 @@ def main():
                 shutil.copy(scratch / "card-tabula.ps2", options.logs / "card-tabula.ps2")
                 shutil.copy(scratch / "card.ps2", options.logs / "card-sony.ps2")
 
+        what = (f"the picture where it's next still for {STILL:g} s, from {options.after:g} s after "
+                f"{'the last step' if steps else since}")
+        stills = {name: stepped(log)[len(steps) + 1:] for name, log in logs.items()}
         if all((scratch / name).exists() for name in ("tabula.ppm", "sony.ppm")):
             width, height, ours = pixels(scratch / "tabula.ppm")
             sony_width, sony_height, sonys = pixels(scratch / "sony.ppm")
-            what = f"the picture {options.after:g} s after {'the last step' if steps else milestone}"
+            waited = ", ".join(f"{(stills[name][0] - stepped(logs[name])[len(steps)]) / SECOND:.1f} s {where}"
+                               for name, where in (("Tabula", "on Tabula"), ("Sony's", "under Sony's")))
             if (width, height) != (sony_width, sony_height) or not width * height:
                 # No picture at all is a run that never set the display up
                 print(f"game-test: {what}: {width}x{height} on Tabula, {sony_width}x{sony_height} under Sony's")
@@ -276,11 +302,18 @@ def main():
                         if ours[y * width * 3:(y + 1) * width * 3] != sonys[y * width * 3:(y + 1) * width * 3]]
                 differ = sum(ours[i:i + 3] != sonys[i:i + 3] for i in range(0, len(ours), 3))
                 where = f", in rows {rows[0]} to {rows[-1]}" if rows else ""
-                print(f"game-test: {what}: {width}x{height}, {differ} of {width * height} pixels differ{where}")
+                blank = ", and it's all one colour" if len(set(ours[i:i + 3] for i in range(0, len(ours), 3))) == 1 else ""
+                # A square differs when its colour does by more than grain or a fade would
+                # make it: the emulator's own measure of a change, 8 of 255
+                pairs = list(zip(squares(width, height, ours), squares(width, height, sonys)))
+                apart_squares = sum(any(abs(a - b) > 8 for a, b in zip(mine, theirs)) for mine, theirs in pairs)
+                print(f"game-test: {what}: it came after {waited}; {width}x{height}, {differ} of "
+                      f"{width * height} pixels differ{where}, {apart_squares} of {len(pairs)} squares{blank}")
+                failed |= options.same_picture and apart_squares * 20 > len(pairs)
         else:
-            came = [name for name, file in (("Tabula", "tabula.ppm"), ("Sony's", "sony.ppm")) if (scratch / file).exists()]
-            print(f"game-test: no picture from one of the runs: it came from {' and '.join(came) or 'neither'}")
-            failed = True
+            came = [name for name in logs if stills[name]]
+            print(f"game-test: {what}: it never was in the run's time "
+                  f"{'on Tabula or under Sony\'s' if not came else 'but ' + ('on Tabula' if came == ['Tabula'] else 'under Sony\'s')}")
     same = "the same by steps and modules" if steps else "a picture of the same size both ways, and no stop"
     print(f"game-test {options.game}: {'differs' if failed else same}")
     sys.exit(1 if failed else 0)

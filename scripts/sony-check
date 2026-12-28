@@ -26,7 +26,8 @@ and its games' discs:
   - the play history's record, the same way (tests/history/watch.py);
   - a save made and loaded on both (scripts/save-test);
   - a save deleted and a card formatted from each one's screens (scripts/screens-test);
-  - two games side by side, a short one and one with a restart (scripts/game-test).
+  - two games side by side, a short one, whose still picture has to be the same, and one
+    with a restart (scripts/game-test).
 """
 import argparse
 import concurrent.futures
@@ -47,7 +48,7 @@ CHECKS = [
     ("the play history's record under Sony's", [ROOT / "tests/history/watch.py", "--check"]),
     ("a save made and loaded on both", [ROOT / "scripts/save-test"]),
     ("the screens' delete and format beside Sony's 2.00", [ROOT / "scripts/screens-test", "--bios", HELD]),
-    ("a game side by side: Sega Genesis Collection", [ROOT / "scripts/game-test", "sonic", "--after", "30", "--seconds", "150"]),
+    ("a game side by side: Sega Genesis Collection", [ROOT / "scripts/game-test", "sonic", "--after", "30", "--seconds", "150", "--same-picture"]),
     ("a game side by side: Tekken Tag Tournament's demo", [ROOT / "scripts/game-test", "ttt", "--after", "60", "--seconds", "120"]),
 ]
 

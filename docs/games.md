@@ -39,8 +39,14 @@ the game does, so the same steps mean the same thing under either BIOS.
 - **The lines the game's own modules print** on the IOP's console: each on Tabula has to
   be one that came under Sony's.
 - **What Tabula says of itself:** a line for anything asked that it hasn't got, and a stop.
-- **A picture** some seconds after the last step, by how many pixels differ. A picture
-  that moves needn't be the same, and most of these move.
+- **A picture where it's next still,** from some seconds after the last step: the first
+  time the picture then goes a second without changing, by the emulator's own measure of
+  that, which a game's steps wait by. Two runs are never at the same moment, so a picture
+  taken at a set time is of two moments of something moving. It's compared by pixels and
+  by squares of 16 pixels, a square differing when its colour does by more than 8 of 255;
+  a still picture may itself change in one square of twenty, so two that are no further
+  apart are the same screen. `--same-picture` makes that a failure otherwise, and the
+  Sony check asks it of the Sega Genesis Collection.
 
 ## The runs of 2026-12-27
 
@@ -93,6 +99,36 @@ import ten of ioman's functions that aren't written and never call them, and ask
 times for a server Sony's hasn't got either ([iop/pieces.md](iop/pieces.md)); two games
 ask the ROM's file service for a call it hasn't got, which Sony's answers with 0, and so
 does Tabula.
+
+## The pictures, where they're still
+
+*Watched, 2026-12-27,* beside BIOS 2.00: the picture where it's next still for a second,
+looked for from 30 s after the last step (60 s for Tekken Tag Tournament's demo), or from
+20 s after the program's first read in a game with no steps.
+
+| Game | Still after, Tabula and Sony's | Pixels that differ | Squares that differ |
+|---|---|---|---|
+| Sega Genesis Collection | 17.0 s, 17.0 s | none | none |
+| Disgaea | 1.0 s, 1.0 s | none | none |
+| Okami | 1.0 s, 1.6 s | none | none |
+| Jak: The Lost Frontier | 2.3 s, 2.6 s | none | none |
+| Final Fantasy X | 1.0 s, 1.0 s | 8% | 26 of 832 |
+| Shadow of the Colossus | 1.0 s, 1.0 s | 70% | 146 of 896 |
+| Gran Turismo 4 | 10.9 s, 10.5 s | 96% | 217 of 1,120 |
+| Katamari Damacy | 8.1 s, 1.0 s | 79% | 698 of 896 |
+| Tekken Tag Tournament (demo) | 5.5 s, 2.5 s | 94% | 1,054 of 1,280 |
+| Tekken 5 (demo) | 62.2 s, 37.7 s | all | all |
+
+- **Five are the same screen:** four to the pixel, and Final Fantasy X within what a
+  still picture may change by, twelve minutes and 105 steps in. At a set time these five
+  differed in 9%, all, 85%, 70% and 16% of their pixels.
+- **The two Tekken demos went still at different moments,** on different screens: they're
+  the ones that choose what to show by the time.
+- **Katamari Damacy too,** seven seconds apart. Not looked into.
+- **Shadow of the Colossus and Gran Turismo 4 were still at the same moment and a fifth
+  of their squares differ:** both are drawing a scene that moves slowly enough to count
+  as still. Whether a longer stillness or another moment would catch them at a screen
+  that doesn't move wasn't tried: each try is most of an hour.
 
 ## Where the times differ, and why
 
@@ -258,11 +294,8 @@ first, and no steps were written for it.
 - **What a game does that doesn't reach the disc.** The reads say two runs went to the
   same places in the same order; they don't say what was drawn or played. Many of a
   game's steps are waits of a set time, which come whatever the game does.
-- **The pictures.** A while after the last step the two runs' pictures differed in 3% of
-  pixels for Katamari Damacy, 6% for Shadow of the Colossus, 7% for Final Fantasy X, 9%
-  for the Sega Genesis Collection, two thirds for Jak, and nearly all for the rest. The
-  runs are a fraction of a second apart by then and the pictures move, so that says
-  little either way.
+- **The pictures of five games,** which weren't caught at the same screen
+  ([above](#the-pictures-where-theyre-still)).
 - **Sound, a save loaded again, and anything past the first minutes.**
 
 ## A PAL game under a European BIOS
@@ -288,7 +321,8 @@ version file. The build remembers the region now, as it does `NO_SECRMAN`.
 
 ## Open
 
-- A picture compared where it's still, not at a set time.
+- The five games whose pictures weren't caught at the same screen: a moment for each
+  where it shows something that doesn't move.
 - What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
   image from part-way in.
 - Whether the kernel's calls should take as long as Sony's: one game can tell, harmlessly.
