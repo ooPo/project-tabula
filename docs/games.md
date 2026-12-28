@@ -121,7 +121,7 @@ looked for from 30 s after the last step (60 s for Tekken Tag Tournament's demo)
 
 - **Five are the same screen:** four to the pixel, and Final Fantasy X within what a
   still picture may change by, twelve minutes and 105 steps in. At a set time these five
-  differed in 9%, all, 85%, 70% and 16% of their pixels.
+  differed in 14%, all, 85%, 70% and 16% of their pixels.
 - **The two Tekken demos went still at different moments,** on different screens: they're
   the ones that choose what to show by the time.
 - **Katamari Damacy too,** seven seconds apart. Not looked into.
