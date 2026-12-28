@@ -9,3 +9,14 @@ write-back-64         21     21     21
 di-ei                 27     27     27
 flush-cache-0        527    665    496
 sif-get-reg          131    294    125
+
+# Again on 2026-12-27: under Sony's BIOS 2.00, and under Tabula's image as it is.
+nothing                1      1
+get-thread-id         78    111
+signal-and-poll      402    310
+signal-and-wait      578    310
+create-and-delete    433    435
+write-back-64         21     21
+di-ei                 27     27
+flush-cache-0        527    509
+sif-get-reg          131    126

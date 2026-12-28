@@ -7,6 +7,10 @@ took 56,024, and the IOP's part of that was about 7,000. The rest was the EE ker
 **State, 2026-12-15:** the calls were made quicker than they were, and are now quicker than
 Sony's in places. Open, below.
 
+**The rule,** Naomi's, 2026-12-27: **a call may take less time than Sony's, unless it's a
+great deal less, and shouldn't take more.** A program that leans on a call's time leans on
+its being no slower; one quicker by a little is what any revision of a kernel might be.
+
 **Held by:** nothing: the times are taken by hand (`experiments/2026-12-12/calltime`).
 
 ## What was watched
@@ -21,6 +25,17 @@ EE's Count (`experiments/2026-12-12/calltime`).
 | CreateSema and DeleteSema | 435 | 2,521 | 433 |
 | SifGetReg | 131 | 294 | 125 |
 | FlushCache(0) | 527 | 665 | 496 |
+
+*Watched again,* 2026-12-27, beside the BIOS Tabula is held to:
+
+| | Sony's 2.00 | Tabula's | By the rule |
+|---|---|---|---|
+| GetThreadId | 78 | 111 | **Longer, by 42%** |
+| SignalSema and PollSema | 402 | 310 | Shorter by 23% |
+| SignalSema and WaitSema | 578 | 310 | Shorter by 46% |
+| CreateSema and DeleteSema | 433 | 435 | Longer by 2 cycles |
+| SifGetReg | 131 | 126 | Shorter |
+| FlushCache(0) | 527 | 509 | Shorter |
 
 **What comes back from a call.** `probes/sysregs.c` gives every register a pattern in both
 its halves, makes a call, and looks: one call that only answers, one that changes something,
@@ -88,7 +103,12 @@ put in to make it wait.
   turns of a loop of GetThreadId, WaitSema and SignalSema to know when to ask the time of
   day; on Tabula the loop turns 14% more often, and twice in two minutes that made the
   game read 72 sectors of its disc a second time ([../games.md](../games.md)). Harmless
-  there. Whether the calls should be made to take Sony's time isn't decided.
+  there, and allowed by the rule.
+- **GetThreadId takes longer than Sony's,** 111 cycles to 78: the short way keeps and puts
+  back nineteen registers for a function that reads one word. By the rule it shouldn't.
+- **Only these calls have been timed.** Every other call on the short way pays the same
+  hundred cycles, and which of them Sony's does in less isn't known.
+- Whether 46% less, for a semaphore signalled and waited for, is a great deal less.
 - Whether a program anywhere leans on a remote call taking as long as Sony's: none is
   known to.
 - An exception inside a call made the short way, a bad address given to the kernel, is

@@ -41,6 +41,7 @@ int main(void) {
     TIME("flush-cache-0", FlushCache(0));
     TIME("sif-get-reg", SifGetReg(4));
     printf("time: finished\n");
+    fflush(stdout); // Under BIOS 2.00 nothing is printed until then
     SleepThread();
     return 0;
 }

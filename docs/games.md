@@ -207,8 +207,8 @@ read in the first minute, and no read was made again. That build wasn't kept.
 
 **Left as it is.** The game reads the same sectors once more and goes on; nothing a
 player would see or hear was found. It's the first program known to tell how long
-Tabula's calls take, and whether the kernel should take Sony's time for them is a
-decision not made ([plan.md](plan.md)).
+Tabula's calls take. A call that's quicker than Sony's is as it should be, by the rule
+in [ee-kernel/speed.md](ee-kernel/speed.md).
 
 ## The memory card after a run
 
@@ -325,7 +325,6 @@ version file. The build remembers the region now, as it does `NO_SECRMAN`.
   where it shows something that doesn't move.
 - What Sony's reads at a restart of the IOP with an image: the sector in no file, and the
   image from part-way in.
-- Whether the kernel's calls should take as long as Sony's: one game can tell, harmlessly.
 - Whether the two Tekken demos and Disgaea choose what to show by the time: tried, and
   not shown either way.
 - What Sony's BIOS 2.00 does to load a program: the watch above is 1.60's.
