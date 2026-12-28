@@ -23,6 +23,14 @@ struct SemaParameters {
     u32 attr, option;
 };
 
+_Static_assert(__builtin_offsetof(struct Sema, max_count) == 8
+                   && __builtin_offsetof(struct Sema, attr) == 16
+                   && __builtin_offsetof(struct Sema, option) == 20
+                   && __builtin_offsetof(struct SemaParameters, max_count) == 4
+                   && __builtin_offsetof(struct SemaParameters, wait_threads) == 12
+                   && __builtin_offsetof(struct SemaParameters, attr) == 16,
+               "shortest.S has where a semaphore's status is read and written");
+
 static struct Sema* sema_of(u64 id) {
     const s32 number = (s32)id;
     return number >= 0 && number < SEMAS && semas[number].used ? &semas[number] : 0;

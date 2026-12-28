@@ -169,6 +169,79 @@ shortest_poll_sema:
 9:  j       shortest_done
     addiu   $2, $0, -1
 
+# ReferSemaStatus(a semaphore's number, where to) and its form made with interrupts off:
+# sema.c's refer_sema again. Everything is written but the third word, which is left as the
+# caller had it.
+    .globl  shortest_refer_sema
+shortest_refer_sema:
+    SEMA_OF
+    sll     $26, $5, 0                  # Where to
+    lw      $2, 4($27)                  # Its count
+    sw      $2, 0($26)
+    lw      $2, 8($27)                  # Its maximum
+    sw      $2, 4($26)
+    lw      $2, 12($27)                 # How many wait
+    sw      $2, 12($26)
+    lw      $2, 16($27)                 # What it was made with
+    sw      $2, 16($26)
+    lw      $2, 20($27)
+    sw      $2, 20($26)
+    j       shortest_done
+    sll     $2, $4, 0
+9:  j       shortest_done
+    addiu   $2, $0, -1
+
+# ReferThreadStatus(a thread's number or 0 for the caller, where to or nowhere) and its form
+# made with interrupts off: thread.c's refer_status again. A thread is 752 bytes, with what
+# is told of it in ten words from 0x2C0, in the order a program is given them but for two
+# words of nothing after the seventh (thread.c holds the compiler to that). The answer is
+# the thread's status, and of a number with no thread only the status is written, 0.
+    .globl  shortest_refer_thread
+shortest_refer_thread:
+    sll     $26, $4, 0
+    bnez    $26, 1f
+    sltiu   $27, $26, 256               # THREADS; a negative number fails too
+    lui     $26, %hi(current)
+    lw      $26, %lo(current)($26)      # 0 is the caller
+1:  beqz    $27, 9f
+    sll     $27, $26, 9
+    sll     $2, $26, 8
+    addu    $27, $27, $2
+    sll     $2, $26, 4
+    subu    $27, $27, $2                # 752 times the number
+    lui     $2, %hi(threads)
+    addiu   $2, $2, %lo(threads)
+    addu    $27, $27, $2
+    sll     $26, $5, 0                  # Where to
+    beqz    $26, shortest_done          # Nowhere: only the answer
+    lw      $2, 0x2C0($27)
+    beqz    $2, shortest_done           # No such thread: only its status, 0
+    sw      $2, 0($26)
+    lw      $2, 0x2c4($27)
+    sw      $2, 4($26)
+    lw      $2, 0x2c8($27)
+    sw      $2, 8($26)
+    lw      $2, 0x2cc($27)
+    sw      $2, 12($26)
+    lw      $2, 0x2d0($27)
+    sw      $2, 16($26)
+    lw      $2, 0x2d4($27)
+    sw      $2, 20($26)
+    lw      $2, 0x2d8($27)
+    sw      $2, 24($26)
+    sw      $0, 28($26)                 # What a thread was made with isn't kept
+    sw      $0, 32($26)
+    lw      $2, 0x2dc($27)
+    sw      $2, 36($26)
+    lw      $2, 0x2e0($27)
+    sw      $2, 40($26)
+    lw      $2, 0x2e4($27)
+    sw      $2, 44($26)
+    j       shortest_done
+    lw      $2, 0x2C0($27)
+9:  j       shortest_done
+    addiu   $2, $0, -1
+
 # The way out: past the `syscall`, and back.
     .globl  shortest_done
 shortest_done:

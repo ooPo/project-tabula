@@ -110,6 +110,15 @@ struct ThreadStatus {
     s32 initial_priority, current_priority;
     u32 attr, option, wait_type, wait_id, wakeups;
 };
+_Static_assert(sizeof(struct Thread) == 752 && __builtin_offsetof(struct Thread, status) == 0x2C0
+                   && __builtin_offsetof(struct Thread, priority) == 0x2C0 + 24
+                   && __builtin_offsetof(struct Thread, wait_type) == 0x2C0 + 28
+                   && __builtin_offsetof(struct Thread, wakeups) == 0x2C0 + 36
+                   && __builtin_offsetof(struct ThreadStatus, current_priority) == 24
+                   && __builtin_offsetof(struct ThreadStatus, attr) == 28
+                   && __builtin_offsetof(struct ThreadStatus, wait_type) == 36
+                   && __builtin_offsetof(struct ThreadStatus, wakeups) == 44,
+               "shortest.S has a thread's size and where its status is read and written");
 
 static s64 create_thread(u64 from) {
     const struct ThreadParameters* given = (const struct ThreadParameters*)(u32)from;

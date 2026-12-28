@@ -241,8 +241,9 @@ void set_system_calls(void) {
         fast_calls[fast[i]] = system_calls[fast[i]];
     }
 
-    // The shortest way's (shortest.S): the calls that only answer or turn a mask's bit, and
-    // the semaphores' two that handlers make, each by a routine that touches nothing. The list has a routine with its address's top
+    // The shortest way's (shortest.S): the calls that only answer or turn a mask's bit, the
+    // semaphores' two that handlers make, and the two that tell of a thread or a semaphore,
+    // each by a routine that touches nothing. The list has a routine with its address's top
     // bit clear, to tell it from a function. The functions above stay for a call made in a
     // branch's delay slot, which goes the long way, and each routine answers as its
     // function does.
@@ -257,6 +258,8 @@ void set_system_calls(void) {
         {0x2F, shortest_thread_id}, {0x70, shortest_gs_get_mask},
         {0x71, shortest_gs_put_mask}, {0x76, shortest_dma_stat},
         {0x7F, shortest_memory_size}, {0x43, shortest_signal_sema}, {0x46, shortest_poll_sema},
+        {0x30, shortest_refer_thread}, {0x31, shortest_refer_thread},
+        {0x47, shortest_refer_sema}, {0x48, shortest_refer_sema},
     };
     for (u32 i = 0; i < sizeof shortest / sizeof shortest[0]; ++i) {
         fast_calls[shortest[i].number] = (SystemCall)((u32)shortest[i].routine & 0x7FFFFFFF);

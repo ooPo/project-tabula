@@ -57,3 +57,9 @@ call-create-and-delete-sema             444    443    443
 
 # And with iSignalSema and iPollSema on the shortest way, the same day: the one line changed.
 call-isignal-and-ipoll                  130    318    130
+
+# And with the two status calls on the shortest way, the same day: the four lines changed.
+call-refer-thread-status                130    147     91
+call-irefer-thread-status                99    147     91
+call-refer-sema-status                  101    133     78
+call-irefer-sema-status                  70    134     78
