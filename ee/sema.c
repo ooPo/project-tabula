@@ -16,7 +16,6 @@ _Static_assert(sizeof(struct Sema) == 24 && __builtin_offsetof(struct Sema, used
                    && __builtin_offsetof(struct Sema, count) == 4
                    && __builtin_offsetof(struct Sema, waiting) == 12,
                "shortest.S has a semaphore's size and places");
-static u32 arrivals;
 
 struct SemaParameters {
     s32 count, max_count, init_count, wait_threads;
@@ -36,18 +35,50 @@ static struct Sema* sema_of(u64 id) {
     return number >= 0 && number < SEMAS && semas[number].used ? &semas[number] : 0;
 }
 
-// The thread that has waited longest on a semaphore.
-static struct Thread* first_waiter(s32 id) {
-    struct Thread* first = 0;
-    for (s32 each = 0; each < live_count; ++each) {
-        struct Thread* thread = &threads[live[each]];
-        if ((thread->status & WAITING) && thread->status != DORMANT
-            && thread->wait_type == WAIT_SEMA && (s32)thread->wait_id == id
-            && (!first || thread->waiting < first->waiting)) {
-            first = thread;
-        }
+// Each semaphore's line of waiting threads, in the order they came: its first and its last,
+// and each thread has the one behind it (kernel.h). 0 is none: the kernel's own thread never
+// waits. So the thread that has waited longest is read, not looked for.
+static u8 first_in_line[SEMAS], last_in_line[SEMAS];
+
+static void join_line(s32 id, s32 thread) {
+    threads[thread].behind = 0;
+    if (first_in_line[id]) {
+        threads[last_in_line[id]].behind = (u32)thread;
+    } else {
+        first_in_line[id] = (u8)thread;
     }
-    return first;
+    last_in_line[id] = (u8)thread;
+}
+
+// Takes a thread out of a semaphore's line, wherever in it the thread is.
+static void leave_line_of(s32 id, s32 thread) {
+    s32 before = 0;
+    s32 at = first_in_line[id];
+    while (at && at != thread) {
+        before = at;
+        at = (s32)threads[at].behind;
+    }
+    if (!at) {
+        return;
+    }
+    if (before) {
+        threads[before].behind = threads[at].behind;
+    } else {
+        first_in_line[id] = (u8)threads[at].behind;
+    }
+    if (last_in_line[id] == at) {
+        last_in_line[id] = (u8)before;
+    }
+}
+
+// The thread that has waited longest on a semaphore, taken out of its line.
+static struct Thread* first_waiter(s32 id) {
+    const s32 first = first_in_line[id];
+    if (!first) {
+        return 0;
+    }
+    leave_line_of(id, first);
+    return &threads[first];
 }
 
 // Ends a thread's wait. A suspended thread stays suspended.
@@ -64,6 +95,7 @@ static void wake(struct Thread* thread, s32 result) {
 void leave_sema(struct Thread* thread) {
     if (thread->wait_type == WAIT_SEMA && thread->wait_id < SEMAS) {
         --semas[thread->wait_id].waiting;
+        leave_line_of((s32)thread->wait_id, (s32)(thread - threads));
     }
 }
 
@@ -133,7 +165,7 @@ static s64 wait_sema(u64 id) {
     thread->status = WAITING;
     thread->wait_type = WAIT_SEMA;
     thread->wait_id = (u32)number;
-    thread->waiting = ++arrivals;
+    join_line(number, current);
     ++sema->waiting;
     return number; // Its answer when it's woken, unless the semaphore is deleted first
 }
@@ -165,6 +197,7 @@ static s64 refer_sema(u64 id, u64 to) {
 void reset_semas(void) {
     for (s32 id = 0; id < SEMAS; ++id) {
         semas[id].used = 0;
+        first_in_line[id] = last_in_line[id] = 0;
     }
 }
 

@@ -151,7 +151,7 @@ struct Thread {
     s32 initial_priority, priority;
     u32 wait_type, wait_id, wakeups;
     u32 unused;
-    u32 waiting; // Its place in the line it waits in: lower is woken first
+    u32 behind;  // The thread behind it in the line it waits in, or 0 for none
 };
 extern struct Thread threads[THREADS];
 extern u8 live[THREADS]; // The threads there are
