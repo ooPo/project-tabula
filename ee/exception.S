@@ -17,9 +17,9 @@
 vector_stub:
     nop                             # Two that do nothing first, as PS2SDK's own handlers
     nop                             # begin: the processor is said to pass over them at times
-    lui     $26, %hi(vector_entry)
-    ori     $26, $26, %lo(vector_entry)
-    jr      $26
+    j       vector_entry            # In the same 256 MB as every vector, so the jump
+    nop                             # holds wherever the six words are put
+    nop
     nop
 
 # Every exception comes here first, and goes on to the handler its cause has in
@@ -54,11 +54,12 @@ exception_entry:
     # The short way, for a system call that's on the list of those that need no more
     # (`fast_calls`, syscall.c): its function is called as it stands, on the kernel's stack,
     # with only the registers a C function may change kept, and they're put back as they
-    # were but for the answer in $v0's low half. A console's kernel was seen to give back
+    # were but for the answer in $v0's low half. They're kept where the long way keeps a
+    # thread's, in the thread, so that a change of thread has only the rest to keep. A console's kernel was seen to give back
     # every register across a call (docs/ee-kernel/speed.md), and so does this: what a C
     # function doesn't change is never touched. If the call has made another thread the one
-    # to run, everything is put back and the long way is taken with `call_done` set, to keep
-    # the whole of the thread's registers and change threads without making the call again.
+    # to run, the rest of the thread's registers are kept and the long way is joined with
+    # `call_done` set, to change threads without making the call again.
     # A call from a handler, or in a handler's form, never changes threads: that waits for
     # the interrupt's end or the next call that does, as on the long way.
     mfc0    $26, $13
@@ -80,50 +81,55 @@ exception_entry:
     lw      $27, %lo(nesting)($27)
     .globl  short_way
 short_way:
-    bnez    $27, 1f                 # From a handler: under where its stack is
-    addiu   $27, $29, -336
-    lui     $27, %hi(_stack_top - 336)
-    addiu   $27, $27, %lo(_stack_top - 336)
-1:  sq      $29, 288($27)
+    bnez    $27, 1f
+    lui     $27, %hi(current_context)
+    lw      $27, %lo(current_context)($27) # A thread's: where the thread's are kept, and
+    sq      $29, (29 * 16)($27)     # the kernel's stack from its top
+    lui     $29, %hi(_stack_top - 32)
+    b       2f
+    addiu   $29, $29, %lo(_stack_top - 32)
+1:  addiu   $27, $29, -CONTEXT_FPR  # From a handler: under where its stack is
+    sq      $29, (29 * 16)($27)
     move    $29, $27
-    sq      $1, 0($29)
-    sq      $2, 16($29)
-    sq      $3, 32($29)
-    sq      $4, 48($29)
-    sq      $5, 64($29)
-    sq      $6, 80($29)
-    sq      $7, 96($29)
-    sq      $8, 112($29)
-    sq      $9, 128($29)
-    sq      $10, 144($29)
-    sq      $11, 160($29)
-    sq      $12, 176($29)
-    sq      $13, 192($29)
-    sq      $14, 208($29)
-    sq      $15, 224($29)
-    sq      $24, 240($29)
-    sq      $25, 256($29)
-    sq      $31, 272($29)
+2:  sq      $16, (16 * 16)($27)     # $s0 says where they're kept, across the function
+    move    $16, $27
+    sq      $1, (1 * 16)($16)
+    sq      $2, (2 * 16)($16)
+    sq      $3, (3 * 16)($16)
+    sq      $4, (4 * 16)($16)
+    sq      $5, (5 * 16)($16)
+    sq      $6, (6 * 16)($16)
+    sq      $7, (7 * 16)($16)
+    sq      $8, (8 * 16)($16)
+    sq      $9, (9 * 16)($16)
+    sq      $10, (10 * 16)($16)
+    sq      $11, (11 * 16)($16)
+    sq      $12, (12 * 16)($16)
+    sq      $13, (13 * 16)($16)
+    sq      $14, (14 * 16)($16)
+    sq      $15, (15 * 16)($16)
+    sq      $24, (24 * 16)($16)
+    sq      $25, (25 * 16)($16)
+    sq      $31, (31 * 16)($16)
     mfhi    $24
     mflo    $25
-    sd      $24, 304($29)
-    sd      $25, 312($29)
+    sd      $24, CONTEXT_HI($16)
+    sd      $25, CONTEXT_LO($16)
     lui     $24, %hi(nesting)
     lw      $25, %lo(nesting)($24)
-    srl     $1, $3, 31              # A handler's form, or from inside a handler: no other
-    or      $1, $1, $25             # thread takes over at this call's end
-    sw      $1, 320($29)
     addiu   $25, $25, 1
     jalr    $26
     sw      $25, %lo(nesting)($24)
-    sd      $2, 16($29)             # The answer, where $v0 is put back from
+    sd      $2, (2 * 16)($16)       # The answer, where $v0 is put back from
     lui     $24, %hi(nesting)
     lw      $25, %lo(nesting)($24)
-    lw      $26, 320($29)
+    lw      $26, (3 * 16)($16)      # The call's number
     addiu   $25, $25, -1
     sw      $25, %lo(nesting)($24)
     lui     $24, %hi(reschedule)
     lw      $1, %lo(reschedule)($24)
+    srl     $26, $26, 31            # A handler's form, or from inside a handler: no other
+    or      $26, $26, $25           # thread takes over at this call's end
     sltiu   $26, $26, 1
     sltu    $27, $0, $1
     and     $26, $26, $27           # Another thread may be the one to run now
@@ -131,50 +137,64 @@ short_way:
     or      $27, $25, $26           # A handler's form from a thread: what it made ready
 4:  movz    $1, $0, $27             # waits for the next call that makes something ready,
     sw      $1, %lo(reschedule)($24) # as on the long way
-    ld      $24, 304($29)
-    ld      $25, 312($29)
+    ld      $24, CONTEXT_HI($16)
+    ld      $25, CONTEXT_LO($16)
     mthi    $24
     mtlo    $25
-    lq      $1, 0($29)
-    lq      $2, 16($29)
-    lq      $3, 32($29)
-    lq      $4, 48($29)
-    lq      $5, 64($29)
-    lq      $6, 80($29)
-    lq      $7, 96($29)
-    lq      $8, 112($29)
-    lq      $9, 128($29)
-    lq      $10, 144($29)
-    lq      $11, 160($29)
-    lq      $12, 176($29)
-    lq      $13, 192($29)
-    lq      $14, 208($29)
-    lq      $15, 224($29)
-    lq      $24, 240($29)
-    lq      $25, 256($29)
-    lq      $31, 272($29)
-    bnez    $26, 8f
-    lq      $29, 288($29)
+    lq      $1, (1 * 16)($16)
+    lq      $2, (2 * 16)($16)
+    lq      $3, (3 * 16)($16)
+    lq      $4, (4 * 16)($16)
+    lq      $5, (5 * 16)($16)
+    lq      $6, (6 * 16)($16)
+    lq      $7, (7 * 16)($16)
+    lq      $8, (8 * 16)($16)
+    lq      $9, (9 * 16)($16)
+    lq      $10, (10 * 16)($16)
+    lq      $11, (11 * 16)($16)
+    lq      $12, (12 * 16)($16)
+    lq      $13, (13 * 16)($16)
+    lq      $14, (14 * 16)($16)
+    lq      $15, (15 * 16)($16)
+    lq      $24, (24 * 16)($16)
+    lq      $25, (25 * 16)($16)
+    lq      $31, (31 * 16)($16)
+    lq      $29, (29 * 16)($16)
     mfc0    $26, $14
     addiu   $26, $26, 4
     mtc0    $26, $14
     sync.p
+    lq      $16, (16 * 16)($16)
     eret
     # Whether another thread is the one to run is asked while everything a function may
     # change is still kept: if the caller is still the one, the long way isn't taken.
 5:  jal     another_runs
     nop
-    sltu    $26, $0, $2
+    bnez    $2, 8f
     lui     $24, %hi(nesting)
     lw      $25, %lo(nesting)($24)
     lui     $24, %hi(reschedule)
     lw      $1, %lo(reschedule)($24)
+    move    $26, $0
     b       4b
-    or      $27, $25, $26
-8:  lui     $27, %hi(call_done)
-    addiu   $26, $0, 1
-    b       9f
-    sw      $26, %lo(call_done)($27)
+    move    $27, $25
+    # Another thread is. What's kept is in the thread already, so the rest is kept beside
+    # it and the long way goes on from there, with `call_done` set.
+8:  lui     $8, %hi(call_done)
+    addiu   $9, $0, 1
+    sw      $9, %lo(call_done)($8)
+    move    $26, $16
+    sq      $17, (17 * 16)($26)
+    sq      $18, (18 * 16)($26)
+    sq      $19, (19 * 16)($26)
+    sq      $20, (20 * 16)($26)
+    sq      $21, (21 * 16)($26)
+    sq      $22, (22 * 16)($26)
+    sq      $23, (23 * 16)($26)
+    sq      $28, (28 * 16)($26)
+    sq      $30, (30 * 16)($26)
+    b       6f
+    nop
     # The shortest way (shortest.S): the list has such a call's routine with its address's
     # top bit clear, which no function of the kernel's has
 7:  lui     $27, 0x8000
@@ -201,7 +221,7 @@ short_way:
     sd      $8, CONTEXT_HI($26)
     mflo    $8
     sd      $8, CONTEXT_LO($26)
-    mfhi1   $8
+6:  mfhi1   $8                      # The short way comes in here to change threads
     sd      $8, CONTEXT_HI1($26)
     mflo1   $8
     sd      $8, CONTEXT_LO1($26)

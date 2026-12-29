@@ -4,7 +4,7 @@ Nothing asked this until a remote call was timed. Project Emotion's suite of the
 round trips has one take 18,330 of the EE's cycles on a console; under Tabula's image it
 took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
 
-**State, 2026-12-28:** the calls were made quicker than they were, and most are now quicker
+**State, 2026-12-29:** the calls were made quicker than they were, and most are now quicker
 than Sony's. Five of the 27 timed are still longer: one of those a thread makes alone, and
 four of the six that take a second thread, the change of thread itself among them. Open, below.
 
@@ -29,31 +29,31 @@ EE's Count (`experiments/2026-12-12/calltime`).
 
 *Watched again,* 2026-12-28, beside the BIOS Tabula is held to, with the rest of the calls
 that go the short way, each made by its number (`experiments/2026-12-12/calltime/run`).
-"Before" is Tabula's as it was that morning:
+"Before" is Tabula's as it was that morning, and the last is as it stood on 2026-12-29:
 
 | | Sony's 2.00 | Tabula's, before | Tabula's | By the rule |
 |---|---|---|---|---|
-| GetThreadId | 78 | 115 | 54 | Shorter by 31% |
-| GetMemorySize | 82 | 113 | 52 | Shorter by 37% |
-| GsGetIMR | 82 | 115 | 53 | Shorter by 35% |
-| GsPutIMR | 163 | 230 | 108 | Shorter by 34% |
-| SifDmaStat | 95 | 120 | 57 | Shorter by 40% |
-| DisableIntc and EnableIntc | 194 | 256 | 132 | Shorter by 32% |
-| iDisableIntc and iEnableIntc | 132 | 256 | 132 | The same |
-| DisableDmac and EnableDmac | 190 | 255 | 130 | Shorter by 32% |
-| iDisableDmac and iEnableDmac | 132 | 255 | 130 | Shorter |
-| SifGetReg | 135 | 130 | 130 | Shorter |
-| FlushCache(0) | 531 | 513 | 513 | Shorter |
-| CreateSema and DeleteSema | 444 | 443 | 443 | Shorter |
-| CreateThread and DeleteThread | 504 | 315 | 315 | Shorter by 38% |
-| SignalSema and PollSema | 410 | 318 | 260 | Shorter by 37% |
-| SignalSema and WaitSema | 586 | 314 | 260 | Shorter by 56% |
-| iSignalSema and iPollSema | 130 | 318 | 130 | The same |
-| ReferThreadStatus | 130 | 147 | 91 | Shorter by 30% |
-| iReferThreadStatus | 99 | 147 | 91 | Shorter by 8% |
-| ReferSemaStatus | 101 | 133 | 78 | Shorter by 23% |
-| iReferSemaStatus | 70 | 134 | 78 | **Longer, by 8 cycles** |
-| ChangeThreadPriority, to what it is | 395 | 445 | 218 | Shorter by 45% |
+| GetThreadId | 78 | 115 | 51 | Shorter by 35% |
+| GetMemorySize | 82 | 113 | 50 | Shorter by 39% |
+| GsGetIMR | 82 | 115 | 50 | Shorter by 39% |
+| GsPutIMR | 163 | 230 | 102 | Shorter by 37% |
+| SifDmaStat | 95 | 120 | 54 | Shorter by 43% |
+| DisableIntc and EnableIntc | 194 | 256 | 126 | Shorter by 35% |
+| iDisableIntc and iEnableIntc | 132 | 256 | 126 | Shorter by 5% |
+| DisableDmac and EnableDmac | 190 | 255 | 124 | Shorter by 35% |
+| iDisableDmac and iEnableDmac | 132 | 255 | 124 | Shorter by 6% |
+| SifGetReg | 135 | 130 | 128 | Shorter by 5% |
+| FlushCache(0) | 531 | 513 | 511 | Shorter |
+| CreateSema and DeleteSema | 444 | 443 | 439 | Shorter |
+| CreateThread and DeleteThread | 504 | 315 | 311 | Shorter by 38% |
+| SignalSema and PollSema | 410 | 318 | 256 | Shorter by 38% |
+| SignalSema and WaitSema | 586 | 314 | 256 | Shorter by 56% |
+| iSignalSema and iPollSema | 130 | 318 | 124 | Shorter by 5% |
+| ReferThreadStatus | 130 | 147 | 88 | Shorter by 32% |
+| iReferThreadStatus | 99 | 147 | 88 | Shorter by 11% |
+| ReferSemaStatus | 101 | 133 | 75 | Shorter by 26% |
+| iReferSemaStatus | 70 | 134 | 73 | **Longer, by 3 cycles** |
+| ChangeThreadPriority, to what it is | 395 | 445 | 216 | Shorter by 45% |
 
 *Watched,* the same day: the calls that take a second thread. "One below" is a started
 thread of lower priority than the caller's, which never runs; "one above, and back" is a
@@ -62,12 +62,12 @@ two changes of thread.
 
 | | Sony's 2.00 | Tabula's, before | Tabula's | By the rule |
 |---|---|---|---|---|
-| WakeupThread and CancelWakeupThread, one below | 367 | 255 | 255 | Shorter by 31% |
-| iWakeupThread and CancelWakeupThread, one below | 168 | 255 | 255 | **Longer, by 52%** |
-| SuspendThread and ResumeThread, one below | 479 | 612 | 376 | Shorter by 22% |
-| StartThread and TerminateThread, one below | 727 | 1,201 | 745 | **Longer, by 18 cycles** |
-| WakeupThread, one above, and back by SleepThread | 718 | 975 | 1,002 | **Longer, by 40%** |
-| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 1,142 | **Longer, by 46%** |
+| WakeupThread and CancelWakeupThread, one below | 367 | 255 | 249 | Shorter by 32% |
+| iWakeupThread and CancelWakeupThread, one below | 168 | 255 | 251 | **Longer, by 49%** |
+| SuspendThread and ResumeThread, one below | 479 | 612 | 373 | Shorter by 22% |
+| StartThread and TerminateThread, one below | 727 | 1,201 | 741 | **Longer, by 14 cycles** |
+| WakeupThread, one above, and back by SleepThread | 718 | 975 | 894 | **Longer, by 25%** |
+| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 1,039 | **Longer, by 33%** |
 
 Sony's figures move by a few cycles from one run to the next; Tabula's are the count of
 instructions, which the emulator's trace of a run gave too.
@@ -97,7 +97,7 @@ same: what it keeps, it keeps by not touching.
 
 ## Where the time went, and what Tabula does now
 
-Six things, found one after the other.
+Seven things, found one after the other.
 
 - **Looking through all the threads.** The scheduler and the semaphores looked through
   the whole table of 256 threads, each with the whole of a thread's registers in it, so
@@ -140,6 +140,15 @@ Six things, found one after the other.
   (`another_runs`, `ee/thread.c`), and takes the long way only to change threads. That
   took SuspendThread and ResumeThread from 612 to 376, and a priority changed to what it
   was from 447 to 218.
+- **Keeping the same registers twice to change threads.** The short way kept what a
+  function may change on the kernel's stack, and to change threads put it all back and
+  took the long way, which kept it again in the thread. It keeps it in the thread to
+  begin with now, where the long way would, with $s0 saying where across the function; a
+  change of thread keeps only the rest, the nine registers a function gives back, the
+  second HI and LO and the FPU's, and joins the long way there. A call from a handler
+  keeps them under the handler's stack as before. That took a change of thread there and
+  back from 1,002 to 894. The jump at each vector is one instruction where it was three,
+  which is every call's.
 - **Emptying a new thread's registers a word at a time:** 176 turns of a loop in
   StartThread, now 22.
 - **Looking for a thread to wake when none waits.** SignalSema went through the list of
@@ -175,20 +184,14 @@ put in to make it wait.
   there, and allowed by the rule. That was counted on 2026-12-27; the three calls take about
   300 cycles together since the next day where they took 421, and the loop hasn't been counted
   again.
-- **A change of thread takes 40% longer than Sony's,** and by the rule shouldn't: a call
-  that hands over to another thread is about 500 instructions where Sony's is about 360.
-  The emulator's trace of one, 2026-12-28: 30 to reach the short way, 36 keeping what a
-  function may change, the call's own 20 to 50, about 100 finding the thread to run among
-  five, 25 putting back what was kept, 115 keeping everything again the long way, FPU and
-  all, 45 in the long way's C, and 87 putting the other thread's back. Two things would
-  shorten it, neither done: the short way keeping a thread's registers where the thread's
-  are kept, so that a change keeps only the rest, about 60 less; and finding the thread to
-  run without looking at every thread, 50 or more less. Both together still leave it
-  about 30 over.
-- **Three more are longer.** iReferSemaStatus takes 78 cycles to Sony's 70: the routine is
-  24 instructions and the way to it and back as many. iWakeupThread and
-  CancelWakeupThread take 255 the pair to Sony's 168, by the short way. StartThread and
-  TerminateThread take 745 to Sony's 727.
+- **A change of thread takes 25% to 33% longer than Sony's,** and by the rule shouldn't: a
+  call that hands over to another thread is about 450 instructions where Sony's is about
+  360. About 100 of them find the thread to run by looking at every thread there is; 115
+  keep and put back the FPU's registers and the rest; 45 are the long way's C. Finding the
+  thread to run without looking at every one would take 50 or more off, and isn't done.
+- **Three more are longer.** iReferSemaStatus takes 73 cycles to Sony's 70.
+  iWakeupThread and CancelWakeupThread take 251 the pair to Sony's 168, by the short way.
+  StartThread and TerminateThread take 741 to Sony's 727.
 - Whether 45% less, for a priority changed to what it was, is a great deal less.
 - **The shortest way's routines are calls written twice.** Each has its function in C
   beside it, which a call made in a branch's delay slot still reaches and nothing else
