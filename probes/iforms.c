@@ -1,5 +1,6 @@
-// What the forms of three calls made with interrupts off answer: iDisableIntc and iEnableIntc,
-// iDisableDmac and iEnableDmac, and iReferThreadStatus. A program's library makes them from an
+// What the forms of four calls made with interrupts off answer: iDisableIntc and iEnableIntc,
+// iDisableDmac and iEnableDmac, iReferThreadStatus, and iWakeupThread of a thread that isn't
+// asleep, with iCancelWakeupThread after it. A program's library makes them from an
 // interrupt handler, by the negative of the call's number. Each is asked twice over: as a
 // thread makes a call, and from a handler for the start of the vertical blank.
 //
@@ -18,6 +19,8 @@ enum {
     K_CreateThread = 0x20, K_DeleteThread = 0x21, K_GetThreadId = 0x2F,
     K_ReferThreadStatus = 0x30, K_iReferThreadStatus = -0x31, K_CreateSema = 0x40,
     K_DeleteSema = 0x41, K_iSignalSema = -0x43, K_WaitSema = 0x44,
+    K_StartThread = 0x22, K_TerminateThread = 0x25, K_iWakeupThread = -0x34,
+    K_iCancelWakeupThread = -0x36, K_SuspendThread = 0x37,
 };
 enum { VBLANK_START = 2, VBLANK_END = 3, TO_SCRATCHPAD = 8 };
 
@@ -27,10 +30,12 @@ struct Asked {
     s32 disable, disable_again, enable, enable_again;          // The interrupt
     s32 channel_off, channel_off_again, channel_on, channel_on_again;
     s32 refer, status, refer_zero, zero_status, refer_made, made_status, refer_deleted;
+    s32 wake, wake_again, wakeups, cancel, cancel_again, wake_made, wake_deleted, wake_none;
 };
 static volatile struct Asked as_thread, in_handler;
 static volatile int ask_now;
-static s32 sema, me, made, deleted;
+static s32 sema, me, made, deleted, held;
+static u8 held_stack[4096] __attribute__((aligned(16)));
 static u8 stack[4096] __attribute__((aligned(16)));
 
 static void asks(volatile struct Asked* to) {
@@ -53,6 +58,17 @@ static void asks(volatile struct Asked* to) {
     to->refer_made = SYS2(K_iReferThreadStatus, made, &status);
     to->made_status = status.status;
     to->refer_deleted = SYS2(K_iReferThreadStatus, deleted, &status);
+    // A thread started and suspended isn't asleep: its wake-ups are counted
+    to->wake = SYS1(K_iWakeupThread, held) == held;
+    to->wake_again = SYS1(K_iWakeupThread, held) == held;
+    status.wakeupCount = -99;
+    SYS2(K_iReferThreadStatus, held, &status);
+    to->wakeups = status.wakeupCount;
+    to->cancel = SYS1(K_iCancelWakeupThread, held);
+    to->cancel_again = SYS1(K_iCancelWakeupThread, held);
+    to->wake_made = SYS1(K_iWakeupThread, made);
+    to->wake_deleted = SYS1(K_iWakeupThread, deleted);
+    to->wake_none = SYS1(K_iWakeupThread, 1000);
 }
 
 static int handler(int cause) {
@@ -75,7 +91,7 @@ static void runs(void* given) {
 }
 
 static void notes(const char* where, const volatile struct Asked* asked) {
-    static char names[32][64];
+    static char names[48][64];
     static int named;
     const char* cases[] = {
         "idisable-intc-returns", "idisable-intc-again-returns", "ienable-intc-returns",
@@ -83,13 +99,18 @@ static void notes(const char* where, const volatile struct Asked* asked) {
         "ienable-dmac-returns", "ienable-dmac-again-returns", "irefer-own-thread-returns",
         "irefer-own-thread-status", "irefer-zero-returns", "irefer-zero-status",
         "irefer-a-thread-not-started-returns", "irefer-a-thread-not-started-status",
-        "irefer-a-deleted-thread-returns",
+        "irefer-a-deleted-thread-returns", "iwakeup-a-suspended-thread-returns-its-number",
+        "iwakeup-it-again-returns-its-number", "its-wakeups-counted", "icancel-wakeup-returns",
+        "icancel-wakeup-again-returns", "iwakeup-a-thread-not-started-returns",
+        "iwakeup-a-deleted-thread-returns", "iwakeup-thread-1000-returns",
     };
     const s32 values[] = {
         asked->disable, asked->disable_again, asked->enable, asked->enable_again,
         asked->channel_off, asked->channel_off_again, asked->channel_on, asked->channel_on_again,
         asked->refer, asked->status, asked->refer_zero, asked->zero_status,
         asked->refer_made, asked->made_status, asked->refer_deleted,
+        asked->wake, asked->wake_again, asked->wakeups, asked->cancel, asked->cancel_again,
+        asked->wake_made, asked->wake_deleted, asked->wake_none,
     };
     for (unsigned i = 0; i < sizeof values / sizeof values[0]; ++i) {
         snprintf(names[named], sizeof names[named], "%s-%s", where, cases[i]);
@@ -113,6 +134,10 @@ int main(void) {
     made = SYS1(K_CreateThread, &thread);
     deleted = SYS1(K_CreateThread, &thread);
     SYS1(K_DeleteThread, deleted);
+    thread.stack = held_stack;
+    held = SYS1(K_CreateThread, &thread);
+    SYS2(K_StartThread, held, 0); // Of a lower priority than this one's: it doesn't run
+    SYS1(K_SuspendThread, held);
 
     // Both on to begin with, and noted if that changed them
     for_end = sys(K_AddIntcHandler, VBLANK_END, (u32)nothing, 0, 0);
@@ -145,6 +170,8 @@ int main(void) {
     SYS2(K_RemoveIntcHandler, VBLANK_END, for_end);
     SYS2(K_RemoveDmacHandler, TO_SCRATCHPAD, for_channel);
     SYS1(K_DeleteThread, made);
+    SYS1(K_TerminateThread, held);
+    SYS1(K_DeleteThread, held);
     SYS1(K_DeleteSema, sema);
     report("iforms");
     for (;;) {

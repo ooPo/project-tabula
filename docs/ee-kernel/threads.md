@@ -127,6 +127,15 @@ from an interrupt handler (*watched, 2026-12-28,* `probes/iforms.c` under BIOS 2
 the emulator; [interrupts.md](interrupts.md) has the probe). From a handler, the thread
 that waits on a semaphore reads as 4, waiting; **asked of 0 it answers 1, running;** a thread made and not started is 16, and a deleted one answers 0.
 
+**iWakeupThread** (-0x34) **of a thread that isn't asleep counts the wake-up,** made by a
+thread or from a handler (*watched, 2026-12-29,* the same probe): of a thread started and
+suspended it returned the thread's number twice, and the thread's status then told of two
+wake-ups kept. **iCancelWakeupThread** (-0x36) returned the 2 and left none: asked again
+it returned 0. Of a thread not started, of a deleted one and of thread 1000,
+iWakeupThread returned -1. **The handler's form is the one a handler may make:** the
+probe first made CancelWakeupThread, 0x35, from its handler, and BIOS 2.00 stopped
+([../discoveries.md](../discoveries.md)).
+
 **A semaphore deleted with two waiters** wakes both, and they run in order of priority
 before the thread that deleted it goes on. A semaphore made afterwards under the same
 number starts with a count of 0 and none waiting.

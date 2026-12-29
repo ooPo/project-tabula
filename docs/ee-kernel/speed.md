@@ -5,8 +5,8 @@ round trips has one take 18,330 of the EE's cycles on a console; under Tabula's 
 took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
 
 **State, 2026-12-29:** the calls were made quicker than they were, and most are now quicker
-than Sony's. Five of the 27 timed are still longer: one of those a thread makes alone, and
-four of the six that take a second thread, the change of thread itself among them. Open, below.
+than Sony's. Four of the 27 timed are still longer, none by more than 6%: the change of
+thread itself, and two calls by a few cycles. Open, below.
 
 **The rule,** Naomi's, 2026-12-27: **a call may take less time than Sony's, unless it's a
 great deal less, and shouldn't take more.** A program that leans on a call's time leans on
@@ -62,12 +62,12 @@ two changes of thread.
 
 | | Sony's 2.00 | Tabula's, before | Tabula's | By the rule |
 |---|---|---|---|---|
-| WakeupThread and CancelWakeupThread, one below | 367 | 255 | 251 | Shorter by 32% |
-| iWakeupThread and CancelWakeupThread, one below | 168 | 255 | 251 | **Longer, by 49%** |
+| WakeupThread and CancelWakeupThread, one below | 367 | 255 | 184 | Shorter by 50% |
+| iWakeupThread and CancelWakeupThread, one below | 168 | 255 | 124 | Shorter by 26% |
 | SuspendThread and ResumeThread, one below | 479 | 612 | 354 | Shorter by 26% |
 | StartThread and TerminateThread, one below | 727 | 1,201 | 734 | **Longer, by 7 cycles** |
 | WakeupThread, one above, and back by SleepThread | 718 | 975 | 761 | **Longer, by 6%** |
-| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 823 | **Longer, by 5%** |
+| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 827 | **Longer, by 6%** |
 
 Sony's figures move by a few cycles from one run to the next; Tabula's are the count of
 instructions, which the emulator's trace of a run gave too.
@@ -128,6 +128,9 @@ Nine things, found one after the other.
   are `ee/sema.c`'s functions over again, which stay the rule, and a signal to a semaphore
   a thread waits on goes the short way to the function. And for ReferThreadStatus and
   ReferSemaStatus in both forms, `ee/thread.c`'s and `ee/sema.c`'s functions over again.
+  And for iWakeupThread of a thread that isn't asleep, whose wake-up is only counted,
+  and CancelWakeupThread in both forms; a thread that waits, which may be asleep and to
+  be woken, goes the short way to the function.
   Each
   is a few instructions that use the two registers kept for the kernel and $v0, so nothing
   is kept, because nothing is touched. The list has such a routine with its address's top
@@ -199,9 +202,10 @@ put in to make it wait.
   thread woken that takes over and sleeps again is 761 cycles to 718, and one signalled
   that waits again 823 to 783. What's left is the way in and out: the short way's keeping,
   the long way's keeping of the rest and the FPU's, and its C.
-- **Three more are longer.** iReferSemaStatus takes 75 cycles to Sony's 70.
-  iWakeupThread and CancelWakeupThread take 251 the pair to Sony's 168, by the short way.
-  StartThread and TerminateThread take 734 to Sony's 727.
+- **Two more are longer, by a few cycles.** iReferSemaStatus takes 75 cycles to Sony's
+  70, and StartThread and TerminateThread 734 to Sony's 727.
+- Whether 50% less, for WakeupThread and CancelWakeupThread of a thread that isn't asleep,
+  is a great deal less: the cancelling has one routine for both its forms.
 - Whether 47% less, for a priority changed to what it was, is a great deal less.
 - **The shortest way's routines are calls written twice.** Each has its function in C
   beside it, which a call made in a branch's delay slot still reaches and nothing else

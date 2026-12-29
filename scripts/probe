@@ -75,6 +75,11 @@ def in_emulator(name, emotion):
     if not images or not emulator.exists():
         sys.exit(f"probe: no emulator or no BIOS in {emotion}")
     program = ROOT / f"build/probes/{name}.elf"
+    # Built here: a record made of the program as it was before a change says nothing of it
+    built = subprocess.run(["make", "-s", "-C", ROOT, str(program.relative_to(ROOT))],
+                           capture_output=True, text=True)
+    if built.returncode != 0:
+        sys.exit(f"probe: {name} didn't build: {built.stderr[-400:]}")
     lines = [line.split("iop console: ", 1)[1]
              for line in emulate(emotion, name, "--bios", images[0], "--elf", program)
              if f"iop console: {name}: " in line]

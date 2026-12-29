@@ -888,3 +888,17 @@ The same day a probe stopped under both kernels before its first answer. The C l
 `errno` had been put right after the probe's own text of 25 bytes, at an odd address,
 and its first use was a store to a word there. The text is in 32 bytes now
 (`probes/tty.c`).
+
+## A thread's form of a call, made from a handler, stops Sony's kernel
+
+*Watched, 2026-12-29.* A probe made CancelWakeupThread, 0x35, from its handler for the
+vertical blank, where the form for a handler is iCancelWakeupThread, -0x36. BIOS 2.00 in
+the emulator went no further and printed nothing; the same call from a thread was
+answered. Tabula's kernel answered both, and had no -0x36 at all until the probe asked for
+it. So a probe that asks from a handler asks by the handler's forms only, on a console
+above all (`probes/iforms.c`).
+
+Finding which call it was took an hour it needn't have: `scripts/probe` ran the program
+as last built, so each version of the probe tried was the first one again. A record run
+builds the probe first now.
+

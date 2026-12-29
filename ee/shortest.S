@@ -196,6 +196,17 @@ shortest_refer_sema:
 # is told of it in ten words from 0x2C0, in the order a program is given them but for two
 # words of nothing after the seventh (thread.c holds the compiler to that). The answer is
 # the thread's status, and of a number with no thread only the status is written, 0.
+    .macro  THREAD_AT                   # The address in $k1 of the thread whose number
+    sll     $27, $26, 9                 # is in $k0, by way of $v0
+    sll     $2, $26, 8
+    addu    $27, $27, $2
+    sll     $2, $26, 4
+    subu    $27, $27, $2                # 752 times the number
+    lui     $2, %hi(threads)
+    addiu   $2, $2, %lo(threads)
+    addu    $27, $27, $2
+    .endm
+
     .globl  shortest_refer_thread
 shortest_refer_thread:
     sll     $26, $4, 0
@@ -204,14 +215,7 @@ shortest_refer_thread:
     lui     $26, %hi(current)
     lw      $26, %lo(current)($26)      # 0 is the caller
 1:  beqz    $27, 9f
-    sll     $27, $26, 9
-    sll     $2, $26, 8
-    addu    $27, $27, $2
-    sll     $2, $26, 4
-    subu    $27, $27, $2                # 752 times the number
-    lui     $2, %hi(threads)
-    addiu   $2, $2, %lo(threads)
-    addu    $27, $27, $2
+    THREAD_AT
     sll     $26, $5, 0                  # Where to
     beqz    $26, shortest_done          # Nowhere: only the answer
     lw      $2, 0x2C0($27)
@@ -239,6 +243,60 @@ shortest_refer_thread:
     sw      $2, 44($26)
     j       shortest_done
     lw      $2, 0x2C0($27)
+9:  j       shortest_done
+    addiu   $2, $0, -1
+
+# iWakeupThread(a thread's number), the form made with interrupts off: thread.c's
+# wakeup_thread again, for a thread that isn't asleep, whose wake-up is counted for its next
+# sleep. A thread that waits, which may be asleep and to be woken, goes the short way to the
+# function, and so does the caller's own number, which the function refuses to a thread and
+# not to a handler. A thread's status is at 0x2C0 and its count of wake-ups 36 after.
+    .globl  shortest_wakeup
+shortest_wakeup:
+    sll     $26, $4, 0
+    sltiu   $27, $26, 256               # THREADS; a negative number fails too
+    beqz    $27, 9f
+    lui     $27, %hi(current)
+    lw      $27, %lo(current)($27)
+    beq     $26, $27, 1f                # Its own number
+    nop
+    THREAD_AT
+    lw      $2, 0x2C0($27)
+    beqz    $2, 9f                      # No such thread
+    andi    $26, $2, 0x10               # DORMANT: not started
+    bnez    $26, 9f
+    andi    $26, $2, 0x04               # WAITING
+    bnez    $26, 1f
+    lw      $2, (0x2C0 + 36)($27)
+    addiu   $2, $2, 1
+    sw      $2, (0x2C0 + 36)($27)
+    j       shortest_done
+    sll     $2, $4, 0                   # The number, as the answer
+1:  lui     $26, %hi(wakeup_thread)
+    addiu   $26, $26, %lo(wakeup_thread)
+    lui     $27, %hi(nesting)
+    j       short_way
+    lw      $27, %lo(nesting)($27)
+9:  j       shortest_done
+    addiu   $2, $0, -1
+
+# CancelWakeupThread(a thread's number or 0 for the caller) and its form made with interrupts
+# off: thread.c's cancel_wakeup again.
+# The answer is the wake-ups that were counted, and none are left.
+    .globl  shortest_cancel_wakeup
+shortest_cancel_wakeup:
+    sll     $26, $4, 0
+    bnez    $26, 1f
+    sltiu   $27, $26, 256
+    lui     $26, %hi(current)
+    lw      $26, %lo(current)($26)      # 0 is the caller
+1:  beqz    $27, 9f
+    THREAD_AT
+    lw      $2, 0x2C0($27)
+    beqz    $2, 9f                      # No such thread
+    lwu     $2, (0x2C0 + 36)($27)
+    j       shortest_done
+    sw      $0, (0x2C0 + 36)($27)
 9:  j       shortest_done
     addiu   $2, $0, -1
 

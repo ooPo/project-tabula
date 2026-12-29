@@ -121,6 +121,7 @@ void shortest_gs_put_mask(void), shortest_dma_stat(void), shortest_enable_intc(v
 void shortest_disable_intc(void), shortest_enable_dmac(void), shortest_disable_dmac(void);
 void shortest_signal_sema(void), shortest_poll_sema(void);
 void shortest_refer_thread(void), shortest_refer_sema(void);
+void shortest_wakeup(void), shortest_cancel_wakeup(void);
 extern u32 call_done;
 extern int reschedule; // Set by a call after which another thread may be the one to run
 extern SystemCall system_calls[SYSTEM_CALLS];

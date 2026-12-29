@@ -92,14 +92,14 @@ without a console's answer.
 ## The forms made with interrupts off
 
 *Watched, not measured, 2026-12-28:* `probes/iforms.c` under BIOS 2.00 in the emulator,
-32 answers in `tests/results/iforms.txt`, held by `make test`. A program's library makes
+48 answers in `tests/results/iforms.txt` since 2026-12-29, held by `make test`. A program's library makes
 these from a handler, by the negative of the call's number: iEnableIntc -0x1A,
 iDisableIntc -0x1B, iEnableDmac -0x1C, iDisableDmac -0x1D.
 
 - **They answer as the plain calls do,** made by a thread or from a handler for the
   vertical blank: 1 when they changed something and 0 when they didn't.
 - **What a handler turned off and on is on afterwards:** enabling it again answered 0.
-- iReferThreadStatus is on [threads.md](threads.md).
+- iReferThreadStatus, iWakeupThread and iCancelWakeupThread are on [threads.md](threads.md).
 
 **An interrupt that comes with no handler stops Sony's kernel.** The probe first enabled
 the vertical blank's end with none added, and BIOS 2.00 printed `# INTC(3) Handler does

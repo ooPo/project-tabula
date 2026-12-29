@@ -14,6 +14,14 @@ iforms: from-a-thread-irefer-zero-status 1
 iforms: from-a-thread-irefer-a-thread-not-started-returns 16
 iforms: from-a-thread-irefer-a-thread-not-started-status 16
 iforms: from-a-thread-irefer-a-deleted-thread-returns 0
+iforms: from-a-thread-iwakeup-a-suspended-thread-returns-its-number 1
+iforms: from-a-thread-iwakeup-it-again-returns-its-number 1
+iforms: from-a-thread-its-wakeups-counted 2
+iforms: from-a-thread-icancel-wakeup-returns 2
+iforms: from-a-thread-icancel-wakeup-again-returns 0
+iforms: from-a-thread-iwakeup-a-thread-not-started-returns -1
+iforms: from-a-thread-iwakeup-a-deleted-thread-returns -1
+iforms: from-a-thread-iwakeup-thread-1000-returns -1
 iforms: from-a-handler-idisable-intc-returns 1
 iforms: from-a-handler-idisable-intc-again-returns 0
 iforms: from-a-handler-ienable-intc-returns 1
@@ -29,6 +37,14 @@ iforms: from-a-handler-irefer-zero-status 1
 iforms: from-a-handler-irefer-a-thread-not-started-returns 16
 iforms: from-a-handler-irefer-a-thread-not-started-status 16
 iforms: from-a-handler-irefer-a-deleted-thread-returns 0
+iforms: from-a-handler-iwakeup-a-suspended-thread-returns-its-number 1
+iforms: from-a-handler-iwakeup-it-again-returns-its-number 1
+iforms: from-a-handler-its-wakeups-counted 2
+iforms: from-a-handler-icancel-wakeup-returns 2
+iforms: from-a-handler-icancel-wakeup-again-returns 0
+iforms: from-a-handler-iwakeup-a-thread-not-started-returns -1
+iforms: from-a-handler-iwakeup-a-deleted-thread-returns -1
+iforms: from-a-handler-iwakeup-thread-1000-returns -1
 iforms: enable-intc-after-the-handler-returns 0
 iforms: enable-dmac-after-the-handler-returns 0
-iforms: finished, 32 answers
+iforms: finished, 48 answers

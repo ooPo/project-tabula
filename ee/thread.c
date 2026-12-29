@@ -146,6 +146,7 @@ _Static_assert(sizeof(struct Thread) == 752 && __builtin_offsetof(struct Thread,
                    && __builtin_offsetof(struct ThreadStatus, wait_type) == 36
                    && __builtin_offsetof(struct ThreadStatus, wakeups) == 44,
                "shortest.S has a thread's size and where its status is read and written");
+_Static_assert(WAITING == 0x04 && DORMANT == 0x10, "shortest.S has two of a thread's statuses");
 
 static s64 create_thread(u64 from) {
     const struct ThreadParameters* given = (const struct ThreadParameters*)(u32)from;
@@ -292,7 +293,7 @@ static s64 sleep_thread(void) {
     return current;
 }
 
-static s64 wakeup_thread(u64 id) {
+s64 wakeup_thread(u64 id) { // Reached from the shortest way for a thread that waits, or itself
     struct Thread* thread = thread_of(id, 0);
     if (!thread || thread->status == 0 || thread->status == DORMANT
         || (thread == &threads[current] && nesting == 1)) { // A thread can't wake itself
@@ -533,7 +534,7 @@ void set_thread_calls(void) {
     system_calls[0x30] = system_calls[0x31] = CALL(refer_status);
     system_calls[0x32] = CALL(sleep_thread);
     system_calls[0x33] = system_calls[0x34] = CALL(wakeup_thread);
-    system_calls[0x35] = CALL(cancel_wakeup);
+    system_calls[0x35] = system_calls[0x36] = CALL(cancel_wakeup);
     system_calls[0x37] = CALL(suspend_thread);
     system_calls[0x39] = CALL(resume_thread);
     system_calls[0x3C] = CALL(init_main_thread);
