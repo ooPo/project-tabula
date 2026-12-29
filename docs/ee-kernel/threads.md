@@ -153,8 +153,9 @@ without a console's answer.
 
 ## Open
 
-- RotateThreadReadyQueue, ExitThread and the forms made with interrupts off, none of which
-  the probes or these games' counts of them have needed yet.
+- RotateThreadReadyQueue, ExitThread, and four of the forms made with interrupts off:
+  iSuspendThread, iResumeThread, iTerminateThread and iChangeThreadPriority. None of the
+  census's games makes one of those, and Tabula's kernel hasn't got them.
 - How many wakeups are kept at most.
 - Which calls are the ones after which another thread may take over. Tabula's kernel has
   it as those that make a thread ready, end one, make one wait or change a priority.

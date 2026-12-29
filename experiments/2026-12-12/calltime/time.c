@@ -1,5 +1,9 @@
-// How long a few of the kernel's calls take, in the EE's Count, under whatever BIOS runs it:
-// to see what of a remote call's time is the kernel's. Watched in the emulator, not measured.
+// How long the kernel's calls take, in the EE's Count, under whatever BIOS runs it: the least
+// of 16 tries of each. It began as a few calls, to see what of a remote call's time is the
+// kernel's, and has since the rest of those Tabula's kernel answers by its shorter ways and
+// the ones that take a second thread. `run` builds it and runs it under Sony's BIOS and on
+// Tabula's image; watched.txt has what came, and docs/ee-kernel/speed.md what was made of it.
+// Watched in the emulator, not measured: never run on a console.
 
 #include <kernel.h>
 #include <sifrpc.h>

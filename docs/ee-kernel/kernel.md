@@ -4,10 +4,11 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-15:** the 22 probes in `make test` get from Tabula's kernel every answer
-on record, but the numbers that depend on what ran before the probe. Twenty of the
-records are the SCPH-30001's own kernel's, one is watched in the emulator
-([deci2.md](deci2.md)) and one is of a choice of Tabula's own. The kernel runs from the
+**State, 2026-12-29:** the 23 probes in `make test` get from Tabula's kernel every answer
+on record, but the numbers that depend on what ran before the probe. Nineteen of the
+records are a console's own kernel's, most of them the SCPH-70011's since 2026-12-26;
+three are watched in the emulator (`deci2`, `exec` and `iforms`) and one is of a choice
+of Tabula's own. The kernel runs from the
 reset in an emulator, where it starts the image's `OSDSYS` and then a disc's program
 ([../osdsys.md](../osdsys.md)), and on a console in place of Sony's
 ([../console.md](../console.md)).
@@ -33,11 +34,13 @@ the kernel alone; `make whole` runs them as they're built for a console.
 
 ## The way in and out
 
-Every exception comes to one place (`ee/exception.S`). All of a thread's registers are kept
-in the thread, 128 bits each with HI, LO, the shift amount and the FPU's, every time: so
-changing which thread runs is changing which thread's registers are given back, and there's
-no second, shorter path to keep right. It costs time on every system call, which hasn't
-been measured and will be when something is slow.
+Every exception comes to one place (`ee/exception.S`). A thread's registers are kept in
+the thread, 128 bits each with HI, LO, the shift amount and the FPU's: so changing which
+thread runs is changing which thread's registers are given back. That's the long way,
+which an interrupt takes and any call not on a list. It was the only way until a remote
+call was timed, 2026-12-12; most system calls now take one of two shorter ways that keep
+less, and [speed.md](speed.md) has those, why each is right, and the times beside
+Sony's.
 
 An exception that comes while the kernel is answering another keeps its registers on the
 stack instead. That happens two ways, both a console showed: a function a program gave with
@@ -111,8 +114,11 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 ## Not there yet
 
-- **An interrupt's way in and out is the long one still:** [speed.md](speed.md) has what the
-  kernel's calls take against Sony's, and what was done about it.
+- **An interrupt's way in and out is the long one still,** and a change of thread takes
+  about 6% longer than Sony's: [speed.md](speed.md#open).
+- **The forms for a handler of four calls on threads:** iSuspendThread, iResumeThread,
+  iTerminateThread and iChangeThreadPriority. None of the census's games makes one, and
+  no probe has asked Sony's what they answer.
 - What a console does with a write to file 2 when no file has that number.
 
 SetGsCrt and the rest of the display's calls,

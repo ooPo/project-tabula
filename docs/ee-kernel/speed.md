@@ -95,89 +95,75 @@ BIOS 1.10 and 1.60 give in the emulator. It's part of `make test`:
 So a program may count on more than its compiler does, and Sony's kernel is quick all the
 same: what it keeps, it keeps by not touching.
 
-## Where the time went, and what Tabula does now
+## What Tabula does now
 
-Nine things, found one after the other.
+Three ways in for a system call, by how much each has to keep (`ee/exception.S`):
 
-- **Looking through all the threads.** The scheduler and the semaphores looked through
-  the whole table of 256 threads, each with the whole of a thread's registers in it, so
-  every look went through memory the cache didn't hold. A list of the threads there are
-  is kept now, and a look goes through that. That alone took the semaphores' pair from
-  2,396 to 645.
-- **Keeping every register for every call.** The way in kept all of a thread's registers,
-  FPU and all, and the way out put all of them back: about 150 instructions around a call
-  of ten. There's a **short way** now (`ee/exception.S`): for a call on a list, the
-  function is called as it stands on the kernel's stack, with only the registers a C
-  function may change kept and put back, and the answer put in $v0's low half. Everything
-  else comes back as it went in because nothing touches it. If the call has made another
-  thread the one to run, the registers are put back and the long way is taken, with a mark
-  that the call is made already, to keep the whole thread and change over.
-
-  The list (`ee/syscall.c`) is the calls whose functions don't look at the caller's kept
+- **The shortest way** (`ee/shortest.S`), for a call that only answers, turns one bit of a
+  mask or changes one count. Its routine is a few instructions that use $v0 and the two
+  registers kept for the kernel, so nothing is kept, because nothing is touched. Fifteen
+  calls have one: GetThreadId, GetMemorySize, GsGetIMR, GsPutIMR, SifDmaStat; the four
+  that let an interrupt or a DMA channel through or stop it, in both their forms;
+  ReferThreadStatus and ReferSemaStatus in both forms; CancelWakeupThread in both forms;
+  and three forms a program's handlers make, iSignalSema, iPollSema and iWakeupThread. A
+  signal or a wake-up that has a thread to wake goes on to the short way and the
+  function. Each routine is its function in C over again, and the function stays the
+  rule: thread.c and sema.c hold the compiler to the sizes and places the routines count
+  on.
+- **The short way,** for a call on a list (`ee/syscall.c`): its function is called as it
+  stands, on the kernel's stack, with only the registers a C function may change kept and
+  put back, and the answer put in $v0's low half. Everything else comes back as it went
+  in because nothing touches it. They're kept in the thread, where the long way would
+  keep them. The list is the calls whose functions don't look at the caller's kept
   registers, call nothing of a program's and don't mind the exception level staying set:
-  the threads' but for those that end one or start a program, the semaphores', the link's,
-  the interrupts' enables, and a few that only answer. A number a program takes with
-  SetSyscall leaves the list. A call made in a branch's delay slot goes the long way.
+  the threads' but for those that end one or start a program, the semaphores', the
+  link's, and a few that only answer. A number a program takes with SetSyscall leaves
+  both lists.
+- **The long way,** for everything else, an interrupt and a call made in a branch's
+  delay slot among it: every register kept in the thread, the FPU's too, and put back.
 
-- **Keeping nineteen registers for a call that reads one word.** The short way's keeping
-  and putting back is about a hundred cycles, and Sony's kernel answers GetThreadId in 78.
-  There's a **shortest way** now (`ee/shortest.S`), for nine calls that only answer or turn
-  one bit of a mask: GetThreadId, GetMemorySize, GsGetIMR, GsPutIMR, SifDmaStat, and the
-  four that let an interrupt or a DMA channel through or stop it, in both their forms. And
-  for iSignalSema and iPollSema, which a program's handlers make every frame: the routines
-  are `ee/sema.c`'s functions over again, which stay the rule, and a signal to a semaphore
-  a thread waits on goes the short way to the function. And for ReferThreadStatus and
-  ReferSemaStatus in both forms, `ee/thread.c`'s and `ee/sema.c`'s functions over again.
-  And for iWakeupThread of a thread that isn't asleep, whose wake-up is only counted,
-  and CancelWakeupThread in both forms; a thread that waits, which may be asleep and to
-  be woken, goes the short way to the function.
-  Each
-  is a few instructions that use the two registers kept for the kernel and $v0, so nothing
-  is kept, because nothing is touched. The list has such a routine with its address's top
-  bit clear, which is how the way in tells it from a function. Each call's function stays,
-  for a call made in a branch's delay slot.
-- **Taking the long way to find the caller still runs.** A call that made a thread ready
-  or put one aside went the long way to look for the thread to run, whoever that was:
-  every register kept and put back, the FPU's too, to go on with the same thread. The
-  short way asks first now, while what a function may change is still kept
-  (`another_runs`, `ee/thread.c`), and takes the long way only to change threads. That
-  took SuspendThread and ResumeThread from 612 to 376, and a priority changed to what it
-  was from 447 to 218.
-- **Keeping the same registers twice to change threads.** The short way kept what a
-  function may change on the kernel's stack, and to change threads put it all back and
-  took the long way, which kept it again in the thread. It keeps it in the thread to
-  begin with now, where the long way would, with $s0 saying where across the function; a
-  change of thread keeps only the rest, the nine registers a function gives back, the
-  second HI and LO and the FPU's, and joins the long way there. A call from a handler
-  keeps them under the handler's stack as before. That took a change of thread there and
-  back from 1,002 to 894. The jump at each vector is one instruction where it was three,
-  which is every call's.
-- **Looking at every thread to find the one to run.** About 100 instructions with five
-  threads, at every call that might change who runs. The threads that can run are kept
-  in a line now, in the order they'd run (`ee/thread.c`): a thread joins behind those of
-  its priority when it's made ready and leaves when it sleeps, waits, is suspended or
-  ends, and the one to run is the first. A thread's turn is its place, and no count of
-  turns is kept. That took a change of thread there and back from 894 to 761.
-- **Looking at every thread to find a semaphore's longest waiter.** About 95 instructions
-  with five threads, at every signal to a semaphore that had one, and again for each at
-  its deleting. Each semaphore has its line of waiters now, in the order they came
-  (`ee/sema.c`): a thread joins the end when it waits, and the first is the one woken.
-  That took a signal that changes threads, there and back, from 878 to 823.
-- **Emptying a new thread's registers a word at a time:** 176 turns of a loop in
-  StartThread, now 22.
-- **Looking for a thread to wake when none waits.** SignalSema went through the list of
-  threads for the one that had waited longest, whether or not the semaphore had any. It
-  looks only if the semaphore's count of waiters isn't 0.
+**A change of thread is the short way and then the rest of the long.** After the function,
+the short way asks whether another thread is the one to run (`another_runs`,
+`ee/thread.c`). If the caller still is, it goes back the short way. If not, the registers
+a function gives back, the second HI and LO and the FPU's are kept beside what's kept
+already, and the long way is joined to put the other thread's back.
 
-  **A handler's calls go the short way too:** one made from inside a program's handler,
-  on that handler's stack, and one in a handler's form, by a negative number. Neither
-  changes threads at its end, as neither did the long way: from a handler that waits for
-  the interrupt's end, and after a handler's form from a thread, what was made ready
-  waits for the next call that makes something ready (`probes/thread3.c` holds that).
+**Who runs next is read, not looked for.** The threads that can run are kept in a line in
+the order they'd run: a thread joins behind those of its priority when it's made ready,
+and leaves when it sleeps, waits, is suspended or ends. The first is the one to run. Each
+semaphore has a line of its waiters the same way, in the order they came, and a signal
+wakes the first.
+
+**A handler's calls go the short ways too:** one made from inside a program's handler, on
+that handler's stack, and one in a handler's form, by a negative number. Neither changes
+threads at its end, as neither did the long way: from a handler that waits for the
+interrupt's end, and after a handler's form from a thread, what was made ready waits for
+the next call that makes something ready (`probes/thread3.c` holds that).
+
+## Where the time went
+
+Found one after the other; each figure is the EE's cycles before and after.
+
+| | What it was | Before | After |
+|---|---|---|---|
+| 2026-12-12 | Every look for a thread went through the whole table of 256, each with a thread's registers in it. A list of the threads there are was kept | SignalSema and PollSema 2,396 | 645 |
+| 2026-12-12 | Every call kept all of a thread's registers, FPU and all, and put them back: the short way | the same pair 645 | 308 |
+| 2026-12-28 | The short way kept nineteen registers for a call that reads one word: the shortest way | GetThreadId 115 | 54 |
+| 2026-12-28 | SignalSema looked for a thread to wake when none waited | SignalSema and PollSema 318 | 260 |
+| 2026-12-28 | A call that made a thread ready or put one aside took the long way to find the caller still ran | SuspendThread and ResumeThread 612 | 376 |
+| 2026-12-28 | StartThread emptied a new thread's registers a word at a time | StartThread and TerminateThread 1,201 | 745 |
+| 2026-12-29 | To change threads the short way put back what it had kept and the long way kept it again | a change of thread and back 1,002 | 894 |
+| 2026-12-29 | The thread to run was looked for among every thread | the same 894 | 761 |
+| 2026-12-29 | A semaphore's longest waiter was looked for among every thread | a signal that changes threads, and back 878 | 823 |
+
+A trace of one change of thread, from the emulator, 2026-12-28, is what showed the last
+four: about 490 instructions, of which 100 found the thread to run, 36 and 25 kept and put
+back what the long way then kept again, and 115 and 87 were the long way's keeping and
+putting back.
 
 `probes/sysregs.c` gives on Tabula what it gave under Sony's, all 91. Project Emotion's
 suite of the link's round trips, on a console, under Sony's 1.60 in the emulator, and
-under Tabula's image:
+under Tabula's image, 2026-12-15 and not taken again since:
 
 | | Console | Sony's 1.60 | Tabula's, before | Tabula's, after |
 |---|---|---|---|---|
@@ -190,7 +176,7 @@ put in to make it wait.
 ## Open
 
 - **An interrupt still goes the long way,** in and out, with every register kept and put
-  back.
+  back, and nothing times one. Nor a call made from inside a handler.
 - **One game can tell how long the semaphores' calls take.** Shadow of the Colossus counts
   turns of a loop of GetThreadId, WaitSema and SignalSema to know when to ask the time of
   day; on Tabula the loop turns 14% more often, and twice in two minutes that made the
@@ -200,7 +186,7 @@ put in to make it wait.
   again.
 - **A change of thread takes 5% to 6% longer than Sony's,** and by the rule shouldn't: a
   thread woken that takes over and sleeps again is 761 cycles to 718, and one signalled
-  that waits again 823 to 783. What's left is the way in and out: the short way's keeping,
+  that waits again 827 to 783. What's left is the way in and out: the short way's keeping,
   the long way's keeping of the rest and the FPU's, and its C.
 - **Two more are longer, by a few cycles.** iReferSemaStatus takes 75 cycles to Sony's
   70, and StartThread and TerminateThread 734 to Sony's 727.

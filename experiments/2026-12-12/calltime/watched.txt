@@ -1,3 +1,48 @@
+# What time.c printed, by `run`: the least of 16 tries of each call or pair, in the EE's Count,
+# in Project Emotion's emulator. Watched, not measured. Tabula's figures are the count of
+# instructions and come the same every run; Sony's move by a few cycles from run to run.
+# docs/ee-kernel/speed.md says what each change to the kernel was.
+
+# As it stands, 2026-12-29: under Sony's BIOS 2.00, and under Tabula's image.
+nothing                                    1      1
+get-thread-id                             78     47
+signal-and-poll                          398    247
+signal-and-wait                          578    246
+create-and-delete                        436    386
+write-back-64                             21     21
+di-ei                                     27     27
+flush-cache-0                            527    507
+sif-get-reg                              131    124
+call-get-thread-id                        82     51
+call-get-memory-size                      82     50
+call-gs-get-imr                           82     50
+call-gs-put-imr-as-it-was                163    102
+call-sif-get-reg                         135    128
+call-sif-dma-stat                         95     54
+call-flush-cache-0                       531    511
+call-disable-and-enable-intc             194    126
+call-idisable-and-ienable-intc           132    126
+call-disable-and-enable-dmac             194    124
+call-idisable-and-ienable-dmac           132    124
+call-refer-thread-status                 130     88
+call-irefer-thread-status                 99     88
+call-change-priority-to-what-it-is       395    211
+call-create-and-delete-thread            503    311
+call-signal-and-poll                     410    255
+call-isignal-and-ipoll                   130    124
+call-signal-and-wait                     586    254
+call-refer-sema-status                   101     75
+call-irefer-sema-status                   70     75
+call-create-and-delete-sema              444    394
+call-start-and-terminate-one-below       727    734
+call-suspend-and-resume-one-below        479    354
+call-wakeup-and-cancel-one-below         367    184
+call-iwakeup-and-cancel-one-below        168    124
+call-wakeup-one-above-and-back           718    761
+call-signal-one-above-and-back           783    827
+
+# ---- How it got there, in order.
+
 # The least of 16 tries of each, in the EE's Count, in Project Emotion's emulator, 2026-12-12:
 # under Sony's BIOS 1.60, under Tabula's image as it was, and as it is after the day's work.
 nothing                1      1      1
@@ -123,116 +168,6 @@ call-iwakeup-and-cancel-one-below        168    251
 call-wakeup-one-above-and-back           718    894
 call-signal-one-above-and-back           783   1039
 
-# 2026-12-29, with the threads that can run kept in a line: every line again.
-nothing                                    1      1
-get-thread-id                             78     47
-signal-and-poll                          398    248
-signal-and-wait                          578    248
-create-and-delete                        436    431
-write-back-64                             21     21
-di-ei                                     27     27
-flush-cache-0                            527    507
-sif-get-reg                              131    124
-call-get-thread-id                        82     51
-call-get-memory-size                      82     50
-call-gs-get-imr                           82     50
-call-gs-put-imr-as-it-was                163    102
-call-sif-get-reg                         135    128
-call-sif-dma-stat                         95     54
-call-flush-cache-0                       531    509
-call-disable-and-enable-intc             194    126
-call-idisable-and-ienable-intc           132    122
-call-disable-and-enable-dmac             194    124
-call-idisable-and-ienable-dmac           132    123
-call-refer-thread-status                 130     88
-call-irefer-thread-status                 99     88
-call-change-priority-to-what-it-is       395    208
-call-create-and-delete-thread            503    311
-call-signal-and-poll                     410    256
-call-isignal-and-ipoll                   130    124
-call-signal-and-wait                     586    256
-call-refer-sema-status                   101     75
-call-irefer-sema-status                   70     74
-call-create-and-delete-sema              444    439
-call-start-and-terminate-one-below       727    734
-call-suspend-and-resume-one-below        479    354
-call-wakeup-and-cancel-one-below         367    251
-call-iwakeup-and-cancel-one-below        168    251
-call-wakeup-one-above-and-back           718    761
-call-signal-one-above-and-back           783    878
-
-# 2026-12-29, with each semaphore's waiters kept in a line: every line again.
-nothing                                    1      1
-get-thread-id                             78     47
-signal-and-poll                          398    247
-signal-and-wait                          578    246
-create-and-delete                        436    386
-write-back-64                             21     21
-di-ei                                     27     27
-flush-cache-0                            527    507
-sif-get-reg                              131    124
-call-get-thread-id                        82     51
-call-get-memory-size                      82     50
-call-gs-get-imr                           82     50
-call-gs-put-imr-as-it-was                163    102
-call-sif-get-reg                         135    128
-call-sif-dma-stat                         95     54
-call-flush-cache-0                       531    511
-call-disable-and-enable-intc             194    126
-call-idisable-and-ienable-intc           132    126
-call-disable-and-enable-dmac             194    124
-call-idisable-and-ienable-dmac           132    124
-call-refer-thread-status                 130     88
-call-irefer-thread-status                 99     88
-call-change-priority-to-what-it-is       395    211
-call-create-and-delete-thread            503    311
-call-signal-and-poll                     410    255
-call-isignal-and-ipoll                   130    124
-call-signal-and-wait                     586    254
-call-refer-sema-status                   101     75
-call-irefer-sema-status                   70     75
-call-create-and-delete-sema              444    394
-call-start-and-terminate-one-below       727    734
-call-suspend-and-resume-one-below        479    354
-call-wakeup-and-cancel-one-below         367    251
-call-iwakeup-and-cancel-one-below        168    251
-call-wakeup-one-above-and-back           718    761
-call-signal-one-above-and-back           783    823
-
-# 2026-12-29, with iWakeupThread and CancelWakeupThread on the shortest way: every line again.
-nothing                                    1      1
-get-thread-id                             78     47
-signal-and-poll                          398    247
-signal-and-wait                          578    246
-create-and-delete                        436    386
-write-back-64                             21     21
-di-ei                                     27     27
-flush-cache-0                            527    507
-sif-get-reg                              131    124
-call-get-thread-id                        82     51
-call-get-memory-size                      82     50
-call-gs-get-imr                           82     50
-call-gs-put-imr-as-it-was                163    102
-call-sif-get-reg                         135    128
-call-sif-dma-stat                         95     54
-call-flush-cache-0                       531    511
-call-disable-and-enable-intc             194    126
-call-idisable-and-ienable-intc           132    126
-call-disable-and-enable-dmac             194    124
-call-idisable-and-ienable-dmac           132    124
-call-refer-thread-status                 130     88
-call-irefer-thread-status                 99     88
-call-change-priority-to-what-it-is       395    211
-call-create-and-delete-thread            503    311
-call-signal-and-poll                     410    255
-call-isignal-and-ipoll                   130    124
-call-signal-and-wait                     586    254
-call-refer-sema-status                   101     75
-call-irefer-sema-status                   70     75
-call-create-and-delete-sema              444    394
-call-start-and-terminate-one-below       727    734
-call-suspend-and-resume-one-below        479    354
-call-wakeup-and-cancel-one-below         367    184
-call-iwakeup-and-cancel-one-below        168    124
-call-wakeup-one-above-and-back           718    761
-call-signal-one-above-and-back           783    827
+# 2026-12-29: the threads that can run were then kept in a line, each semaphore's waiters
+# likewise, and iWakeupThread and CancelWakeupThread put on the shortest way. The figures
+# after each are on docs/ee-kernel/speed.md, and after all three at the top of this file.

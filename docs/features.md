@@ -1,6 +1,6 @@
 # What a BIOS does, and where Tabula is with each
 
-**State, 2026-12-28.** One row for each thing a PlayStation 2's BIOS does for the programs
+**State, 2026-12-29.** One row for each thing a PlayStation 2's BIOS does for the programs
 it starts and the person in front of it. [plan.md](plan.md) has the milestones and the
 open list; this is the same ground by feature.
 
@@ -19,6 +19,7 @@ line that says what was asked.
 |---|---|---|---|
 | The reset and the start | Done | `make check`, `make startstate` | The EE's kernel and the IOP's core are loaded from the image, and a program finds a start state that's written down ([start-state.md](start-state.md)) |
 | The EE's kernel: threads, semaphores, interrupts, alarms, the system calls | Done for what's asked | `make test` | Every probe gets the answers on record, most of them measured on a console ([ee-kernel/](ee-kernel/)) |
+| How long the kernel's calls take | Close to Sony's | Nothing: timed by hand | Of 27 calls and pairs timed beside BIOS 2.00, four take longer than Sony's, none by more than 6%, and three take about half as long ([ee-kernel/speed.md](ee-kernel/speed.md)) |
 | Loading a program: EELOAD, LoadExecPS2, ExecPS2 | Done | `make whole` | A disc's program is loaded as fast as Sony's loads it, or faster ([ee-kernel/loadexec.md](ee-kernel/loadexec.md)) |
 | The IOP's core: loading modules, their threads, the libraries they call | Done for what's asked | `make whole` | Every module test passes ([iop/](iop/)) |
 | The IOP started again with a game's own modules | Done | `make whole`, `make sony` | Nine of the ten games do it; thirteen module files in the ROM stand where Sony's would ([iop/restart.md](iop/restart.md), [iop/pieces.md](iop/pieces.md)) |
@@ -38,7 +39,7 @@ line that says what was asked.
 | PlayStation discs | Not built |  | Only a PlayStation 2 disc's `BOOT2` is read |
 | The DVD player | Not built |  | |
 | Sound, network and USB modules | Not built |  | Games bring their own, and none of the ten asks the ROM for one |
-| The kernel on a console | Done, for probing | `make handover`; on the console, by hand | 17 probes got the console's own answers on an SCPH-30001 and on an SCPH-70011, with the console's IOP kept ([console.md](console.md)) |
+| The kernel on a console | Done, for probing | `make handover`; on the console, by hand | 17 probes got the console's own answers on an SCPH-30001 and on an SCPH-70011, with the console's IOP kept; the kernel's way in has been written again since and that one hasn't been on a console ([console.md](console.md)) |
 | The IOP's core on a console | Shelved |  | It has run on no console ([history/](history/README.md)) |
 
 ## How far the games are held to Sony's

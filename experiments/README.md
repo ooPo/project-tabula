@@ -1,0 +1,33 @@
+# Experiments
+
+One-off questions, by the date each was first asked. Each folder has the program or script
+that asked, a line at its top saying how to run it, and what came back, kept as text. None
+of them is part of a check: what an experiment found that Tabula is held to has a probe
+and a record of its own (`probes/`, `tests/results/`), and the page named here says what
+was made of it.
+
+Two kinds of answer, as everywhere in these pages: **measured,** on a console, and
+**watched,** in Project Emotion's emulator under a BIOS of Sony's. The file's name or its
+first line says which, and which console or BIOS. Nothing here holds anything of Sony's
+or of a game's: registers read, counts and times only.
+
+| Folder | What was asked | Answered by | Where it went |
+|---|---|---|---|
+| `2026-12-07/kernel-vector` | Can a program put its own code at the EE's exception vector, and put Sony's back? | An SCPH-30001, measured | [discoveries](../docs/discoveries.md), and the hand-over ([console.md](../docs/console.md)) |
+| `2026-12-07/rom-speed` | How fast each processor reads the BIOS ROM | An SCPH-30001, measured | [discoveries](../docs/discoveries.md) |
+| `2026-12-07/screen` | Which displays SetGsCrt sets, for a person at a screen and by counting lines | An SCPH-30001, measured, and its screen | [the display's calls](../docs/ee-kernel/display.md) |
+| `2026-12-07/gscrt` | What SetGsCrt leaves in the GS's mode registers, which a console can't be asked | BIOS 1.60, watched | [the display's calls](../docs/ee-kernel/display.md) |
+| `2026-12-12/vparam` | What SetGsVParam changes of that | BIOS 1.60, watched; a console's screen | [the display's calls](../docs/ee-kernel/display.md) |
+| `2026-12-12/sif` | What the link's calls do that would end a console's session with its loader | BIOS 1.60, watched | [the link's calls](../docs/ee-kernel/sif.md) |
+| `2026-12-12/vhandler` | What SetVTLBRefillHandler and SetVCommonHandler return | BIOS 1.10, watched | [a program's exception handlers](../docs/ee-kernel/vhandlers.md) |
+| `2026-12-12/host` | Whether a program on Tabula's image reaches the emulator's `host:` files | Tabula's image | [history](../docs/history/sif-and-iop.md) |
+| `2026-12-12/calltime` | How long the kernel's calls take, beside Sony's | BIOS 1.60 and then 2.00, watched, and Tabula's image | [how long the calls take](../docs/ee-kernel/speed.md) |
+| `2026-12-27/cardtime` | How long the card's module takes to write and read, and what it sends the card | BIOS 2.00, watched, and Tabula's image | [the memory card](../docs/iop/card.md) |
+| `2026-12-28/exports` | Who answers each export a game's module calls, on Tabula | The census's counts and the tree | [the plan](../docs/plan.md), and the IOP's pages |
+
+**To run one,** see its first lines. Those that build a program use the toolchain's
+container through `scripts/ps2dev`, and those that run one need Project Emotion's emulator
+beside this folder, with a BIOS image of your own console's for the ones that watch Sony's.
+The three for a console (`kernel-vector`, `rom-speed`, `screen`) go by
+[ps2mcp](https://github.com/ooPo/ps2mcp); `calltime` and `cardtime` are for the emulator
+only and say so.

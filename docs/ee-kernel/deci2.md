@@ -8,7 +8,7 @@ first game stopped Tabula's kernel doing it.
 **State, 2026-12-13:** watched in the emulator, never measured, and built: Tabula's kernel
 gives the answers on record.
 
-**Held by:** `make test` (`scripts/probe deci2 --tabula`), against the console's answers in
+**Held by:** `make test` (`scripts/probe deci2 --tabula`), against the watched answers in
 `tests/results/`.
 
 **Watched, not measured,** 2026-12-13: `probes/deci2.c` under the console's own BIOS 1.10

@@ -128,8 +128,10 @@ census's own table, which [ee-kernel/setsyscall.md](ee-kernel/setsyscall.md) poi
 [iop/files.md](iop/files.md)), which Tabula's core hadn't got and has now; and the forms
 for a handler of the interrupts' and channels' calls and of ReferThreadStatus
 (`probes/iforms.c`, on [ee-kernel/interrupts.md](ee-kernel/interrupts.md)), which
-Tabula's kernel answered as Sony's already. Both are watched under BIOS 2.00 in the
-emulator and not yet asked of a console.
+Tabula's kernel answered as Sony's already. On 2026-12-29 the second was given
+iWakeupThread of a thread that isn't asleep and iCancelWakeupThread, which Tabula's
+kernel hadn't got and has now ([ee-kernel/threads.md](ee-kernel/threads.md)). Both are
+watched under BIOS 2.00 in the emulator and not yet asked of a console.
 
 **Not Tabula's to document:** the libraries games bring themselves and call (sound,
 network, USB, their own card and pad drivers), fifteen of the census's.
@@ -153,8 +155,9 @@ list is here.
 **The kernel:**
 
 - [ee-kernel/kernel.md](ee-kernel/kernel.md#not-there-yet) and
-  [ee-kernel/speed.md](ee-kernel/speed.md#open): an interrupt's way in and out, and what
-  the calls' times touch.
+  [ee-kernel/speed.md](ee-kernel/speed.md#open): an interrupt's way in and out, the four
+  timings still longer than Sony's and the three a good deal shorter, and the forms for a
+  handler that aren't written.
 - Each family of calls has what wasn't asked of the console:
   [threads](ee-kernel/threads.md#open), [semaphores](ee-kernel/semaphores.md#open),
   [interrupts](ee-kernel/interrupts.md#open), [alarms](ee-kernel/alarms.md#open),

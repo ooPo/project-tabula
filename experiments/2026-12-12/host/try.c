@@ -1,3 +1,5 @@
+// Reads a file from host: and writes it back under another name: whether a program on
+// Tabula's image reaches the emulator's own files. `try` builds it, runs it and compares.
 #include <fcntl.h>
 #include <kernel.h>
 #include <stdio.h>

@@ -4,8 +4,8 @@ What Sony's kernel does when a program asks it to start another in its place, an
 Tabula's does. ExecPS2 is system call 7: where the program starts, its `gp`, the count of
 its arguments, and the arguments.
 
-**State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
-on record.
+**State, 2026-12-26:** measured on a console and since watched under BIOS 2.00 (below),
+and built: Tabula's kernel gives the answers on record.
 
 **Held by:** `make test` (`scripts/probe exec --tabula`, `scripts/probe execkeep --tabula`),
 against the answers in `tests/results/`.

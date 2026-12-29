@@ -3,9 +3,13 @@
 Tabula's kernel put in the place of Sony's on a console, with the console's own IOP kept:
 how it gets there, what was measured there, and how the console comes back.
 
-**State, 2026-12-14:** done. On an SCPH-30001 with BIOS 1.10, Tabula's kernel takes the EE
-from Sony's, ps2mcp answers again over it, and seventeen probes give there the answers the
-console's own kernel gave. ps2mcp can bring its loader back after a program that started
+**State, 2026-12-26:** done, on two consoles. On an SCPH-30001 with BIOS 1.10, since
+2026-12-14, and on an SCPH-70011 with BIOS 2.00, Tabula's kernel takes the EE from Sony's,
+ps2mcp answers again over it, and seventeen probes give there the answers the console's
+own kernel gave. **The kernel that did so is the one of that day.** Its way in for a
+system call and its choosing of the thread to run were written again on 2026-12-28 and 29
+([ee-kernel/speed.md](ee-kernel/speed.md)); that kernel passes the same hand-over in the
+emulator (`make handover`) and hasn't been on a console yet. ps2mcp can bring its loader back after a program that started
 itself again, and can send the console back to its own BIOS, without the console's button.
 Sony's IOP is kept throughout. The design this was built from, with every try on the
 console in order, is [history/console.md](history/console.md).
