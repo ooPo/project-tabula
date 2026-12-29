@@ -63,3 +63,13 @@ call-refer-thread-status                130    147     91
 call-irefer-thread-status                99    147     91
 call-refer-sema-status                  101    133     78
 call-irefer-sema-status                  70    134     78
+
+# The calls that take a second thread, the same day: under Sony's BIOS 2.00, and under
+# Tabula's image as it is. "One below" is a started thread of lower priority, which never
+# runs; "one above and back" is two changes of thread.
+call-start-and-terminate-one-below      727   1201
+call-suspend-and-resume-one-below       479    612
+call-wakeup-and-cancel-one-below        367    255
+call-iwakeup-and-cancel-one-below       168    255
+call-wakeup-one-above-and-back          718    975
+call-signal-one-above-and-back          783   1125

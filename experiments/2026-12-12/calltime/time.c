@@ -100,6 +100,58 @@ static void more(int sema) {
     sys(0x13, 8, (u32)for_channel, 0, 0);
 }
 
+// The calls that take a second thread. One below the caller's priority is started and never
+// runs, to be suspended, resumed, woken and ended. Two above it take over the moment they
+// can: one sleeps and one waits on a semaphore, so waking or signalling goes to it and
+// comes back when it sleeps or waits again, which is two changes of thread.
+static int waited_on;
+static void sleeps(void* given) {
+    (void)given;
+    for (;;) {
+        sys(0x32, 0, 0, 0, 0);
+    }
+}
+static void waits(void* given) {
+    (void)given;
+    for (;;) {
+        sys(0x44, (u32)waited_on, 0, 0, 0);
+    }
+}
+static s32 made(void (*function)(void*), int priority) {
+    static u8 stacks[3][4096] __attribute__((aligned(16)));
+    static int count;
+    ee_thread_t thread = {0};
+    thread.func = function;
+    thread.stack = stacks[count++];
+    thread.stack_size = sizeof stacks[0];
+    thread.gp_reg = &_gp;
+    thread.initial_priority = priority;
+    return sys(0x20, (u32)&thread, 0, 0, 0);
+}
+static void with_others(void) {
+    static ee_thread_status_t status;
+    ee_sema_t sema = {0};
+    sema.max_count = 1;
+    waited_on = CreateSema(&sema);
+    sys(0x30, 0, (u32)&status, 0, 0);
+    const int mine = status.current_priority;
+    const s32 below = made(runs, mine + 1);
+    TIME("call-start-and-terminate-one-below", sys(0x22, (u32)below, 0, 0, 0); sys(0x25, (u32)below, 0, 0, 0));
+    sys(0x22, (u32)below, 0, 0, 0);
+    TIME("call-suspend-and-resume-one-below", sys(0x37, (u32)below, 0, 0, 0); sys(0x39, (u32)below, 0, 0, 0));
+    TIME("call-wakeup-and-cancel-one-below", sys(0x33, (u32)below, 0, 0, 0); sys(0x35, (u32)below, 0, 0, 0));
+    TIME("call-iwakeup-and-cancel-one-below", sys(-0x34, (u32)below, 0, 0, 0); sys(0x35, (u32)below, 0, 0, 0));
+    const s32 sleeper = made(sleeps, mine - 1);
+    sys(0x22, (u32)sleeper, 0, 0, 0); // Runs at once, and sleeps
+    TIME("call-wakeup-one-above-and-back", sys(0x33, (u32)sleeper, 0, 0, 0));
+    const s32 waiter = made(waits, mine - 1);
+    sys(0x22, (u32)waiter, 0, 0, 0); // Runs at once, and waits
+    TIME("call-signal-one-above-and-back", sys(0x42, (u32)waited_on, 0, 0, 0));
+    sys(0x25, (u32)below, 0, 0, 0);
+    sys(0x25, (u32)sleeper, 0, 0, 0);
+    sys(0x25, (u32)waiter, 0, 0, 0);
+}
+
 int main(void) {
     ee_sema_t sema = {0};
     sema.max_count = 1;
@@ -115,6 +167,7 @@ int main(void) {
     TIME("flush-cache-0", FlushCache(0));
     TIME("sif-get-reg", SifGetReg(4));
     more(id);
+    with_others();
     printf("time: finished\n");
     fflush(stdout); // Under BIOS 2.00 nothing is printed until then
     SleepThread();

@@ -5,7 +5,8 @@ round trips has one take 18,330 of the EE's cycles on a console; under Tabula's 
 took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
 
 **State, 2026-12-28:** the calls were made quicker than they were, and most are now quicker
-than Sony's. Two of the 21 timed are still longer. Open, below.
+than Sony's. Seven of the 27 timed are still longer: two of those a thread makes alone, and
+five of the six that take a second thread. Open, below.
 
 **The rule,** Naomi's, 2026-12-27: **a call may take less time than Sony's, unless it's a
 great deal less, and shouldn't take more.** A program that leans on a call's time leans on
@@ -54,8 +55,21 @@ that go the short way, each made by its number (`experiments/2026-12-12/calltime
 | iReferSemaStatus | 70 | 134 | 78 | **Longer, by 8 cycles** |
 | ChangeThreadPriority, to what it is | 395 | 445 | 447 | **Longer, by 13%** |
 
-Not timed: SleepThread, WakeupThread and the calls that suspend, which need a second thread
-to bring the first back, and the link's that send.
+*Watched,* the same day: the calls that take a second thread. "One below" is a started
+thread of lower priority than the caller's, which never runs; "one above, and back" is a
+thread of higher priority that takes over at once and then sleeps or waits again, which is
+two changes of thread.
+
+| | Sony's 2.00 | Tabula's | By the rule |
+|---|---|---|---|
+| WakeupThread and CancelWakeupThread, one below | 367 | 255 | Shorter by 31% |
+| iWakeupThread and CancelWakeupThread, one below | 168 | 255 | **Longer, by 52%** |
+| SuspendThread and ResumeThread, one below | 479 | 612 | **Longer, by 28%** |
+| StartThread and TerminateThread, one below | 727 | 1,201 | **Longer, by 65%** |
+| WakeupThread, one above, and back by SleepThread | 718 | 975 | **Longer, by 36%** |
+| SignalSema, one above, and back by WaitSema | 783 | 1,125 | **Longer, by 44%** |
+
+Not timed: the link's calls that send.
 
 Sony's kernel is quicker by a handler's form than by the thread's for every call that has
 both, by 30 to 60 cycles a call, and by 140 for the semaphores' pair. Tabula's take the same
@@ -160,8 +174,12 @@ put in to make it wait.
   end, not taken: building the kernel so that every function keeps what it changes, which
   would make the short way short for all its calls and ask the same of every routine in
   assembly and every call to a program's handler.
-- **The calls that need a second thread haven't been timed:** SleepThread, WakeupThread,
-  SuspendThread, ResumeThread and their forms, and the link's calls that send.
+- **Five of the six timings that take a second thread are longer than Sony's,** by 28% to
+  65%, found 2026-12-28 and not looked into. Two are a change of thread there and back,
+  which is the long way twice over with a look for the thread to run; the others change no
+  thread and take the long way all the same, because making a thread ready or not asks for
+  that look.
+- **The link's calls that send haven't been timed.**
 - Whether 56% less, for a semaphore signalled and waited for, is a great deal less. It was
   46% before SignalSema stopped looking for waiters that weren't there.
 - Nothing times a call from inside a handler, where a handler's forms are mostly made.
