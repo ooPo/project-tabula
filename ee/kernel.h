@@ -150,19 +150,19 @@ struct Thread {
     u32 function, stack, stack_size, gp;
     s32 initial_priority, priority;
     u32 wait_type, wait_id, wakeups;
-    u32 turn;    // Its place among the ready threads of its priority: lower runs first
+    u32 unused;
     u32 waiting; // Its place in the line it waits in: lower is woken first
 };
 extern struct Thread threads[THREADS];
 extern u8 live[THREADS]; // The threads there are
 extern s32 live_count;
 extern s32 current;
-extern u32 turns;
 
 void set_threads(u32 entry, u32 gp, const char* name);
 void schedule(void);
 u32 another_runs(void);
 void make_ready(struct Thread* thread);
+void leave_line(const struct Thread* thread); // For a thread that stops being able to run
 void set_thread_calls(void);
 
 // --- display.c

@@ -129,6 +129,7 @@ static s64 wait_sema(u64 id) {
     }
     struct Thread* thread = &threads[current];
     reschedule = 1;
+    leave_line(thread);
     thread->status = WAITING;
     thread->wait_type = WAIT_SEMA;
     thread->wait_id = (u32)number;

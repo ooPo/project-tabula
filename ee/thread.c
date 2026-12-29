@@ -2,7 +2,7 @@
 // call here does that. Where the console wasn't asked, the comment says what was chosen.
 //
 // One thread runs: the one of the best priority, a smaller number, that can, and among those
-// of one priority the one whose turn came first. A thread's registers are kept in it whenever
+// of one priority the one whose turn came first: the first in the line of those that can. A thread's registers are kept in it whenever
 // the kernel is entered, so changing which thread runs is changing `current`.
 
 #include "kernel.h"
@@ -10,7 +10,6 @@
 struct Thread threads[THREADS];
 struct Context* current_context;
 s32 current;
-u32 turns;
 int reschedule;
 
 // The numbers free for a new thread, in a line: a thread's number joins the end when the
@@ -50,38 +49,47 @@ static s32 id_of(const struct Thread* thread) {
     return (s32)(thread - threads);
 }
 
+// The threads that can run, in the order they would: by priority, and among those of one
+// priority by whose turn came first. The first is the one that runs or is about to. A thread
+// is in the line while its status is RUNNING or READY and at no other time, and the kernel's
+// own thread, which can always run and comes after every other, is always its last. So who
+// runs next is read, not looked for, and a thread's turn is its place.
+static u8 line[THREADS];
+static s32 line_count;
+
+// Puts a thread in the line behind every thread of its priority.
+static void join_line(const struct Thread* thread) {
+    s32 at = line_count++;
+    for (; at > 0 && threads[line[at - 1]].priority > thread->priority; --at) {
+        line[at] = line[at - 1];
+    }
+    line[at] = (u8)id_of(thread);
+}
+
+// Takes a thread out of the line, if it's there.
+void leave_line(const struct Thread* thread) {
+    const s32 id = id_of(thread);
+    s32 at = 0;
+    while (at < line_count && line[at] != id) {
+        ++at;
+    }
+    if (at < line_count) {
+        for (--line_count; at < line_count; ++at) {
+            line[at] = line[at + 1];
+        }
+    }
+}
+
 void make_ready(struct Thread* thread) {
     reschedule = 1;
     thread->status = READY;
-    thread->turn = ++turns;
+    join_line(thread);
 }
-
-// The thread that's to run: of those that can, the one of the first priority, and of equals
-// the one whose turn came first.
-static s32 pick(void) {
-    s32 best = -1;
-    const struct Thread* first = 0;
-    for (s32 each = 0; each < live_count; ++each) {
-        const struct Thread* thread = &threads[live[each]];
-        if (thread->status != RUNNING && thread->status != READY) {
-            continue;
-        }
-        if (!first || thread->priority < first->priority
-            || (thread->priority == first->priority && thread->turn < first->turn)) {
-            first = thread;
-            best = live[each];
-        }
-    }
-    return best;
-}
-
-static s32 picked = -1; // What another_runs found, for the schedule() that follows it
 
 void schedule(void) {
-    const s32 best = picked >= 0 ? picked : pick();
-    picked = -1;
+    const s32 best = line[0];
     if (threads[current].status == RUNNING) {
-        threads[current].status = READY; // With its turn kept: it goes on before its equals
+        threads[current].status = READY; // With its place kept: it goes on before its equals
     }
     threads[best].status = RUNNING;
     current = best;
@@ -92,9 +100,7 @@ void schedule(void) {
 // the long way to change threads (exception.S): a thread made ready or put aside that
 // doesn't come before the caller changes nothing, and the caller goes on.
 u32 another_runs(void) {
-    const s32 best = pick();
-    picked = best != current ? best : -1; // Kept only when schedule() is what comes next
-    return best != current;
+    return line[0] != current;
 }
 
 // Puts a thread at its function's start, as StartThread finds it.
@@ -186,6 +192,7 @@ static s64 start_thread(u64 id, u64 argument) {
 // Ends the thread that runs: it's as it was before it was started.
 static s64 exit_thread(void) {
     struct Thread* thread = &threads[current];
+    leave_line(thread);
     thread->status = DORMANT;
     thread->priority = thread->initial_priority;
     thread->wakeups = 0;
@@ -194,6 +201,7 @@ static s64 exit_thread(void) {
 }
 
 static s64 exit_delete_thread(void) {
+    leave_line(&threads[current]);
     threads[current].status = 0;
     free_id(current);
     reschedule = 1;
@@ -209,6 +217,7 @@ static s64 terminate_thread(u64 id) {
     if (thread->status & WAITING) {
         leave_sema(thread);
     }
+    leave_line(thread);
     thread->status = DORMANT;
     thread->priority = thread->initial_priority;
     thread->wait_type = WAIT_NONE;
@@ -226,8 +235,14 @@ static s64 change_priority(u64 id, u64 priority) {
     }
     reschedule = 1;
     const s32 before = thread->priority;
+    const int in_line = thread->status == RUNNING || thread->status == READY;
+    if (in_line) {
+        leave_line(thread);
+    }
     thread->priority = (s32)priority;
-    thread->turn = ++turns;
+    if (in_line) {
+        join_line(thread);
+    }
     return before;
 }
 
@@ -268,6 +283,7 @@ static s64 sleep_thread(void) {
     if (thread->wakeups > 0) {
         --thread->wakeups;
     } else {
+        leave_line(thread);
         thread->status = WAITING;
         thread->wait_type = WAIT_SLEEP;
         thread->wait_id = 0;
@@ -314,6 +330,7 @@ static s64 suspend_thread(u64 id) {
         return id_of(thread); // A thread that suspends itself is told it worked, and goes on
     }
     if (thread->status == READY) {
+        leave_line(thread);
         thread->status = SUSPENDED;
     } else if (thread->status == WAITING) {
         thread->status = WAITING | SUSPENDED;
@@ -390,6 +407,9 @@ static void start_over(u32 entry, u32 gp) {
     live[0] = 0;
     live[1] = (u8)current;
     live_count = 2;
+    line[0] = (u8)current; // Which runs, and its priority is 1 from here
+    line[1] = 0;
+    line_count = 2;
     for (s32 id = 1; id < THREADS; ++id) {
         if (id != current) {
             threads[id].status = 0;
@@ -429,7 +449,6 @@ void restart_program(u32 entry, u32 gp, const char* name) {
     struct Thread* thread = &threads[current];
     thread->status = RUNNING;
     thread->wait_type = 0;
-    thread->turn = ++turns;
     current_context = &thread->context;
     keep_arguments(name, 0, 0);
 }
@@ -546,6 +565,9 @@ void set_threads(u32 entry, u32 gp, const char* name) {
     live[0] = 0;
     live[1] = 1;
     live_count = 2;
+    line[0] = 1;
+    line[1] = 0;
+    line_count = 2;
     current = 1;
     current_context = &first->context;
     first->gp = gp;

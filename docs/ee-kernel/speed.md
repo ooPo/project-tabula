@@ -39,11 +39,11 @@ that go the short way, each made by its number (`experiments/2026-12-12/calltime
 | GsPutIMR | 163 | 230 | 102 | Shorter by 37% |
 | SifDmaStat | 95 | 120 | 54 | Shorter by 43% |
 | DisableIntc and EnableIntc | 194 | 256 | 126 | Shorter by 35% |
-| iDisableIntc and iEnableIntc | 132 | 256 | 126 | Shorter by 5% |
+| iDisableIntc and iEnableIntc | 132 | 256 | 122 | Shorter by 8% |
 | DisableDmac and EnableDmac | 190 | 255 | 124 | Shorter by 35% |
-| iDisableDmac and iEnableDmac | 132 | 255 | 124 | Shorter by 6% |
+| iDisableDmac and iEnableDmac | 132 | 255 | 123 | Shorter by 7% |
 | SifGetReg | 135 | 130 | 128 | Shorter by 5% |
-| FlushCache(0) | 531 | 513 | 511 | Shorter |
+| FlushCache(0) | 531 | 513 | 509 | Shorter |
 | CreateSema and DeleteSema | 444 | 443 | 439 | Shorter |
 | CreateThread and DeleteThread | 504 | 315 | 311 | Shorter by 38% |
 | SignalSema and PollSema | 410 | 318 | 256 | Shorter by 38% |
@@ -52,8 +52,8 @@ that go the short way, each made by its number (`experiments/2026-12-12/calltime
 | ReferThreadStatus | 130 | 147 | 88 | Shorter by 32% |
 | iReferThreadStatus | 99 | 147 | 88 | Shorter by 11% |
 | ReferSemaStatus | 101 | 133 | 75 | Shorter by 26% |
-| iReferSemaStatus | 70 | 134 | 73 | **Longer, by 3 cycles** |
-| ChangeThreadPriority, to what it is | 395 | 445 | 216 | Shorter by 45% |
+| iReferSemaStatus | 70 | 134 | 74 | **Longer, by 6%** |
+| ChangeThreadPriority, to what it is | 395 | 445 | 208 | Shorter by 47% |
 
 *Watched,* the same day: the calls that take a second thread. "One below" is a started
 thread of lower priority than the caller's, which never runs; "one above, and back" is a
@@ -62,12 +62,12 @@ two changes of thread.
 
 | | Sony's 2.00 | Tabula's, before | Tabula's | By the rule |
 |---|---|---|---|---|
-| WakeupThread and CancelWakeupThread, one below | 367 | 255 | 249 | Shorter by 32% |
+| WakeupThread and CancelWakeupThread, one below | 367 | 255 | 251 | Shorter by 32% |
 | iWakeupThread and CancelWakeupThread, one below | 168 | 255 | 251 | **Longer, by 49%** |
-| SuspendThread and ResumeThread, one below | 479 | 612 | 373 | Shorter by 22% |
-| StartThread and TerminateThread, one below | 727 | 1,201 | 741 | **Longer, by 14 cycles** |
-| WakeupThread, one above, and back by SleepThread | 718 | 975 | 894 | **Longer, by 25%** |
-| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 1,039 | **Longer, by 33%** |
+| SuspendThread and ResumeThread, one below | 479 | 612 | 354 | Shorter by 26% |
+| StartThread and TerminateThread, one below | 727 | 1,201 | 734 | **Longer, by 7 cycles** |
+| WakeupThread, one above, and back by SleepThread | 718 | 975 | 761 | **Longer, by 6%** |
+| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 878 | **Longer, by 12%** |
 
 Sony's figures move by a few cycles from one run to the next; Tabula's are the count of
 instructions, which the emulator's trace of a run gave too.
@@ -97,7 +97,7 @@ same: what it keeps, it keeps by not touching.
 
 ## Where the time went, and what Tabula does now
 
-Seven things, found one after the other.
+Eight things, found one after the other.
 
 - **Looking through all the threads.** The scheduler and the semaphores looked through
   the whole table of 256 threads, each with the whole of a thread's registers in it, so
@@ -149,6 +149,12 @@ Seven things, found one after the other.
   keeps them under the handler's stack as before. That took a change of thread there and
   back from 1,002 to 894. The jump at each vector is one instruction where it was three,
   which is every call's.
+- **Looking at every thread to find the one to run.** About 100 instructions with five
+  threads, at every call that might change who runs. The threads that can run are kept
+  in a line now, in the order they'd run (`ee/thread.c`): a thread joins behind those of
+  its priority when it's made ready and leaves when it sleeps, waits, is suspended or
+  ends, and the one to run is the first. A thread's turn is its place, and no count of
+  turns is kept. That took a change of thread there and back from 894 to 761.
 - **Emptying a new thread's registers a word at a time:** 176 turns of a loop in
   StartThread, now 22.
 - **Looking for a thread to wake when none waits.** SignalSema went through the list of
@@ -184,15 +190,14 @@ put in to make it wait.
   there, and allowed by the rule. That was counted on 2026-12-27; the three calls take about
   300 cycles together since the next day where they took 421, and the loop hasn't been counted
   again.
-- **A change of thread takes 25% to 33% longer than Sony's,** and by the rule shouldn't: a
-  call that hands over to another thread is about 450 instructions where Sony's is about
-  360. About 100 of them find the thread to run by looking at every thread there is; 115
-  keep and put back the FPU's registers and the rest; 45 are the long way's C. Finding the
-  thread to run without looking at every one would take 50 or more off, and isn't done.
-- **Three more are longer.** iReferSemaStatus takes 73 cycles to Sony's 70.
+- **A change of thread takes 6% to 12% longer than Sony's,** and by the rule shouldn't: a
+  thread woken that takes over and sleeps again is 761 cycles to 718, and one signalled
+  that waits again 878 to 783. The second looks through every thread for the one that
+  has waited longest on the semaphore, about 95 instructions with five threads.
+- **Three more are longer.** iReferSemaStatus takes 74 cycles to Sony's 70.
   iWakeupThread and CancelWakeupThread take 251 the pair to Sony's 168, by the short way.
-  StartThread and TerminateThread take 741 to Sony's 727.
-- Whether 45% less, for a priority changed to what it was, is a great deal less.
+  StartThread and TerminateThread take 734 to Sony's 727.
+- Whether 47% less, for a priority changed to what it was, is a great deal less.
 - **The shortest way's routines are calls written twice.** Each has its function in C
   beside it, which a call made in a branch's delay slot still reaches and nothing else
   does, so the probes hold the routines and not the functions. The other way to the same
