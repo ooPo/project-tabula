@@ -161,6 +161,7 @@ extern u32 turns;
 
 void set_threads(u32 entry, u32 gp, const char* name);
 void schedule(void);
+u32 another_runs(void);
 void make_ready(struct Thread* thread);
 void set_thread_calls(void);
 

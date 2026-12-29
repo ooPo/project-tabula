@@ -123,15 +123,14 @@ short_way:
     addiu   $25, $25, -1
     sw      $25, %lo(nesting)($24)
     lui     $24, %hi(reschedule)
-    lw      $27, %lo(reschedule)($24)
+    lw      $1, %lo(reschedule)($24)
     sltiu   $26, $26, 1
-    sltu    $27, $0, $27
+    sltu    $27, $0, $1
     and     $26, $26, $27           # Another thread may be the one to run now
+    bnez    $26, 5f
     or      $27, $25, $26           # A handler's form from a thread: what it made ready
-    bnez    $27, 2f                 # waits for the next call that makes something ready,
-    nop                             # as on the long way
-    sw      $0, %lo(reschedule)($24)
-2:
+4:  movz    $1, $0, $27             # waits for the next call that makes something ready,
+    sw      $1, %lo(reschedule)($24) # as on the long way
     ld      $24, 304($29)
     ld      $25, 312($29)
     mthi    $24
@@ -161,6 +160,17 @@ short_way:
     mtc0    $26, $14
     sync.p
     eret
+    # Whether another thread is the one to run is asked while everything a function may
+    # change is still kept: if the caller is still the one, the long way isn't taken.
+5:  jal     another_runs
+    nop
+    sltu    $26, $0, $2
+    lui     $24, %hi(nesting)
+    lw      $25, %lo(nesting)($24)
+    lui     $24, %hi(reschedule)
+    lw      $1, %lo(reschedule)($24)
+    b       4b
+    or      $27, $25, $26
 8:  lui     $27, %hi(call_done)
     addiu   $26, $0, 1
     b       9f

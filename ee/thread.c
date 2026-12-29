@@ -56,19 +56,30 @@ void make_ready(struct Thread* thread) {
     thread->turn = ++turns;
 }
 
-void schedule(void) {
+// The thread that's to run: of those that can, the one of the first priority, and of equals
+// the one whose turn came first.
+static s32 pick(void) {
     s32 best = -1;
+    const struct Thread* first = 0;
     for (s32 each = 0; each < live_count; ++each) {
-        const s32 i = live[each];
-        const struct Thread* thread = &threads[i];
+        const struct Thread* thread = &threads[live[each]];
         if (thread->status != RUNNING && thread->status != READY) {
             continue;
         }
-        if (best < 0 || thread->priority < threads[best].priority
-            || (thread->priority == threads[best].priority && thread->turn < threads[best].turn)) {
-            best = i;
+        if (!first || thread->priority < first->priority
+            || (thread->priority == first->priority && thread->turn < first->turn)) {
+            first = thread;
+            best = live[each];
         }
     }
+    return best;
+}
+
+static s32 picked = -1; // What another_runs found, for the schedule() that follows it
+
+void schedule(void) {
+    const s32 best = picked >= 0 ? picked : pick();
+    picked = -1;
     if (threads[current].status == RUNNING) {
         threads[current].status = READY; // With its turn kept: it goes on before its equals
     }
@@ -77,11 +88,21 @@ void schedule(void) {
     current_context = &threads[best].context;
 }
 
+// Whether a call has made another thread the one to run. The short way asks before it takes
+// the long way to change threads (exception.S): a thread made ready or put aside that
+// doesn't come before the caller changes nothing, and the caller goes on.
+u32 another_runs(void) {
+    const s32 best = pick();
+    picked = best != current ? best : -1; // Kept only when schedule() is what comes next
+    return best != current;
+}
+
 // Puts a thread at its function's start, as StartThread finds it.
 static void set_context(struct Thread* thread, u32 argument) {
     struct Context* context = &thread->context;
-    for (u32 i = 0; i < sizeof *context / 4; ++i) {
-        ((u32*)context)[i] = 0;
+    _Static_assert(sizeof *context % 32 == 0, "a thread's registers are emptied 32 bytes at a time");
+    for (u64* at = (u64*)context; at < (u64*)(context + 1); at += 4) {
+        at[0] = at[1] = at[2] = at[3] = 0;
     }
     context->epc = thread->function;
     context->status = STATUS_THREAD;

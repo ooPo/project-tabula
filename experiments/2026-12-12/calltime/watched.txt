@@ -73,3 +73,13 @@ call-wakeup-and-cancel-one-below        367    255
 call-iwakeup-and-cancel-one-below       168    255
 call-wakeup-one-above-and-back          718    975
 call-signal-one-above-and-back          783   1125
+
+# And with the short way asking who runs before it takes the long way, and a new thread's
+# registers emptied 32 bytes at a time, the same day: Sony's 2.00, Tabula's before, Tabula's.
+call-change-priority-to-what-it-is      395    447    218
+call-start-and-terminate-one-below      727   1201    745
+call-suspend-and-resume-one-below       479    612    376
+call-wakeup-and-cancel-one-below        367    255    255
+call-iwakeup-and-cancel-one-below       168    255    255
+call-wakeup-one-above-and-back          718    975   1002
+call-signal-one-above-and-back          783   1125   1142
