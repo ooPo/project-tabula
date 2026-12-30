@@ -13,6 +13,7 @@ struct Handover {
     u32 files, files_size; // The image's files, in the kernel's memory
     u32 entry, gp;         // The first program, already in memory
     u32 numbers[32];
+    u32 video_output;      // What GetGsVParam gave: the cable's signal, which a console's start set
     char name[64];         // Its one argument
     u32 colours;           // 1: the kernel shows how far it got, as TABULA.ELF does; with 2,
                            // system calls still go the short way, which aren't traced

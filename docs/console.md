@@ -65,8 +65,19 @@ own kernel, with ps2mcp answering 12 seconds later. The button wasn't needed. Th
 of it was rehearsed first in the emulator under 2.00, through ps2mcp over its network,
 and gave the same counts but `vsync`'s, 5 of 6 there.
 
-`iforms`, which asks for the handler's forms the shortest way now answers, wasn't run:
-its record is watched and it hasn't been asked of a console.
+**`iforms` followed the same day,** in a hand-over of its own, rehearsed the same way:
+48 of 48 under Tabula's kernel on the SCPH-70011, a program run after it. Those are the
+handler's forms the shortest way answers. Its record is still the watched one: Sony's
+kernel on a console hasn't been asked.
+
+**The picture was tinted purple through that first run,** as Naomi saw it on the
+console's component cable. The hand-over carried nothing of the video output's number
+([ee-kernel/display.md](ee-kernel/display.md#setgsvparam-and-getgsvparam)): a console's
+start has it at 1, Tabula's kernel started with 0, and so its SetGsCrt sent a component
+cable red, green and blue. `vparam` had said so both days, 132 as started where Sony's
+kernel has 133, in a line counted as the loader's. The hand-over now asks Sony's kernel
+with GetGsVParam and gives the number on, and `vparam` on the console answered 133 as
+started, 37 of 39. Whether the tint is gone is for an eye to say, and hasn't been said.
 
 Three aren't that console's yet:
 
@@ -88,9 +99,9 @@ Three aren't that console's yet:
 written to the memory card and nothing is flashed, and it lasts until the console is
 started again.
 
-1. It carries Tabula's kernel. With interrupts off and in kernel mode it waits for both
-   channels of the link to the IOP to be idle, and reads from Sony's kernel the link's
-   state that has to be carried over.
+1. It carries Tabula's kernel. While Sony's kernel still answers it asks for what has to
+   be carried over: the link's numbers, and the video output's. Then, with interrupts off
+   and in kernel mode, it waits for both channels of the link to the IOP to be idle.
 2. It copies Tabula's kernel over Sony's, which is a copy in memory, renews the caches by
    the cache's own instructions, and enters it.
 3. Tabula's kernel starts as it does at a reset, but for three things: memory and the

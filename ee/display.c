@@ -93,6 +93,12 @@ enum { PRST = 1u << 16, SINT = 1u << 17, GCONT = 1u << 25 };
 // console's settings it's supposed.
 static u32 video_output;
 
+// On a console, the number the kernel before this one had (handover.h): without it a
+// component cable is sent red, green and blue, and the picture is the wrong colours.
+void keep_video_output(u32 kept) {
+    video_output = kept & 1;
+}
+
 static s64 set_gs_v_param(u64 output) {
     video_output = (u32)output & 1;
     return (s64)calling->gpr[2].lo;

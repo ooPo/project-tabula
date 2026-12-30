@@ -81,6 +81,7 @@ void before(void) {
     for (u32 i = 0; i < 32; ++i) {
         handover.numbers[i] = (u32)sys(0x7A, 0x80000000 | i); // SifGetReg
     }
+    handover.video_output = (u32)sys(0x4D, 0); // GetGsVParam
 }
 
 // An ELF file's parts go where they say. Where it starts, or 0.

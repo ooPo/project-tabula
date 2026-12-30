@@ -51,8 +51,10 @@ in the emulator under BIOS 1.60 (`experiments/2026-12-12/vparam`):
 - **A program can't see it otherwise:** the lines, the time and FIELD of NTSC's and PAL's
   displays, interlaced and not, are the same after 0 and after 1.
 
-Tabula keeps the number, starts with 0, gives it back with 1.10's 4 above it, and sets GCONT
-from it in SetGsCrt: `scripts/probe vparam --tabula`, in `make test`.
+Tabula keeps the number, starts with 0, gives it back with 0x84 above it, and sets GCONT
+from it in SetGsCrt: `scripts/probe vparam --tabula`, in `make test`. Handed a console,
+it starts with the number Sony's kernel had, since 2026-12-29: without it a component
+cable's picture was tinted ([console.md](../console.md)).
 
 ## SetGsCrt
 

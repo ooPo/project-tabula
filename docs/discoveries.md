@@ -902,3 +902,25 @@ Finding which call it was took an hour it needn't have: `scripts/probe` ran the 
 as last built, so each version of the probe tried was the first one again. A record run
 builds the probe first now.
 
+
+## A line counted as the loader's was a tinted picture
+
+*Measured, 2026-12-29,* on the SCPH-70011, and seen by Naomi on its component cable: the
+picture was tinted purple all the while Tabula's kernel had the EE.
+
+`vparam` asks GetGsVParam as the program starts. Sony's kernel there answers 133, whose
+lowest bit is the video output's number, 1 for a component cable's signal
+([ee-kernel/display.md](ee-kernel/display.md#setgsvparam-and-getgsvparam)). Tabula's
+answered 132 on both days it was handed that console. The record lists the line among
+those that say what ran before the probe and not what the kernel does, so both runs
+counted it as the loader's and passed. It was the kernel's: the hand-over gave it nothing
+of the number, it started with 0, and every SetGsCrt after sent the cable red, green and
+blue.
+
+The hand-over asks Sony's kernel for the number now and Tabula's keeps it
+(`console/takeover.c`, `ee/display.c`); `vparam` answers 133 there.
+
+What it's worth beyond the fix: **a line set aside as the loader's can still be a fault
+of the kernel's,** when the kernel is the one that should have carried it. The other
+lines set aside on that console are in [console.md](console.md), and haven't been gone
+through again for this.
