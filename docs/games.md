@@ -145,9 +145,14 @@ game with no steps, but where the table says otherwise.
   register (2026-12-28, 22.1 s) and the rest by the shortest way's later routines. The
   game makes GetThreadId alone 18 million times in the census, so a call some tens of
   cycles shorter puts it at another moment of what it shows. The squares that differ are
-  scattered: a line of the screen's writing and a patch at the lower left, on the same
-  screen. Its steps, its files and its 271 runs of reads are the table's. Why shorter
-  calls make that screen later wasn't found.
+  scattered. The two pictures, looked at and not kept, are the same screen: a race on
+  the Nürburgring, the car stopped at the same place against the same barrier, sixth, on
+  lap 1 of 2. The race's clock reads 0'34.133 on Tabula and 0'33.366 under Sony's, 0.77 s
+  on, which is as much later as the picture came. With that go the gear shown, 1 against
+  R, a second car's mark on the map, and a warning light at the lower left; and one
+  picture is half a line off the other all over, the display's other field. Its steps,
+  its files and its 271 runs of reads are the table's. Why shorter calls make that screen
+  later wasn't found.
 - **Three show the same screen with a part of it moving,** which is taken as the same
   screen: Naomi's decision, 2026-12-28, and with it the milestone's pictures are met. `--squares` shows where the
   two part: in the Tekken Tag Tournament demo one block of the right half, in Shadow of
