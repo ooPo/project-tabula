@@ -272,7 +272,11 @@ void set_system_calls(void) {
         {0x34, shortest_wakeup}, {0x35, shortest_cancel_wakeup},
         {0x36, shortest_cancel_wakeup},
     };
+#ifndef NO_ROUTINES // Left out, every one of these calls reaches its function: `make test` runs both
     for (u32 i = 0; i < sizeof shortest / sizeof shortest[0]; ++i) {
         fast_calls[shortest[i].number] = (SystemCall)((u32)shortest[i].routine & 0x7FFFFFFF);
     }
+#else
+    (void)shortest;
+#endif
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs a kernel probe and holds its answers to the record.
 
-usage: probe <name> [--tabula [--whole] | --handover | --console <address> [--record]]
+usage: probe <name> [--tabula [--whole | --functions] | --handover | --console <address> [--record]]
              [--emotion <folder>]
              [--ps2mcp <folder>]
 
@@ -17,6 +17,10 @@ the same way; --record writes what the console answered as the record instead.
 With --tabula it's Tabula's kernel that's asked: the probe is built to print by the EE's
 serial port, packed into the image as its program, and the image booted in the emulator. This
 is the test of the kernel: its answers are to be the console's.
+
+With --functions as well, the kernel is the one built with the shortest way's routines left
+out (ee/shortest.S), so that each of their calls reaches its function in C. `make test` asks
+both: a routine is held to its function by giving the same answers.
 
 With --whole as well, the probe is the one built for a console, which starts and prints
 through the IOP: so it's Tabula's IOP's core that's asked too, with its lines taken from the
@@ -108,9 +112,10 @@ def handed_over(name, emotion):
     return f"Tabula's kernel handed the EE under {images[0].name} in Project Emotion's emulator", lines
 
 
-def on_tabula(name, emotion, whole):
+def on_tabula(name, emotion, whole, functions=False):
     """Builds the image that holds the probe as its program, and boots it in the emulator."""
-    image = ROOT / (f"build/whole/tabula-{name}.bin" if whole else f"build/tabula-{name}.bin")
+    image = ROOT / (f"build/whole/tabula-{name}.bin" if whole else
+                    f"build/functions/tabula-{name}.bin" if functions else f"build/tabula-{name}.bin")
     built = subprocess.run(["make", "-s", "-C", ROOT, str(image.relative_to(ROOT))],
                            capture_output=True, text=True)
     emulator = shared.emulator(emotion)
@@ -122,6 +127,7 @@ def on_tabula(name, emotion, whole):
     if not lines or "finished" not in lines[-1]:
         print("\n".join(line for line in said if line.startswith("tabula: ")), file=sys.stderr)
     return ("Tabula's kernel and IOP in Project Emotion's emulator" if whole
+            else "Tabula's kernel with no routine of the shortest way, in Project Emotion's emulator" if functions
             else "Tabula's kernel in Project Emotion's emulator"), lines
 
 
@@ -158,6 +164,8 @@ def main():
                         "run on the console was asked for and agreed to")
     parser.add_argument("--tabula", action="store_true")
     parser.add_argument("--whole", action="store_true")
+    parser.add_argument("--functions", action="store_true",
+                        help="with --tabula: the kernel built with the shortest way's routines left out")
     parser.add_argument("--handover", action="store_true")
     parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--ps2mcp", type=pathlib.Path, default=ROOT.parent / "ps2mcp")
@@ -177,7 +185,7 @@ def main():
 
     where, lines = (on_console(options.name, options.console, options.ps2mcp) if options.console
                     else handed_over(options.name, options.emotion) if options.handover
-                    else on_tabula(options.name, options.emotion, options.whole) if options.tabula
+                    else on_tabula(options.name, options.emotion, options.whole, options.functions) if options.tabula
                     else in_emulator(options.name, options.emotion))
     if not lines or "finished" not in lines[-1]:
         sys.exit(f"probe: {options.name} didn't finish on {where}: {len(lines)} lines came")

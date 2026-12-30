@@ -132,7 +132,9 @@ line comes:
 
 `make test` asks Tabula's kernel what each probe asked a console's, and passes when the
 answers are the console's (`scripts/probe <name> --tabula` for one). `make whole` asks the
-kernel and the IOP's core together, with the IOP's tests.
+kernel and the IOP's core together, with the IOP's tests. It asks twice: of the kernel as built, and of one with its
+few routines in assembly left out, so that those and the C they stand for are held to
+each other.
 
 **What each check needs.** Nothing of Sony's is here, and the first two rows need none:
 

@@ -30,6 +30,14 @@ build/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld iop/linkcalls
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T ee/kernel.ld $(KERNEL) \
 	    -o build/kernel.elf && $(OBJCOPY) -O binary build/kernel.elf $@"
 
+# The same kernel with the shortest way's routines left out of the table (ee/shortest.S), so
+# that each of their calls reaches its function in C: the probes are run on both, and the
+# function is the rule a routine is held to (docs/ee-kernel/way-in.md).
+build/functions/kernel.bin: $(KERNEL) ee/kernel.h ee/handover.h ee/kernel.ld iop/linkcalls.h
+	@mkdir -p build/functions
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -DNO_ROUTINES -T ee/kernel.ld $(KERNEL) \
+	    -o build/functions/kernel.elf && $(OBJCOPY) -O binary build/functions/kernel.elf $@"
+
 # The IOP's core, for an R3000, by the IOP's own compiler.
 IOP_CC := mipsel-none-elf-gcc
 IOP_CFLAGS := -O2 -G0 -Wall -Wextra -Werror -mips1 -msoft-float -ffreestanding -fno-builtin \
@@ -143,7 +151,10 @@ sony: build/tabula.bin
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
 TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign iforms
 test: build/tabula.bin
-	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; echo "test: passed"
+	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; \
+	    for probe in $(TESTS); do said=$$(scripts/probe $$probe --tabula --functions 2>&1) \
+	        || { echo "$$said"; exit 1; }; done; \
+	    echo "test: passed, by the routines and by their functions"
 
 # The same asked of the kernel and the IOP's core together: each probe as built for a console,
 # which starts and prints through the IOP, and the one that sends to it.
@@ -277,6 +288,10 @@ build/probes/serial/%.elf: probes/%.c probes/probe.h
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
 build/tabula-%.bin: build/reset.bin build/kernel.bin build/iopcore.bin build/eeload.elf build/romver build/probes/serial/%.elf tools/mkrom
 	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/kernel.bin \
+	    IOPCORE=build/iopcore.bin EELOAD=build/eeload.elf OSDSYS=build/probes/serial/$*.elf
+
+build/functions/tabula-%.bin: build/reset.bin build/functions/kernel.bin build/iopcore.bin build/eeload.elf build/romver build/probes/serial/%.elf tools/mkrom
+	tools/mkrom -o $@ RESET=build/reset.bin ROMVER=build/romver KERNEL=build/functions/kernel.bin \
 	    IOPCORE=build/iopcore.bin EELOAD=build/eeload.elf OSDSYS=build/probes/serial/$*.elf
 
 # The same with the probe as it's built for a console: it starts and prints through the IOP.

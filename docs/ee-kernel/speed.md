@@ -206,7 +206,8 @@ drawn first, is a design to agree: [way-in.md](way-in.md).
   `experiments/2026-12-12/calltime` measures it.
 - **The shortest way's routines are calls written twice.** Each has its function in C
   beside it, which a call made in a branch's delay slot still reaches and nothing else
-  does, so the probes hold the routines and not the functions. The other way to the same
+  does. `make test` asks every probe of both since 2026-12-30, a kernel with the routines
+  and one without ([way-in.md](way-in.md)), so each is held to the other. The other way to the same
   end, not taken: building the kernel so that every function keeps what it changes, which
   would make the short way short for all its calls and ask the same of every routine in
   assembly and every call to a program's handler.

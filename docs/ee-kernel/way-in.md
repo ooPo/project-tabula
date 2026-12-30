@@ -3,12 +3,13 @@
 A design, not built: what a system call promises a program, how the calls are sorted, how
 a routine in assembly is held to its function in C, and what a change of thread keeps.
 
-**State, 2026-12-30:** a design to agree. Nothing of it is built. It was written after the
+**State, 2026-12-30:** a design to agree, of which section 3 is built: `make test` runs
+every probe by the routines and by their functions. Nothing else of it is. It was written after the
 kernel's calls were brought to Sony's times ([speed.md](speed.md)), which was done one
 finding at a time and left three ways in that nobody had drawn first. Naomi asked for it
 that day: step back, and say how it would be laid out knowing what's known now.
 
-**Held by:** nothing: none of it is built. Each part below says what would hold it.
+**Held by:** `make test`, for section 3. Each other part says what would hold it.
 
 ## What's fixed, and what isn't
 
@@ -101,7 +102,14 @@ With that, a routine can't drift from its function without a probe saying so, an
 one more is safe. The two copies stop being a cost that's put up with and become the
 project's usual pair: the plain form that's the rule, and the quick form held to it.
 
-**Held by:** `make test`, run both ways.
+**Built, 2026-12-30.** `build/functions/kernel.bin` is the kernel with the routines left
+out of its table, `scripts/probe <name> --tabula --functions` asks it, and `make test`
+asks every probe of both. All 23 gave the same answers the first time, so the fifteen
+routines and their functions agreed already. With GetThreadId's function made to answer
+one more than it should, the probes by the routines passed as before and the ones by the
+functions stopped at the first of them: which is what nothing held until now.
+
+**Held by:** `make test`.
 
 ## 4. A change of thread, and the FPU
 
@@ -176,7 +184,7 @@ kept clear.
 
 ## The order, if it's agreed
 
-1. Section 3, the probes run both ways: small, and it holds what's there already.
+1. Section 3, the probes run both ways: small, and it holds what's there already. Done.
 2. Section 2, the one table: no change to what runs.
 3. Section 1's probe of every call.
 4. Section 4's three questions, and section 5's trace. Each is a measurement, and each
@@ -189,12 +197,11 @@ are before the next is begun.
 
 - The promise of section 1, as Tabula's own rule.
 - The three kinds of section 2, and one table.
-- Running the probes both ways, section 3.
 - Whether section 4's questions are worth asking at all, for 6%.
 
 ## Open
 
-- Everything: nothing is built.
+- Sections 1, 2, 4 and 5: not built.
 - Whether a kind is wanted for a handler's forms, which never change threads at their
   end, or whether that stays a matter of the number's sign.
 - What Sony's kernel keeps across each call it answers: known for five.
