@@ -136,6 +136,18 @@ game with no steps, but where the table says otherwise.
   4 within what a still picture may change by, one square in twenty. Final Fantasy X is
   twelve minutes and 105 steps in. Gran Turismo 4's pixels nearly all differ and its
   squares don't: the colour of each square is the same and the grain in it isn't.
+- **Gran Turismo 4's picture moves with how long the kernel's calls take.** *Watched,
+  2026-12-30:* on that day's kernel it was still after 23.3 s where the table has 21.6 s,
+  with 82 of 1,120 squares differing where the table has 38: one in fourteen, past the
+  one in twenty. Sony's side is 22.6 s as before. The kernel of the table's day still
+  gives the table's numbers on the same emulator, and going through the commits between
+  found the first change at the one that answers the simplest calls without keeping a
+  register (2026-12-28, 22.1 s) and the rest by the shortest way's later routines. The
+  game makes GetThreadId alone 18 million times in the census, so a call some tens of
+  cycles shorter puts it at another moment of what it shows. The squares that differ are
+  scattered: a line of the screen's writing and a patch at the lower left, on the same
+  screen. Its steps, its files and its 271 runs of reads are the table's. Why shorter
+  calls make that screen later wasn't found.
 - **Three show the same screen with a part of it moving,** which is taken as the same
   screen: Naomi's decision, 2026-12-28, and with it the milestone's pictures are met. `--squares` shows where the
   two part: in the Tekken Tag Tournament demo one block of the right half, in Shadow of
