@@ -20,8 +20,8 @@ to the program as LoadExecPS2's are.
 *Watched, 2026-12-12,* under the console's own BIOS 1.10, read out and run in Project
 Emotion's emulator, and under 1.60 and 2.00, which agree in every line: `tests/loadexec/first.c`
 leaves a module with a server on the IOP, a semaphore, a thread and three words in memory,
-and asks for `second.c`'s program from `host:`, which says what it finds. Three cases: the
-file is there, it isn't, and it's a second thread that asks, and more since. 49 lines in
+and asks for `second.c`'s program from `host:`, which says what it finds. Three cases at first: the
+file is there, it isn't, and it's a second thread that asks, and more since. 57 lines in
 `tests/loadexec/watched.txt`; `scripts/loadexec-test` runs it.
 
 **Not measured, and it won't be this way.** On this console, with BIOS 1.10, a LoadExecPS2
@@ -110,7 +110,7 @@ at a time, and what a part wants cleared as nothing.
 
 The kernel also gives the first program its name, `rom0:OSDSYS`.
 
-`scripts/loadexec-test` gets Sony's 49 lines from Tabula's image, and is one of
+`scripts/loadexec-test` gets Sony's 57 lines from Tabula's image, and is one of
 `make whole`'s.
 
 ## Where Tabula's differs
