@@ -200,7 +200,10 @@ drawn first, is a design to agree: [way-in.md](way-in.md).
 - **A change of thread takes 5% to 6% longer than Sony's,** and by the rule shouldn't: a
   thread woken that takes over and sleeps again is 761 cycles to 718, and one signalled
   that waits again 827 to 783. What's left is the way in and out: the short way's keeping,
-  the long way's keeping of the rest and the FPU's, and its C.
+  the long way's keeping of the rest and the FPU's, and its C. Keeping the FPU's only for
+  a thread that uses it would more than close it, and isn't to be done: Sony's kernel
+  keeps them for every thread, and a program could see the difference
+  ([way-in.md](way-in.md)).
 - **Two more are longer, by a few cycles.** iReferSemaStatus takes 75 cycles to Sony's
   70, and StartThread and TerminateThread 734 to Sony's 727.
 - **Three take about half Sony's time, and are left so:** Naomi's decision, 2026-12-29.

@@ -1,0 +1,7 @@
+# What status.c printed, by `run`, under Sony's BIOS 2.00 in Project Emotion's emulator,
+# 2026-12-30. Watched, not measured. Bit 29 of Status, the FPU's, is on in every reading.
+fpu: the first thread as it started 70030c11, and at the end 70030c11
+fpu: a new thread before any FPU instruction 70030c11
+fpu: the same after another thread used the FPU 70030c11
+fpu: the same after its own first FPU instruction 70030c11
+fpu: finished

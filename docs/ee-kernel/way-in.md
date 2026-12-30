@@ -6,7 +6,8 @@ a routine in assembly is held to its function in C, and what a change of thread 
 **State, 2026-12-30:** a design, of which sections 1 to 3 are agreed and built: the
 promise is Tabula's rule and a probe holds it, each call has a row that says its kind and
 its way in, and `make test` runs every probe by the routines and by their functions.
-Sections 4 and 5 are questions not yet asked. It was written after the
+Section 4's questions were asked and ended it: Sony's kernel keeps the FPU's registers
+for every thread, and so does Tabula's. Section 5 is a trace not yet taken. It was written after the
 kernel's calls were brought to Sony's times ([speed.md](speed.md)), which was done one
 finding at a time and left three ways in that nobody had drawn first. Naomi asked for it
 that day: step back, and say how it would be laid out knowing what's known now.
@@ -177,20 +178,26 @@ mode can read Status and write it. One that read it would find the FPU's bit off
 Sony's had it on, and one that wrote Status back from a copy would turn the FPU on behind
 the kernel's back, with another thread's numbers in it.
 
-So this one is questions before it's a design:
+So this one was questions before it was a design, and the first settled it.
 
-1. **Does Sony's kernel do it?** *To watch,* under BIOS 2.00 in the emulator: a thread
-   that has never used the FPU reads Status as it starts, and again after another thread
-   that has used it ran. If Sony's shows the bit off, the trick is Sony's too and Tabula
-   may do the same. If it's always on, Tabula's doing it would be a difference a program
-   can see.
-2. **What does a change of thread cost with nothing of the FPU kept?** A build that
-   leaves it out, timed by `experiments/2026-12-12/calltime`, and never kept: it says
-   what there is to gain before anything is risked for it.
-3. **Do the census's games read or write Status?** The emulator can count it.
+**Asked, 2026-12-30. Sony's kernel doesn't do it, so Tabula's won't.**
 
-If the answer to 1 is no, the plain choice is to leave the change of thread 6% over and
-say so, as now.
+1. **Does Sony's kernel do it? No.** *Watched,* under BIOS 2.00 in the emulator
+   (`experiments/2026-12-30/fpu`): a new thread reads Status 0x70030C11 before any FPU
+   instruction of its own, the same after another thread has used the FPU, and the same
+   after its own first. The FPU's bit is on throughout. The emulator does stop an FPU
+   instruction made with the bit off, so a kernel that turned it off would have shown.
+2. **What there was to gain: a fifth.** A kernel built for the asking with nothing of the
+   FPU kept or put back, timed and thrown away: a thread woken that takes over and sleeps
+   again took 604 cycles where it takes 761, and one signalled that waits again 666
+   where it takes 826. Sony's are 718 and 783. So the FPU's registers are all of what
+   Tabula's change of thread is over by and as much again, and Sony's kernel, which keeps
+   them too, is quicker at the rest.
+3. **Whether the census's games read Status** wasn't asked: it's a run of every game, and
+   the first answer had already decided.
+
+So a change of thread stays 5% to 6% longer than Sony's, and what's left to look for is
+in the rest of the long way: the keeping of the other registers, and its C.
 
 ## 5. The way in itself
 
@@ -235,19 +242,19 @@ kept clear.
 1. Section 3, the probes run both ways: small, and it holds what's there already. Done.
 2. Section 2, the one table: no change to what runs. Done.
 3. Section 1's probe of every call. Done.
-4. Section 4's three questions, and section 5's trace. Each is a measurement, and each
-   may end with "leave it".
+4. Section 4's three questions: asked, and the answer is to leave it. Section 5's
+   trace: not taken.
 
 None of it changes an answer a program gets, and each step is held by the probes there
 are before the next is begun.
 
 ## To agree
 
-- Whether section 4's questions are worth asking at all, for 6%.
+- Nothing: sections 1 to 4 are agreed and done or settled.
 
 ## Open
 
-- Sections 4 and 5: questions not yet asked.
+- Section 5's trace of the way in for the smallest calls.
 - The 26 calls that only answer and take the long way: which could take the short one.
 - Whether a kind is wanted for a handler's forms, which never change threads at their
   end, or whether that stays a matter of the number's sign.
