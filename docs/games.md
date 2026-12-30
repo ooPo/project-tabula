@@ -69,6 +69,15 @@ was different.
 The times are of files' first reads, and the largest are where a program is loaded:
 Tabula reads less of it (below).
 
+**Run again, 2026-12-29,** all ten, after the kernel's way in for a system call and its
+choosing of the thread to run were written again ([ee-kernel/speed.md](ee-kernel/speed.md)).
+Every step came on both, the files were first read in the same order, the modules' lines
+were Sony's, and nothing stopped. The times were the table's to the hundredth of a second
+but for one game's, 1.24 s where it was 1.22. Seven games' counts of reads were the
+table's exactly. The other three, with nothing pressed, read a little differently from
+their own runs of two days before, as they do from Sony's: Tekken 5's demo 28, 28, 21;
+Disgaea 205, 199, 185; Shadow of the Colossus 97, 98, 95.
+
 **Where the reads differ,** all of it (`scripts/game-test <game> --files`):
 
 - **Sony's own reads at a restart of the IOP,** on every game, at each restart with an
@@ -87,7 +96,10 @@ Tabula reads less of it (below).
   beside 1.60, where the cause was found to be how long the kernel's calls take
   ([below](#a-game-that-keeps-time-by-its-own-idling)). Beside 2.00 there was one read
   only on Tabula, at 12.6 s, and one only under Sony's, at 14.5 s, both of the same large
-  file; that run wasn't looked into further.
+  file; that run wasn't looked into further. On 2026-12-29, with the kernel's calls a
+  good deal quicker again, it was one place read twice at 10.9 s on Tabula, the same one
+  read under Sony's at 14.5 s, and nothing else in two and a half minutes: no more reads
+  made twice than before. How often the game's loop turns wasn't counted again.
 - **One read only on Tabula** in the Sega Genesis Collection, at 142.6 s, of the game it
   had started: not looked into.
 - **Disgaea's run on Tabula goes further,** twenty-one reads of its sounds from 146 s that

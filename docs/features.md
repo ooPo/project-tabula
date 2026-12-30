@@ -45,7 +45,7 @@ line that says what was asked.
 ## How far the games are held to Sony's
 
 Each of the ten starts and runs for two to twelve minutes on Tabula and under Sony's BIOS
-2.00 side by side ([games.md](games.md)). On all ten every step of input comes on both,
+2.00 side by side ([games.md](games.md)), last on 2026-12-29 with the kernel as it is. On all ten every step of input comes on both,
 the disc's files are first read in the same order, and the games' modules print the same
 lines.
 

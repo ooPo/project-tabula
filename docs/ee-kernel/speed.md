@@ -181,9 +181,10 @@ put in to make it wait.
   turns of a loop of GetThreadId, WaitSema and SignalSema to know when to ask the time of
   day; on Tabula the loop turns 14% more often, and twice in two minutes that made the
   game read 72 sectors of its disc a second time ([../games.md](../games.md)). Harmless
-  there, and allowed by the rule. That was counted on 2026-12-27; the three calls take about
-  300 cycles together since the next day where they took 421, and the loop hasn't been counted
-  again.
+  there, and allowed by the rule. That was counted on 2026-12-15, beside BIOS 1.60. The
+  three calls take about 300 cycles together now where they took 421, and the loop hasn't
+  been counted again; the game's run of 2026-12-29 beside 2.00 made one read twice in two
+  and a half minutes, at its start, as its run of 2026-12-27 did.
 - **A change of thread takes 5% to 6% longer than Sony's,** and by the rule shouldn't: a
   thread woken that takes over and sleeps again is 761 cycles to 718, and one signalled
   that waits again 827 to 783. What's left is the way in and out: the short way's keeping,
