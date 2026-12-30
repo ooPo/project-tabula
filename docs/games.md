@@ -153,7 +153,10 @@ game with no steps, but where the table says otherwise.
   R, a second car's mark on the map, and a warning light at the lower left; and one
   picture is half a line off the other all over, the display's other field. Its steps,
   its files and its 271 runs of reads are the table's. Why shorter calls make that screen
-  later wasn't found.
+  later wasn't found. With the last four timings brought under Sony's the same day
+  ([ee-kernel/speed.md](ee-kernel/speed.md)) it came after 23.7 s, with 124 squares
+  differing, and the steps, files and reads as before; those two pictures weren't looked
+  at.
 - **Four show the same screen with a part of it moving,** which is taken as the same
   screen: Naomi's decision, 2026-12-28, for three, and with it the milestone's pictures
   are met; and her decision of 2026-12-30 for Gran Turismo 4, whose race is caught 0.77 s
