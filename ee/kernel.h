@@ -169,6 +169,7 @@ void set_thread_calls(void);
 // --- display.c
 void set_display_calls(void);
 void keep_video_output(u32 kept);
+void keep_settings(u32 word, const u8* more);
 
 // --- alarm.c
 void ring_alarms(void);

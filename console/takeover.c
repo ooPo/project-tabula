@@ -66,6 +66,17 @@ static s32 sys(s32 number, u32 a) {
     return v0;
 }
 
+// The settings' calls are Sony's C functions and keep none of the registers a function
+// needn't: so every one of those is named as lost, which sys() above doesn't need.
+static void settings(s32 number, u32 a, u32 b, u32 c) {
+    register s32 v1 __asm__("$3") = number;
+    register u32 a0 __asm__("$4") = a;
+    register u32 a1 __asm__("$5") = b;
+    register u32 a2 __asm__("$6") = c;
+    __asm__ volatile("syscall" : "+r"(v1), "+r"(a0), "+r"(a1), "+r"(a2) : : "memory", "$2", "$7", "$8", "$9", "$10",
+                     "$11", "$12", "$13", "$14", "$15", "$24", "$25", "hi", "lo");
+}
+
 static u32 word_at(const u8* at) {
     return (u32)at[0] | (u32)at[1] << 8 | (u32)at[2] << 16 | (u32)at[3] << 24;
 }
@@ -82,6 +93,10 @@ void before(void) {
         handover.numbers[i] = (u32)sys(0x7A, 0x80000000 | i); // SifGetReg
     }
     handover.video_output = (u32)sys(0x4D, 0); // GetGsVParam
+    settings(0x4B, (u32)&handover.settings, 0, 0); // GetOsdConfigParam
+    if ((handover.settings >> 13) & 7) { // As a program's start asks: an early kernel hasn't the call
+        settings(0x6F, (u32)handover.more_settings, 4, 0); // GetOsdConfigParam2: four bytes, from the first
+    }
 }
 
 // An ELF file's parts go where they say. Where it starts, or 0.

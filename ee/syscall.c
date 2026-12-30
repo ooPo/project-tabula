@@ -165,6 +165,14 @@ static s64 copy_more_settings(u64 memory, u64 size, u64 place, int set) {
     }
     return 0;
 }
+// On a console, what the kernel before this one had of both (handover.h): a program there
+// is to find the console's language and screen, not zeros.
+void keep_settings(u32 word, const u8* more) {
+    settings = word;
+    for (u32 i = 0; i < 4; ++i) {
+        more_settings[i] = more[i];
+    }
+}
 static s64 set_more_settings(u64 from, u64 size, u64 place) {
     return copy_more_settings(from, size, place, 1);
 }

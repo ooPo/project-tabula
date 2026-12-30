@@ -79,6 +79,22 @@ kernel has 133, in a line counted as the loader's. The hand-over now asks Sony's
 with GetGsVParam and gives the number on, and `vparam` on the console answered 133 as
 started, 37 of 39. Whether the tint is gone is for an eye to say, and hasn't been said.
 
+**The console's settings weren't carried either,** which `start` had said in the same
+way: GetOsdConfigParam's word was 0 under Tabula's kernel where the console's own has
+0xE201401B, its language and screen among it. The hand-over now asks for the word and,
+as a program's start does when the word says the console is a later one, for the four
+bytes of GetOsdConfigParam2, and gives both on. On the SCPH-70011 the same evening a
+program that asks as PS2SDK's start asks got the same from both kernels, the word and
+the bytes 02 70 02 01, and `start` answered 17 of 19; the kernel stayed three minutes
+with nothing run before the console's own was brought back. The first try at it stopped
+the hand-over's program in the emulator's rehearsal and never went to the console: the
+settings' calls keep fewer registers than the two asked before them.
+
+Of the lines still set aside there, two of `sif`'s numbers differ from Sony's as
+started (0x10000 for 0x14000, 0x70000 for 0x72000) and haven't been looked into; the
+rest are addresses, a thread's number, a timer's count and what a call leaves in a
+register.
+
 Three aren't that console's yet:
 
 - **`alarm`** gave two answers there that aren't the SCPH-30001's: with two alarms set,
@@ -100,7 +116,7 @@ written to the memory card and nothing is flashed, and it lasts until the consol
 started again.
 
 1. It carries Tabula's kernel. While Sony's kernel still answers it asks for what has to
-   be carried over: the link's numbers, and the video output's. Then, with interrupts off
+   be carried over: the link's numbers, the video output's, and the console's settings. Then, with interrupts off
    and in kernel mode, it waits for both channels of the link to the IOP to be idle.
 2. It copies Tabula's kernel over Sony's, which is a copy in memory, renews the caches by
    the cache's own instructions, and enters it.

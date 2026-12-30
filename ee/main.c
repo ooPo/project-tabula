@@ -252,6 +252,7 @@ void kernel_main(const struct Handover* given) {
         rom_size = handed.files_size;
         keep_numbers(handed.numbers);
         keep_video_output(handed.video_output);
+        keep_settings(handed.settings, handed.more_settings);
         set_threads(handed.entry, handed.gp, handed.name);
         set_watch(handed.watch, handed.reboot, handed.watch_pretend, handed.entry, handed.gp, handed.name);
         reset_alarms(); // The watch's first look is aimed

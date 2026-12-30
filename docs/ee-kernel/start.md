@@ -26,7 +26,9 @@ BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader 
 - GetOsdConfigParam (0x4B) returns 0 and writes the settings' word, which was 0 on the
   first console and in the emulator: a program started this way comes before Sony's first
   program has set it. On the SCPH-70011, where ps2mcp is started from the card after it,
-  the word was set. A disc's program, started after, got 0x21C12010 in the emulator
+  the word was set: 0xE201401B, and the four bytes of the second pair 02 70 02 01
+  (2026-12-29), which Tabula's kernel is given when it's handed that console
+  ([console.md](../console.md)). A disc's program, started after, got 0x21C12010 in the emulator
   ([osdsys-screens.md](../osdsys-screens.md#what-the-settings-ask-of-the-drive)).
 - **A second pair of calls, SetOsdConfigParam2 (0x6E) and GetOsdConfigParam2 (0x6F),
   sets and gets bytes the kernel keeps,** by a size and a place among them. *Watched,
