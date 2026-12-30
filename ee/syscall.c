@@ -12,10 +12,8 @@ SystemCall system_calls[SYSTEM_CALLS];
 
 // The calls that go the short way (exception.S): the same functions, for the numbers whose
 // functions don't look at the caller's kept registers, call nothing of a program's, and
-// don't mind the exception level staying set. `call_done` says the short way has made the
-// call already and only the change of threads is left.
+// don't mind the exception level staying set.
 SystemCall fast_calls[SYSTEM_CALLS];
-u32 call_done;
 struct Context* calling;
 
 static void system_call(struct Context* frame) {
@@ -83,15 +81,6 @@ struct Context* exception(struct Context* frame) {
         say_number(current);
         say(nesting > 1 ? ", in the kernel\n" : "\n");
         stop("an exception it has no answer to");
-    }
-    if (call_done) { // Made the short way: what's left is who runs
-        call_done = 0;
-        frame->epc += 4;
-        if (reschedule) {
-            schedule();
-        }
-        reschedule = 0;
-        return &threads[current].context;
     }
     if ((s32)frame->gpr[3].lo == -5 && handler_stack != 0) { // A handler's way back
         finish_handler((s32)frame->gpr[2].lo);

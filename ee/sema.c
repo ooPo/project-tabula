@@ -10,9 +10,9 @@ enum { SEMAS = 256 };
 struct Sema {
     s32 used, count, max_count, waiting;
     u32 attr, option;
-};
+} __attribute__((aligned(32))); // 32 bytes, so that the shortest way finds one by a shift
 struct Sema semas[SEMAS]; // Read by the shortest way too (shortest.S), which counts on this:
-_Static_assert(sizeof(struct Sema) == 24 && __builtin_offsetof(struct Sema, used) == 0
+_Static_assert(sizeof(struct Sema) == 32 && __builtin_offsetof(struct Sema, used) == 0
                    && __builtin_offsetof(struct Sema, count) == 4
                    && __builtin_offsetof(struct Sema, waiting) == 12,
                "shortest.S has a semaphore's size and places");

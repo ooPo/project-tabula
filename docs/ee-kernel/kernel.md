@@ -114,8 +114,7 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 ## Not there yet
 
-- **An interrupt's way in and out is the long one still,** and a change of thread takes
-  about 6% longer than Sony's: [speed.md](speed.md#open).
+- **An interrupt's way in and out is the long one still:** [speed.md](speed.md#open).
 - **Every call Sony's 2.00 has is written but two, which are left out on purpose:** [calls.md](calls.md) has every
   number, and the aim.
 - What a console does with a write to file 2 when no file has that number.

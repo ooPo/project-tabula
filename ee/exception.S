@@ -79,6 +79,34 @@ interrupt_by_line:
     jr      $27
     nop
 
+# What neither way in has kept by the time it's known that everything is wanted: the second
+# halves of HI and LO, the shift amount, where the exception came from and the status, and
+# the FPU's. `past` is 4 to keep the address after a system call's and 0 for the address
+# itself.
+    .macro  KEEP_THE_REST past
+    mfhi1   $8
+    sd      $8, CONTEXT_HI1($26)
+    mflo1   $8
+    sd      $8, CONTEXT_LO1($26)
+    mfsa    $8
+    sw      $8, CONTEXT_SA($26)
+    mfc0    $8, $14
+    .if     \past
+    addiu   $8, $8, \past
+    .endif
+    sw      $8, CONTEXT_EPC($26)
+    mfc0    $8, $12
+    sw      $8, CONTEXT_STATUS($26)
+    cfc1    $8, $31
+    sw      $8, CONTEXT_FCR31($26)
+    .irp    n, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+    swc1    $f\n, (CONTEXT_FPR + \n * 4)($26)
+    .endr
+    mtc1    $0, $f0                 # The accumulator has no move of its own:
+    madd.s  $f1, $f0, $f0           # it plus nothing is it
+    swc1    $f1, CONTEXT_ACC($26)
+    .endm
+
     .text
     .align  3
     .globl  exception_entry
@@ -91,8 +119,8 @@ exception_entry:
     # thread's, in the thread, so that a change of thread has only the rest to keep. A console's kernel was seen to give back
     # every register across a call (docs/ee-kernel/speed.md), and so does this: what a C
     # function doesn't change is never touched. If the call has made another thread the one
-    # to run, the rest of the thread's registers are kept and the long way is joined with
-    # `call_done` set, to change threads without making the call again.
+    # to run, the rest of the thread's registers are kept and the way out is joined with
+    # the other thread's, without making the call again.
     # A call from a handler, or in a handler's form, never changes threads: that waits for
     # the interrupt's end or the next call that does, as on the long way.
     mfc0    $26, $13
@@ -212,11 +240,9 @@ short_way:
     b       4b
     move    $27, $25
     # Another thread is. What's kept is in the thread already, so the rest is kept beside
-    # it and the long way goes on from there, with `call_done` set.
-8:  lui     $8, %hi(call_done)
-    addiu   $9, $0, 1
-    sw      $9, %lo(call_done)($8)
-    move    $26, $16
+    # it, the thread to run is made the current one, and the way out gives back that
+    # thread's: nothing of the long way's C is needed for a call that's been made.
+8:  move    $26, $16
     sq      $17, (17 * 16)($26)
     sq      $18, (18 * 16)($26)
     sq      $19, (19 * 16)($26)
@@ -226,8 +252,14 @@ short_way:
     sq      $23, (23 * 16)($26)
     sq      $28, (28 * 16)($26)
     sq      $30, (30 * 16)($26)
-    b       6f
+    KEEP_THE_REST 4
+    jal     schedule
     nop
+    lui     $8, %hi(reschedule)
+    sw      $0, %lo(reschedule)($8)
+    lui     $8, %hi(current_context)
+    b       leave_with
+    lw      $26, %lo(current_context)($8)
     # The shortest way (shortest.S): the list has such a call's routine with its address's
     # top bit clear, which no function of the kernel's has
 7:  lui     $27, 0x8000
@@ -254,24 +286,7 @@ short_way:
     sd      $8, CONTEXT_HI($26)
     mflo    $8
     sd      $8, CONTEXT_LO($26)
-6:  mfhi1   $8                      # The short way comes in here to change threads
-    sd      $8, CONTEXT_HI1($26)
-    mflo1   $8
-    sd      $8, CONTEXT_LO1($26)
-    mfsa    $8
-    sw      $8, CONTEXT_SA($26)
-    mfc0    $8, $14
-    sw      $8, CONTEXT_EPC($26)
-    mfc0    $8, $12
-    sw      $8, CONTEXT_STATUS($26)
-    cfc1    $8, $31
-    sw      $8, CONTEXT_FCR31($26)
-    .irp    n, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
-    swc1    $f\n, (CONTEXT_FPR + \n * 4)($26)
-    .endr
-    mtc1    $0, $f0                 # The accumulator has no move of its own:
-    madd.s  $f1, $f0, $f0           # it plus nothing is it
-    swc1    $f1, CONTEXT_ACC($26)
+    KEEP_THE_REST 0
 
     # The stack: the kernel's from its top for a thread's exception, under the kept registers
     # for one that came while answering another.
@@ -295,6 +310,7 @@ leave_exception:
     lw      $9, %lo(nesting)($8)
     addiu   $9, $9, -1
     sw      $9, %lo(nesting)($8)
+leave_with:                         # The short way's change of thread comes in here
     lw      $8, CONTEXT_STATUS($26) # With EXL set, as it was when kept
     mtc0    $8, $12
     lw      $8, CONTEXT_EPC($26)

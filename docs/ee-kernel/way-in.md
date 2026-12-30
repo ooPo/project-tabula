@@ -162,8 +162,8 @@ functions stopped at the first of them: which is what nothing held until now.
 
 ## 4. A change of thread, and the FPU
 
-The four timings still longer than Sony's are all changes of thread or the way in
-([speed.md](speed.md#open)). A change of thread keeps and puts back 32 of the FPU's
+The four timings that were longer than Sony's until 2026-12-30 were all changes of
+thread or the way in ([speed.md](speed.md)). A change of thread keeps and puts back 32 of the FPU's
 registers, its control word and its accumulator, every time: about 70 instructions of the
 380 or so one change takes. That's more than the 6% it's over by.
 
@@ -196,8 +196,10 @@ So this one was questions before it was a design, and the first settled it.
 3. **Whether the census's games read Status** wasn't asked: it's a run of every game, and
    the first answer had already decided.
 
-So a change of thread stays 5% to 6% longer than Sony's, and what's left to look for is
-in the rest of the long way: the keeping of the other registers, and its C.
+So the FPU's are kept as they were. What was left to look for was in the rest of the
+long way, and it was its C: since 2026-12-30 a change of thread after a call made the
+short way doesn't go through it, and takes 7% to 8% less than Sony's
+([speed.md](speed.md)).
 
 ## 5. The way in itself
 

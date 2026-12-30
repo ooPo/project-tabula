@@ -4,9 +4,9 @@ Nothing asked this until a remote call was timed. Project Emotion's suite of the
 round trips has one take 18,330 of the EE's cycles on a console; under Tabula's image it
 took 56,024, and the IOP's part of that was about 7,000. The rest was the EE kernel.
 
-**State, 2026-12-29:** the calls were made quicker than they were, and most are now quicker
-than Sony's. Four of the 27 timed are still longer, none by more than 6%: the change of
-thread itself, and two calls by a few cycles. Open, below.
+**State, 2026-12-30:** the calls were made quicker than they were, and every one of the 27
+timed now takes less than Sony's or the same. The last four, a change of thread among
+them, were longer by up to 6% until that day.
 
 **The rule,** Naomi's, 2026-12-27: **a call may take less time than Sony's, unless it's a
 great deal less, and shouldn't take more.** A program that leans on a call's time leans on
@@ -29,7 +29,7 @@ EE's Count (`experiments/2026-12-12/calltime`).
 
 *Watched again,* 2026-12-28, beside the BIOS Tabula is held to, with the rest of the calls
 that go the short way, each made by its number (`experiments/2026-12-12/calltime/run`).
-"Before" is Tabula's as it was that morning, and the last is as it stood on 2026-12-29:
+"Before" is Tabula's as it was that morning, and the last is as it stood on 2026-12-30:
 
 | | Sony's 2.00 | Tabula's, before | Tabula's | By the rule |
 |---|---|---|---|---|
@@ -44,16 +44,16 @@ that go the short way, each made by its number (`experiments/2026-12-12/calltime
 | iDisableDmac and iEnableDmac | 132 | 255 | 124 | Shorter by 6% |
 | SifGetReg | 135 | 130 | 128 | Shorter by 5% |
 | FlushCache(0) | 531 | 513 | 511 | Shorter |
-| CreateSema and DeleteSema | 444 | 443 | 394 | Shorter by 11% |
+| CreateSema and DeleteSema | 444 | 443 | 393 | Shorter by 11% |
 | CreateThread and DeleteThread | 504 | 315 | 311 | Shorter by 38% |
-| SignalSema and PollSema | 410 | 318 | 255 | Shorter by 38% |
-| SignalSema and WaitSema | 586 | 314 | 254 | Shorter by 57% |
-| iSignalSema and iPollSema | 130 | 318 | 124 | Shorter by 5% |
+| SignalSema and PollSema | 410 | 318 | 251 | Shorter by 39% |
+| SignalSema and WaitSema | 586 | 314 | 250 | Shorter by 57% |
+| iSignalSema and iPollSema | 130 | 318 | 119 | Shorter by 8% |
 | ReferThreadStatus | 130 | 147 | 88 | Shorter by 32% |
 | iReferThreadStatus | 99 | 147 | 88 | Shorter by 11% |
-| ReferSemaStatus | 101 | 133 | 75 | Shorter by 26% |
-| iReferSemaStatus | 70 | 134 | 75 | **Longer, by 7%** |
-| ChangeThreadPriority, to what it is | 395 | 445 | 211 | Shorter by 47% |
+| ReferSemaStatus | 101 | 133 | 69 | Shorter by 32% |
+| iReferSemaStatus | 70 | 134 | 69 | Shorter by a cycle |
+| ChangeThreadPriority, to what it is | 395 | 445 | 214 | Shorter by 46% |
 
 *Watched,* the same day: the calls that take a second thread. "One below" is a started
 thread of lower priority than the caller's, which never runs; "one above, and back" is a
@@ -65,9 +65,9 @@ two changes of thread.
 | WakeupThread and CancelWakeupThread, one below | 367 | 255 | 184 | Shorter by 50% |
 | iWakeupThread and CancelWakeupThread, one below | 168 | 255 | 124 | Shorter by 26% |
 | SuspendThread and ResumeThread, one below | 479 | 612 | 354 | Shorter by 26% |
-| StartThread and TerminateThread, one below | 727 | 1,201 | 734 | **Longer, by 7 cycles** |
-| WakeupThread, one above, and back by SleepThread | 718 | 975 | 761 | **Longer, by 6%** |
-| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 827 | **Longer, by 6%** |
+| StartThread and TerminateThread, one below | 727 | 1,201 | 682 | Shorter by 6% |
+| WakeupThread, one above, and back by SleepThread | 718 | 975 | 662 | Shorter by 8% |
+| SignalSema, one above, and back by WaitSema | 783 | 1,125 | 727 | Shorter by 7% |
 
 Sony's figures move by a few cycles from one run to the next; Tabula's are the count of
 instructions, which the emulator's trace of a run gave too.
@@ -76,8 +76,22 @@ Not timed: the link's calls that send.
 
 Sony's kernel is quicker by a handler's form than by the thread's for every call that has
 both, by 30 to 60 cycles a call, and by 140 for the semaphores' pair. Tabula's take the same
-either way but for that pair, which is why the one call still longer of these is a
+either way but for that pair, which is why the call nearest Sony's of these is a
 handler's form.
+
+**The last four, 2026-12-30.** Each was longer than Sony's by 5 to 44 cycles, and each
+had its own cause:
+
+- **A change of thread** went from the short way into the long way's C to find out what
+  it already knew: that a call had been made and another thread was to run. Now the short
+  way keeps the rest of the thread's registers, makes the other thread the current one,
+  and joins the way out directly. That's about 47 instructions less for each change, and
+  the long way's C has one case fewer.
+- **StartThread** cleared a new thread's 704 bytes of registers 32 at a time, and clears
+  them 64 at a time.
+- **iReferSemaStatus** found its semaphore by multiplying by 24. A semaphore is 32 bytes
+  now, found by a shift; its last two words are copied as one; and it goes out without a
+  jump. The other calls on a semaphore gained the shift's few cycles with it.
 
 **What comes back from a call.** `probes/sysregs.c` gives every register a pattern in both
 its halves, makes a call, and looks: one call that only answers, one that changes something,
@@ -184,8 +198,8 @@ put in to make it wait.
 
 ## Open
 
-What might be done about the first four, and how the three ways in would be laid out if
-drawn first, is a design to agree: [way-in.md](way-in.md).
+How the three ways in would be laid out if drawn first is a design to agree:
+[way-in.md](way-in.md).
 
 - **An interrupt still goes the long way,** in and out, with every register kept and put
   back, and nothing times one. Nor a call made from inside a handler.
@@ -197,15 +211,8 @@ drawn first, is a design to agree: [way-in.md](way-in.md).
   three calls take about 300 cycles together now where they took 421, and the loop hasn't
   been counted again; the game's run of 2026-12-29 beside 2.00 made one read twice in two
   and a half minutes, at its start, as its run of 2026-12-27 did.
-- **A change of thread takes 5% to 6% longer than Sony's,** and by the rule shouldn't: a
-  thread woken that takes over and sleeps again is 761 cycles to 718, and one signalled
-  that waits again 827 to 783. What's left is the way in and out: the short way's keeping,
-  the long way's keeping of the rest and the FPU's, and its C. Keeping the FPU's only for
-  a thread that uses it would more than close it, and isn't to be done: Sony's kernel
-  keeps them for every thread, and a program could see the difference
-  ([way-in.md](way-in.md)).
-- **Two more are longer, by a few cycles.** iReferSemaStatus takes 75 cycles to Sony's
-  70, and StartThread and TerminateThread 734 to Sony's 727.
+- **Gran Turismo 4's still picture moves with these times** ([../games.md](../games.md)),
+  and wasn't looked at again after the last four were shortened.
 - **Three take about half Sony's time, and are left so:** Naomi's decision, 2026-12-29.
   A semaphore signalled and waited for takes about 255 cycles to Sony's 586, 56% less;
   WakeupThread and CancelWakeupThread of a thread that isn't asleep 184 to 367, 50% less;

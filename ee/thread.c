@@ -106,9 +106,9 @@ u32 another_runs(void) {
 // Puts a thread at its function's start, as StartThread finds it.
 static void set_context(struct Thread* thread, u32 argument) {
     struct Context* context = &thread->context;
-    _Static_assert(sizeof *context % 32 == 0, "a thread's registers are emptied 32 bytes at a time");
-    for (u64* at = (u64*)context; at < (u64*)(context + 1); at += 4) {
-        at[0] = at[1] = at[2] = at[3] = 0;
+    _Static_assert(sizeof *context % 64 == 0, "a thread's registers are emptied 64 bytes at a time");
+    for (u64* at = (u64*)context; at < (u64*)(context + 1); at += 8) {
+        at[0] = at[1] = at[2] = at[3] = at[4] = at[5] = at[6] = at[7] = 0;
     }
     context->epc = thread->function;
     context->status = STATUS_THREAD;

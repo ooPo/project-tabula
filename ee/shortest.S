@@ -122,31 +122,29 @@ shortest_enable_intc:
 
 # iSignalSema and iPollSema(a semaphore's number), the forms made with interrupts off, which
 # a program's handlers make every frame: sema.c's signal_sema and poll_sema again, and what
-# those say is the rule. A semaphore is 24 bytes, and has whether it's there at 0, its count
+# those say is the rule. A semaphore is 32 bytes, and has whether it's there at 0, its count
 # at 4 and how many threads wait on it at 12 (sema.c holds the compiler to that). A signal
 # to one that has a waiter goes the short way, to the function that wakes it.
     .macro  SEMA_OF                     # Its address in $k1, or to 9 with no such semaphore
     sll     $26, $4, 0
     sltiu   $27, $26, 256               # SEMAS; a negative number fails too
     beqz    $27, 9f
-    sll     $27, $26, 3
-    sll     $2, $26, 4
-    addu    $27, $27, $2                # 24 times the number
+    sll     $27, $26, 5                 # 32 times the number
     lui     $2, %hi(semas)
-    addiu   $2, $2, %lo(semas)
-    addu    $27, $27, $2
-    lw      $2, 0($27)
+    addu    $27, $27, $2                # Less the low half of the list's address, which
+    lw      $2, %lo(semas)($27)         # each read and write of one adds: SEMA
     beqz    $2, 9f                      # None of that number
     .endm
+#define SEMA(at) (%lo(semas) + at)($27)
 
     .globl  shortest_signal_sema
 shortest_signal_sema:
     SEMA_OF
-    lw      $2, 12($27)
+    lw      $2, SEMA(12)
     bnez    $2, 1f                      # A thread waits
-    lw      $2, 4($27)
+    lw      $2, SEMA(4)
     addiu   $2, $2, 1                   # Past its maximum too
-    sw      $2, 4($27)
+    sw      $2, SEMA(4)
     j       shortest_done
     sll     $2, $4, 0                   # The number, as the answer
 1:  lui     $26, %hi(signal_sema)
@@ -160,10 +158,10 @@ shortest_signal_sema:
     .globl  shortest_poll_sema
 shortest_poll_sema:
     SEMA_OF
-    lw      $2, 4($27)
+    lw      $2, SEMA(4)
     blez    $2, 9f                      # Nothing to take
     addiu   $2, $2, -1
-    sw      $2, 4($27)
+    sw      $2, SEMA(4)
     j       shortest_done
     sll     $2, $4, 0
 9:  j       shortest_done
@@ -176,18 +174,21 @@ shortest_poll_sema:
 shortest_refer_sema:
     SEMA_OF
     sll     $26, $5, 0                  # Where to
-    lw      $2, 4($27)                  # Its count
+    lw      $2, SEMA(4)                  # Its count
     sw      $2, 0($26)
-    lw      $2, 8($27)                  # Its maximum
+    lw      $2, SEMA(8)                  # Its maximum
     sw      $2, 4($26)
-    lw      $2, 12($27)                 # How many wait
+    lw      $2, SEMA(12)                 # How many wait
     sw      $2, 12($26)
-    lw      $2, 16($27)                 # What it was made with
-    sw      $2, 16($26)
-    lw      $2, 20($27)
-    sw      $2, 20($26)
-    j       shortest_done
+    ld      $2, SEMA(16)                # What it was made with: two words at once, to
+    sdr     $2, 16($26)                 # wherever the program wants them
+    sdl     $2, 23($26)
     sll     $2, $4, 0
+    mfc0    $26, $14                    # As shortest_done
+    addiu   $26, $26, 4
+    mtc0    $26, $14
+    sync.p
+    eret
 9:  j       shortest_done
     addiu   $2, $0, -1
 
