@@ -9,6 +9,14 @@ and the arguments. Every game in the census makes it twice on its way up
 
 **Held by:** `make whole` (`scripts/loadexec-test`).
 
+**KExit, call 4, and _ExecOSD, call 0x7B, are this with the console's own program for the
+file.** *Watched, 2026-12-30,* under BIOS 2.00 in the emulator, as two more cases of the
+same test: the first program makes the call by number, with nothing for arguments. Sony's
+kernel said "Restart", the IOP was started again and its loader loaded `rom0:OSDSYS`, as
+it does for a LoadExecPS2 of a file that isn't there. Tabula's kernel does the same, by
+the same function. What _ExecOSD's arguments become wasn't looked at: Tabula's hands them
+to the program as LoadExecPS2's are.
+
 *Watched, 2026-12-12,* under the console's own BIOS 1.10, read out and run in Project
 Emotion's emulator, and under 1.60 and 2.00, which agree in every line: `tests/loadexec/first.c`
 leaves a module with a server on the IOP, a semaphore, a thread and three words in memory,

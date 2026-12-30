@@ -1005,3 +1005,20 @@ The kernel's own alarms, 0x18 and 0x19, turned out to be why every library bring
 own: in a program that starts the ordinary way one stops the machine when it comes due,
 and with no library in the way it never rings ([ee-kernel/alarms.md](ee-kernel/alarms.md)).
 They're the first calls left out of Tabula on purpose.
+
+## The last of Sony's calls: selectors, one bit for two VIFs, and a call that zeroes Config
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator, as the rest of the list was taken.
+
+- **CpuConfig doesn't take a value for the Config register.** It takes a number from 0 to
+  5 that turns one of three bits on or off, and 6 or more stopped the kernel
+  ([ee-kernel/small.md](ee-kernel/small.md)).
+- **After KSeg0, Config read 0,** whatever the call was given. That's left out of Tabula
+  until a console says so.
+- **ResetEE's bit 0x04 resets both VIFs** and its bit 0x20 nothing, and a reset of the
+  data channels' controller keeps every channel's count
+  ([ee-kernel/hardware.md](ee-kernel/hardware.md)).
+- **ResumeIntrDispatch, made by a thread, stops the kernel,** and the kernel's own print
+  prints nothing.
+- **A probe that marks the link's own data channels stops Sony's kernel** before it has
+  printed a line: the first draft of the ResetEE probe did.

@@ -228,6 +228,13 @@ static s64 interrupt_iop(u64 flag) {
     return (s32)flag;
 }
 
+// _InitTLB, call 0x82: the TLB is made what it was at the start, the wired count with it,
+// and the answer is 39, the entries Sony's 2.00 fills, whatever it's given (probes/reset.c).
+static s64 init_tlb(void) {
+    set_tlb();
+    return 39;
+}
+
 // MachineType answers 0, and PSMode answers nothing: $v0 comes back as the caller had it.
 // Neither was seen to change anything (watched: probes/small.c, probes/calls.c).
 static s64 machine_type(void) {
@@ -341,6 +348,7 @@ void add_calls(const struct Call* rows, u32 count) {
 // Fills the table, and nothing else: what the kernel resets as it starts is main.c's.
 void set_system_calls(void) {
     static const struct Call calls[] = {
+        {0x01, ANSWERS, SHORT, CALL(reset_ee), 0},
         {0x09, ANSWERS, SHORT, CALL(call_09), 0},
         {0x0C, ANSWERS, SHORT, CALL(interrupt_iop), 0},
         {0x0D, ANSWERS, LONG, CALL(set_refill_handler), 0},
@@ -361,6 +369,7 @@ void set_system_calls(void) {
         {0x68, ANSWERS, SHORT, CALL(flush_cache), 0},
         {0x7D, ANSWERS, LONG, CALL(ps_mode), 0},
         {0x7E, ANSWERS, SHORT, CALL(machine_type), 0},
+        {0x82, ANSWERS, SHORT, CALL(init_tlb), 0},
         {0x6E, ANSWERS, LONG, CALL(set_more_settings), 0},
         {0x6F, ANSWERS, LONG, CALL(get_more_settings), 0},
         {0x70, ANSWERS, SHORT, CALL(gs_get_mask), shortest_gs_get_mask},

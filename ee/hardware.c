@@ -21,6 +21,30 @@ static void give(u32 fifo, const u32* quadword) {
     __asm__ volatile("lq $8, 0(%0)\nsq $8, 0(%1)" : : "r"(quadword), "r"(fifo) : "$8", "memory");
 }
 
+// Both VIFs reset, with no error of VIF0's masked. A VIF's reset leaves its mark as it was:
+// VIF0's is written, which sets no flag as a MARK code does.
+static void reset_vifs(void) {
+    REGISTER(0xB0003810) = 1;
+    REGISTER(0xB0003C10) = 1;
+    REGISTER(0xB0003830) = 0;
+    REGISTER(0xB0003820) = 0;
+
+    // Both VIFs unpack with a cycle of 4 and 4, no mask, no mode, and a row and a column of
+    // zeros. VIF0's last code is a NOP. VIF1's mark has been set, to 0, and the last code it
+    // took is STCOL.
+    static const u32 vif0[16] __attribute__((aligned(16))) = {
+        STCYCL | 0x0404, STMASK, 0, STMOD, STROW, 0, 0, 0, 0, STCOL, 0, 0, 0, 0, ITOP, NOP};
+    static const u32 vif1[20] __attribute__((aligned(16))) = {
+        STMASK, 0, STMOD, BASE, OFFSET, ITOP, NOP, STROW, 0, 0, 0, 0,
+        STCYCL | 0x0404, MARK, NOP, STCOL, 0, 0, 0, 0};
+    for (u32 i = 0; i < sizeof vif0 / sizeof vif0[0]; i += 4) {
+        give(0xB0004000, vif0 + i);
+    }
+    for (u32 i = 0; i < sizeof vif1 / sizeof vif1[0]; i += 4) {
+        give(0xB0005000, vif1 + i);
+    }
+}
+
 void set_hardware(void) {
     // The first three timers stopped at zero, with nothing reached or held, and every
     // timer's compare at its top
@@ -60,30 +84,64 @@ void set_hardware(void) {
     REGISTER(0xB000E050) = 0;
     REGISTER(0xB000E060) = 0; // No stall address
 
-    // The GIF, the IPU and both VIFs reset, and no error of a VIF's masked. A VIF's reset
-    // leaves its mark as it was: VIF0's is written, which sets no flag as a MARK code does.
+    // The GIF, the IPU and both VIFs reset, and no error of a VIF's masked
     REGISTER(0xB0003000) = 1;
     REGISTER(0xB0002010) = 0x40000000;
-    REGISTER(0xB0003810) = 1;
-    REGISTER(0xB0003C10) = 1;
-    REGISTER(0xB0003830) = 0;
-    REGISTER(0xB0003820) = 0;
+    reset_vifs();
     REGISTER(0xB0003C20) = 0;
+}
 
-    // Both VIFs unpack with a cycle of 4 and 4, no mask, no mode, and a row and a column of
-    // zeros. VIF0's last code is a NOP. VIF1's mark has been set, to 0, and the last code it
-    // took is STCOL.
-    static const u32 vif0[16] __attribute__((aligned(16))) = {
-        STCYCL | 0x0404, STMASK, 0, STMOD, STROW, 0, 0, 0, 0, STCOL, 0, 0, 0, 0, ITOP, NOP};
-    static const u32 vif1[20] __attribute__((aligned(16))) = {
-        STMASK, 0, STMOD, BASE, OFFSET, ITOP, NOP, STROW, 0, 0, 0, 0,
-        STCYCL | 0x0404, MARK, NOP, STCOL, 0, 0, 0, 0};
-    for (u32 i = 0; i < sizeof vif0 / sizeof vif0[0]; i += 4) {
-        give(0xB0004000, vif0 + i);
+// ResetEE, call 1: a bit for each piece of the machine to set again, as Sony's 2.00 was
+// watched to in the emulator (probes/reset.c). It isn't the start state: the controller's
+// channels keep their counts, its stall address stays, its priorities lose only the bits of
+// the seven channels that aren't the link's, and VIF1 keeps its errors' mask. Bits 0x20,
+// 0x80 and above do nothing.
+static void clear(u32 from, u32 bytes) {
+    for (u64* at = (u64*)from; at < (u64*)(from + bytes); ++at) {
+        *at = 0;
     }
-    for (u32 i = 0; i < sizeof vif1 / sizeof vif1[0]; i += 4) {
-        give(0xB0005000, vif1 + i);
+}
+s64 reset_ee(u64 what) {
+    if (what & 0x01) { // The data channels' controller
+        static const u32 channels[] = {0xB0008000, 0xB0009000, 0xB000A000, 0xB000B000,
+                                       0xB000B400, 0xB000D000, 0xB000D400};
+        for (u32 i = 0; i < sizeof channels / sizeof channels[0]; ++i) {
+            const u32 channel = channels[i];
+            REGISTER(channel + 0x00) = 0;
+            REGISTER(channel + 0x10) = 0;
+            REGISTER(channel + 0x30) = 0;
+            REGISTER(channel + 0x40) = 0;
+            REGISTER(channel + 0x50) = 0;
+            REGISTER(channel + 0x80) = 0;
+        }
+        REGISTER(0xB000E000) = 1;
+        REGISTER(0xB000E020) &= ~0x31Fu;
+        REGISTER(0xB000E030) = 0;
+        REGISTER(0xB000E040) = 0;
+        REGISTER(0xB000E050) = 0;
     }
+    if (what & 0x02) { // VU1: its code and its data
+        clear(0xB1008000, 0x8000);
+    }
+    if (what & 0x04) { // Both VIFs. VU0's registers were seen cleared too: the VUs' reset is a
+                       // guess at how, which gives what was watched
+        reset_vifs();
+        __asm__ volatile("ctc2 %0, $28" : : "r"(0x0202));
+    }
+    if (what & 0x08) {
+        REGISTER(0xB0003000) = 1; // The GIF
+    }
+    if (what & 0x10) { // VU0: its code, its data and its registers
+        clear(0xB1000000, 0x1000);
+        clear(0xB1004000, 0x1000);
+        __asm__ volatile(".irp n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15\nctc2 $0, $\\n\n.endr\n"
+                         ".irp n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,"
+                         "26,27,28,29,30,31\nqmtc2 $0, $\\n\n.endr");
+    }
+    if (what & 0x40) {
+        REGISTER(0xB0002010) = 0x40000000; // The IPU
+    }
+    return 0;
 }
 
 // The link's interrupt and SIF2's channel are let through, with no handler. A mask's bits are

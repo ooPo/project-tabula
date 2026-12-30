@@ -56,8 +56,40 @@ Three of what both have, Tabula hasn't:
 - **The interrupt mask's bit 12** is on only while an alarm is set.
 - **The GIF's status is 0.** What packet Sony's kernel leaves unfinished isn't known.
 
+## ResetEE, call 1, and _InitTLB, call 0x82
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/reset.c`, 38 answers,
+which `make test` holds Tabula's kernel to (`scripts/probe reset --tabula`). Before each
+call the probe leaves a mark in registers and memory of every piece, and notes which the
+call changed.
+
+**ResetEE takes a bit for each piece of the machine to set again,** and returns 0. Sony's
+kernel says which on its serial port, in the words it uses at its start.
+
+| Bit | Sony's says | What changed |
+|---|---|---|
+| 0x01 | Initialize DMAC | The seven channels that aren't the link's lose their control, addresses and tag addresses, and keep their counts. The controller's control is 1, its interleave and ring are 0, its stall address stays, and of its priorities only the seven channels' own bits go: 0xFFFFFFFF became 0xFFFFFCE0. |
+| 0x02 | Initialize VU1 | VU1's code and data are cleared. |
+| 0x04 | Initialize VIF1, Initialize VIF0 | **Both VIFs,** by the one bit. VIF0's mark and errors' mask are 0. VIF1's mark is 0 with its flag set, and **its errors' mask stays.** An integer register of VU0's is cleared too. |
+| 0x08 | Initialize GIF | The GIF is reset: its third path is no longer masked. |
+| 0x10 | Initialize VU0 | VU0's code, data and registers are cleared. |
+| 0x20 | nothing | Nothing that was marked. |
+| 0x40 | Initialize IPU | The IPU's control is 0. |
+| 0x80 and above | nothing | Nothing that was marked. |
+
+It isn't the start state: a program's start finds the counts and VIF1's mask at 0 too.
+
+**_InitTLB puts the TLB back as the kernel started with it,** whatever it's given, and
+returns 39, the count of entries 2.00 fills. An entry the kernel leaves empty, written by
+the probe, was empty again, and the wired count, made 20, was 31 again.
+
+Tabula's kernel does both (`ee/hardware.c`, `ee/syscall.c`). How bit 0x04 comes to clear a
+register of VU0's isn't known: Tabula's writes the VUs' reset register there, which gives
+what was watched. Tabula's says nothing on the serial port.
+
 ## Open
 
+- What ResetEE's bit 0x20 is for, and whether VIF1's mask is kept on a console.
 - Whether ExecPS2 puts all this back. Sony's kernel says it initialises again.
 - The GIF's state, and what the kernel sends the GS.
 - Which of what differed is the kernel's.

@@ -322,6 +322,8 @@ int main(void) {
     ASK1("enable-cache-3", 0x61, 3);
     shape = UNSAID;
     ASK1("disable-cache-0", 0x62, 0);
+    ASK1("reset-ee-of-nothing", 0x01, 0);
+    ASK0("init-tlb", 0x82);
     ASK0("call-0x09", 0x09);
     ASK0("call-0x3b", 0x3B);
     shape = UNSAID;

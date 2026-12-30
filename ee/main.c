@@ -77,7 +77,7 @@ static const u32 tlb[48][4] = {
     {0x00000000, 0xE005E000, 0x00000010, 0x00000010},
 };
 
-static void set_tlb(void) {
+void set_tlb(void) {
     for (u32 index = 0; index < 48; ++index) {
         __asm__ volatile("mtc0 %0, $0\n"
                          "mtc0 %1, $5\n"

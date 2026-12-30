@@ -7,7 +7,8 @@ host:, with a module of the IOP's left behind by the first.
     scripts/loadexec-test --bios <image>   under another BIOS, to watch it
     scripts/loadexec-test --record         with --bios: keeps what's printed as the record
 
-Three cases: the second program is there, it isn't, and it's a second thread that asks.
+Five cases: the second program is there, it isn't, it's a second thread that asks, and the
+first program ends instead with KExit and with _ExecOSD, which start rom0:OSDSYS too.
 When it isn't there the kernel was watched to start rom0:OSDSYS instead, which the test
 knows by what the IOP's loader says under Sony's BIOS and by what Tabula's OSDSYS says. A record, tests/loadexec/watched.txt,
 is of BIOS 2.00, an SCPH-70011's, run in Project Emotion's emulator: watched,
@@ -65,7 +66,7 @@ def main():
                        cwd=ROOT, check=True)
 
     lines = []
-    for case in ("there", "missing", "thread"):
+    for case in ("there", "missing", "thread", "exit", "execosd"):
         host = out / case
         shutil.rmtree(host, ignore_errors=True)
         host.mkdir()
@@ -84,9 +85,10 @@ def main():
                 if "console: watch: " in line and "watch: watch:" not in line
                 and not any(text in line for text in ("handler", "server called", "table's"))]
         lines += [f"{case}: {line}" for line in said]
-        if case == "missing":
+        if case in ("missing", "exit", "execosd"):
+            asked = "isn't there" if case == "missing" else "asking to end"
             after = "\n".join(log[next((i for i, line in enumerate(log)
-                                        if "isn't there" in line), len(log)):])
+                                        if asked in line), len(log)):])
             back = "Loaded, rom0:OSDSYS" in after or "OSDSYS has nothing to start" in after
             lines.append(f"{case}: rom0:OSDSYS is started instead {int(back)}")
         elif not any("all finished" in line for line in said):

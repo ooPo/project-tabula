@@ -92,6 +92,22 @@ int main(int argc, char* argv[]) {
         SleepThread();
     }
 
+    // "exit" and "execosd": the two calls that end a program for the console's own, KExit, 4,
+    // and _ExecOSD, 0x7B, made by number with nothing for arguments
+    if (strncmp(word, "exit", 4) == 0 || strncmp(word, "execosd", 7) == 0) {
+        const int which = word[2] == 'i' ? 4 : 0x7B;
+        printf("watch: asking to end, by call %d\n", which);
+        {
+            register int number __asm__("$3") = which;
+            register int count __asm__("$4") = 0;
+            register int given __asm__("$5") = 0;
+            __asm__ volatile("syscall" : : "r"(number), "r"(count), "r"(given) : "$2", "memory");
+        }
+        printf("watch: the call returned\n");
+        printf("watch: all finished\n");
+        SleepThread();
+    }
+
     // The link's numbered words the kernel keeps for a program's library: where the IOP takes
     // packets, and whether commands were started. And one no library uses, given a mark.
     SifSetReg(0x80000010, 0x1A7AB004);

@@ -5,13 +5,13 @@ kernel does. The families' own pages say what each call does and how that was co
 this is the list, and how far along it is.
 
 **State, 2026-12-30:** of the 118 numbers Sony's 2.00 kernel answers itself, Tabula's
-answers 108, 4 aren't written, and 6 are left out on purpose. Four more that Tabula answers, the alarms as libraries
+answers 112, and 6 are left out on purpose. Four more that Tabula answers, the alarms as libraries
 make them, are numbers a library gives its own functions for. **The aim, Naomi's of
 that day, is every call Sony's answers that can be watched safely,** with the ones left
 out named and why. The threads' ten, nine small ones, the interrupts' and timer's eight and four that count
-six for the processor's Config and four with little to them were taken that day. The six
-left out are Sony's own alarms, KSeg0 and ResumeIntrDispatch. None of the 4 has been
-watched yet.
+six for the processor's Config, four with little to them and the last four, which set the
+machine or a program going again, were taken that day. The six left out are Sony's own
+alarms, KSeg0 and ResumeIntrDispatch. None is left to watch.
 
 **Held by:** `make check`: the numbers this page says are answered are the ones the
 kernel has rows for (`struct Call`, `ee/kernel.h`), and no others.
@@ -59,10 +59,10 @@ kernel does nothing useful with, such as its alarms.
 | Number | PS2SDK's name | Sony's 2.00 has | Tabula's |
 |---|---|---|---|
 | 0x00 | RFU000 | nothing | Nothing to write |
-| 0x01 | ResetEE | Sony's | Not written: to watch |
+| 0x01 | ResetEE | Sony's | **Answered:** answers, the short way ([hardware](hardware.md)) |
 | 0x02 | SetGsCrt | Sony's | **Answered:** answers, the long way ([display](display.md)) |
 | 0x03 | (no name known) | nothing | Nothing to write |
-| 0x04 | KExit | Sony's | Not written: to watch |
+| 0x04 | KExit | Sony's | **Answered:** leaves, the long way ([loadexec](loadexec.md)) |
 | 0x05 | ResumeIntrDispatch | Sony's | Left out: made by a thread it stops Sony's kernel ([small](small.md)) |
 | 0x06 | LoadExecPS2 | Sony's | **Answered:** leaves, the long way ([loadexec](loadexec.md)) |
 | 0x07 | ExecPS2 | Sony's | **Answered:** leaves, the long way ([exec](exec.md)) |
@@ -181,14 +181,14 @@ kernel does nothing useful with, such as its alarms.
 | 0x78 | sceSifSetDChain | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
 | 0x79 | sceSifSetReg | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
 | 0x7A | sceSifGetReg | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
-| 0x7B | ExecOSD | Sony's | Not written: to watch |
+| 0x7B | ExecOSD | Sony's | **Answered:** leaves, the long way ([loadexec](loadexec.md)) |
 | 0x7C | Deci2Call | Sony's, taken before the table | **Answered:** answers, the long way ([deci2](deci2.md)) |
 | 0x7D | PSMode | Sony's | **Answered:** answers, the long way ([small](small.md)) |
 | 0x7E | MachineType | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x7F | GetMemorySize | Sony's | **Answered:** answers, the shortest way ([start](start.md)) |
 | 0x80 | GetGsDxDyOffset | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x81 | (no name known) | nothing | Nothing to write |
-| 0x82 | InitTLB | Sony's | Not written: to watch |
+| 0x82 | InitTLB | Sony's | **Answered:** answers, the short way ([hardware](hardware.md)) |
 | 0x83 | FindAddress | nothing | Nothing to write |
 | 0x84 | (no name known) | nothing | Nothing to write |
 | 0x85 | SetMemoryMode | nothing | Nothing to write |
@@ -204,8 +204,7 @@ The reboot's own call isn't in the list: it's a number of Tabula's, for the hand
 
 ## Open
 
-- The 4 not written, which start the machine or a program again: ResetEE, 0x01; KExit,
-  0x04; _ExecOSD, 0x7B; _InitTLB, 0x82.
+- A console's word on any of the calls that were only watched: asked one at a time.
 - What Sony's own kernel has behind the eight numbers a library replaces.
 - SetSyscall of 0x7C: Sony's goes on answering Deci2Call itself, and Tabula's would call
   the program's function. No program is known to do it.

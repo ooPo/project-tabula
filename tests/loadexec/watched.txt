@@ -47,3 +47,11 @@ thread: the first program's server is found 0
 thread: start returns
 thread: the module loaded again 1, with the number it had before 1, and its server is found 1
 thread: all finished
+exit: the first program starts with 1 arguments, the first of them "rom0:OSDSYS"
+exit: a function given for call 0x70 answers its mark 1
+exit: asking to end, by call 4
+exit: rom0:OSDSYS is started instead 1
+execosd: the first program starts with 1 arguments, the first of them "rom0:OSDSYS"
+execosd: a function given for call 0x70 answers its mark 1
+execosd: asking to end, by call 123
+execosd: rom0:OSDSYS is started instead 1

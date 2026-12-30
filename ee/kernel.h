@@ -201,6 +201,8 @@ void set_alarm_calls(void);
 
 // --- hardware.c
 void set_hardware(void);
+s64 reset_ee(u64 what); // ResetEE, call 1
+void set_tlb(void);     // The TLB as the kernel starts with it (main.c)
 void set_masks(void);
 
 // --- watch.c: on a console, the IOP's flags watched for a request to start over

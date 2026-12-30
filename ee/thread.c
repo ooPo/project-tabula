@@ -545,6 +545,16 @@ static s64 load_exec(u64 name, u64 count, u64 arguments) {
     return (s64)calling->gpr[2].lo;
 }
 
+// KExit, call 4, and _ExecOSD, 0x7B: the program ends and the console's own is started in its
+// place, as LoadExecPS2 would start it. Sony's 2.00 was watched to do the same for both
+// (scripts/loadexec-test). _ExecOSD takes arguments for it.
+static s64 exit_to_osdsys(void) {
+    return load_exec((u64)(u32)"rom0:OSDSYS", 0, 0);
+}
+static s64 exec_osdsys(u64 count, u64 arguments) {
+    return load_exec((u64)(u32)"rom0:OSDSYS", count, arguments);
+}
+
 // Gives the first thread its stack and its arguments, and returns where its stack pointer
 // starts. A stack address of -1 asks for one that ends 4 KB under the top of memory.
 static s64 init_main_thread(u64 gp, u64 stack, u64 stack_size, u64 arguments, u64 given_root) {
@@ -574,7 +584,9 @@ static s64 end_of_heap(void) {
 
 void set_thread_calls(void) {
     static const struct Call calls[] = {
+        {0x04, LEAVES, LONG, CALL(exit_to_osdsys), 0},
         {0x06, LEAVES, LONG, CALL(load_exec), 0},
+        {0x7B, LEAVES, LONG, CALL(exec_osdsys), 0},
         {0x07, LEAVES, LONG, CALL(exec), 0},
         {0x20, ANSWERS, SHORT, CALL(create_thread), 0},
         {0x21, ANSWERS, SHORT, CALL(delete_thread), 0},

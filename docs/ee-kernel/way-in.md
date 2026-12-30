@@ -59,12 +59,12 @@ which is a probe of every call for the sake of making a simple rule a list.
 **Agreed by Naomi and built, 2026-12-30.** `probes/promise.c` gives every register a
 pattern, makes a call, and counts what doesn't come back: `at`, $v1 and every register
 after it to `t9`, `gp`, `sp`, `fp` and `ra` in both halves, $v0's high half, HI, LO and
-their second halves, the shift amount, the FPU's 32 and its control word. It asks 103
+their second halves, the shift amount, the FPU's 32 and its control word. It asks 105
 calls and forms, two of them with another thread run before the call comes back. Not
 asked: the calls that don't come back, the two that would move the program's own stack
 and heap, the link's three that send to the IOP, Deci2Call and AddSbusIntcHandler.
 
-- **Tabula's kernel loses nothing, in all 103,** by its routines and by their functions.
+- **Tabula's kernel loses nothing, in all 105,** by its routines and by their functions.
   That's the record, `tests/results/promise.txt`: a choice of Tabula's own, as
   `alarmsign`'s is, which no console is asked.
 - **Sony's 2.00 loses something in every one.** *Watched,* in the emulator alone
@@ -77,7 +77,7 @@ and heap, the link's three that send to the IOP, Deci2Call and AddSbusIntcHandle
 **The same calls, for what they answer.** `probes/calls.c` is the same program noting
 each call's answer where `promise` notes what it lost (`probes/everycall.h` is both):
 the kernel's breadth in one run, where each other probe asks one family in depth. Its
-record is Sony's 2.00 in the emulator, 103 answers, and Tabula's kernel gives all of them
+record is Sony's 2.00 in the emulator, 105 answers, and Tabula's kernel gives all of them
 but four that say what ran before. A number that's the surroundings' and not the
 kernel's, a semaphore's or a handler's, is noted as whether it's the one given or a new
 one. It found one thing: what ReleaseAlarm answers for a time longer than the timer's
