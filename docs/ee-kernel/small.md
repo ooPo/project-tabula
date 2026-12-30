@@ -66,6 +66,29 @@ change of the kernel's state and another):
 Tabula's kernel counts the same things, and answers 0 for the third: it has no alarms of
 that kind.
 
+## The processor's Config register: 0x61, 0x62, 0x65, 0x66 and their forms
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/config.c`, 36 answers,
+which `make test` holds Tabula's kernel to (`scripts/probe config --tabula`), and
+`experiments/2026-12-30/cpuconfig`, which mapped them a pair of calls at a time.
+
+- **CpuConfig, 0x66, and its form for a handler, 0x6A, take a number from 0 to 5,** not
+  a value for the register: 0, 1 and 2 turn on bit 18, 13 and 12 of Config, and 3, 4 and
+  5 turn the same three off. It returns the register as it leaves it. **6 and anything
+  more stopped Sony's kernel.**
+- **EnableCache, 0x61, and DisableCache, 0x62,** turn bit 16 on and off for 1, bit 17
+  for 2 and both for 3: the data cache and the instruction cache. Neither says
+  anything: `$v0` comes back as it went.
+- **Call 0x65, with 0x69 its form, has no name and answers 0x1000** whatever it's given
+  and whatever Config holds, and changed nothing that was looked at.
+- **KSeg0, 0x60, is left out of Tabula on purpose.** After it Config read 0, whatever it
+  was given: every bit off, the caches with the rest. That's what was watched, and it
+  isn't believed enough to build: a console would have to say, and a call that may turn
+  the caches off for good isn't one to ask a console lightly.
+
+Tabula's kernel does the same as the first three. CpuConfig given 6 or more changes
+nothing and stops nothing.
+
 ## What Tabula does
 
 The same, in `ee/syscall.c`, `ee/display.c` and `ee/sema.c`. Where Sony's answer is
@@ -81,3 +104,5 @@ returns 0.
 - Whether PSMode and MachineType answer otherwise on another console, or when a
   PlayStation disc is in.
 - GetGsDxDyOffset past 0x7F.
+- What KSeg0 does on a console, what call 0x65 is, and whether a cache turned on again
+  on a console has to be emptied first: Tabula's doesn't empty it.

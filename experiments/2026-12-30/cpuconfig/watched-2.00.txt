@@ -1,0 +1,13 @@
+# What `pair` printed for these, under BIOS 2.00 in Project Emotion's emulator, 2026-12-30.
+# Watched, not measured. 0x60 is KSeg0, 0x61 EnableCache, 0x62 DisableCache, 0x66 CpuConfig.
+0x60(0) then 0x60(1): first 5a5a5a5a config 00000000;then 5a5a5a5a config 00000000;
+0x60(7) then 0x60(0x73003): first 5a5a5a5a config 00000000;then 5a5a5a5a config 00000000;
+0x60(0) then 0x66(0): first 5a5a5a5a config 00000000;then 00040000 config 00040000;
+0x60(0) then 0x61(3): first 5a5a5a5a config 00000000;then 5a5a5a5a config 00030000;
+0x66(3) then 0x66(0): first 00033003 config 00033003;then 00073003 config 00073003;
+0x66(4) then 0x66(1): first 00071003 config 00071003;then 00073003 config 00073003;
+0x66(5) then 0x66(2): first 00072003 config 00072003;then 00073003 config 00073003;
+0x66(6) then 0x66(0):
+0x66(0x1000) then 0x66(0):
+0x62(3) then 0x61(1): first 5a5a5a5a config 00043003;then 5a5a5a5a config 00053003;
+0x66(5) then 0x65(0): first 00072003 config 00072003;then 00001000 config 00072003;

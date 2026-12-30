@@ -167,6 +167,43 @@ static s64 get_cop0(u64 number) {
     return (s32)value;
 }
 
+// The calls that change the processor's Config register, as Sony's 2.00 was watched to in
+// the emulator (probes/config.c). CpuConfig turns one of three bits on with 0, 1 and 2 and
+// off with 3, 4 and 5: bit 18, 13 and 12. It returns the register as it leaves it. With 6 or
+// more Sony's stops; here it changes nothing. EnableCache and DisableCache turn bit 16 on
+// and off for 1 and bit 17 for 2, and say nothing: $v0 comes back as the caller had it. Call
+// 0x65, which has no name, answers 0x1000 whatever it's given and changes nothing seen.
+static u32 read_config(void) {
+    u32 value;
+    __asm__ volatile("mfc0 %0, $16" : "=r"(value));
+    return value;
+}
+static void write_config(u32 value) {
+    __asm__ volatile("mtc0 %0, $16\nsync.p" : : "r"(value));
+}
+static s64 cpu_config(u64 what) {
+    static const u32 bit[3] = {1u << 18, 1u << 13, 1u << 12};
+    u32 config = read_config();
+    if ((u32)what < 3) {
+        config |= bit[(u32)what];
+    } else if ((u32)what < 6) {
+        config &= ~bit[(u32)what - 3];
+    }
+    write_config(config);
+    return (s32)config;
+}
+static s64 enable_cache(u64 which) {
+    write_config(read_config() | (((u32)which & 3) << 16));
+    return (s64)calling->gpr[2].lo;
+}
+static s64 disable_cache(u64 which) {
+    write_config(read_config() & ~(((u32)which & 3) << 16));
+    return (s64)calling->gpr[2].lo;
+}
+static s64 call_65(void) {
+    return 0x1000;
+}
+
 // MachineType answers 0, and PSMode answers nothing: $v0 comes back as the caller had it.
 // Neither was seen to change anything (watched: probes/small.c, probes/calls.c).
 static s64 machine_type(void) {
@@ -284,9 +321,15 @@ void set_system_calls(void) {
         {0x0E, ANSWERS, LONG, CALL(set_common_handler), 0},
         {0x4A, ANSWERS, LONG, CALL(set_settings), 0},
         {0x4B, ANSWERS, LONG, CALL(get_settings), 0},
+        {0x61, ANSWERS, LONG, CALL(enable_cache), 0},
+        {0x62, ANSWERS, LONG, CALL(disable_cache), 0},
         {0x63, ANSWERS, LONG, CALL(get_cop0), 0},
         {0x64, ANSWERS, SHORT, CALL(flush_cache), 0},
+        {0x65, ANSWERS, SHORT, CALL(call_65), 0},
+        {0x66, ANSWERS, SHORT, CALL(cpu_config), 0},
         {0x67, ANSWERS, LONG, CALL(get_cop0), 0},
+        {0x69, ANSWERS, SHORT, CALL(call_65), 0},
+        {0x6A, ANSWERS, SHORT, CALL(cpu_config), 0},
         {0x68, ANSWERS, SHORT, CALL(flush_cache), 0},
         {0x7D, ANSWERS, LONG, CALL(ps_mode), 0},
         {0x7E, ANSWERS, SHORT, CALL(machine_type), 0},

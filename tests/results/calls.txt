@@ -79,6 +79,12 @@ calls: iflush-cache-0-answers 2
 calls: get-cop0-of-the-processor's-number-answers 11808
 calls: iget-cop0-of-the-processor's-number-answers 11808
 calls: machine-type-answers 0
+calls: cpu-config-0-answers-as-started 471043
+calls: icpu-config-0-answers-as-started 471043
+calls: enable-cache-3-answers-with-what-a-register-held 0
+calls: disable-cache-0-answers-with-what-a-register-held 0
+calls: call-0x65-answers 4096
+calls: call-0x69-answers 4096
 calls: ps-mode-answers 572654082
 calls: get-gs-h-param-answers 0
 calls: set-gs-h-param-to-what-it-was-answers-with-what-a-register-held 0
@@ -92,4 +98,4 @@ calls: set-vcommon-handler-to-none-answers 0
 calls: sif-dma-stat-answers -1
 calls: sif-get-reg-answers 0
 calls: sif-set-reg-to-what-it-was-answers 0
-calls: finished, 93 answers
+calls: finished, 99 answers

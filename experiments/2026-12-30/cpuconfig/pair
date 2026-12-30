@@ -1,0 +1,14 @@
+#!/bin/sh
+# pair <number> <argument> <number> <argument>: two calls in one run, under Sony's BIOS 2.00 in
+# Project Emotion's emulator, 25 seconds at most. A line with nothing after its name is a run
+# that stopped. From the repository's top.
+here=$(dirname "$0")
+emotion=${EMOTION:-../project-emotion}
+mkdir -p build/experiment
+scripts/ps2dev sh -c "mips64r5900el-ps2-elf-gcc -O2 -G0 -D_EE -DNUM=$1 -DARG=$2 -DNUM2=$3 -DARG2=$4 -Iprobes \
+    -I\$PS2SDK/ee/include -I\$PS2SDK/common/include -T\$PS2SDK/ee/startup/linkfile -L\$PS2SDK/ee/lib \
+    -Wl,-zmax-page-size=128 $here/two.c -o build/experiment/two.elf -lkernel" || exit 1
+echo "$1($2) then $3($4):" $( (timeout 25 "$emotion/build/release/src/ps2emu" \
+    --bios "$emotion/bios/SCPH-70011_BIOS_USA_200.BIN" --elf build/experiment/two.elf --software-gs \
+    --stop-on "two: finished" 12000000000 2>&1; true) | grep -a "console: two: \(first\|then\)" \
+    | sed 's/.*console: two: //' | tr '\n' ';')

@@ -313,6 +313,17 @@ int main(void) {
     ASK1("get-cop0-of-the-processor's-number", 0x63, 15);
     ASK1("iget-cop0-of-the-processor's-number", -0x67, 15);
     ASK0("machine-type", 0x7E);
+    // The processor's Config register: what it holds is the surroundings'
+    shape = STARTED;
+    ASK1("cpu-config-0", 0x66, 0);
+    shape = STARTED;
+    ASK1("icpu-config-0", -0x6A, 0);
+    shape = UNSAID;
+    ASK1("enable-cache-3", 0x61, 3);
+    shape = UNSAID;
+    ASK1("disable-cache-0", 0x62, 0);
+    ASK0("call-0x65", 0x65);
+    ASK0("call-0x69", -0x69);
     ASK0("ps-mode", 0x7D);
     static s32 numbers[4];
     ask("get-gs-h-param", 0x4C, (u32)&numbers[0], (u32)&numbers[1], (u32)&numbers[2], (u32)&numbers[3]);
