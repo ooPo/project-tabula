@@ -137,9 +137,6 @@ static s64 count_handlers(void) {
     }
     return count;
 }
-static s64 count_own_alarms(void) {
-    return 0;
-}
 
 static s64 set_cpu_timer(u64 time) {
     if ((u32)time != 0) {
@@ -337,7 +334,6 @@ void set_interrupt_calls(void) {
         {0x1C, ANSWERS, SHORT, CALL(enable_dmac), shortest_enable_dmac},
         {0x1D, ANSWERS, SHORT, CALL(disable_dmac), shortest_disable_dmac},
         {0x73, ANSWERS, LONG, CALL(set_vsync_flag), 0},
-        {0x52, ANSWERS, SHORT, CALL(count_own_alarms), 0},
         {0x53, ANSWERS, SHORT, CALL(count_handlers), 0},
         {0x5C, ANSWERS, SHORT, CALL(handler_on), 0},
         {0x5D, ANSWERS, SHORT, CALL(handler_off), 0},

@@ -1004,7 +1004,8 @@ is somebody's reading of a number, and no more.
 The kernel's own alarms, 0x18 and 0x19, turned out to be why every library brings its
 own: in a program that starts the ordinary way one stops the machine when it comes due,
 and with no library in the way it never rings ([ee-kernel/alarms.md](ee-kernel/alarms.md)).
-They're the first calls left out of Tabula on purpose.
+They were the first calls left out of Tabula on purpose. Since later that day Tabula
+answers them with alarms that work, its own choice: Naomi's decision.
 
 ## The last of Sony's calls: selectors, one bit for two VIFs, and a call that zeroes Config
 

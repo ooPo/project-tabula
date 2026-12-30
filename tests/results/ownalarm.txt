@@ -1,0 +1,19 @@
+# Tabula's kernel in Project Emotion's emulator
+ownalarm: set-returns-the-first-number 0
+ownalarm: it-rings 1
+ownalarm: with-its-number 1
+ownalarm: release-of-one-that-rang -1
+ownalarm: it-rang-once 1
+ownalarm: the-count-of-own-alarms-with-one-set 1
+ownalarm: a-library's-alarm-gets-the-next-number 1
+ownalarm: the-count-with-a-library's-set-too 1
+ownalarm: release-by-the-own-number-of-the-library's 1
+ownalarm: release-by-the-library's-number-of-the-own 1
+ownalarm: a-second-release -1
+ownalarm: the-count-with-none-set 0
+ownalarm: set-from-a-handler-gives-a-number 1
+ownalarm: and-that-one-rings 1
+ownalarm: release-from-a-handler-releases 1
+ownalarm: and-that-one-is-gone -1
+ownalarm: none-of-the-long-ones-rang 1
+ownalarm: finished, 17 answers

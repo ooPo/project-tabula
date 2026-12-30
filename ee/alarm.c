@@ -18,7 +18,7 @@ enum {
 };
 
 struct Alarm {
-    s32 set;
+    s32 set, own; // own: set by one of the numbers of Sony's kernel's own alarms
     u32 time, due, function, argument;
 };
 static struct Alarm alarms[ALARMS];
@@ -49,10 +49,12 @@ static void aim(void) {
 
 // Returns the alarm's number: the lowest free. There are 32.
 static s64 set_alarm(u64 time, u64 function, u64 argument) {
+    const s32 number = (s32)calling->gpr[3].lo < 0 ? -(s32)calling->gpr[3].lo : (s32)calling->gpr[3].lo;
     for (s32 id = 0; id < ALARMS; ++id) {
         struct Alarm* alarm = &alarms[id];
         if (!alarm->set) {
             alarm->set = 1;
+            alarm->own = number == 0x18 || number == 0x1E;
             alarm->time = (u32)time & 0xFFFF;
             alarm->due = (T3_COUNT + alarm->time) & 0xFFFF;
             alarm->function = (u32)function;
@@ -122,8 +124,26 @@ static s64 set_or_release(u64 a, u64 function, u64 argument) {
     return (s32)calling->gpr[3].lo < 0 ? set_alarm(a, function, argument) : release_alarm(a);
 }
 
+// Call 0x52, which counts the alarms of Sony's kernel's own that are set: here, the ones
+// set by its numbers (docs/ee-kernel/small.md).
+static s64 count_own_alarms(void) {
+    s32 count = 0;
+    for (s32 id = 0; id < ALARMS; ++id) {
+        count += alarms[id].set && alarms[id].own;
+    }
+    return count;
+}
+
+// 0x18 and 0x19, with 0x1E and 0x1F for a handler, are Sony's kernel's own alarms, which
+// under Sony's stop the machine or never ring. Tabula's answers them with these alarms,
+// Naomi's decision of 2026-12-30: one kind, by either set of numbers.
 void set_alarm_calls(void) {
     static const struct Call calls[] = {
+        {0x18, ANSWERS, LONG, CALL(set_alarm), 0},
+        {0x19, ANSWERS, LONG, CALL(release_alarm), 0},
+        {0x1E, ANSWERS, LONG, CALL(set_alarm), 0},
+        {0x1F, ANSWERS, LONG, CALL(release_alarm), 0},
+        {0x52, ANSWERS, SHORT, CALL(count_own_alarms), 0},
         {0xFC, ANSWERS, LONG, CALL(set_alarm), 0},
         {0xFD, ANSWERS, LONG, CALL(set_or_release), 0},
         {0xFE, ANSWERS, LONG, CALL(set_or_release), 0},

@@ -63,8 +63,9 @@ change of the kernel's state and another):
 - **0x53: handlers,** an interrupt's and a DMA channel's alike, and one that's turned off
   is still counted. It starts with 2.
 
-Tabula's kernel counts the same things, and answers 0 for the third: it has no alarms of
-that kind.
+Tabula's kernel counts the same things. For the third it counts the alarms set by the
+numbers of Sony's own, which Tabula answers with alarms that work
+([alarms.md](alarms.md)).
 
 ## The processor's Config register: 0x61, 0x62, 0x65, 0x66 and their forms
 

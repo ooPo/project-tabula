@@ -21,7 +21,7 @@ answers in `tests/results/alarm.txt`. Project Emotion's emulator running BIOS 1.
 the same but for the timer's counts, which are whatever they were. `scripts/probe alarm`
 runs it again.
 
-## Sony's kernel's own alarms: left out
+## Sony's kernel's own alarms, and what Tabula gives for them
 
 *Watched, 2026-12-30,* under BIOS 2.00 in the emulator
 (`experiments/2026-12-30/ownalarm`). Calls 0x18 and 0x19, with 0x1E and 0x1F for a
@@ -36,9 +36,17 @@ reaches: it puts its own at 252 to 255.
   There are 64 of them, numbered from 0; the 65th is refused with -1. Release returned 0
   for one just set, 9602 for the one long overdue, and -1 for one not set.
 
-**So Tabula's kernel doesn't answer these four,** and that's on purpose: no program can
-have used them, and what there is to copy is a machine that stops. A program that makes
-one is told the call isn't one the kernel has.
+**Tabula's kernel answers these four with alarms that work,** Naomi's decision of
+2026-12-30, where there was nothing of Sony's to copy but a machine that stops. They're
+the same alarms the library's numbers give, one kind by either set of numbers: an alarm
+set by 0x18 rings as one set by 252 does, the two share the 32 numbers, and either
+number releases the other's. Call 0x52 counts the ones set by Sony's numbers
+([small.md](small.md)). There are 32 where Sony's has 64, and a release answers as the
+library's does, the timer's count less the time, where Sony's answered 0 for one just
+set.
+
+`probes/ownalarm.c` holds it, 17 answers in `make test`. Its record is Tabula's own, a
+choice and not a console's answer, and it isn't for a console or for Sony's kernel.
 
 ## What was found
 

@@ -5,13 +5,14 @@ kernel does. The families' own pages say what each call does and how that was co
 this is the list, and how far along it is.
 
 **State, 2026-12-30:** of the 118 numbers Sony's 2.00 kernel answers itself, Tabula's
-answers 112, and 6 are left out on purpose. Four more that Tabula answers, the alarms as libraries
+answers 116, and 2 are left out on purpose. Four more that Tabula answers, the alarms as libraries
 make them, are numbers a library gives its own functions for. **The aim, Naomi's of
 that day, is every call Sony's answers that can be watched safely,** with the ones left
 out named and why. The threads' ten, nine small ones, the interrupts' and timer's eight and four that count
 six for the processor's Config, four with little to them and the last four, which set the
-machine or a program going again, were taken that day. The six left out are Sony's own
-alarms, KSeg0 and ResumeIntrDispatch. None is left to watch.
+machine or a program going again, were taken that day. The two left out are KSeg0
+and ResumeIntrDispatch. Sony's own four alarms, which stop the machine or never ring, Tabula
+answers with alarms that work: a choice of its own. None is left to watch.
 
 **Held by:** `make check`: the numbers this page says are answered are the ones the
 kernel has rows for (`struct Call`, `ee/kernel.h`), and no others.
@@ -82,14 +83,14 @@ kernel does nothing useful with, such as its alarms.
 | 0x15 | DisableIntc | Sony's, one function with 0x1B | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x16 | EnableDmac | Sony's, one function with 0x1C | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x17 | DisableDmac | Sony's, one function with 0x1D | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
-| 0x18 | SetAlarm (Sony's own) | Sony's, one function with 0x1E | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
-| 0x19 | ReleaseAlarm (Sony's own) | Sony's, one function with 0x1F | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
+| 0x18 | SetAlarm (Sony's own) | Sony's, one function with 0x1E | **Answered:** answers, the long way, with alarms that work where Sony's don't: Tabula's choice ([alarms](alarms.md)) |
+| 0x19 | ReleaseAlarm (Sony's own) | Sony's, one function with 0x1F | **Answered:** answers, the long way, with alarms that work where Sony's don't: Tabula's choice ([alarms](alarms.md)) |
 | 0x1A | iEnableIntc | Sony's, one function with 0x14 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x1B | iDisableIntc | Sony's, one function with 0x15 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x1C | iEnableDmac | Sony's, one function with 0x16 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x1D | iDisableDmac | Sony's, one function with 0x17 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
-| 0x1E | iSetAlarm (Sony's own) | Sony's, one function with 0x18 | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
-| 0x1F | iReleaseAlarm (Sony's own) | Sony's, one function with 0x19 | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
+| 0x1E | iSetAlarm (Sony's own) | Sony's, one function with 0x18 | **Answered:** answers, the long way, with alarms that work where Sony's don't: Tabula's choice ([alarms](alarms.md)) |
+| 0x1F | iReleaseAlarm (Sony's own) | Sony's, one function with 0x19 | **Answered:** answers, the long way, with alarms that work where Sony's don't: Tabula's choice ([alarms](alarms.md)) |
 | 0x20 | CreateThread | Sony's | **Answered:** answers, the short way ([threads](threads.md)) |
 | 0x21 | DeleteThread | Sony's | **Answered:** answers, the short way ([threads](threads.md)) |
 | 0x22 | StartThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |

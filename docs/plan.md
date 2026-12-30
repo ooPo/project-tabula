@@ -63,7 +63,7 @@ Sony's 2.00, not the console's.
 | Command | What it holds |
 |---|---|
 | `make check` | The image boots in the emulator |
-| `make test` | The kernel gives 32 probes the answers on record: 19 measured on a console, eleven watched, two of choices of Tabula's own |
+| `make test` | The kernel gives 33 probes the answers on record: 19 measured on a console, eleven watched, three of choices of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
 | `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
 | `make startstate`, `make reboot` | The start state, and the reboot |
@@ -154,7 +154,7 @@ list is here.
 
 **The kernel:**
 
-- [ee-kernel/calls.md](ee-kernel/calls.md#open): every call number and the six of
+- [ee-kernel/calls.md](ee-kernel/calls.md#open): every call number and the two of
   Sony's left out. The aim is every one that can be watched safely.
 - [ee-kernel/kernel.md](ee-kernel/kernel.md#not-there-yet) and
   [ee-kernel/speed.md](ee-kernel/speed.md#open): an interrupt's way in and out, the four
