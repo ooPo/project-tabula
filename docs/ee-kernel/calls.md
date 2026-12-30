@@ -64,7 +64,7 @@ kernel does nothing useful with, such as its alarms.
 | 0x02 | SetGsCrt | Sony's | **Answered:** answers, the long way ([display](display.md)) |
 | 0x03 | (no name known) | nothing | Nothing to write |
 | 0x04 | KExit | Sony's | **Answered:** leaves, the long way ([loadexec](loadexec.md)) |
-| 0x05 | ResumeIntrDispatch | Sony's | Left out: made by a thread it stops Sony's kernel ([small](small.md)) |
+| 0x05 | ResumeIntrDispatch | Sony's | Left out as a thread's call, which stops Sony's kernel; as -5 from a handler it's the way back, which Tabula has ([small](small.md)) |
 | 0x06 | LoadExecPS2 | Sony's | **Answered:** leaves, the long way ([loadexec](loadexec.md)) |
 | 0x07 | ExecPS2 | Sony's | **Answered:** leaves, the long way ([exec](exec.md)) |
 | 0x08 | ResumeT3IntrDispatch | the library's, in a program of PS2SDK's | Not written: a program brings its own |
@@ -206,6 +206,9 @@ The reboot's own call isn't in the list: it's a number of Tabula's, for the hand
 ## Open
 
 - A console's word on any of the calls that were only watched: asked one at a time.
+- None of the census's ten games makes any of the calls taken on 2026-12-30, nor KSeg0:
+  the list is wider than those games ask, and which of it a game outside them uses isn't
+  known.
 - What Sony's own kernel has behind the eight numbers a library replaces.
 - SetSyscall of 0x7C: Sony's goes on answering Deci2Call itself, and Tabula's would call
   the program's function. No program is known to do it.

@@ -103,9 +103,12 @@ which `make test` holds Tabula's kernel to (`scripts/probe misc --tabula`).
   register at 0x1000F220, and leaves the link's control register at 0x1000F240 reading
   0x40100. It returns the flag's number, and -1 for 16 and for -1. A flag set twice is
   set. The EE can't clear one again.
-- **ResumeIntrDispatch, 0x05, is left out on purpose:** made by a thread, it stopped
-  Sony's kernel. Its name says it's the kernel's own way back from a handler, which
-  Tabula has under a number of its own.
+- **ResumeIntrDispatch, 0x05, is left out as a thread's call, on purpose:** made by a
+  thread, it stopped Sony's kernel. It's the kernel's own way back from a handler, made
+  as -5 by code of the kernel's own: the census counted 1.76 million of those in its ten
+  games and none by a program ([census.md](../census.md)). Tabula's kernel has that way
+  back at the same number, taken from inside a handler before the list is looked at
+  ([interrupts.md](interrupts.md)).
 
 Tabula's kernel does the same as the first three.
 
