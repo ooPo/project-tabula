@@ -3,13 +3,12 @@
 Tabula's kernel put in the place of Sony's on a console, with the console's own IOP kept:
 how it gets there, what was measured there, and how the console comes back.
 
-**State, 2026-12-26:** done, on two consoles. On an SCPH-30001 with BIOS 1.10, since
+**State, 2026-12-29:** done, on two consoles. On an SCPH-30001 with BIOS 1.10, since
 2026-12-14, and on an SCPH-70011 with BIOS 2.00, Tabula's kernel takes the EE from Sony's,
 ps2mcp answers again over it, and seventeen probes give there the answers the console's
-own kernel gave. **The kernel that did so is the one of that day.** Its way in for a
-system call and its choosing of the thread to run were written again on 2026-12-28 and 29
-([ee-kernel/speed.md](ee-kernel/speed.md)); that kernel passes the same hand-over in the
-emulator (`make handover`) and hasn't been on a console yet. ps2mcp can bring its loader back after a program that started
+own kernel gave. The kernel's way in for a system call and its choosing of the thread to
+run were written again on 2026-12-28 and 29 ([ee-kernel/speed.md](ee-kernel/speed.md)),
+and that kernel was on the SCPH-70011 the day it was done, [below](#the-kernel-as-written-again-2026-12-29). ps2mcp can bring its loader back after a program that started
 itself again, and can send the console back to its own BIOS, without the console's button.
 Sony's IOP is kept throughout. The design this was built from, with every try on the
 console in order, is [history/console.md](history/console.md).
@@ -49,6 +48,25 @@ after it: `entry`, `file`, `gspage`, `hardware`, `sifdma` and `tlbwrite`. `file`
 `tlbwrite` gave the SCPH-30001's answers, every one; `sifdma` and `gspage` differ in two
 numbers as started and a time; `entry` and `hardware`, which say as much of the loader as
 of the kernel, differ in 21 and 18 lines.
+
+### The kernel as written again, 2026-12-29
+
+With the three ways in for a system call and the lines of threads
+([ee-kernel/speed.md](ee-kernel/speed.md)), on the SCPH-70011 under ps2mcp 2.0.0:
+`PLAIN.ELF` took the EE from Sony's 2.00 kernel and ps2mcp answered again over it. The
+same seventeen probes followed in one hand-over, each with another program run after it
+and `exec` last. Every one finished, and every answer was the record's or one the record
+lists as the loader's: `sema` 70 of 70, `thread` 58 of 59, `thread2` 35 of 35, `thread3`
+36 of 36, `start` 16 of 19, `intc` 23 of 23, `dmac` 27 of 27, `tlb` 197 of 197, `vsync` 6
+of 6, `display` 25 of 29, `vparam` 36 of 39, `modes` 44 of 44, `sif` 23 of 25, `sysregs`
+91 of 91, `alarm` 22 of 26, `setsyscall` 22 of 22 and `exec` 28 of 28. ps2mcp's `reset`
+then brought the loader back still under Tabula's kernel, and its `reboot` the console's
+own kernel, with ps2mcp answering 12 seconds later. The button wasn't needed. The whole
+of it was rehearsed first in the emulator under 2.00, through ps2mcp over its network,
+and gave the same counts but `vsync`'s, 5 of 6 there.
+
+`iforms`, which asks for the handler's forms the shortest way now answers, wasn't run:
+its record is watched and it hasn't been asked of a console.
 
 Three aren't that console's yet:
 

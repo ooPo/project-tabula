@@ -39,7 +39,7 @@ line that says what was asked.
 | PlayStation discs | Not built |  | Only a PlayStation 2 disc's `BOOT2` is read |
 | The DVD player | Not built |  | |
 | Sound, network and USB modules | Not built |  | Games bring their own, and none of the ten asks the ROM for one |
-| The kernel on a console | Done, for probing | `make handover`; on the console, by hand | 17 probes got the console's own answers on an SCPH-30001 and on an SCPH-70011, with the console's IOP kept; the kernel's way in has been written again since and that one hasn't been on a console ([console.md](console.md)) |
+| The kernel on a console | Done, for probing | `make handover`; on the console, by hand | 17 probes got the console's own answers on an SCPH-30001 and on an SCPH-70011, with the console's IOP kept, last on 2026-12-29 with the kernel as it is ([console.md](console.md)) |
 | The IOP's core on a console | Shelved |  | It has run on no console ([history/](history/README.md)) |
 
 ## How far the games are held to Sony's
