@@ -1,0 +1,18 @@
+#!/bin/sh
+# Builds sweep.c and runs it in Project Emotion's emulator under Sony's BIOS, the one Tabula is
+# held to, and on Tabula's image. From the repository's top: experiments/2026-12-30/alarmtime/run
+set -e
+emotion=${EMOTION:-../project-emotion}
+mkdir -p build/probes
+scripts/ps2dev sh -c 'mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include \
+    -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib \
+    experiments/2026-12-30/alarmtime/sweep.c -o build/probes/alarmtime.elf -lkernel'
+make -s build/whole/tabula-alarmtime.bin
+run() {
+    "$emotion/build/release/src/ps2emu" "$@" --software-gs --iop-console-port \
+        --stop-on "sweep: finished" 12000000000 2>&1 | grep -a "console: sweep: " | sed 's/.*sweep: //'
+}
+echo "# Sony's 2.00"
+run --bios "$emotion/bios/SCPH-70011_BIOS_USA_200.BIN" --elf build/probes/alarmtime.elf
+echo "# Tabula's"
+run --bios build/whole/tabula-alarmtime.bin

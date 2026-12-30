@@ -24,6 +24,7 @@ or of a game's: registers read, counts and times only.
 | `2026-12-12/calltime` | How long the kernel's calls take, beside Sony's | BIOS 1.60 and then 2.00, watched, and Tabula's image | [how long the calls take](../docs/ee-kernel/speed.md) |
 | `2026-12-27/cardtime` | How long the card's module takes to write and read, and what it sends the card | BIOS 2.00, watched, and Tabula's image | [the memory card](../docs/iop/card.md) |
 | `2026-12-30/promise` | How much of a program's registers Sony's kernel gives back changed, call by call | BIOS 2.00, watched | [the way in, thought through again](../docs/ee-kernel/way-in.md) |
+| `2026-12-30/alarmtime` | What ReleaseAlarm answers across the times an alarm can be set for | BIOS 2.00, watched, and Tabula's image | [the alarms](../docs/ee-kernel/alarms.md) |
 | `2026-12-28/exports` | Who answers each export a game's module calls, on Tabula | The census's counts and the tree | [the plan](../docs/plan.md), and the IOP's pages |
 
 **To run one,** see its first lines. Those that build a program use the toolchain's

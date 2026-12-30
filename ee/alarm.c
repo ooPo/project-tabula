@@ -64,8 +64,10 @@ static s64 set_alarm(u64 time, u64 function, u64 argument) {
     return -1;
 }
 
-// Returns the timer's count less the time the alarm was set for, which is what a console
-// returned in the one case asked; -1 for an alarm that isn't set.
+// Returns the timer's count less the time the alarm was set for, as a number of 16 bits:
+// what a console returned in the one case asked, a time less than the count, and what
+// Sony's BIOS was watched to return for thirteen times from 1 to 65535, most of them more
+// than the count (experiments/2026-12-30/alarmtime). -1 for an alarm that isn't set.
 static s64 release_alarm(u64 id) {
     if ((u32)id >= ALARMS || !alarms[(u32)id].set) {
         return -1;
@@ -73,7 +75,7 @@ static s64 release_alarm(u64 id) {
     struct Alarm* alarm = &alarms[(u32)id];
     alarm->set = 0;
     aim();
-    return (s64)(T3_COUNT - alarm->time);
+    return (s64)((T3_COUNT - alarm->time) & 0xFFFF);
 }
 
 // The timer reached its compare: every alarm that's due is called, soonest due first, with

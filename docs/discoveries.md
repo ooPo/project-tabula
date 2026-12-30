@@ -924,3 +924,23 @@ What it's worth beyond the fix: **a line set aside as the loader's can still be 
 of the kernel's,** when the kernel is the one that should have carried it. The other
 lines set aside on that console are in [console.md](console.md), and haven't been gone
 through again for this.
+
+## One program that makes every call found what a family's probe hadn't asked
+
+*Watched, 2026-12-30,* in the emulator under BIOS 2.00. `probes/calls.c` makes 62 of the
+kernel's calls one after another and notes what each answers, to be compared between
+Sony's and Tabula's. Its alarm was set for 60000 lines, for no reason but that it mustn't
+ring. Released, Sony's answered 5555 and Tabula's -59965.
+
+`probes/alarm.c`, measured on a console, sets its alarm for 2000 lines with the timer's
+count at 34139, and the answer there, 32139, is the count less the time whichever way
+it's reckoned. With the time more than the count the two part: Sony's answer is a number
+of 16 bits and goes round, and Tabula's went below 0
+([ee-kernel/alarms.md](ee-kernel/alarms.md)). Tabula's goes round now.
+
+Two things on the way. The first try at the program made the release by 253, which is a
+game's library's number for it and PS2SDK's for setting an alarm from a handler: under
+Sony's that set a second alarm and answered its number, which looked like a difference
+of the kernel's for a quarter of an hour. And a breadth of calls with ordinary arguments
+chosen without thought found, on its first day, a case that a probe written with care
+for its family had no reason to ask.

@@ -73,7 +73,18 @@ and heap, the link's three that send to the IOP, Deci2Call and AddSbusIntcHandle
   everywhere. Which pieces Sony's loses wasn't looked at: the count says it's `at` or
   $v1 at the least, which `sysregs` never asked of a console.
 
-**Held by:** `make test` (`scripts/probe promise --tabula`).
+**The same calls, for what they answer.** `probes/calls.c` is the same program noting
+each call's answer where `promise` notes what it lost (`probes/everycall.h` is both):
+the kernel's breadth in one run, where each other probe asks one family in depth. Its
+record is Sony's 2.00 in the emulator, 62 answers, and Tabula's kernel gives all of them
+but four that say what ran before. A number that's the surroundings' and not the
+kernel's, a semaphore's or a handler's, is noted as whether it's the one given or a new
+one. It found one thing: what ReleaseAlarm answers for a time longer than the timer's
+count ([alarms.md](alarms.md)). It isn't for a console as it stands: it makes handlers'
+forms from a thread, and takes away a handler never added.
+
+**Held by:** `make test` (`scripts/probe promise --tabula`, `scripts/probe calls
+--tabula`).
 
 ## 2. Calls sorted by what they can cause
 

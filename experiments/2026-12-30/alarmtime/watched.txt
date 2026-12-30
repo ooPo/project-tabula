@@ -1,0 +1,34 @@
+# What sweep.c printed, by `run`, in Project Emotion's emulator, 2026-12-30, after Tabula's
+# ReleaseAlarm was made to answer in 16 bits. Before, Tabula's answered the count less the
+# time as it came, below 0 for every time more than the count. Watched, not measured.
+build/whole/tabula-alarmtime.bin: 8 files, 1,404,429 bytes of 4,194,304
+# Sony's 2.00
+time 1 count-before 15 id 0 release 14 count-after 15
+time 2 count-before 15 id 0 release 13 count-after 15
+time 10 count-before 15 id 0 release 5 count-after 15
+time 100 count-before 15 id 0 release 65451 count-after 15
+time 1000 count-before 15 id 0 release 64551 count-after 15
+time 2000 count-before 15 id 0 release 63551 count-after 15
+time 5000 count-before 15 id 0 release 60551 count-after 15
+time 20000 count-before 15 id 0 release 45551 count-after 15
+time 32767 count-before 15 id 0 release 32784 count-after 15
+time 32768 count-before 15 id 0 release 32783 count-after 15
+time 40000 count-before 15 id 0 release 25551 count-after 15
+time 60000 count-before 15 id 0 release 5551 count-after 15
+time 65535 count-before 15 id 0 release 16 count-after 15
+finished
+# Tabula's
+time 1 count-before 2381 id 0 release 2380 count-after 2381
+time 2 count-before 2381 id 0 release 2380 count-after 2382
+time 10 count-before 2382 id 0 release 2372 count-after 2382
+time 100 count-before 2382 id 0 release 2282 count-after 2382
+time 1000 count-before 2382 id 0 release 1382 count-after 2382
+time 2000 count-before 2382 id 0 release 382 count-after 2382
+time 5000 count-before 2382 id 0 release 62918 count-after 2382
+time 20000 count-before 2382 id 0 release 47918 count-after 2382
+time 32767 count-before 2382 id 0 release 35151 count-after 2382
+time 32768 count-before 2382 id 0 release 35150 count-after 2382
+time 40000 count-before 2382 id 0 release 27918 count-after 2382
+time 60000 count-before 2382 id 0 release 7918 count-after 2382
+time 65535 count-before 2382 id 0 release 2383 count-after 2382
+finished

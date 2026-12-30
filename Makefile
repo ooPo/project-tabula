@@ -149,7 +149,7 @@ sony: build/tabula.bin
 	@scripts/sony-check
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
-TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign iforms promise
+TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign iforms promise calls
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; \
 	    for probe in $(TESTS); do said=$$(scripts/probe $$probe --tabula --functions 2>&1) \
@@ -269,7 +269,7 @@ reboot: build/tabula.bin
 EXTRA_entry := -Wl,-e,probe_entry
 PROBES := $(patsubst probes/%.c,build/probes/%.elf,$(wildcard probes/*.c))
 probes: $(PROBES)
-build/probes/%.elf: probes/%.c probes/probe.h probes/registers.h
+build/probes/%.elf: probes/%.c probes/probe.h probes/registers.h probes/everycall.h
 	@mkdir -p build/probes
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
@@ -281,7 +281,7 @@ build/probes/trace/%.elf: probes/%.c probes/probe.h
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
 # A probe that prints by the EE's serial port, and the image that holds it as its OSDSYS, which
 # Tabula's kernel loads and starts: scripts/probe <name> --tabula runs it.
-build/probes/serial/%.elf: probes/%.c probes/probe.h
+build/probes/serial/%.elf: probes/%.c probes/probe.h probes/everycall.h
 	@mkdir -p build/probes/serial
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_SERIAL -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \

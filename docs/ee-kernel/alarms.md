@@ -52,6 +52,14 @@ runs it again.
 - ReleaseAlarm on one that hasn't rung stops it ringing. **It returned the timer's count less
   the 2000 lines the alarm was set for,** in the one case asked. A second release, and a
   release of -1, return -1.
+- **That's a number of 16 bits, which goes round.** *Watched, 2026-12-30,* under BIOS 2.00
+  in the emulator (`experiments/2026-12-30/alarmtime`): for thirteen times from 1 to
+  65535, with the count at 15, the answer was the count less the time and 65536 more
+  where that's below 0: 14 for a time of 1, 65451 for 100, 5551 for 60000, 16 for 65535.
+  The measured case couldn't tell, its count being more than its time. Tabula's answered
+  below 0 for those, and answers as watched since: `probes/calls.c` holds a time of 60000.
+  Whose code that is under Sony's, the kernel's or the library's a program brings
+  (above), wasn't looked at: it's what a program gets.
 - A thread that an alarm's function wakes with iWakeupThread runs after the one call.
 
 ## Two libraries, two numberings
@@ -96,7 +104,7 @@ that has alarms.
 
 - What the games' library calls from a handler: -254 and -255 are a guess from its 252
   and 253.
-- What ReleaseAlarm returns, from more than one case.
+- What ReleaseAlarm returns on a console for a time more than the count: watched only.
 - An alarm of no lines, and one of more than half the timer's round.
 - What an alarm's function may call, and whether one set from inside another's function
   rings.
