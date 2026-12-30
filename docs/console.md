@@ -90,10 +90,13 @@ with nothing run before the console's own was brought back. The first try at it 
 the hand-over's program in the emulator's rehearsal and never went to the console: the
 settings' calls keep fewer registers than the two asked before them.
 
-Of the lines still set aside there, two of `sif`'s numbers differ from Sony's as
-started (0x10000 for 0x14000, 0x70000 for 0x72000) and haven't been looked into; the
-rest are addresses, a thread's number, a timer's count and what a call leaves in a
-register.
+Of the lines still set aside there, two of `sif`'s numbers differ from the record as
+started, 0x10000 for 0x14000 and 0x70000 for 0x72000, and those are the record's
+leftovers and not the kernel's: the two bits are ps2mcp's own, one its rescue raises and
+one its game mode, and the console's own kernel read 0x10000 and 0x70000 the same
+evening, as Tabula's had. They're the link's registers, which the hand-over doesn't
+touch. The rest are addresses, a thread's number, a timer's count and what a call leaves
+in a register.
 
 Three aren't that console's yet:
 
