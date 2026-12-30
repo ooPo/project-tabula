@@ -43,13 +43,21 @@ promise: enable-intc-loses 0
 promise: disable-intc-loses 0
 promise: ienable-intc-loses 0
 promise: idisable-intc-loses 0
+promise: disable-intc-handler-loses 0
+promise: enable-intc-handler-loses 0
 promise: remove-intc-handler-loses 0
 promise: add-dmac-handler-loses 0
 promise: enable-dmac-loses 0
 promise: disable-dmac-loses 0
 promise: ienable-dmac-loses 0
 promise: idisable-dmac-loses 0
+promise: disable-dmac-handler-loses 0
+promise: enable-dmac-handler-loses 0
 promise: remove-dmac-handler-loses 0
+promise: set-cpu-timer-handler-loses 0
+promise: set-cpu-timer-to-0-loses 0
+promise: set-pgif-handler-loses 0
+promise: set-v-interrupt-handler-of-line-0-loses 0
 promise: remove-sbus-intc-handler-with-none-loses 0
 promise: set-vsync-flag-loses 0
 promise: set-alarm-loses 0
@@ -80,4 +88,4 @@ promise: set-vcommon-handler-to-none-loses 0
 promise: sif-dma-stat-loses 0
 promise: sif-get-reg-loses 0
 promise: sif-set-reg-to-what-it-was-loses 0
-promise: finished, 81 answers
+promise: finished, 89 answers

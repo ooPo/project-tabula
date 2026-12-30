@@ -254,6 +254,10 @@ int main(void) {
     ASK1("disable-intc", 0x15, 10);
     ASK1("ienable-intc", -0x1A, 10);
     ASK1("idisable-intc", -0x1B, 10);
+    shape = GIVEN;
+    ASK1("disable-intc-handler", 0x5D, on_line);
+    shape = GIVEN;
+    ASK1("enable-intc-handler", 0x5C, on_line);
     ASK2("remove-intc-handler", 0x11, 10, on_line);
     shape = NEW;
     const s32 on_channel = ASK3("add-dmac-handler", 0x12, 9, handler, 0);
@@ -261,7 +265,20 @@ int main(void) {
     ASK1("disable-dmac", 0x17, 9);
     ASK1("ienable-dmac", -0x1C, 9);
     ASK1("idisable-dmac", -0x1D, 9);
+    shape = GIVEN;
+    ASK1("disable-dmac-handler", 0x5F, on_channel);
+    shape = GIVEN;
+    ASK1("enable-dmac-handler", 0x5E, on_channel);
     ASK2("remove-dmac-handler", 0x13, 9, on_channel);
+    // The processor's timer and lines: none of these says anything, and nothing comes of them
+    shape = UNSAID;
+    ASK1("set-cpu-timer-handler", 0x6C, handler);
+    shape = UNSAID;
+    ASK1("set-cpu-timer-to-0", 0x6D, 0);
+    shape = UNSAID;
+    ASK1("set-pgif-handler", 0x72, handler);
+    shape = UNSAID;
+    ASK2("set-v-interrupt-handler-of-line-0", 0x0F, 0, handler);
     ASK1("remove-sbus-intc-handler-with-none", 0x0B, 0);
     ASK2("set-vsync-flag", 0x73, &flag[0], &flag[1]);
     sys(0x73, 0, 0, 0, 0);

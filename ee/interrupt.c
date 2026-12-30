@@ -16,6 +16,7 @@ enum { HANDLERS = 128, LINES = 16, INTC = 0, DMAC = 1 };
 
 struct Handler {
     s32 used;
+    s32 off; // Turned off by number: it stays where it is and isn't called
     u32 function, argument;
     u32 gp; // What $gp was when it was added: a handler runs with that (probes/handlergp.c)
 };
@@ -41,6 +42,7 @@ static s64 add_handler(int kind, u64 line, u64 function, u64 next, u64 argument)
             continue;
         }
         handlers[id].used = 1;
+        handlers[id].off = 0;
         handlers[id].function = (u32)function;
         handlers[id].argument = (u32)argument;
         handlers[id].gp = (u32)calling->gpr[28].lo;
@@ -100,6 +102,51 @@ static s64 remove_intc(u64 line, u64 id) {
 }
 static s64 remove_dmac(u64 line, u64 id) {
     return remove_handler(DMAC, line, id);
+}
+
+// EnableIntcHandler, DisableIntcHandler, EnableDmacHandler and DisableDmacHandler: one
+// handler turned on or off, by the number it was added as. Sony's 2.00 has one set of numbers
+// for both kinds, either pair of calls works on either kind's handler, the interrupt's own
+// mask isn't touched, and the number given is what's returned, whatever it was (watched:
+// probes/timer.c).
+static s64 handler_on(u64 id) {
+    if ((u32)id < HANDLERS) {
+        handlers[(u32)id].off = 0;
+    }
+    return (s32)id;
+}
+static s64 handler_off(u64 id) {
+    if ((u32)id < HANDLERS) {
+        handlers[(u32)id].off = 1;
+    }
+    return (s32)id;
+}
+
+// SetCPUTimer puts a time in the processor's Compare register, and 0 leaves it. Sony's 2.00
+// never allows the interrupt that would come of it, so the function SetCPUTimerHandler is
+// given is never called, and nothing was seen of the one SetPgifHandler is given: both are
+// taken and kept nowhere. What the three return under Sony's is whatever a register held.
+static s64 set_cpu_timer(u64 time) {
+    if ((u32)time != 0) {
+        __asm__ volatile("mtc0 %0, $11\nsync.p" : : "r"((u32)time));
+    }
+    return 0;
+}
+static s64 takes_a_handler(void) {
+    return 0;
+}
+
+// SetVInterruptHandler: a function of the program's for one of the processor's eight
+// interrupt lines, in place of the kernel's: 2 is every interrupt's and 3 every DMA
+// channel's. It's entered as an exception handler of the program's is (exception.S), and
+// nothing brings the kernel's back. Interrupts go by the lines' table only from the first
+// time one is set, so nothing is added to their way in before.
+static s64 set_line_handler(u64 line, u64 function) {
+    if ((u32)line < 8) {
+        line_handlers[(u32)line] = (u32)function;
+        vector_handlers[0] = (u32)interrupt_by_line;
+    }
+    return 0;
 }
 
 // Each returns whether it changed anything. A mask's bit is turned over by writing it.
@@ -165,7 +212,7 @@ static void run(const struct Chain* chain, u32 line) {
     struct Chain now = *chain; // A handler may add or remove
     for (s32 i = 0; i < now.count; ++i) {
         const struct Handler* handler = &handlers[now.ids[i]];
-        if (!handler->used) {
+        if (!handler->used || handler->off) {
             continue;
         }
         handler_gp = handler->gp;
@@ -261,6 +308,7 @@ void set_interrupt_calls(void) {
     static const struct Call calls[] = {
         {0x0A, ANSWERS, LONG, CALL(add_sbus), 0},
         {0x0B, ANSWERS, LONG, CALL(remove_sbus), 0},
+        {0x0F, ANSWERS, SHORT, CALL(set_line_handler), 0},
         {0x10, ANSWERS, LONG, CALL(add_intc), 0},
         {0x11, ANSWERS, LONG, CALL(remove_intc), 0},
         {0x12, ANSWERS, LONG, CALL(add_dmac), 0},
@@ -274,6 +322,13 @@ void set_interrupt_calls(void) {
         {0x1C, ANSWERS, SHORT, CALL(enable_dmac), shortest_enable_dmac},
         {0x1D, ANSWERS, SHORT, CALL(disable_dmac), shortest_disable_dmac},
         {0x73, ANSWERS, LONG, CALL(set_vsync_flag), 0},
+        {0x5C, ANSWERS, SHORT, CALL(handler_on), 0},
+        {0x5D, ANSWERS, SHORT, CALL(handler_off), 0},
+        {0x5E, ANSWERS, SHORT, CALL(handler_on), 0},
+        {0x5F, ANSWERS, SHORT, CALL(handler_off), 0},
+        {0x6C, ANSWERS, SHORT, CALL(takes_a_handler), 0},
+        {0x6D, ANSWERS, SHORT, CALL(set_cpu_timer), 0},
+        {0x72, ANSWERS, SHORT, CALL(takes_a_handler), 0},
     };
     add_calls(calls, sizeof calls / sizeof calls[0]);
 }

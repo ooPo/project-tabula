@@ -44,4 +44,4 @@ first through a few instructions that use `$k0` and `$k1` to jump to its cause's
 - Whether a TLB exception that comes by the common vector, an entry that's there and not
   valid, goes to the refill call's handler under Sony's kernel. Under Tabula's it does.
 - What ExecPS2 does with handlers a program set. Tabula leaves them.
-- SetVInterruptHandler (0x0F), which nothing in the census calls.
+- SetVInterruptHandler (0x0F) is on [the interrupts' page](interrupts.md): watched and built, 2026-12-30.

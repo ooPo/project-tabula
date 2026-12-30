@@ -28,6 +28,7 @@ or of a game's: registers read, counts and times only.
 | `2026-12-30/fpu` | Whether Sony's kernel leaves the FPU off for a thread that hasn't used it | BIOS 2.00, watched | [the way in, thought through again](../docs/ee-kernel/way-in.md) |
 | `2026-12-30/calltable` | Which of the kernel's call numbers Sony's has a function behind | BIOS 2.00, watched | [every call number](../docs/ee-kernel/calls.md) |
 | `2026-12-30/smallcalls` | What GetGsDxDyOffset gives for every display number | BIOS 2.00, watched | [nine small calls](../docs/ee-kernel/small.md) |
+| `2026-12-30/vinterrupt` | Whether SetVInterruptHandler given 0 brings the kernel's interrupts back | BIOS 2.00, watched | [the interrupts](../docs/ee-kernel/interrupts.md) |
 | `2026-12-28/exports` | Who answers each export a game's module calls, on Tabula | The census's counts and the tree | [the plan](../docs/plan.md), and the IOP's pages |
 
 **To run one,** see its first lines. Those that build a program use the toolchain's

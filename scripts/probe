@@ -58,7 +58,7 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 # (docs/console.md): an SCPH-30001 answered it once, under BIOS 1.10, and 2.00 starts the
 # program with another Status. iforms and tty haven't been asked of a console yet, and calls
 # isn't for one as it stands (probes/calls.c).
-WATCHED = {"deci2", "exec", "iforms", "tty", "calls", "thread4", "small"}
+WATCHED = {"deci2", "exec", "iforms", "tty", "calls", "thread4", "small", "timer"}
 # Probes of what Tabula chose where Sony's kernel has no answer of its own: their record is
 # Tabula's, made with --tabula --record, and they're run on no other kernel.
 CHOSEN = {"alarmsign", "promise"}
@@ -85,9 +85,10 @@ def in_emulator(name, emotion):
                            capture_output=True, text=True)
     if built.returncode != 0:
         sys.exit(f"probe: {name} didn't build: {built.stderr[-400:]}")
-    lines = [line.split("iop console: ", 1)[1]
+    # Printed through the IOP, or by the EE's serial port for a probe that can't use the first
+    lines = [line.split("console: ", 1)[1]
              for line in emulate(emotion, name, "--bios", images[0], "--elf", program)
-             if f"iop console: {name}: " in line]
+             if f"console: {name}: " in line]
     return f"Project Emotion's emulator, {images[0].name}", lines
 
 
@@ -103,7 +104,7 @@ def handed_over(name, emotion):
     if built.returncode != 0 or not emulator.exists() or not images:
         sys.exit(f"probe: no program, no emulator or no BIOS: {built.stderr[-400:]}")
     log = emulate(emotion, name, "--bios", images[0], "--elf", program)
-    lines = [line.split("iop console: ", 1)[1] for line in log if f"iop console: {name}: " in line]
+    lines = [line.split("console: ", 1)[1] for line in log if f"console: {name}: " in line]
     ours = [line.split("] console: ", 1)[1] for line in log if "] console: tabula: " in line]
     if not any("kernel is up" in line for line in ours):
         sys.exit("probe: Tabula's kernel never said it was up")

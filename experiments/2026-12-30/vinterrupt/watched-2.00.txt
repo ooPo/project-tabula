@@ -1,0 +1,5 @@
+# What zero.c printed, by `run`, under BIOS 2.00 in Project Emotion's emulator, 2026-12-30.
+# Watched, not measured. Nothing comes after the function is given as 0: the machine stops at
+# the next interrupt.
+before, the handler's calls 3
+number 2 returned 10, the function's calls 5, the handler's 0

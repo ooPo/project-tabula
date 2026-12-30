@@ -977,3 +977,16 @@ line the probe had just printed, and of a number past 31 it returned 38, then 0,
 and for 64 never came back. A probe that makes such a call with `$v0` at 0 by chance records
 "returns 0" and is wrong: it was the every-call probe, which fills every register with a
 pattern before each call, that showed PSMode's answer for what it is.
+
+## A program can take the kernel's interrupts away, and can't give them back
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator ([ee-kernel/interrupts.md](ee-kernel/interrupts.md)).
+SetVInterruptHandler with line 2 puts a function of the program's in place of the kernel's
+handling of every interrupt, and with line 3 of every DMA channel's: handlers added in the
+ordinary way are called no more. The call doesn't say what was there before, and giving 0
+stops the machine at the next interrupt. A probe of it can't print through the IOP
+afterwards, so `probes/timer.c` asks it last and prints by the EE's serial port.
+
+Beside it: the four calls that turn one handler on and off take a handler's number, not an
+interrupt's, the numbers are one set for interrupts and DMA channels, and the call named
+for one kind works on the other's.

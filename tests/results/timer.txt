@@ -1,0 +1,31 @@
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+timer: called-to-begin-with 111
+timer: disable-dmac-handler-returns-the-number-given 1
+timer: called-with-one-of-the-channel's-off 101
+timer: disable-dmac-handler-of-the-interrupt's-returns-the-number-given 1
+timer: called-with-the-interrupt's-off-by-the-channel's-call 1
+timer: the-interrupt-itself-still-on 1
+timer: disable-intc-handler-of-the-channel's-other-returns-the-number-given 1
+timer: called-with-all-three-off 0
+timer: disable-intc-handler-again-returns-the-number-given 1
+timer: enable-dmac-handler-returns-the-number-given 1
+timer: called-with-one-on-again 10
+timer: enable-intc-handler-returns-the-number-given 1
+timer: enable-intc-handler-again-returns-the-number-given 1
+timer: called-with-all-on-again 111
+timer: disable-intc-handler-1000-returns 1000
+timer: called-with-one-removed-while-off-and-added-again 111
+timer: timer's-interrupt-allowed-with-a-handler 0
+timer: set-cpu-timer-puts-the-time-in-compare 1
+timer: timer's-interrupt-allowed-once-set 0
+timer: the-handler's-calls-once-the-time-passed 0
+timer: set-cpu-timer-0-leaves-compare 1
+timer: set-cpu-timer-1-compare 1
+timer: status-after-all-that 1879247889
+timer: called-with-functions-given-for-lines-0-and-7 110
+timer: those-functions'-calls 0
+timer: called-with-a-function-for-the-channels'-line 100
+timer: the-function-was-called 1
+timer: called-with-a-function-for-the-interrupts'-line-too 0
+timer: that-function-was-called 1
+timer: finished, 29 answers

@@ -47,6 +47,38 @@ vector_handlers:
     .word   exception_entry
     .endr
 
+    .globl  line_handlers
+line_handlers:
+    .rept   8
+    .word   0
+    .endr
+
+# Where an interrupt goes once a program has given a function for one of the processor's
+# lines with SetVInterruptHandler: to the program's, for a line that waits, is allowed and has
+# one, and to the kernel's own otherwise. The lines the hardware has are 2, every interrupt's,
+# 3, the DMA channels', and 7, the processor's timer.
+    .text
+    .align  3
+    .globl  interrupt_by_line
+interrupt_by_line:
+    mfc0    $26, $13
+    mfc0    $27, $12
+    and     $26, $26, $27
+    .irp    line, 2, 3, 7
+    andi    $27, $26, 0x100 << \line
+    beqz    $27, 1f
+    lui     $27, %hi(line_handlers + 4 * \line)
+    lw      $27, %lo(line_handlers + 4 * \line)($27)
+    bnez    $27, 2f
+    nop
+1:
+    .endr
+    j       exception_entry
+    nop
+2:
+    jr      $27
+    nop
+
     .text
     .align  3
     .globl  exception_entry

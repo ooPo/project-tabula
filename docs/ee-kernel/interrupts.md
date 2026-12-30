@@ -106,7 +106,47 @@ the vertical blank's end with none added, and BIOS 2.00 printed `# INTC(3) Handl
 not exist.` and went no further ([../discoveries.md](../discoveries.md)). What Tabula
 does then wasn't asked.
 
+## Eight calls more: one handler on and off, the processor's timer, and its lines
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator, never measured: `probes/timer.c`,
+29 answers, which `make test` holds Tabula's kernel to (`scripts/probe timer --tabula`).
+It isn't for a console: it ends with the kernel's interrupts gone.
+
+- **EnableIntcHandler, 0x5C, DisableIntcHandler, 0x5D, EnableDmacHandler, 0x5E, and
+  DisableDmacHandler, 0x5F, turn one handler on or off,** by the number AddIntcHandler or
+  AddDmacHandler returned for it. A handler that's off isn't called and the others of
+  its interrupt are. The interrupt's own mask isn't touched.
+- **The numbers are one set for both kinds, and either pair of calls works on either:**
+  DisableDmacHandler given an interrupt's handler turned that off, and DisableIntcHandler
+  a channel's.
+- Each returns the number it was given, whatever it was: 1000 came back as 1000.
+- A handler removed while off and added again is on.
+- **SetCPUTimer, 0x6D, puts a time in the processor's Compare register,** and 0 leaves it
+  as it was. **The interrupt that would come of it is never allowed:** Status has its bit
+  off before and after, and the function given to SetCPUTimerHandler, 0x6C, wasn't called
+  when the time passed.
+- **SetPgifHandler, 0x72,** changed nothing that was looked at.
+- **SetVInterruptHandler, 0x0F, gives the kernel a function for one of the processor's
+  eight interrupt lines, in place of its own.** Line 2 is every interrupt's and line 3
+  the DMA channels': with a function there, the handlers a program added are called no
+  more, and the function is, entered as [an exception handler of the program's
+  is](vhandlers.md), to return with `eret`. Functions for lines 0 and 7 were never
+  called and changed nothing.
+- **Nothing brings the kernel's own back.** Given 0 for line 2, the machine stopped at
+  the next interrupt (`experiments/2026-12-30/vinterrupt`).
+- What SetCPUTimer, SetCPUTimerHandler, SetPgifHandler and SetVInterruptHandler return is
+  whatever a register held, and isn't in the record.
+
+Tabula's kernel does the same (`ee/interrupt.c`, `ee/exception.S`). A handler has a mark
+for off. SetCPUTimer writes Compare. The two that take a function for the timer and for
+PGIF keep it nowhere, since nothing would call it. And interrupts go by a table of the
+lines only once a program has set one, so their way in is no longer before that.
+
 ## Open
+
+- The eight calls above on a console: watched only. Whether a console's kernel ever
+  allows the timer's interrupt, and what SetPgifHandler's function is called for.
+- SetVInterruptHandler's function given 0: Sony's stops and Tabula's goes back to its own.
 
 - An interrupt enabled with no handler, on Tabula.
 - `probes/iforms.c` on a console.

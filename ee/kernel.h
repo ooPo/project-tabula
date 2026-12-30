@@ -84,6 +84,8 @@ void trace_idle(void);
 extern u32 nesting;            // How many exceptions deep: 1 is a thread's own
 extern const u32 vector_stub[]; // What goes at each of the processor's vectors
 extern u32 vector_handlers[32]; // Where each cause's exceptions go
+extern u32 line_handlers[8];    // A program's own for a line of the processor's interrupts, or 0
+void interrupt_by_line(void);   // Where interrupts go once a program has set one of those
 void exception_entry(void);     // The kernel's own handler for all of them
 void idle(void);               // What runs when no thread can
 void start_first_thread(struct Context* context) __attribute__((noreturn));

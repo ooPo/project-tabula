@@ -43,13 +43,21 @@ calls: enable-intc-answers 1
 calls: disable-intc-answers 1
 calls: ienable-intc-answers 1
 calls: idisable-intc-answers 1
+calls: disable-intc-handler-answers-the-number-given 1
+calls: enable-intc-handler-answers-the-number-given 1
 calls: remove-intc-handler-answers 0
 calls: add-dmac-handler-answers-a-number-above-0 1
 calls: enable-dmac-answers 1
 calls: disable-dmac-answers 1
 calls: ienable-dmac-answers 1
 calls: idisable-dmac-answers 1
+calls: disable-dmac-handler-answers-the-number-given 1
+calls: enable-dmac-handler-answers-the-number-given 1
 calls: remove-dmac-handler-answers 0
+calls: set-cpu-timer-handler-answers-with-what-a-register-held 0
+calls: set-cpu-timer-to-0-answers-with-what-a-register-held 0
+calls: set-pgif-handler-answers-with-what-a-register-held 0
+calls: set-v-interrupt-handler-of-line-0-answers-with-what-a-register-held 0
 calls: remove-sbus-intc-handler-with-none-answers 0
 calls: set-vsync-flag-answers 572654082
 calls: set-alarm-answers 0
@@ -80,4 +88,4 @@ calls: set-vcommon-handler-to-none-answers 0
 calls: sif-dma-stat-answers -1
 calls: sif-get-reg-answers 0
 calls: sif-set-reg-to-what-it-was-answers 0
-calls: finished, 81 answers
+calls: finished, 89 answers

@@ -5,11 +5,11 @@ kernel does. The families' own pages say what each call does and how that was co
 this is the list, and how far along it is.
 
 **State, 2026-12-30:** of the 118 numbers Sony's 2.00 kernel answers itself, Tabula's
-answers 86 and 32 aren't written. Four more that Tabula answers, the alarms as libraries
+answers 94 and 24 aren't written. Four more that Tabula answers, the alarms as libraries
 make them, are numbers a library gives its own functions for. **The aim, Naomi's of
 that day, is every call Sony's answers that can be watched safely,** with the ones left
-out named and why. The threads' ten and nine small ones were the first taken, that day; none of the 32
-has been watched yet.
+out named and why. The threads' ten, nine small ones and the interrupts' and timer's eight were taken that
+day; none of the 24 has been watched yet.
 
 **Held by:** `make check`: the numbers this page says are answered are the ones the
 kernel has rows for (`struct Call`, `ee/kernel.h`), and no others.
@@ -70,7 +70,7 @@ the emulator can't show is left out, and its line says why.
 | 0x0C | Interrupt2Iop | Sony's | Not written: to watch |
 | 0x0D | SetVTLBRefillHandler | Sony's | **Answered:** answers, the long way ([vhandlers](vhandlers.md)) |
 | 0x0E | SetVCommonHandler | Sony's | **Answered:** answers, the long way ([vhandlers](vhandlers.md)) |
-| 0x0F | SetVInterruptHandler | Sony's | Not written: to watch |
+| 0x0F | SetVInterruptHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
 | 0x10 | AddIntcHandler | Sony's | **Answered:** answers, the long way ([interrupts](interrupts.md)) |
 | 0x11 | RemoveIntcHandler | Sony's | **Answered:** answers, the long way ([interrupts](interrupts.md)) |
 | 0x12 | AddDmacHandler | Sony's | **Answered:** answers, the long way ([interrupts](interrupts.md)) |
@@ -147,10 +147,10 @@ the emulator can't show is left out, and its line says why.
 | 0x59 | ExpandScratchPad | the library's, in a program of PS2SDK's | Not written: a program brings its own |
 | 0x5A | Copy | the program's library's | Not written: a program brings its own |
 | 0x5B | GetEntryAddress | the library's, in a program of PS2SDK's | Not written: a program brings its own |
-| 0x5C | EnableIntcHandler | Sony's | Not written: to watch |
-| 0x5D | DisableIntcHandler | Sony's | Not written: to watch |
-| 0x5E | EnableDmacHandler | Sony's | Not written: to watch |
-| 0x5F | DisableDmacHandler | Sony's | Not written: to watch |
+| 0x5C | EnableIntcHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
+| 0x5D | DisableIntcHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
+| 0x5E | EnableDmacHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
+| 0x5F | DisableDmacHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
 | 0x60 | KSeg0 | Sony's | Not written: to watch |
 | 0x61 | EnableCache | Sony's | Not written: to watch |
 | 0x62 | DisableCache | Sony's | Not written: to watch |
@@ -163,13 +163,13 @@ the emulator can't show is left out, and its line says why.
 | 0x69 | RFU105 | Sony's, one function with 0x65 | Not written: to watch |
 | 0x6A | iCpuConfig | Sony's, one function with 0x66 | Not written: to watch |
 | 0x6B | SifStopDma | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
-| 0x6C | SetCPUTimerHandler | Sony's | Not written: to watch |
-| 0x6D | SetCPUTimer | Sony's | Not written: to watch |
+| 0x6C | SetCPUTimerHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
+| 0x6D | SetCPUTimer | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
 | 0x6E | SetOsdConfigParam2 | Sony's | **Answered:** answers, the long way ([start](start.md)) |
 | 0x6F | GetOsdConfigParam2 | Sony's | **Answered:** answers, the long way ([start](start.md)) |
 | 0x70 | GsGetIMR | Sony's | **Answered:** answers, the shortest way ([start](start.md)) |
 | 0x71 | GsPutIMR | Sony's | **Answered:** answers, the shortest way ([start](start.md)) |
-| 0x72 | SetPgifHandler | Sony's | Not written: to watch |
+| 0x72 | SetPgifHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
 | 0x73 | SetVSyncFlag | Sony's | **Answered:** answers, the long way ([interrupts](interrupts.md)) |
 | 0x74 | SetSyscall | Sony's | **Answered:** answers, the long way ([setsyscall](setsyscall.md)) |
 | 0x75 | print | Sony's | Not written: to watch |
@@ -201,11 +201,11 @@ The reboot's own call isn't in the list: it's a number of Tabula's, for the hand
 
 ## Open
 
-- The 32 not written, in the order they'd be taken: the interrupts' and the timer's
-  (0x0F, 0x5C to 0x5F, 0x6C, 0x6D, 0x72); the event flags (0x50 to 0x53); Sony's own
-  alarms (0x18, 0x19, 0x1E, 0x1F); and the rest, which touch the cache, the processor's
-  set-up or the machine's start, and may be the ones the emulator can't show (0x01, 0x04,
-  0x05, 0x09, 0x0C, 0x3B, 0x60 to 0x62, 0x65, 0x66, 0x69, 0x6A, 0x75, 0x7B, 0x82).
+- The 24 not written, in the order they'd be taken: the event flags (0x50 to 0x53);
+  Sony's own alarms (0x18, 0x19, 0x1E, 0x1F); and the rest, which touch the cache, the
+  processor's set-up or the machine's start, and may be the ones the emulator can't show
+  (0x01, 0x04, 0x05, 0x09, 0x0C, 0x3B, 0x60 to 0x62, 0x65, 0x66, 0x69, 0x6A, 0x75, 0x7B,
+  0x82).
 - What Sony's own kernel has behind the eight numbers a library replaces.
 - SetSyscall of 0x7C: Sony's goes on answering Deci2Call itself, and Tabula's would call
   the program's function. No program is known to do it.
