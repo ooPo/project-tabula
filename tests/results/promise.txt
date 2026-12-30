@@ -83,6 +83,10 @@ promise: cpu-config-0-loses 0
 promise: icpu-config-0-loses 0
 promise: enable-cache-3-loses 0
 promise: disable-cache-0-loses 0
+promise: call-0x09-loses 0
+promise: call-0x3b-loses 0
+promise: print-of-nothing-loses 0
+promise: interrupt-2-iop-of-a-number-that's-none-loses 0
 promise: call-0x65-loses 0
 promise: call-0x69-loses 0
 promise: ps-mode-loses 0
@@ -98,4 +102,4 @@ promise: set-vcommon-handler-to-none-loses 0
 promise: sif-dma-stat-loses 0
 promise: sif-get-reg-loses 0
 promise: sif-set-reg-to-what-it-was-loses 0
-promise: finished, 99 answers
+promise: finished, 103 answers

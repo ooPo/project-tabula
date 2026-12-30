@@ -322,6 +322,11 @@ int main(void) {
     ASK1("enable-cache-3", 0x61, 3);
     shape = UNSAID;
     ASK1("disable-cache-0", 0x62, 0);
+    ASK0("call-0x09", 0x09);
+    ASK0("call-0x3b", 0x3B);
+    shape = UNSAID;
+    ASK1("print-of-nothing", 0x75, 0);
+    ASK1("interrupt-2-iop-of-a-number-that's-none", 0x0C, 16);
     ASK0("call-0x65", 0x65);
     ASK0("call-0x69", -0x69);
     ASK0("ps-mode", 0x7D);

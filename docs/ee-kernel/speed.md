@@ -126,7 +126,7 @@ Three ways in for a system call, by how much each has to keep (`ee/exception.S`)
 2026-12-30: its number, what it can cause, its way in, and its routine if it has one. A
 call *answers* if it can't make another thread the one to run, *changes* if it can, and
 *leaves* if it doesn't come back or calls a program's code. One that leaves takes the
-long way. Of the others, 72 take the short way and 22 of those have a routine; 32 that
+long way. Of the others, 75 take the short way and 22 of those have a routine; 33 that
 only answer still take the long way, because their functions read the caller's registers
 or nobody has looked whether they needn't. [way-in.md](way-in.md) has why it's laid out
 so.

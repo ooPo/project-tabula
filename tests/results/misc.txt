@@ -1,0 +1,19 @@
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+misc: print-says-nothing 1
+misc: call-0x09-returns -1
+misc: call-0x09-given-four-addresses-returns -1
+misc: call-0x3b-returns 0
+misc: call-0x3b-given-four-addresses-returns 0
+misc: those-wrote-nothing 1
+misc: flags-14-and-15-clear-to-begin-with 1
+misc: interrupt-2-iop-14-returns 14
+misc: flags-it-set 16384
+misc: the-link's-control-reads 262400
+misc: interrupt-2-iop-15-returns 15
+misc: flags-the-two-set 49152
+misc: interrupt-2-iop-14-again-returns 14
+misc: flags-after-that 49152
+misc: interrupt-2-iop-16-returns -1
+misc: interrupt-2-iop-minus-1-returns -1
+misc: flags-at-the-end 49152
+misc: finished, 17 answers

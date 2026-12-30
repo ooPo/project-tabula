@@ -89,6 +89,25 @@ which `make test` holds Tabula's kernel to (`scripts/probe config --tabula`), an
 Tabula's kernel does the same as the first three. CpuConfig given 6 or more changes
 nothing and stops nothing.
 
+## Four with little to them: 0x09, 0x0C, 0x3B and 0x75
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/misc.c`, 17 answers,
+which `make test` holds Tabula's kernel to (`scripts/probe misc --tabula`).
+
+- **The kernel's own print, 0x75, prints nothing** on this BIOS, given a line of text and
+  a number for it, and says nothing: `$v0` comes back as it went.
+- **Calls 0x09 and 0x3B have no names.** The first answers -1 and the second 0, with
+  nothing or with four addresses, and neither wrote to them.
+- **Interrupt2Iop, 0x0C, sets one of the link's sixteen flags for the IOP,** in the
+  register at 0x1000F220, and leaves the link's control register at 0x1000F240 reading
+  0x40100. It returns the flag's number, and -1 for 16 and for -1. A flag set twice is
+  set. The EE can't clear one again.
+- **ResumeIntrDispatch, 0x05, is left out on purpose:** made by a thread, it stopped
+  Sony's kernel. Its name says it's the kernel's own way back from a handler, which
+  Tabula has under a number of its own.
+
+Tabula's kernel does the same as the first three.
+
 ## What Tabula does
 
 The same, in `ee/syscall.c`, `ee/display.c` and `ee/sema.c`. Where Sony's answer is
@@ -104,5 +123,6 @@ returns 0.
 - Whether PSMode and MachineType answer otherwise on another console, or when a
   PlayStation disc is in.
 - GetGsDxDyOffset past 0x7F.
+- What the IOP does when Interrupt2Iop sets a flag: nothing was looked for.
 - What KSeg0 does on a console, what call 0x65 is, and whether a cache turned on again
   on a console has to be emptied first: Tabula's doesn't empty it.

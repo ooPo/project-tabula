@@ -5,12 +5,13 @@ kernel does. The families' own pages say what each call does and how that was co
 this is the list, and how far along it is.
 
 **State, 2026-12-30:** of the 118 numbers Sony's 2.00 kernel answers itself, Tabula's
-answers 104, 9 aren't written, and 5 are left out on purpose. Four more that Tabula answers, the alarms as libraries
+answers 108, 4 aren't written, and 6 are left out on purpose. Four more that Tabula answers, the alarms as libraries
 make them, are numbers a library gives its own functions for. **The aim, Naomi's of
 that day, is every call Sony's answers that can be watched safely,** with the ones left
 out named and why. The threads' ten, nine small ones, the interrupts' and timer's eight and four that count
-and six for the processor's Config were taken that day. The five left out are Sony's own
-alarms and KSeg0. None of the 9 has been watched yet.
+six for the processor's Config and four with little to them were taken that day. The six
+left out are Sony's own alarms, KSeg0 and ResumeIntrDispatch. None of the 4 has been
+watched yet.
 
 **Held by:** `make check`: the numbers this page says are answered are the ones the
 kernel has rows for (`struct Call`, `ee/kernel.h`), and no others.
@@ -62,14 +63,14 @@ kernel does nothing useful with, such as its alarms.
 | 0x02 | SetGsCrt | Sony's | **Answered:** answers, the long way ([display](display.md)) |
 | 0x03 | (no name known) | nothing | Nothing to write |
 | 0x04 | KExit | Sony's | Not written: to watch |
-| 0x05 | ResumeIntrDispatch | Sony's | Not written: to watch |
+| 0x05 | ResumeIntrDispatch | Sony's | Left out: made by a thread it stops Sony's kernel ([small](small.md)) |
 | 0x06 | LoadExecPS2 | Sony's | **Answered:** leaves, the long way ([loadexec](loadexec.md)) |
 | 0x07 | ExecPS2 | Sony's | **Answered:** leaves, the long way ([exec](exec.md)) |
 | 0x08 | ResumeT3IntrDispatch | the library's, in a program of PS2SDK's | Not written: a program brings its own |
-| 0x09 | RFU009 | Sony's | Not written: to watch |
+| 0x09 | RFU009 | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x0A | AddSbusIntcHandler | Sony's | **Answered:** answers, the long way ([interrupts](interrupts.md)) |
 | 0x0B | RemoveSbusIntcHandler | Sony's | **Answered:** answers, the long way ([interrupts](interrupts.md)) |
-| 0x0C | Interrupt2Iop | Sony's | Not written: to watch |
+| 0x0C | Interrupt2Iop | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x0D | SetVTLBRefillHandler | Sony's | **Answered:** answers, the long way ([vhandlers](vhandlers.md)) |
 | 0x0E | SetVCommonHandler | Sony's | **Answered:** answers, the long way ([vhandlers](vhandlers.md)) |
 | 0x0F | SetVInterruptHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
@@ -116,7 +117,7 @@ kernel does nothing useful with, such as its alarms.
 | 0x38 | iSuspendThread | Sony's, one function with 0x37 | **Answered:** answers, the short way ([threads](threads.md)) |
 | 0x39 | ResumeThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
 | 0x3A | iResumeThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
-| 0x3B | RFU059 | Sony's | Not written: to watch |
+| 0x3B | RFU059 | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x3C | RFU060 | Sony's | **Answered:** answers, the long way ([threads](threads.md)) |
 | 0x3D | RFU061 | Sony's | **Answered:** answers, the long way ([threads](threads.md)) |
 | 0x3E | EndOfHeap | Sony's | **Answered:** answers, the long way ([threads](threads.md)) |
@@ -174,7 +175,7 @@ kernel does nothing useful with, such as its alarms.
 | 0x72 | SetPgifHandler | Sony's | **Answered:** answers, the short way ([interrupts](interrupts.md)) |
 | 0x73 | SetVSyncFlag | Sony's | **Answered:** answers, the long way ([interrupts](interrupts.md)) |
 | 0x74 | SetSyscall | Sony's | **Answered:** answers, the long way ([setsyscall](setsyscall.md)) |
-| 0x75 | print | Sony's | Not written: to watch |
+| 0x75 | print | Sony's | **Answered:** answers, the long way ([small](small.md)) |
 | 0x76 | sceSifDmaStat | Sony's | **Answered:** answers, the shortest way ([sif](sif.md)) |
 | 0x77 | sceSifSetDma | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
 | 0x78 | sceSifSetDChain | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
@@ -203,9 +204,8 @@ The reboot's own call isn't in the list: it's a number of Tabula's, for the hand
 
 ## Open
 
-- The 9 not written, which touch the machine's start, the IOP or the kernel's own way
-  out, and may be ones the emulator can't show: 0x01, 0x04, 0x05, 0x09, 0x0C, 0x3B, 0x75,
-  0x7B, 0x82.
+- The 4 not written, which start the machine or a program again: ResetEE, 0x01; KExit,
+  0x04; _ExecOSD, 0x7B; _InitTLB, 0x82.
 - What Sony's own kernel has behind the eight numbers a library replaces.
 - SetSyscall of 0x7C: Sony's goes on answering Deci2Call itself, and Tabula's would call
   the program's function. No program is known to do it.

@@ -83,6 +83,10 @@ calls: cpu-config-0-answers-as-started 471043
 calls: icpu-config-0-answers-as-started 471043
 calls: enable-cache-3-answers-with-what-a-register-held 0
 calls: disable-cache-0-answers-with-what-a-register-held 0
+calls: call-0x09-answers -1
+calls: call-0x3b-answers 0
+calls: print-of-nothing-answers-with-what-a-register-held 0
+calls: interrupt-2-iop-of-a-number-that's-none-answers -1
 calls: call-0x65-answers 4096
 calls: call-0x69-answers 4096
 calls: ps-mode-answers 572654082
@@ -98,4 +102,4 @@ calls: set-vcommon-handler-to-none-answers 0
 calls: sif-dma-stat-answers -1
 calls: sif-get-reg-answers 0
 calls: sif-set-reg-to-what-it-was-answers 0
-calls: finished, 99 answers
+calls: finished, 103 answers

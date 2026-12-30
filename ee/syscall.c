@@ -204,6 +204,30 @@ static s64 call_65(void) {
     return 0x1000;
 }
 
+// Four with little to them, as Sony's 2.00 was watched to answer in the emulator
+// (probes/misc.c). The kernel's own print, 0x75, prints nothing on a console as sold and
+// says nothing. Calls 0x09 and 0x3B have no names: the first answers -1 and the second 0,
+// whatever they're given, and neither wrote anything. Interrupt2Iop sets one of the link's
+// sixteen flags for the IOP and writes the link's control register, and returns the flag's
+// number, or -1 for a number that's none.
+static s64 kernel_print(void) {
+    return (s64)calling->gpr[2].lo;
+}
+static s64 call_09(void) {
+    return -1;
+}
+static s64 call_3b(void) {
+    return 0;
+}
+static s64 interrupt_iop(u64 flag) {
+    if ((u32)flag >= 16) {
+        return -1;
+    }
+    MSFLG = 1u << (u32)flag;
+    REGISTER(0xB000F240) = 0x40100;
+    return (s32)flag;
+}
+
 // MachineType answers 0, and PSMode answers nothing: $v0 comes back as the caller had it.
 // Neither was seen to change anything (watched: probes/small.c, probes/calls.c).
 static s64 machine_type(void) {
@@ -317,7 +341,11 @@ void add_calls(const struct Call* rows, u32 count) {
 // Fills the table, and nothing else: what the kernel resets as it starts is main.c's.
 void set_system_calls(void) {
     static const struct Call calls[] = {
+        {0x09, ANSWERS, SHORT, CALL(call_09), 0},
+        {0x0C, ANSWERS, SHORT, CALL(interrupt_iop), 0},
         {0x0D, ANSWERS, LONG, CALL(set_refill_handler), 0},
+        {0x3B, ANSWERS, SHORT, CALL(call_3b), 0},
+        {0x75, ANSWERS, LONG, CALL(kernel_print), 0},
         {0x0E, ANSWERS, LONG, CALL(set_common_handler), 0},
         {0x4A, ANSWERS, LONG, CALL(set_settings), 0},
         {0x4B, ANSWERS, LONG, CALL(get_settings), 0},
