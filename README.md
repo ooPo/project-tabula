@@ -49,7 +49,7 @@ was come by, and Tabula is held to the kept answers by its tests.
 | **The hand-over** | Putting Tabula's kernel in the place of Sony's on a running console |
 
 **The EE's kernel** answers the system calls the census's games and probes make, and no
-more. Twenty-six probes get from it the answers on record (`make test`).
+more. Twenty-seven probes get from it the answers on record (`make test`).
 
 **The IOP's core** is one piece of Tabula's own: it loads modules, gives them threads, and
 has the libraries they call, with drivers of its own for the pads' port and the disc.
@@ -95,7 +95,8 @@ each family of calls:
 [the GS's first page](docs/ee-kernel/gs-page.md),
 [how long its calls take](docs/ee-kernel/speed.md),
 [the reboot](docs/ee-kernel/reboot.md),
-[every call number and how far along it is](docs/ee-kernel/calls.md), a plan put off,
+[every call number and how far along it is](docs/ee-kernel/calls.md),
+[nine small calls that answer](docs/ee-kernel/small.md), a plan put off,
 [a note of what to start after one](docs/ee-kernel/recovery.md), and a design to agree,
 [the way in thought through again](docs/ee-kernel/way-in.md).
 

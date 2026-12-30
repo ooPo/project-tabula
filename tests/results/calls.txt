@@ -36,6 +36,7 @@ calls: ipoll-sema-answers-the-number-given 1
 calls: refer-sema-status-answers-the-number-given 1
 calls: irefer-sema-status-answers-the-number-given 1
 calls: delete-sema-answers-the-number-given 1
+calls: idelete-sema-answers-the-number-given 1
 calls: delete-sema-that-was-waited-for-answers-the-number-given 1
 calls: add-intc-handler-answers-a-number-above-0 1
 calls: enable-intc-answers 1
@@ -62,6 +63,14 @@ calls: get-osd-config-param-2-answers 0
 calls: set-osd-config-param-2-to-what-it-was-answers 0
 calls: flush-cache-0-answers 2
 calls: flush-cache-2-answers 2
+calls: iflush-cache-0-answers 2
+calls: get-cop0-of-the-processor's-number-answers 11808
+calls: iget-cop0-of-the-processor's-number-answers 11808
+calls: machine-type-answers 0
+calls: ps-mode-answers 572654082
+calls: get-gs-h-param-answers 0
+calls: set-gs-h-param-to-what-it-was-answers-with-what-a-register-held 0
+calls: get-gs-dx-dy-offset-of-ntsc-answers -4
 calls: gs-get-imr-answers-as-started 0
 calls: gs-put-imr-as-it-was-answers-as-started 0
 calls: get-memory-size-answers 33554432
@@ -71,4 +80,4 @@ calls: set-vcommon-handler-to-none-answers 0
 calls: sif-dma-stat-answers -1
 calls: sif-get-reg-answers 0
 calls: sif-set-reg-to-what-it-was-answers 0
-calls: finished, 72 answers
+calls: finished, 81 answers

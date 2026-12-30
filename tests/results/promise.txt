@@ -36,6 +36,7 @@ promise: ipoll-sema-loses 0
 promise: refer-sema-status-loses 0
 promise: irefer-sema-status-loses 0
 promise: delete-sema-loses 0
+promise: idelete-sema-loses 0
 promise: delete-sema-that-was-waited-for-loses 0
 promise: add-intc-handler-loses 0
 promise: enable-intc-loses 0
@@ -62,6 +63,14 @@ promise: get-osd-config-param-2-loses 0
 promise: set-osd-config-param-2-to-what-it-was-loses 0
 promise: flush-cache-0-loses 0
 promise: flush-cache-2-loses 0
+promise: iflush-cache-0-loses 0
+promise: get-cop0-of-the-processor's-number-loses 0
+promise: iget-cop0-of-the-processor's-number-loses 0
+promise: machine-type-loses 0
+promise: ps-mode-loses 0
+promise: get-gs-h-param-loses 0
+promise: set-gs-h-param-to-what-it-was-loses 0
+promise: get-gs-dx-dy-offset-of-ntsc-loses 0
 promise: gs-get-imr-loses 0
 promise: gs-put-imr-as-it-was-loses 0
 promise: get-memory-size-loses 0
@@ -71,4 +80,4 @@ promise: set-vcommon-handler-to-none-loses 0
 promise: sif-dma-stat-loses 0
 promise: sif-get-reg-loses 0
 promise: sif-set-reg-to-what-it-was-loses 0
-promise: finished, 72 answers
+promise: finished, 81 answers

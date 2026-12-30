@@ -63,7 +63,7 @@ Sony's 2.00, not the console's.
 | Command | What it holds |
 |---|---|
 | `make check` | The image boots in the emulator |
-| `make test` | The kernel gives 26 probes the answers on record: 19 measured on a console, five watched, two of choices of Tabula's own |
+| `make test` | The kernel gives 27 probes the answers on record: 19 measured on a console, six watched, two of choices of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
 | `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
 | `make startstate`, `make reboot` | The start state, and the reboot |
@@ -154,7 +154,7 @@ list is here.
 
 **The kernel:**
 
-- [ee-kernel/calls.md](ee-kernel/calls.md#open): every call number, and the 41 of Sony's
+- [ee-kernel/calls.md](ee-kernel/calls.md#open): every call number, and the 32 of Sony's
   not written. The aim is every one that can be watched safely.
 - [ee-kernel/kernel.md](ee-kernel/kernel.md#not-there-yet) and
   [ee-kernel/speed.md](ee-kernel/speed.md#open): an interrupt's way in and out, the four
@@ -167,6 +167,7 @@ list is here.
   [LoadExecPS2](ee-kernel/loadexec.md#open), [the display](ee-kernel/display.md#open),
   [the link](ee-kernel/sif.md#open), [a program's start](ee-kernel/start.md#open),
   [its exception handlers](ee-kernel/vhandlers.md#open),
+  [nine small calls](ee-kernel/small.md#open),
   [the hardware as left](ee-kernel/hardware.md#open) and
   [the GS's first page](ee-kernel/gs-page.md#open).
 - [ee-kernel/recovery.md](ee-kernel/recovery.md#open): a plan put off, with what's to agree.

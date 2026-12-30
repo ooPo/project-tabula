@@ -5,11 +5,11 @@ kernel does. The families' own pages say what each call does and how that was co
 this is the list, and how far along it is.
 
 **State, 2026-12-30:** of the 118 numbers Sony's 2.00 kernel answers itself, Tabula's
-answers 77 and 41 aren't written. Four more that Tabula answers, the alarms as libraries
+answers 86 and 32 aren't written. Four more that Tabula answers, the alarms as libraries
 make them, are numbers a library gives its own functions for. **The aim, Naomi's of
 that day, is every call Sony's answers that can be watched safely,** with the ones left
-out named and why. The threads' ten were the first taken, that day; none of the 41 has
-been watched yet.
+out named and why. The threads' ten and nine small ones were the first taken, that day; none of the 32
+has been watched yet.
 
 **Held by:** `make check`: the numbers this page says are answered are the ones the
 kernel has rows for (`struct Call`, `ee/kernel.h`), and no others.
@@ -128,12 +128,12 @@ the emulator can't show is left out, and its line says why.
 | 0x46 | iPollSema | Sony's, one function with 0x45 | **Answered:** answers, the shortest way ([semaphores](semaphores.md)) |
 | 0x47 | ReferSemaStatus | Sony's, one function with 0x48 | **Answered:** answers, the shortest way ([semaphores](semaphores.md)) |
 | 0x48 | iReferSemaStatus | Sony's, one function with 0x47 | **Answered:** answers, the shortest way ([semaphores](semaphores.md)) |
-| 0x49 | iDeleteSema | Sony's | Not written: to watch |
+| 0x49 | iDeleteSema | Sony's | **Answered:** changes, the short way ([small](small.md)) |
 | 0x4A | SetOsdConfigParam | Sony's | **Answered:** answers, the long way ([start](start.md)) |
 | 0x4B | GetOsdConfigParam | Sony's | **Answered:** answers, the long way ([start](start.md)) |
-| 0x4C | GetGsHParam | Sony's | Not written: to watch |
+| 0x4C | GetGsHParam | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x4D | GetGsVParam | Sony's | **Answered:** answers, the long way ([display](display.md)) |
-| 0x4E | SetGsHParam | Sony's | Not written: to watch |
+| 0x4E | SetGsHParam | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x4F | SetGsVParam | Sony's | **Answered:** answers, the long way ([display](display.md)) |
 | 0x50 | CreateEventFlag | Sony's | Not written: to watch |
 | 0x51 | DeleteEventFlag | Sony's | Not written: to watch |
@@ -154,12 +154,12 @@ the emulator can't show is left out, and its line says why.
 | 0x60 | KSeg0 | Sony's | Not written: to watch |
 | 0x61 | EnableCache | Sony's | Not written: to watch |
 | 0x62 | DisableCache | Sony's | Not written: to watch |
-| 0x63 | GetCop0 | Sony's, one function with 0x67 | Not written: to watch |
+| 0x63 | GetCop0 | Sony's, one function with 0x67 | **Answered:** answers, the long way ([small](small.md)) |
 | 0x64 | FlushCache | Sony's, one function with 0x68 | **Answered:** answers, the short way ([start](start.md)) |
 | 0x65 | (no name known) | Sony's, one function with 0x69 | Not written: to watch |
 | 0x66 | CpuConfig | Sony's, one function with 0x6A | Not written: to watch |
-| 0x67 | iGetCop0 | Sony's, one function with 0x63 | Not written: to watch |
-| 0x68 | iFlushCache | Sony's, one function with 0x64 | Not written: to watch |
+| 0x67 | iGetCop0 | Sony's, one function with 0x63 | **Answered:** answers, the long way ([small](small.md)) |
+| 0x68 | iFlushCache | Sony's, one function with 0x64 | **Answered:** answers, the short way ([small](small.md)) |
 | 0x69 | RFU105 | Sony's, one function with 0x65 | Not written: to watch |
 | 0x6A | iCpuConfig | Sony's, one function with 0x66 | Not written: to watch |
 | 0x6B | SifStopDma | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
@@ -180,10 +180,10 @@ the emulator can't show is left out, and its line says why.
 | 0x7A | sceSifGetReg | Sony's | **Answered:** answers, the short way ([sif](sif.md)) |
 | 0x7B | ExecOSD | Sony's | Not written: to watch |
 | 0x7C | Deci2Call | Sony's, taken before the table | **Answered:** answers, the long way ([deci2](deci2.md)) |
-| 0x7D | PSMode | Sony's | Not written: to watch |
-| 0x7E | MachineType | Sony's | Not written: to watch |
+| 0x7D | PSMode | Sony's | **Answered:** answers, the long way ([small](small.md)) |
+| 0x7E | MachineType | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x7F | GetMemorySize | Sony's | **Answered:** answers, the shortest way ([start](start.md)) |
-| 0x80 | GetGsDxDyOffset | Sony's | Not written: to watch |
+| 0x80 | GetGsDxDyOffset | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x81 | (no name known) | nothing | Nothing to write |
 | 0x82 | InitTLB | Sony's | Not written: to watch |
 | 0x83 | FindAddress | nothing | Nothing to write |
@@ -201,12 +201,11 @@ The reboot's own call isn't in the list: it's a number of Tabula's, for the hand
 
 ## Open
 
-- The 41 not written, in the order they'd be taken: the small ones that answer (0x49, 0x4C, 0x4E, 0x63 and 0x67, 0x68, 0x7D,
-  0x7E, 0x80); the interrupts' and the timer's (0x0F, 0x5C to 0x5F, 0x6C, 0x6D, 0x72);
-  the event flags (0x50 to 0x53); Sony's own alarms (0x18, 0x19, 0x1E, 0x1F); and the
-  rest, which touch the cache, the processor's set-up or the machine's start, and may be
-  the ones the emulator can't show (0x01, 0x04, 0x05, 0x09, 0x0C, 0x3B, 0x60 to 0x62,
-  0x65, 0x66, 0x69, 0x6A, 0x75, 0x7B, 0x82).
+- The 32 not written, in the order they'd be taken: the interrupts' and the timer's
+  (0x0F, 0x5C to 0x5F, 0x6C, 0x6D, 0x72); the event flags (0x50 to 0x53); Sony's own
+  alarms (0x18, 0x19, 0x1E, 0x1F); and the rest, which touch the cache, the processor's
+  set-up or the machine's start, and may be the ones the emulator can't show (0x01, 0x04,
+  0x05, 0x09, 0x0C, 0x3B, 0x60 to 0x62, 0x65, 0x66, 0x69, 0x6A, 0x75, 0x7B, 0x82).
 - What Sony's own kernel has behind the eight numbers a library replaces.
 - SetSyscall of 0x7C: Sony's goes on answering Deci2Call itself, and Tabula's would call
   the program's function. No program is known to do it.

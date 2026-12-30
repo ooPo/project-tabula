@@ -1,0 +1,62 @@
+# Nine small calls that answer
+
+Calls that Sony's kernel has and no game of the census makes, taken together because each
+is a few lines: iDeleteSema, GetCop0 and its form for a handler, iFlushCache, MachineType,
+PSMode, GetGsHParam, SetGsHParam and GetGsDxDyOffset. The names are PS2SDK's.
+
+**State, 2026-12-30:** watched in the emulator, never measured, and built: Tabula's kernel
+gives the answers on record.
+
+**Held by:** `make test` (`scripts/probe small --tabula`), against the 124 watched answers
+in `tests/results/small.txt`.
+
+**Watched, not measured,** 2026-12-30: `probes/small.c` under BIOS 2.00 in Project
+Emotion's emulator. It isn't for a console as it stands. The forms for a handler were
+asked as a thread makes a call and from a handler for the vertical blank.
+
+## What was watched
+
+- **iDeleteSema, 0x49,** answers as DeleteSema does ([semaphores.md](semaphores.md)): the
+  semaphore's number, and -1 for one deleted already and for 1000. A thread waiting for it
+  gets -1 from its wait, and runs when the caller gives way or the handler ends.
+- **GetCop0, 0x63, and iGetCop0, 0x67, answer with one of the processor's own registers,**
+  the same as the program reads itself, for each of the 22 the processor has but
+  Status. Cause says a system call, and EPC is in the program.
+- **Status isn't the program's.** A thread reads 0x70030C11 of its own, GetCop0 answers
+  0x70030C00, with user mode and interrupts taken out, and iGetCop0 answers 0x70030C13
+  from a thread and 0x70030C12 from a handler: the caller's with the exception's bit in.
+  That's the kernel's state while it answers each form.
+- **Of a register the processor hasn't got, GetCop0 answers with whatever a register
+  held:** 7, 17 to 22, 26, 27 and 31 gave the number of letters the probe had last
+  printed. **A number past 31 isn't checked:** 32 gave 38 and then 0, 33 gave -1, and 64
+  stopped Sony's kernel. None of that is in the record.
+- **iFlushCache, 0x68,** returns 2 for 0, 1, 2 and 3.
+- **MachineType, 0x7E, answers 0.**
+- **PSMode, 0x7D, answers nothing:** `$v0` comes back as the caller had it
+  (`probes/calls.c`, which fills it first). Status is the same after.
+- **GetGsHParam, 0x4C,** writes -25, 0, 0 and 0 where its four arguments point, and
+  returns 0. **SetGsHParam, 0x4E, changed nothing that could be seen:** GetGsHParam's
+  four numbers were the same after it, given four addresses or four numbers, and after a
+  change of display; and a display set after it was given the same registers as one set
+  without. What it returns is whatever a register held.
+- **GetGsDxDyOffset, 0x80,** takes a display's number and four addresses. For a display
+  Sony's has it writes -4 and 0, and for the one of 1080 lines, 0x51, -4 and -2; the
+  other two are always 0. For a number that's no display all four are 0. The numbers from
+  0 to 0x7F are in `experiments/2026-12-30/smallcalls`: 22 are displays. It returns -4
+  for a display, and otherwise four times the number less 2.
+
+## What Tabula does
+
+The same, in `ee/syscall.c`, `ee/display.c` and `ee/sema.c`. Where Sony's answer is
+whatever a register held, Tabula's is its own: a register the processor hasn't got reads
+as the processor gives it, a number past 31 answers -1 and stops nothing, and SetGsHParam
+returns 0.
+
+## Open
+
+- A console's answers: all of this is watched.
+- What the four numbers of GetGsHParam are, and whether anything sets them: a console's
+  settings for the picture's place may.
+- Whether PSMode and MachineType answer otherwise on another console, or when a
+  PlayStation disc is in.
+- GetGsDxDyOffset past 0x7F.

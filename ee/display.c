@@ -159,11 +159,49 @@ static s64 set_gs_crt(u64 interlaced, u64 number, u64 frames) {
     return (s64)calling->gpr[2].lo;
 }
 
+// GetGsHParam, SetGsHParam and GetGsDxDyOffset, as Sony's 2.00 was watched to answer in the
+// emulator (probes/small.c, experiments/2026-12-30/smallcalls). The four numbers GetGsHParam
+// gives were the same before and after SetGsHParam and after a change of display, and
+// SetGsHParam changed nothing a display set afterwards was given: so the numbers are kept as
+// they were found, and setting them does nothing. What SetGsHParam returns isn't held.
+static s64 get_gs_h_param(u64 first, u64 second, u64 third, u64 fourth) {
+    *(s32*)(u32)first = -25;
+    *(s32*)(u32)second = 0;
+    *(s32*)(u32)third = 0;
+    *(s32*)(u32)fourth = 0;
+    return 0;
+}
+
+static s64 set_gs_h_param(void) {
+    return 0;
+}
+
+// Where a display's picture is moved to: -4 across for each display Sony's has, with 2 up
+// for the one of 1080 lines, and nothing for a number that's no display. The two sizes are
+// always 0. What's returned is what Sony's leaves there: -4 for a display, and for a
+// number that's none, four times how far it is past 2.
+static s64 get_gs_dx_dy_offset(u64 number, u64 dx, u64 dy, u64 dw, u64 dh) {
+    static const u8 known[] = {0x02, 0x03, 0x1A, 0x1B, 0x1C, 0x1D, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x3B,
+                               0x3C, 0x3D, 0x3E, 0x4A, 0x4B, 0x50, 0x51, 0x52, 0x72, 0x73};
+    int is_one = 0;
+    for (u32 i = 0; i < sizeof known; ++i) {
+        is_one |= known[i] == (u32)number;
+    }
+    *(s32*)(u32)dx = is_one ? -4 : 0;
+    *(s32*)(u32)dy = (u32)number == 0x51 ? -2 : 0;
+    *(s32*)(u32)dw = 0;
+    *(s32*)(u32)dh = 0;
+    return is_one ? -4 : ((s32)number - 2) * 4;
+}
+
 void set_display_calls(void) {
     static const struct Call calls[] = {
         {0x02, ANSWERS, LONG, CALL(set_gs_crt), 0},
+        {0x4C, ANSWERS, SHORT, CALL(get_gs_h_param), 0},
         {0x4D, ANSWERS, LONG, CALL(get_gs_v_param), 0},
+        {0x4E, ANSWERS, SHORT, CALL(set_gs_h_param), 0},
         {0x4F, ANSWERS, LONG, CALL(set_gs_v_param), 0},
+        {0x80, ANSWERS, SHORT, CALL(get_gs_dx_dy_offset), 0},
     };
     add_calls(calls, sizeof calls / sizeof calls[0]);
 }

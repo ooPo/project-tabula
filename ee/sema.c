@@ -205,6 +205,7 @@ void set_sema_calls(void) {
     static const struct Call calls[] = {
         {0x40, ANSWERS, SHORT, CALL(create_sema), 0},
         {0x41, CHANGES, SHORT, CALL(delete_sema), 0},
+        {0x49, CHANGES, SHORT, CALL(delete_sema), 0},
         {0x42, CHANGES, SHORT, CALL(signal_sema), 0},
         {0x43, CHANGES, SHORT, CALL(signal_sema), shortest_signal_sema},
         {0x44, CHANGES, SHORT, CALL(wait_sema), 0},

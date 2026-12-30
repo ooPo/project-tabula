@@ -62,7 +62,7 @@ asm(".set push\n.set noreorder\n.set noat\n.text\n.align 3\n.globl through\nthro
     "lq $30, 128($29)\nlq $31, 144($29)\n"
     "jr $31\naddiu $29, $29, 208\n.set pop\n");
 
-static char texts[80][72];
+static char texts[128][72];
 
 // What an answer is noted as, where the number itself is the surroundings' and not the
 // kernel's: a semaphore's or a handler's number depends on how many a program's library made
@@ -73,12 +73,14 @@ static char texts[80][72];
 //   LEFT     for an alarm released before it rings: whether it's timer 3's count less the
 //            time it was set for, as a number of 16 bits. The time is more than the count
 //            can be here, so the difference goes round (experiments/2026-12-30/alarmtime).
+//   UNSAID   nothing: the call answers with whatever a register held.
 // It's set before a call and holds for that one.
-enum { PLAIN, GIVEN, NEW, STARTED, LEFT };
+enum { PLAIN, GIVEN, NEW, STARTED, LEFT, UNSAID };
 enum { ALARM_TIME = 60000 };
 static int shape;
 static u32 count_before; // Timer 3's count, read before the alarm is set
 static int texted;
+static u32 fifth; // A fifth argument, for the one call that has one: set before it
 
 // Makes the call and notes how much of what went in didn't come back. Returns its answer.
 static s32 ask(const char* call, s32 number, u32 a, u32 b, u32 c, u32 d) {
@@ -96,6 +98,10 @@ static s32 ask(const char* call, s32 number, u32 a, u32 b, u32 c, u32 d) {
     in.general[5][0] = (u64)(s64)(s32)b;
     in.general[6][0] = (u64)(s64)(s32)c;
     in.general[7][0] = (u64)(s64)(s32)d;
+    if (fifth) {
+        in.general[8][0] = (u64)(s64)(s32)fifth;
+        fifth = 0;
+    }
     through();
 
     int lost = out.general[2][1] != in.general[2][1];
@@ -122,10 +128,12 @@ static s32 ask(const char* call, s32 number, u32 a, u32 b, u32 c, u32 d) {
 #else
     static const char* const as[] = {"answers", "answers-the-number-given",
                                      "answers-a-number-above-0", "answers-as-started",
-                                     "answers-the-count-less-its-time-in-16-bits-within-3"};
+                                     "answers-the-count-less-its-time-in-16-bits-within-3",
+                                     "answers-with-what-a-register-held"};
     snprintf(to, sizeof texts[0], "%s-%s", call, as[shape]);
     note(to, shape == GIVEN  ? answer == (s32)a
              : shape == NEW  ? answer > 0
+             : shape == UNSAID ? 0
              : shape == LEFT ? (((u32)answer - count_before + ALARM_TIME) & 0xFFFF) <= 3 && (u32)answer <= 0xFFFF
                              : answer);
 #endif
@@ -232,6 +240,10 @@ int main(void) {
     ASK2("irefer-sema-status", -0x48, counted, &sema_told);
     shape = GIVEN;
     ASK1("delete-sema", 0x41, counted);
+    sema.init_count = 0;
+    const s32 another = sys(0x40, (u32)&sema, 0, 0, 0);
+    shape = GIVEN;
+    ASK1("idelete-sema", -0x49, another);
     shape = GIVEN;
     ASK1("delete-sema-that-was-waited-for", 0x41, gate);
 
@@ -272,6 +284,17 @@ int main(void) {
     // The rest
     ASK1("flush-cache-0", 0x64, 0);
     ASK1("flush-cache-2", 0x64, 2);
+    ASK1("iflush-cache-0", -0x68, 0);
+    ASK1("get-cop0-of-the-processor's-number", 0x63, 15);
+    ASK1("iget-cop0-of-the-processor's-number", -0x67, 15);
+    ASK0("machine-type", 0x7E);
+    ASK0("ps-mode", 0x7D);
+    static s32 numbers[4];
+    ask("get-gs-h-param", 0x4C, (u32)&numbers[0], (u32)&numbers[1], (u32)&numbers[2], (u32)&numbers[3]);
+    shape = UNSAID;
+    ask("set-gs-h-param-to-what-it-was", 0x4E, (u32)&numbers[0], (u32)&numbers[1], (u32)&numbers[2], (u32)&numbers[3]);
+    fifth = (u32)&numbers[3];
+    ask("get-gs-dx-dy-offset-of-ntsc", 0x80, 2, (u32)&numbers[0], (u32)&numbers[1], (u32)&numbers[2]);
     shape = STARTED;
     const s32 mask = ASK0("gs-get-imr", 0x70);
     shape = STARTED;

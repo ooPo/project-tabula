@@ -136,6 +136,46 @@ static s64 flush_cache(u64 mode) {
     return 2;
 }
 
+// GetCop0 and its form for a handler: one of the processor's own registers. Sony's 2.00,
+// watched (probes/small.c), gives the register as it is but for Status, which is the
+// caller's as the kernel has it while it answers: with user mode and interrupts taken out
+// for a thread's call, and with the exception's bit in for a handler's form. Of a register
+// the processor hasn't got, and of a number past 31, Sony's says nothing that can be relied
+// on, and past 31 it can stop: here those read as the processor gives them, and -1.
+static s64 get_cop0(u64 number) {
+    u32 value = 0;
+    switch ((u32)number) {
+#define READS(n) \
+    case n: \
+        __asm__ volatile("mfc0 %0, $" #n : "=r"(value)); \
+        break;
+        READS(0) READS(1) READS(2) READS(3) READS(4) READS(5) READS(6)
+        READS(7) READS(8) READS(9) READS(10) READS(11) READS(13)
+        READS(15) READS(16) READS(17) READS(18) READS(19) READS(20)
+        READS(21) READS(22) READS(23) READS(24) READS(25) READS(26)
+        READS(27) READS(28) READS(29) READS(30) READS(31)
+#undef READS
+    case 12:
+        value = (s32)calling->gpr[3].lo < 0 ? calling->status | 0x02 : calling->status & ~0x13u;
+        break;
+    case 14:
+        value = calling->epc;
+        break;
+    default:
+        return -1;
+    }
+    return (s32)value;
+}
+
+// MachineType answers 0, and PSMode answers nothing: $v0 comes back as the caller had it.
+// Neither was seen to change anything (watched: probes/small.c, probes/calls.c).
+static s64 machine_type(void) {
+    return 0;
+}
+static s64 ps_mode(void) {
+    return (s64)calling->gpr[2].lo;
+}
+
 static u32 settings;
 static s64 get_settings(u64 to) {
     *(u32*)(u32)to = settings;
@@ -244,7 +284,12 @@ void set_system_calls(void) {
         {0x0E, ANSWERS, LONG, CALL(set_common_handler), 0},
         {0x4A, ANSWERS, LONG, CALL(set_settings), 0},
         {0x4B, ANSWERS, LONG, CALL(get_settings), 0},
+        {0x63, ANSWERS, LONG, CALL(get_cop0), 0},
         {0x64, ANSWERS, SHORT, CALL(flush_cache), 0},
+        {0x67, ANSWERS, LONG, CALL(get_cop0), 0},
+        {0x68, ANSWERS, SHORT, CALL(flush_cache), 0},
+        {0x7D, ANSWERS, LONG, CALL(ps_mode), 0},
+        {0x7E, ANSWERS, SHORT, CALL(machine_type), 0},
         {0x6E, ANSWERS, LONG, CALL(set_more_settings), 0},
         {0x6F, ANSWERS, LONG, CALL(get_more_settings), 0},
         {0x70, ANSWERS, SHORT, CALL(gs_get_mask), shortest_gs_get_mask},

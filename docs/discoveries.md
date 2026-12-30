@@ -967,3 +967,13 @@ takes over as it would have. And ReleaseWaitThread of a thread that isn't waitin
 or suspended or never started, answers that thread's number as though it had worked, and
 leaves the thread alone. A program that reads either answer as "done" is told so by
 Sony's, and Tabula's says the same.
+
+## Some of Sony's calls answer with whatever a register held
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator ([ee-kernel/small.md](ee-kernel/small.md)).
+PSMode gives `$v0` back as the caller had it. SetGsHParam returned a number that looked
+like an address. GetCop0 of a register the processor hasn't got returned the length of the
+line the probe had just printed, and of a number past 31 it returned 38, then 0, then -1,
+and for 64 never came back. A probe that makes such a call with `$v0` at 0 by chance records
+"returns 0" and is wrong: it was the every-call probe, which fills every register with a
+pattern before each call, that showed PSMode's answer for what it is.

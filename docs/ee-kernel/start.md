@@ -69,4 +69,4 @@ console's 36.
 - What InitHeap (0x3D) returns. InitMainThread (0x3C) returns 0x2A0 under the stack's
   top and fills in the program's arguments ([exec.md](exec.md)).
 - The settings' word on a console set to something other than what this one is.
-- FlushCache's other arguments, and how long Sony's takes: Tabula's hasn't been held to it.
+- FlushCache's other arguments on a console (its form for a handler returned 2 for all four in the emulator, [small.md](small.md)), and how long Sony's takes: Tabula's hasn't been held to it.
