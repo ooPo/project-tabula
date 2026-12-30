@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Which of the kernel's 256 numbers Sony's BIOS has something behind, read from a picture of
+the EE's memory taken in Project Emotion's emulator while a program of PS2SDK's ran:
+
+    ps2emu --bios <2.00's image> --elf build/probes/calls.elf --stop-on "calls: finished" \
+        --dump-ram build/calltable
+    experiments/2026-12-30/calltable/look build/calltable.ee
+
+BIOS 2.00's table is 256 words at 0x80014F40, a function's address for each number. Printed
+for each number that has one: whose it is, and the numbers that share its function. Nothing
+of the picture is kept but that: no address and no instruction.
+
+  sony's      a function in the kernel as the ROM made it
+  library's   one in the memory a program's library fills as it starts (0x80074000 up)
+  program's   one in the program's own memory
+  none        the function Sony's kernel gives every number it has nothing for
+
+Watched, not measured."""
+import collections, struct, sys
+
+TABLE, NONE = 0x14F40, 0x80001564
+words = struct.unpack("<256I", open(sys.argv[1], "rb").read()[TABLE:TABLE + 1024])
+shared = collections.defaultdict(list)
+for number, word in enumerate(words):
+    shared[word].append(number)
+for number, word in enumerate(words):
+    if word == 0:
+        continue
+    whose = ("none" if word == NONE else "library's" if 0x80074000 <= word < 0x80077000
+             else "program's" if word < 0x80000000 else "sony's")
+    others = [f"0x{other:02X}" for other in shared[word] if other != number]
+    print(f"0x{number:02X} {whose}" + (f", with {' '.join(others)}" if others and whose != "none" else ""))

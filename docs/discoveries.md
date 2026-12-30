@@ -944,3 +944,16 @@ Sony's that set a second alarm and answered its number, which looked like a diff
 of the kernel's for a quarter of an hour. And a breadth of calls with ordinary arguments
 chosen without thought found, on its first day, a case that a probe written with care
 for its family had no reason to ask.
+
+## Sony's kernel answers one call without looking in its own table
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator. The kernel's table of calls, read
+for [the list of every number](ee-kernel/calls.md), has behind Deci2Call the function it
+gives numbers it knows nothing of. Every game of the census makes that call and gets an
+answer. A function of a program's own put in the table for it with SetSyscall is never
+called: the kernel takes 0x7C before the table
+(`experiments/2026-12-30/calltable/around.c`).
+
+So a list made from the table alone was one short, and said of a call that all ten games
+make that Sony's has nothing there. What caught it was that the list and a probe's record
+disagreed, and the record was the one watched.

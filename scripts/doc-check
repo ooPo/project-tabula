@@ -62,8 +62,22 @@ FACTS = [
 ]
 
 
+def calls_listed():
+    """The numbers docs/ee-kernel/calls.md says are answered, and the ones the kernel has rows
+    for: to be the same."""
+    page = (ROOT / "docs/ee-kernel/calls.md").read_text()
+    said = {int(number, 16) for number in re.findall(r"^\| (0x[0-9A-F]{2}) \|.*\*\*Answered:\*\*", page, re.M)}
+    rows = set()
+    for source in (ROOT / "ee").glob("*.c"):
+        rows |= {int(number, 16) for number in
+                 re.findall(r"\{(0x[0-9A-Fa-f]+), (?:ANSWERS|CHANGES|LEAVES), ", source.read_text())}
+    return [f"docs/ee-kernel/calls.md: 0x{number:02X} is {'a row of the kernel and not said to be answered' if number in rows else 'said to be answered and the kernel has no row for it'}"
+            for number in sorted(said ^ rows)]
+
+
 def main():
     faults, notes = [], []
+    faults += calls_listed()
     targets = set(re.findall(r"^([a-z][a-z0-9-]*):", makefile(), re.M))
     pages = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
     for page in pages:

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Builds around.c and runs it in Project Emotion's emulator under Sony's BIOS 2.00.
+# From the repository's top: experiments/2026-12-30/calltable/run
+set -e
+emotion=${EMOTION:-../project-emotion}
+mkdir -p build/calltable
+scripts/ps2dev sh -c 'mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include \
+    -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib \
+    experiments/2026-12-30/calltable/around.c -o build/calltable/around.elf -lkernel'
+timeout 120 "$emotion/build/release/src/ps2emu" --bios "$emotion/bios/SCPH-70011_BIOS_USA_200.BIN" \
+    --elf build/calltable/around.elf --software-gs --iop-console-port --stop-on "around: finished" \
+    12000000000 2>&1 | grep -a "console: around: " | sed 's/.*console: //'

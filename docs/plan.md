@@ -154,6 +154,8 @@ list is here.
 
 **The kernel:**
 
+- [ee-kernel/calls.md](ee-kernel/calls.md#open): every call number, and the 51 of Sony's
+  not written. The aim is every one that can be watched safely.
 - [ee-kernel/kernel.md](ee-kernel/kernel.md#not-there-yet) and
   [ee-kernel/speed.md](ee-kernel/speed.md#open): an interrupt's way in and out, the four
   timings still longer than Sony's, and the forms for a

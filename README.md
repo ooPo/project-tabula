@@ -94,7 +94,8 @@ each family of calls:
 [what it leaves the hardware as](docs/ee-kernel/hardware.md),
 [the GS's first page](docs/ee-kernel/gs-page.md),
 [how long its calls take](docs/ee-kernel/speed.md),
-[the reboot](docs/ee-kernel/reboot.md), a plan put off,
+[the reboot](docs/ee-kernel/reboot.md),
+[every call number and how far along it is](docs/ee-kernel/calls.md), a plan put off,
 [a note of what to start after one](docs/ee-kernel/recovery.md), and a design to agree,
 [the way in thought through again](docs/ee-kernel/way-in.md).
 

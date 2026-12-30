@@ -116,6 +116,8 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 - **An interrupt's way in and out is the long one still,** and a change of thread takes
   about 6% longer than Sony's: [speed.md](speed.md#open).
+- **51 of the calls Sony's 2.00 has aren't written:** [calls.md](calls.md) has every
+  number, and the aim.
 - **The forms for a handler of four calls on threads:** iSuspendThread, iResumeThread,
   iTerminateThread and iChangeThreadPriority. None of the census's games makes one, and
   no probe has asked Sony's what they answer.

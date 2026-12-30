@@ -1,0 +1,6 @@
+# What around.c printed, by `run`, under BIOS 2.00 in Project Emotion's emulator, 2026-12-30.
+# Watched, not measured. 5 is a socket's number: Sony's Deci2Call answered, and not the
+# function put in the table.
+around: 0x54 with a function put in the table answers 1234
+around: 0x7C with a function put in the table answers 5
+around: finished
