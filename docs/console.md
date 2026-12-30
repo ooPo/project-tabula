@@ -77,7 +77,8 @@ start has it at 1, Tabula's kernel started with 0, and so its SetGsCrt sent a co
 cable red, green and blue. `vparam` had said so both days, 132 as started where Sony's
 kernel has 133, in a line counted as the loader's. The hand-over now asks Sony's kernel
 with GetGsVParam and gives the number on, and `vparam` on the console answered 133 as
-started, 37 of 39. Whether the tint is gone is for an eye to say, and hasn't been said.
+started, 37 of 39. **The tint is gone:** Naomi saw the picture the same evening, the
+console handed over again and left under Tabula's kernel.
 
 **The console's settings weren't carried either,** which `start` had said in the same
 way: GetOsdConfigParam's word was 0 under Tabula's kernel where the console's own has
