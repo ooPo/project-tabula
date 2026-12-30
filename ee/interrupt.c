@@ -126,6 +126,21 @@ static s64 handler_off(u64 id) {
 // never allows the interrupt that would come of it, so the function SetCPUTimerHandler is
 // given is never called, and nothing was seen of the one SetPgifHandler is given: both are
 // taken and kept nowhere. What the three return under Sony's is whatever a register held.
+// Calls 0x53 and 0x52, PS2SDK's iSetEventFlag and SetEventFlag: under Sony's 2.00 the first
+// returns how many handlers there are, of interrupts and DMA channels together, and the
+// second how many alarms of the kernel's own are set, which a program whose library has its
+// own alarms never has: Tabula has none of that kind (watched: probes/counts.c).
+static s64 count_handlers(void) {
+    s32 count = 0;
+    for (s32 id = 0; id < HANDLERS; ++id) {
+        count += handlers[id].used != 0;
+    }
+    return count;
+}
+static s64 count_own_alarms(void) {
+    return 0;
+}
+
 static s64 set_cpu_timer(u64 time) {
     if ((u32)time != 0) {
         __asm__ volatile("mtc0 %0, $11\nsync.p" : : "r"((u32)time));
@@ -322,6 +337,8 @@ void set_interrupt_calls(void) {
         {0x1C, ANSWERS, SHORT, CALL(enable_dmac), shortest_enable_dmac},
         {0x1D, ANSWERS, SHORT, CALL(disable_dmac), shortest_disable_dmac},
         {0x73, ANSWERS, LONG, CALL(set_vsync_flag), 0},
+        {0x52, ANSWERS, SHORT, CALL(count_own_alarms), 0},
+        {0x53, ANSWERS, SHORT, CALL(count_handlers), 0},
         {0x5C, ANSWERS, SHORT, CALL(handler_on), 0},
         {0x5D, ANSWERS, SHORT, CALL(handler_off), 0},
         {0x5E, ANSWERS, SHORT, CALL(handler_on), 0},

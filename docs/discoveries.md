@@ -990,3 +990,18 @@ afterwards, so `probes/timer.c` asks it last and prints by the EE's serial port.
 Beside it: the four calls that turn one handler on and off take a handler's number, not an
 interrupt's, the numbers are one set for interrupts and DMA channels, and the call named
 for one kind works on the other's.
+
+## Four calls named for event flags count things, and Sony's own alarms don't work
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator. PS2SDK's list names calls 0x50 to
+0x53 CreateEventFlag, DeleteEventFlag, SetEventFlag and iSetEventFlag. Given anything at
+all, each returned the same small number: 3, 18, 0 and 2. Asked again after one change of
+the kernel's state and another, the first went up with a thread made, the second with a
+semaphore, the fourth with a handler and the third with an alarm of the kernel's own: they
+count what's in use ([ee-kernel/small.md](ee-kernel/small.md)). A name in a list of calls
+is somebody's reading of a number, and no more.
+
+The kernel's own alarms, 0x18 and 0x19, turned out to be why every library brings its
+own: in a program that starts the ordinary way one stops the machine when it comes due,
+and with no library in the way it never rings ([ee-kernel/alarms.md](ee-kernel/alarms.md)).
+They're the first calls left out of Tabula on purpose.

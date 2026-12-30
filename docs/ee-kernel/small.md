@@ -45,6 +45,27 @@ asked as a thread makes a call and from a handler for the vertical blank.
   0 to 0x7F are in `experiments/2026-12-30/smallcalls`: 22 are displays. It returns -4
   for a display, and otherwise four times the number less 2.
 
+## Four more, which count: 0x50 to 0x53
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/counts.c`, 17 answers,
+which `make test` holds Tabula's kernel to (`scripts/probe counts --tabula`).
+
+**PS2SDK names these four for event flags, and under BIOS 2.00 they're nothing of the
+kind.** Each takes no argument, writes nothing, and returns how many of something the
+kernel has in use (`experiments/2026-12-30/counts`, where the four were asked after one
+change of the kernel's state and another):
+
+- **0x50: threads.** One more with a thread made, whether it's started or ended, and one
+  fewer with it deleted. A program of PS2SDK's starts with 3.
+- **0x51: semaphores.** It starts with 18, its library's.
+- **0x52: alarms of the kernel's own** ([alarms.md](alarms.md)), which a program's
+  library doesn't use: 0, with a library's alarm set too.
+- **0x53: handlers,** an interrupt's and a DMA channel's alike, and one that's turned off
+  is still counted. It starts with 2.
+
+Tabula's kernel counts the same things, and answers 0 for the third: it has no alarms of
+that kind.
+
 ## What Tabula does
 
 The same, in `ee/syscall.c`, `ee/display.c` and `ee/sema.c`. Where Sony's answer is

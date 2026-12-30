@@ -272,6 +272,12 @@ static s64 dispatch_as_ever(void) {
     return 1;
 }
 
+// Call 0x50, which PS2SDK names CreateEventFlag: under Sony's 2.00 it takes nothing and
+// returns how many threads there are (watched: probes/counts.c).
+static s64 count_threads(void) {
+    return live_count;
+}
+
 static s64 get_thread_id(void) {
     return current;
 }
@@ -597,6 +603,7 @@ void set_thread_calls(void) {
         {0x38, ANSWERS, SHORT, CALL(suspend_thread), 0},
         {0x39, CHANGES, SHORT, CALL(resume_thread), 0},
         {0x3A, CHANGES, SHORT, CALL(resume_thread), 0},
+        {0x50, ANSWERS, SHORT, CALL(count_threads), 0},
         {0x3C, ANSWERS, LONG, CALL(init_main_thread), 0},
         {0x3D, ANSWERS, LONG, CALL(init_heap), 0},
         {0x3E, ANSWERS, LONG, CALL(end_of_heap), 0},

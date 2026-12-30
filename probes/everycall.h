@@ -279,6 +279,14 @@ int main(void) {
     ASK1("set-pgif-handler", 0x72, handler);
     shape = UNSAID;
     ASK2("set-v-interrupt-handler-of-line-0", 0x0F, 0, handler);
+    // Four that count what the kernel has in use: how many depends on what ran before
+    shape = STARTED;
+    ASK0("count-of-threads", 0x50);
+    shape = STARTED;
+    ASK0("count-of-semaphores", 0x51);
+    ASK0("count-of-the-kernel's-own-alarms", 0x52);
+    shape = STARTED;
+    ASK0("count-of-handlers", 0x53);
     ASK1("remove-sbus-intc-handler-with-none", 0x0B, 0);
     ASK2("set-vsync-flag", 0x73, &flag[0], &flag[1]);
     sys(0x73, 0, 0, 0, 0);

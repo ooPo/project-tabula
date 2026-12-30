@@ -58,6 +58,10 @@ promise: set-cpu-timer-handler-loses 0
 promise: set-cpu-timer-to-0-loses 0
 promise: set-pgif-handler-loses 0
 promise: set-v-interrupt-handler-of-line-0-loses 0
+promise: count-of-threads-loses 0
+promise: count-of-semaphores-loses 0
+promise: count-of-the-kernel's-own-alarms-loses 0
+promise: count-of-handlers-loses 0
 promise: remove-sbus-intc-handler-with-none-loses 0
 promise: set-vsync-flag-loses 0
 promise: set-alarm-loses 0
@@ -88,4 +92,4 @@ promise: set-vcommon-handler-to-none-loses 0
 promise: sif-dma-stat-loses 0
 promise: sif-get-reg-loses 0
 promise: sif-set-reg-to-what-it-was-loses 0
-promise: finished, 89 answers
+promise: finished, 93 answers

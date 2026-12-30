@@ -119,6 +119,16 @@ static s64 create_sema(u64 from) {
     return -1;
 }
 
+// Call 0x51, PS2SDK's DeleteEventFlag: under Sony's 2.00 it returns how many semaphores
+// there are (watched: probes/counts.c).
+static s64 count_semas(void) {
+    s32 count = 0;
+    for (s32 id = 0; id < SEMAS; ++id) {
+        count += semas[id].used != 0;
+    }
+    return count;
+}
+
 static s64 delete_sema(u64 id) {
     struct Sema* sema = sema_of(id);
     if (!sema) {
@@ -206,6 +216,7 @@ void set_sema_calls(void) {
         {0x40, ANSWERS, SHORT, CALL(create_sema), 0},
         {0x41, CHANGES, SHORT, CALL(delete_sema), 0},
         {0x49, CHANGES, SHORT, CALL(delete_sema), 0},
+        {0x51, ANSWERS, SHORT, CALL(count_semas), 0},
         {0x42, CHANGES, SHORT, CALL(signal_sema), 0},
         {0x43, CHANGES, SHORT, CALL(signal_sema), shortest_signal_sema},
         {0x44, CHANGES, SHORT, CALL(wait_sema), 0},

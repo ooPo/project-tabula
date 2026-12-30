@@ -5,11 +5,12 @@ kernel does. The families' own pages say what each call does and how that was co
 this is the list, and how far along it is.
 
 **State, 2026-12-30:** of the 118 numbers Sony's 2.00 kernel answers itself, Tabula's
-answers 94 and 24 aren't written. Four more that Tabula answers, the alarms as libraries
+answers 98, 16 aren't written, and 4 are left out on purpose. Four more that Tabula answers, the alarms as libraries
 make them, are numbers a library gives its own functions for. **The aim, Naomi's of
 that day, is every call Sony's answers that can be watched safely,** with the ones left
-out named and why. The threads' ten, nine small ones and the interrupts' and timer's eight were taken that
-day; none of the 24 has been watched yet.
+out named and why. The threads' ten, nine small ones, the interrupts' and timer's eight and four that count
+were taken that day. The four left out are Sony's own alarms. None of the 16 has been
+watched yet.
 
 **Held by:** `make check`: the numbers this page says are answered are the ones the
 kernel has rows for (`struct Call`, `ee/kernel.h`), and no others.
@@ -49,7 +50,8 @@ Only whose each function is was kept, and which numbers share one.
 5. Its family's page says what was found, and its line here changes.
 
 A console is asked afterwards, one call at a time and by agreement. A call whose effect
-the emulator can't show is left out, and its line says why.
+the emulator can't show is left out, and its line says why; so is one that Sony's own
+kernel does nothing useful with, such as its alarms.
 
 ## The list
 
@@ -79,14 +81,14 @@ the emulator can't show is left out, and its line says why.
 | 0x15 | DisableIntc | Sony's, one function with 0x1B | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x16 | EnableDmac | Sony's, one function with 0x1C | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x17 | DisableDmac | Sony's, one function with 0x1D | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
-| 0x18 | SetAlarm (Sony's own) | Sony's, one function with 0x1E | Not written: to watch |
-| 0x19 | ReleaseAlarm (Sony's own) | Sony's, one function with 0x1F | Not written: to watch |
+| 0x18 | SetAlarm (Sony's own) | Sony's, one function with 0x1E | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
+| 0x19 | ReleaseAlarm (Sony's own) | Sony's, one function with 0x1F | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
 | 0x1A | iEnableIntc | Sony's, one function with 0x14 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x1B | iDisableIntc | Sony's, one function with 0x15 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x1C | iEnableDmac | Sony's, one function with 0x16 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
 | 0x1D | iDisableDmac | Sony's, one function with 0x17 | **Answered:** answers, the shortest way ([interrupts](interrupts.md)) |
-| 0x1E | iSetAlarm (Sony's own) | Sony's, one function with 0x18 | Not written: to watch |
-| 0x1F | iReleaseAlarm (Sony's own) | Sony's, one function with 0x19 | Not written: to watch |
+| 0x1E | iSetAlarm (Sony's own) | Sony's, one function with 0x18 | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
+| 0x1F | iReleaseAlarm (Sony's own) | Sony's, one function with 0x19 | Left out: it stops the machine when due, or never rings ([alarms](alarms.md)) |
 | 0x20 | CreateThread | Sony's | **Answered:** answers, the short way ([threads](threads.md)) |
 | 0x21 | DeleteThread | Sony's | **Answered:** answers, the short way ([threads](threads.md)) |
 | 0x22 | StartThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
@@ -135,10 +137,10 @@ the emulator can't show is left out, and its line says why.
 | 0x4D | GetGsVParam | Sony's | **Answered:** answers, the long way ([display](display.md)) |
 | 0x4E | SetGsHParam | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x4F | SetGsVParam | Sony's | **Answered:** answers, the long way ([display](display.md)) |
-| 0x50 | CreateEventFlag | Sony's | Not written: to watch |
-| 0x51 | DeleteEventFlag | Sony's | Not written: to watch |
-| 0x52 | SetEventFlag | Sony's | Not written: to watch |
-| 0x53 | iSetEventFlag | Sony's | Not written: to watch |
+| 0x50 | CreateEventFlag (under 2.00: how many threads) | Sony's | **Answered:** answers, the short way ([small](small.md)) |
+| 0x51 | DeleteEventFlag (under 2.00: how many semaphores) | Sony's | **Answered:** answers, the short way ([small](small.md)) |
+| 0x52 | SetEventFlag (under 2.00: how many of the kernel's own alarms) | Sony's | **Answered:** answers, the short way ([small](small.md)) |
+| 0x53 | iSetEventFlag (under 2.00: how many handlers) | Sony's | **Answered:** answers, the short way ([small](small.md)) |
 | 0x54 | xlaunch | nothing | Nothing to write |
 | 0x55 | PutTLBEntry | the library's, in a program of PS2SDK's | Not written: a program brings its own |
 | 0x56 | SetTLBEntry | the library's, in a program of PS2SDK's | Not written: a program brings its own |
@@ -201,11 +203,9 @@ The reboot's own call isn't in the list: it's a number of Tabula's, for the hand
 
 ## Open
 
-- The 24 not written, in the order they'd be taken: the event flags (0x50 to 0x53);
-  Sony's own alarms (0x18, 0x19, 0x1E, 0x1F); and the rest, which touch the cache, the
-  processor's set-up or the machine's start, and may be the ones the emulator can't show
-  (0x01, 0x04, 0x05, 0x09, 0x0C, 0x3B, 0x60 to 0x62, 0x65, 0x66, 0x69, 0x6A, 0x75, 0x7B,
-  0x82).
+- The 16 not written, which touch the cache, the processor's set-up or the machine's
+  start, and may be the ones the emulator can't show: 0x01, 0x04, 0x05, 0x09, 0x0C, 0x3B,
+  0x60 to 0x62, 0x65, 0x66, 0x69, 0x6A, 0x75, 0x7B, 0x82.
 - What Sony's own kernel has behind the eight numbers a library replaces.
 - SetSyscall of 0x7C: Sony's goes on answering Deci2Call itself, and Tabula's would call
   the program's function. No program is known to do it.

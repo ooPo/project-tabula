@@ -21,6 +21,25 @@ answers in `tests/results/alarm.txt`. Project Emotion's emulator running BIOS 1.
 the same but for the timer's counts, which are whatever they were. `scripts/probe alarm`
 runs it again.
 
+## Sony's kernel's own alarms: left out
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator
+(`experiments/2026-12-30/ownalarm`). Calls 0x18 and 0x19, with 0x1E and 0x1F for a
+handler, are the kernel's own SetAlarm and ReleaseAlarm, which a program's library never
+reaches: it puts its own at 252 to 255.
+
+- **In a program that starts the ordinary way, an alarm of the kernel's own stops the
+  machine when it comes due.** Set for 100 lines, it returned 0, timer 3 was set to
+  interrupt 100 lines on, and nothing came after.
+- **In a program that starts without its library's start-up, it never rings.** Set and
+  waited for twice over, its function wasn't called, and it was still there to release.
+  There are 64 of them, numbered from 0; the 65th is refused with -1. Release returned 0
+  for one just set, 9602 for the one long overdue, and -1 for one not set.
+
+**So Tabula's kernel doesn't answer these four,** and that's on purpose: no program can
+have used them, and what there is to copy is a machine that stops. A program that makes
+one is told the call isn't one the kernel has.
+
 ## What was found
 
 - **Timer 3 keeps the time.** Its mode reads 0x83 with no alarm set: counting the display's

@@ -58,6 +58,10 @@ calls: set-cpu-timer-handler-answers-with-what-a-register-held 0
 calls: set-cpu-timer-to-0-answers-with-what-a-register-held 0
 calls: set-pgif-handler-answers-with-what-a-register-held 0
 calls: set-v-interrupt-handler-of-line-0-answers-with-what-a-register-held 0
+calls: count-of-threads-answers-as-started 3
+calls: count-of-semaphores-answers-as-started 18
+calls: count-of-the-kernel's-own-alarms-answers 0
+calls: count-of-handlers-answers-as-started 2
 calls: remove-sbus-intc-handler-with-none-answers 0
 calls: set-vsync-flag-answers 572654082
 calls: set-alarm-answers 0
@@ -88,4 +92,4 @@ calls: set-vcommon-handler-to-none-answers 0
 calls: sif-dma-stat-answers -1
 calls: sif-get-reg-answers 0
 calls: sif-set-reg-to-what-it-was-answers 0
-calls: finished, 89 answers
+calls: finished, 93 answers

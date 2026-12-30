@@ -1,0 +1,19 @@
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+counts: threads-to-begin-with-above-0 1
+counts: own-alarms-to-begin-with 0
+counts: threads-given-arguments-moved 0
+counts: threads-with-one-made 1
+counts: threads-with-it-started 1
+counts: threads-with-it-ended 1
+counts: threads-with-it-deleted 0
+counts: semaphores-with-one-made 1
+counts: semaphores-with-it-deleted 0
+counts: handlers-with-an-interrupt's-added 1
+counts: handlers-with-a-channel's-added-too 2
+counts: handlers-with-one-turned-off 2
+counts: handlers-with-both-removed 0
+counts: own-alarms-with-a-library's-alarm-set 0
+counts: handlers-with-a-library's-alarm-set 0
+counts: threads-at-the-end 0
+counts: semaphores-at-the-end 0
+counts: finished, 17 answers

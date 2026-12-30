@@ -1,0 +1,31 @@
+# What library.c and bare.c printed, under BIOS 2.00 in Project Emotion's emulator, 2026-12-30.
+# Watched, not measured.
+# run library own: it stops in the wait, when the alarm comes due
+mode 131
+comp 65535
+mask-12 1
+own set returns 0
+mode after 387
+comp less count 100
+mask-12 1
+# run bare own -Wl,-e,own_entry
+mode 131
+comp 65535
+mask-12 1
+own set returns 0
+mode after 387
+comp less count 100
+mask-12 1
+own calls after a wait 0
+own set again returns 1
+own release returns 0
+own release again returns -1
+own release of the first returns 9602
+own release -1 returns -1
+own release 1000 returns -1
+own calls after a second wait 0
+own iset returns 0
+own irelease returns 0
+own sets made before refused 64
+refusal -1
+finished
