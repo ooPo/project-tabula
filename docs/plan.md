@@ -168,6 +168,8 @@ list is here.
   [the hardware as left](ee-kernel/hardware.md#open) and
   [the GS's first page](ee-kernel/gs-page.md#open).
 - [ee-kernel/recovery.md](ee-kernel/recovery.md#open): a plan put off, with what's to agree.
+- [ee-kernel/way-in.md](ee-kernel/way-in.md#open): a design to agree, for what a call
+  promises and how the calls are sorted.
 
 **The IOP's core:**
 

@@ -94,8 +94,9 @@ each family of calls:
 [what it leaves the hardware as](docs/ee-kernel/hardware.md),
 [the GS's first page](docs/ee-kernel/gs-page.md),
 [how long its calls take](docs/ee-kernel/speed.md),
-[the reboot](docs/ee-kernel/reboot.md), and a plan put off,
-[a note of what to start after one](docs/ee-kernel/recovery.md).
+[the reboot](docs/ee-kernel/reboot.md), a plan put off,
+[a note of what to start after one](docs/ee-kernel/recovery.md), and a design to agree,
+[the way in thought through again](docs/ee-kernel/way-in.md).
 
 **What Sony's IOP does, and Tabula's** ([docs/iop/](docs/iop/)):
 [loading a module](docs/iop/modules.md),

@@ -1,0 +1,200 @@
+# The way in, thought through again
+
+A design, not built: what a system call promises a program, how the calls are sorted, how
+a routine in assembly is held to its function in C, and what a change of thread keeps.
+
+**State, 2026-12-30:** a design to agree. Nothing of it is built. It was written after the
+kernel's calls were brought to Sony's times ([speed.md](speed.md)), which was done one
+finding at a time and left three ways in that nobody had drawn first. Naomi asked for it
+that day: step back, and say how it would be laid out knowing what's known now.
+
+**Held by:** nothing: none of it is built. Each part below says what would hold it.
+
+## What's fixed, and what isn't
+
+**The call itself is fixed.** A program carries its own copy of the library that makes
+the kernel's calls: the number in `$v1`, the arguments where a function's go, the
+`syscall` instruction, the answer in `$v0`. Every game has it inside it. Tabula can't
+change a word of that for any program there is.
+
+**What a call promises is Tabula's to say,** so long as it's no less than Sony's.
+
+**Everything behind the call is Tabula's:** how the calls are sorted, what's written in
+which language, what a change of thread costs.
+
+So "a better ABI than Sony's" can't be a different one. It can be the same one, said
+plainly and kept everywhere, with a kernel behind it that can be explained in a page.
+
+## 1. The promise
+
+**Every register comes back as it went in, but the answer's: `$v0`'s low half.** Both
+halves of each, HI and LO and their second halves, the shift amount, and the FPU's. From
+any call, made from a thread or from a handler, whether or not another thread ran before
+it came back.
+
+That's what Tabula's kernel does today, by every one of its ways in. It's more than
+Sony's does:
+
+- *Measured:* GetThreadId, SignalSema, and a SignalSema that lets another thread run give
+  every register back on a console ([speed.md](speed.md), `probes/sysregs.c`).
+- *Seen in the emulator:* a call under BIOS 1.60 gave an argument's register back changed
+  ([discoveries.md](../discoveries.md)), and under 2.00 GetOsdConfigParam lost something
+  the program before the hand-over counted on, 2026-12-29 ([console.md](../console.md)).
+
+Sony's rule, as far as it's been seen, is a function's: a program may count on what a
+function keeps and no more, and the small calls keep the rest by not touching it. A
+program written to Sony's rule runs under Tabula's. One that counts on more, in assembly
+written by hand, runs under Tabula's wherever it ran under Sony's.
+
+**What it costs** is the short way's keeping of the nineteen registers a C function may
+change, about 40 instructions a call. Giving the promise up for Sony's looser one would
+save that. It isn't proposed: the saving lands on calls that are already quicker than
+Sony's, and for each call it would have to be known first that Sony's doesn't keep more,
+which is a probe of every call for the sake of making a simple rule a list.
+
+**Held by:** `probes/sysregs.c` asks three calls. It would ask every call the kernel
+answers that can be made with nothing set up, on Tabula's kernel alone, as a choice of
+Tabula's like `alarmsign`'s.
+
+## 2. Calls sorted by what they can cause
+
+Today there are two lists in `ee/syscall.c` and a table in `ee/shortest.S`, and a call is
+on one because somebody timed it. The sorting underneath is simple, and would be said in
+one table, a line a call:
+
+| Kind | What it can do | Way in | What's kept |
+|---|---|---|---|
+| **Answers** | Reads the kernel's state, or changes one word of it that no thread waits on | The shortest: a routine, where there is one | Nothing, since nothing's touched |
+| **Changes** | Changes the kernel's state, and may make another thread the one to run | The short: its function, then a look at who runs | What a function may change; the rest only if another thread runs |
+| **Leaves** | Doesn't come back to where it was called: ends a thread, starts a program, restarts the machine. And anything that calls a program's own code | The long | Everything |
+
+- **The kind is the call's, not the timing's.** GetThreadId answers. SignalSema changes.
+  ExecPS2 leaves. A call's kind can be read off what it does, and a new call gets its
+  kind when it's written, without a stopwatch.
+- **A call of the first kind with no routine yet takes the short way,** and loses only
+  time. Writing its routine is then a matter of speed alone, done when something asks.
+- **An interrupt isn't a call** and stays as it is: everything kept, since a handler of a
+  program's may use anything.
+
+What changes in the code: one table with number, function, kind and routine, in place of
+the three there are. The ways in themselves don't change.
+
+**Held by:** the probes there are. And a check a program can make: no function of the
+third kind is on the first two ways, which today is a comment.
+
+## 3. The function is the rule, the routine is held to it
+
+Fifteen calls are written twice: a function in C and a routine in assembly that does the
+same. The routine is what runs. The function is reached only by a call made in a branch's
+delay slot, so the probes hold the routines and nothing holds the functions.
+
+That's the wrong way round for a kernel meant to be read. The function is the page a
+reader understands; the routine is a quicker copy.
+
+**So: every probe is run twice, once on the kernel as built and once with the routines
+left out,** and gives the same answers. The kernel already has the switch: handed a
+console with colours asked for, it sends every call the long way to its function, so
+that each can be traced (`ee/main.c`). A build that does the same from the start is a
+line.
+
+With that, a routine can't drift from its function without a probe saying so, and writing
+one more is safe. The two copies stop being a cost that's put up with and become the
+project's usual pair: the plain form that's the rule, and the quick form held to it.
+
+**Held by:** `make test`, run both ways.
+
+## 4. A change of thread, and the FPU
+
+The four timings still longer than Sony's are all changes of thread or the way in
+([speed.md](speed.md#open)). A change of thread keeps and puts back 32 of the FPU's
+registers, its control word and its accumulator, every time: about 70 instructions of the
+380 or so one change takes. That's more than the 6% it's over by.
+
+**The usual answer is to keep them only for a thread that has used them:** the processor
+is told the FPU is off for a thread that's newly run, the first FPU instruction traps,
+and the kernel turns it on and puts that thread's registers back then. A thread that
+never touches the FPU never pays.
+
+**What stands in the way here** is that a program can see it. A program starts with
+Status 0x70030C11 ([exec.md](exec.md)): the FPU on, and COP0 on too, so a program in user
+mode can read Status and write it. One that read it would find the FPU's bit off where
+Sony's had it on, and one that wrote Status back from a copy would turn the FPU on behind
+the kernel's back, with another thread's numbers in it.
+
+So this one is questions before it's a design:
+
+1. **Does Sony's kernel do it?** *To watch,* under BIOS 2.00 in the emulator: a thread
+   that has never used the FPU reads Status as it starts, and again after another thread
+   that has used it ran. If Sony's shows the bit off, the trick is Sony's too and Tabula
+   may do the same. If it's always on, Tabula's doing it would be a difference a program
+   can see.
+2. **What does a change of thread cost with nothing of the FPU kept?** A build that
+   leaves it out, timed by `experiments/2026-12-12/calltime`, and never kept: it says
+   what there is to gain before anything is risked for it.
+3. **Do the census's games read or write Status?** The emulator can count it.
+
+If the answer to 1 is no, the plain choice is to leave the change of thread 6% over and
+say so, as now.
+
+## 5. The way in itself
+
+For the smallest calls the routine isn't the cost. iReferSemaStatus is a handful of
+instructions and still takes 75 cycles to Sony's 70: the rest is the vector, finding that
+it's a system call, and finding the routine.
+
+Nothing is proposed here yet. *To do first:* a trace of one shortest call from the
+`syscall` to the `eret`, counted by what each instruction is for, as was done for the
+change of thread. That showed four things nobody had looked for.
+
+## 6. Calls of Tabula's own
+
+A promise kept for Sony's calls helps the programs there are. The people writing new
+ones, and ps2mcp, could be given more: calls Sony's kernel never had, on numbers it never
+used, that say plainly what Sony's make a program piece together. What the threads are,
+in one call. What the kernel refused and why.
+
+That's the last of Tabula's purposes in order, and isn't designed here. It's named so
+that the table of section 2 is drawn with room for it: a kind, and a range of numbers
+kept clear.
+
+## What was looked at and not taken
+
+- **Building the kernel so every function keeps what it changes** (the compiler's
+  `-fcall-saved` for each register). It would make the short way short for every call and
+  let most routines go. Against it: every call out to a program's handler would need a
+  wrapper that keeps everything, and a missed one is a rare fault found far from its
+  cause; every routine in assembly that C calls would have to keep what it uses; a
+  helper of the compiler's would break it; and the compiler's handling of it on this
+  processor hasn't been tried. Its gain is on calls already quicker than Sony's.
+- **Keeping and putting back by hand inside each function.** C doesn't say which
+  registers a function uses or when, so a list written by hand is right until the next
+  build picks another.
+- **A step of the build that reads each function's instructions** and keeps only what it
+  changes. Sound, since it reads what the compiler made, and a tool in the build that
+  has to follow every call a function makes, for the same gain.
+- **Sony's looser promise,** above.
+
+## The order, if it's agreed
+
+1. Section 3, the probes run both ways: small, and it holds what's there already.
+2. Section 2, the one table: no change to what runs.
+3. Section 1's probe of every call.
+4. Section 4's three questions, and section 5's trace. Each is a measurement, and each
+   may end with "leave it".
+
+None of it changes an answer a program gets, and each step is held by the probes there
+are before the next is begun.
+
+## To agree
+
+- The promise of section 1, as Tabula's own rule.
+- The three kinds of section 2, and one table.
+- Running the probes both ways, section 3.
+- Whether section 4's questions are worth asking at all, for 6%.
+
+## Open
+
+- Everything: nothing is built.
+- Whether a kind is wanted for a handler's forms, which never change threads at their
+  end, or whether that stays a matter of the number's sign.
+- What Sony's kernel keeps across each call it answers: known for five.

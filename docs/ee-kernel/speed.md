@@ -175,6 +175,9 @@ put in to make it wait.
 
 ## Open
 
+What might be done about the first four, and how the three ways in would be laid out if
+drawn first, is a design to agree: [way-in.md](way-in.md).
+
 - **An interrupt still goes the long way,** in and out, with every register kept and put
   back, and nothing times one. Nor a call made from inside a handler.
 - **One game can tell how long the semaphores' calls take.** Shadow of the Colossus counts
