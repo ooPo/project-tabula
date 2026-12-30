@@ -60,7 +60,7 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 WATCHED = {"deci2", "exec", "iforms", "tty"}
 # Probes of what Tabula chose where Sony's kernel has no answer of its own: their record is
 # Tabula's, made with --tabula --record, and they're run on no other kernel.
-CHOSEN = {"alarmsign"}
+CHOSEN = {"alarmsign", "promise"}
 
 
 def emulate(emotion, name, *machine):

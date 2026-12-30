@@ -3,14 +3,15 @@
 A design, not built: what a system call promises a program, how the calls are sorted, how
 a routine in assembly is held to its function in C, and what a change of thread keeps.
 
-**State, 2026-12-30:** a design to agree, of which sections 2 and 3 are built: each call
-has a row that says its kind and its way in, and `make test` runs every probe by the
-routines and by their functions. Nothing else of it is. It was written after the
+**State, 2026-12-30:** a design, of which sections 1 to 3 are agreed and built: the
+promise is Tabula's rule and a probe holds it, each call has a row that says its kind and
+its way in, and `make test` runs every probe by the routines and by their functions.
+Sections 4 and 5 are questions not yet asked. It was written after the
 kernel's calls were brought to Sony's times ([speed.md](speed.md)), which was done one
 finding at a time and left three ways in that nobody had drawn first. Naomi asked for it
 that day: step back, and say how it would be laid out knowing what's known now.
 
-**Held by:** `make test`, for sections 2 and 3. Each other part says what would hold it.
+**Held by:** `make test`, for sections 1 to 3. Each other part says what would hold it.
 
 ## What's fixed, and what isn't
 
@@ -54,9 +55,25 @@ save that. It isn't proposed: the saving lands on calls that are already quicker
 Sony's, and for each call it would have to be known first that Sony's doesn't keep more,
 which is a probe of every call for the sake of making a simple rule a list.
 
-**Held by:** `probes/sysregs.c` asks three calls. It would ask every call the kernel
-answers that can be made with nothing set up, on Tabula's kernel alone, as a choice of
-Tabula's like `alarmsign`'s.
+**Agreed by Naomi and built, 2026-12-30.** `probes/promise.c` gives every register a
+pattern, makes a call, and counts what doesn't come back: `at`, $v1 and every register
+after it to `t9`, `gp`, `sp`, `fp` and `ra` in both halves, $v0's high half, HI, LO and
+their second halves, the shift amount, the FPU's 32 and its control word. It asks 62
+calls and forms, two of them with another thread run before the call comes back. Not
+asked: the calls that don't come back, the two that would move the program's own stack
+and heap, the link's three that send to the IOP, Deci2Call and AddSbusIntcHandler.
+
+- **Tabula's kernel loses nothing, in all 62,** by its routines and by their functions.
+  That's the record, `tests/results/promise.txt`: a choice of Tabula's own, as
+  `alarmsign`'s is, which no console is asked.
+- **Sony's 2.00 loses something in every one.** *Watched,* in the emulator alone
+  (`experiments/2026-12-30/promise`): from one piece, for 13 of the calls, to 17 for
+  CreateThread; GetOsdConfigParam loses 8. So the reading above holds for every call
+  asked and not only the five it was drawn from, and the promise is more than Sony's
+  everywhere. Which pieces Sony's loses wasn't looked at: the count says it's `at` or
+  $v1 at the least, which `sysregs` never asked of a console.
+
+**Held by:** `make test` (`scripts/probe promise --tabula`).
 
 ## 2. Calls sorted by what they can cause
 
@@ -206,7 +223,7 @@ kept clear.
 
 1. Section 3, the probes run both ways: small, and it holds what's there already. Done.
 2. Section 2, the one table: no change to what runs. Done.
-3. Section 1's probe of every call.
+3. Section 1's probe of every call. Done.
 4. Section 4's three questions, and section 5's trace. Each is a measurement, and each
    may end with "leave it".
 
@@ -215,13 +232,13 @@ are before the next is begun.
 
 ## To agree
 
-- The promise of section 1, as Tabula's own rule.
 - Whether section 4's questions are worth asking at all, for 6%.
 
 ## Open
 
-- Sections 1, 4 and 5: not built.
+- Sections 4 and 5: questions not yet asked.
 - The 26 calls that only answer and take the long way: which could take the short one.
 - Whether a kind is wanted for a handler's forms, which never change threads at their
   end, or whether that stays a matter of the number's sign.
-- What Sony's kernel keeps across each call it answers: known for five.
+- Which registers Sony's kernel loses in each call: how many is watched for 62, on one
+  BIOS, and none of it is measured.
