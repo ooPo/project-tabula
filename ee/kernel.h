@@ -115,6 +115,27 @@ typedef s64 (*SystemCall)(u64, u64, u64, u64, u64, u64, u64, u64);
 // A function of fewer arguments is called as one of all eight: it ignores the rest.
 #define CALL(function) ((SystemCall)(void (*)(void))(function))
 extern SystemCall fast_calls[]; // The calls that go the short way
+
+// A call's row, beside its function (docs/ee-kernel/way-in.md). The kind is what the call
+// can cause, read off what its function does:
+//   ANSWERS  it can't make another thread the one to run: it reads the kernel's state, or
+//            changes what no thread is waiting on;
+//   CHANGES  it can: it wakes, starts, signals, waits or sleeps;
+//   LEAVES   it doesn't come back to where it was called, or calls a program's own code.
+// The way is the way in (exception.S). A call that leaves takes the long way, where
+// everything of the caller's is kept. The others may take the short way, and take the long
+// one where the row says LONG: its function reads the caller's registers, which only the
+// long way keeps where a function finds them, or nobody has yet looked whether it can go
+// the short way. A routine is the shortest way's, for a call on the short way that has one.
+enum Kind { ANSWERS, CHANGES, LEAVES };
+enum Way { SHORT, LONG };
+struct Call {
+    u16 number;
+    u8 kind, way;
+    SystemCall function;
+    void (*routine)(void);
+};
+void add_calls(const struct Call* rows, u32 count);
 // The shortest way's routines (shortest.S), which aren't functions and are never called
 void shortest_thread_id(void), shortest_memory_size(void), shortest_gs_get_mask(void);
 void shortest_gs_put_mask(void), shortest_dma_stat(void), shortest_enable_intc(void);

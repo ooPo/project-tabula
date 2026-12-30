@@ -110,17 +110,26 @@ Three ways in for a system call, by how much each has to keep (`ee/exception.S`)
   function. Each routine is its function in C over again, and the function stays the
   rule: thread.c and sema.c hold the compiler to the sizes and places the routines count
   on.
-- **The short way,** for a call on a list (`ee/syscall.c`): its function is called as it
+- **The short way,** for a call whose row says so (below): its function is called as it
   stands, on the kernel's stack, with only the registers a C function may change kept and
   put back, and the answer put in $v0's low half. Everything else comes back as it went
   in because nothing touches it. They're kept in the thread, where the long way would
-  keep them. The list is the calls whose functions don't look at the caller's kept
+  keep them. These are the calls whose functions don't look at the caller's kept
   registers, call nothing of a program's and don't mind the exception level staying set:
   the threads' but for those that end one or start a program, the semaphores', the
   link's, and a few that only answer. A number a program takes with SetSyscall leaves
-  both lists.
+  the short ways.
 - **The long way,** for everything else, an interrupt and a call made in a branch's
   delay slot among it: every register kept in the thread, the FPU's too, and put back.
+
+**Each call has a row beside its function** (`struct Call`, `ee/kernel.h`), since
+2026-12-30: its number, what it can cause, its way in, and its routine if it has one. A
+call *answers* if it can't make another thread the one to run, *changes* if it can, and
+*leaves* if it doesn't come back or calls a program's code. One that leaves takes the
+long way. Of the others, 41 take the short way and 22 of those have a routine; 26 that
+only answer still take the long way, because their functions read the caller's registers
+or nobody has looked whether they needn't. [way-in.md](way-in.md) has why it's laid out
+so.
 
 **A change of thread is the short way and then the rest of the long.** After the function,
 the short way asks whether another thread is the one to run (`another_runs`,

@@ -202,10 +202,16 @@ void reset_semas(void) {
 }
 
 void set_sema_calls(void) {
-    system_calls[0x40] = CALL(create_sema);
-    system_calls[0x41] = CALL(delete_sema);
-    system_calls[0x42] = system_calls[0x43] = CALL(signal_sema);
-    system_calls[0x44] = CALL(wait_sema);
-    system_calls[0x45] = system_calls[0x46] = CALL(poll_sema);
-    system_calls[0x47] = system_calls[0x48] = CALL(refer_sema);
+    static const struct Call calls[] = {
+        {0x40, ANSWERS, SHORT, CALL(create_sema), 0},
+        {0x41, CHANGES, SHORT, CALL(delete_sema), 0},
+        {0x42, CHANGES, SHORT, CALL(signal_sema), 0},
+        {0x43, CHANGES, SHORT, CALL(signal_sema), shortest_signal_sema},
+        {0x44, CHANGES, SHORT, CALL(wait_sema), 0},
+        {0x45, ANSWERS, SHORT, CALL(poll_sema), 0},
+        {0x46, ANSWERS, SHORT, CALL(poll_sema), shortest_poll_sema},
+        {0x47, ANSWERS, SHORT, CALL(refer_sema), shortest_refer_sema},
+        {0x48, ANSWERS, SHORT, CALL(refer_sema), shortest_refer_sema},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }

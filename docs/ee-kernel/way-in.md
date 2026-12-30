@@ -3,13 +3,14 @@
 A design, not built: what a system call promises a program, how the calls are sorted, how
 a routine in assembly is held to its function in C, and what a change of thread keeps.
 
-**State, 2026-12-30:** a design to agree, of which section 3 is built: `make test` runs
-every probe by the routines and by their functions. Nothing else of it is. It was written after the
+**State, 2026-12-30:** a design to agree, of which sections 2 and 3 are built: each call
+has a row that says its kind and its way in, and `make test` runs every probe by the
+routines and by their functions. Nothing else of it is. It was written after the
 kernel's calls were brought to Sony's times ([speed.md](speed.md)), which was done one
 finding at a time and left three ways in that nobody had drawn first. Naomi asked for it
 that day: step back, and say how it would be laid out knowing what's known now.
 
-**Held by:** `make test`, for section 3. Each other part says what would hold it.
+**Held by:** `make test`, for sections 2 and 3. Each other part says what would hold it.
 
 ## What's fixed, and what isn't
 
@@ -80,8 +81,27 @@ one table, a line a call:
 What changes in the code: one table with number, function, kind and routine, in place of
 the three there are. The ways in themselves don't change.
 
-**Held by:** the probes there are. And a check a program can make: no function of the
-third kind is on the first two ways, which today is a comment.
+**Built, 2026-12-30,** with one thing the table above didn't foresee. Each family's calls
+are rows beside their functions (`struct Call`, `ee/kernel.h`): number, kind, way,
+function, routine. The two lists and the routines' table are gone, and the kernel's
+tables are filled from the rows. The kinds have a test that can be read off a function:
+it *changes* if it can set the mark that another thread may be the one to run, *leaves*
+if it doesn't come back or calls a program's code, and *answers* otherwise.
+
+**What wasn't foreseen: 26 calls that only answer take the long way,** and a kind doesn't
+say why. Some of their functions read the caller's registers, which only the long way
+keeps where a function finds them: SetGsVParam, SetVSyncFlag, the alarms' pair that
+shares a number. The rest nobody has looked at. So a row says its way as well as its
+kind, SHORT or LONG, and a call that could go the short way and doesn't is a row that
+says LONG beside ANSWERS: 26 of the 72. Moving one is then a change of one word, timed
+and probed by itself.
+
+Nothing runs differently for it. The probes pass both ways, and of the 59 times
+`experiments/2026-12-12/calltime` takes, 57 are to the cycle what they were; two moved
+by 1 and by 4, the same each run, as they have before when the kernel's layout moved.
+
+**Held by:** the probes there are. The kernel stops as it starts if a row has a call
+that leaves on a short way, or a routine on the long one.
 
 ## 3. The function is the rule, the routine is held to it
 
@@ -185,7 +205,7 @@ kept clear.
 ## The order, if it's agreed
 
 1. Section 3, the probes run both ways: small, and it holds what's there already. Done.
-2. Section 2, the one table: no change to what runs.
+2. Section 2, the one table: no change to what runs. Done.
 3. Section 1's probe of every call.
 4. Section 4's three questions, and section 5's trace. Each is a measurement, and each
    may end with "leave it".
@@ -196,12 +216,12 @@ are before the next is begun.
 ## To agree
 
 - The promise of section 1, as Tabula's own rule.
-- The three kinds of section 2, and one table.
 - Whether section 4's questions are worth asking at all, for 6%.
 
 ## Open
 
-- Sections 1, 2, 4 and 5: not built.
+- Sections 1, 4 and 5: not built.
+- The 26 calls that only answer and take the long way: which could take the short one.
 - Whether a kind is wanted for a handler's forms, which never change threads at their
   end, or whether that stays a matter of the number's sign.
 - What Sony's kernel keeps across each call it answers: known for five.

@@ -215,19 +215,44 @@ static s64 set_common_handler(u64 cause, u64 function) {
     return (s64)(u32)function;
 }
 
+// A family's calls are put in the tables from its rows (kernel.h has what a row says). The
+// way in follows from the row: the long way's table has every call, the short way's those
+// whose row says so, and where a row has a routine the shortest way's entry takes its place,
+// with the address's top bit clear to tell it from a function (exception.S).
+void add_calls(const struct Call* rows, u32 count) {
+    for (u32 i = 0; i < count; ++i) {
+        const struct Call* row = &rows[i];
+        if (row->way == LONG ? row->routine != 0 : row->kind == LEAVES) {
+            stop("a call's row puts it on a way its kind can't take");
+        }
+        system_calls[row->number] = row->function;
+        if (row->way == SHORT) {
+            fast_calls[row->number] = row->function;
+#ifndef NO_ROUTINES // Left out, every one of these calls reaches its function: `make test` runs both
+            if (row->routine) {
+                fast_calls[row->number] = (SystemCall)((u32)row->routine & 0x7FFFFFFF);
+            }
+#endif
+        }
+    }
+}
+
 // Fills the table, and nothing else: what the kernel resets as it starts is main.c's.
 void set_system_calls(void) {
-    system_calls[0x0D] = CALL(set_refill_handler);
-    system_calls[0x0E] = CALL(set_common_handler);
-    system_calls[0x4A] = CALL(set_settings);
-    system_calls[0x4B] = CALL(get_settings);
-    system_calls[0x6E] = CALL(set_more_settings);
-    system_calls[0x6F] = CALL(get_more_settings);
-    system_calls[0x64] = CALL(flush_cache);
-    system_calls[0x70] = CALL(gs_get_mask);
-    system_calls[0x71] = CALL(gs_put_mask);
-    system_calls[0x74] = CALL(set_syscall);
-    system_calls[0x7F] = CALL(memory_size);
+    static const struct Call calls[] = {
+        {0x0D, ANSWERS, LONG, CALL(set_refill_handler), 0},
+        {0x0E, ANSWERS, LONG, CALL(set_common_handler), 0},
+        {0x4A, ANSWERS, LONG, CALL(set_settings), 0},
+        {0x4B, ANSWERS, LONG, CALL(get_settings), 0},
+        {0x64, ANSWERS, SHORT, CALL(flush_cache), 0},
+        {0x6E, ANSWERS, LONG, CALL(set_more_settings), 0},
+        {0x6F, ANSWERS, LONG, CALL(get_more_settings), 0},
+        {0x70, ANSWERS, SHORT, CALL(gs_get_mask), shortest_gs_get_mask},
+        {0x71, ANSWERS, SHORT, CALL(gs_put_mask), shortest_gs_put_mask},
+        {0x74, ANSWERS, LONG, CALL(set_syscall), 0},
+        {0x7F, ANSWERS, SHORT, CALL(memory_size), shortest_memory_size},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
     set_interrupt_calls();
     set_alarm_calls();
     set_display_calls();
@@ -236,47 +261,4 @@ void set_system_calls(void) {
     set_thread_calls();
     set_sema_calls();
     set_deci2_calls();
-
-    // The short way's list: threads' calls but for the ones that end a thread or start a
-    // program, the semaphores', the link's, and a few that only answer.
-    static const u16 fast[] = {
-        0x14, 0x15, 0x16, 0x17, 0x1A, 0x1B, 0x1C, 0x1D, 0x20, 0x21, 0x22, 0x29,
-        0x2F, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x37, 0x39, 0x40, 0x41, 0x42, 0x43,
-        0x44, 0x45, 0x46, 0x47, 0x48, 0x64, 0x6B, 0x70, 0x71, 0x76, 0x77, 0x78, 0x79,
-        0x7A, 0x7F,
-    };
-    for (u32 i = 0; i < sizeof fast / sizeof fast[0]; ++i) {
-        fast_calls[fast[i]] = system_calls[fast[i]];
-    }
-
-    // The shortest way's (shortest.S): the calls that only answer or turn a mask's bit, the
-    // semaphores' two that handlers make, the two that tell of a thread or a semaphore, and
-    // the wake-up a handler gives a thread with its cancelling,
-    // each by a routine that touches nothing. The list has a routine with its address's top
-    // bit clear, to tell it from a function. The functions above stay for a call made in a
-    // branch's delay slot, which goes the long way, and each routine answers as its
-    // function does.
-    static const struct {
-        u16 number;
-        void (*routine)(void);
-    } shortest[] = {
-        {0x14, shortest_enable_intc}, {0x1A, shortest_enable_intc},
-        {0x15, shortest_disable_intc}, {0x1B, shortest_disable_intc},
-        {0x16, shortest_enable_dmac}, {0x1C, shortest_enable_dmac},
-        {0x17, shortest_disable_dmac}, {0x1D, shortest_disable_dmac},
-        {0x2F, shortest_thread_id}, {0x70, shortest_gs_get_mask},
-        {0x71, shortest_gs_put_mask}, {0x76, shortest_dma_stat},
-        {0x7F, shortest_memory_size}, {0x43, shortest_signal_sema}, {0x46, shortest_poll_sema},
-        {0x30, shortest_refer_thread}, {0x31, shortest_refer_thread},
-        {0x47, shortest_refer_sema}, {0x48, shortest_refer_sema},
-        {0x34, shortest_wakeup}, {0x35, shortest_cancel_wakeup},
-        {0x36, shortest_cancel_wakeup},
-    };
-#ifndef NO_ROUTINES // Left out, every one of these calls reaches its function: `make test` runs both
-    for (u32 i = 0; i < sizeof shortest / sizeof shortest[0]; ++i) {
-        fast_calls[shortest[i].number] = (SystemCall)((u32)shortest[i].routine & 0x7FFFFFFF);
-    }
-#else
-    (void)shortest;
-#endif
 }

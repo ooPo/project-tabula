@@ -258,15 +258,22 @@ void set_interrupt_calls(void) {
     for (u32 cause = 0; cause < SBUS_CAUSES; ++cause) {
         sbus_handlers[cause] = 0;
     }
-    system_calls[0x0A] = CALL(add_sbus);
-    system_calls[0x0B] = CALL(remove_sbus);
-    system_calls[0x73] = CALL(set_vsync_flag);
-    system_calls[0x10] = CALL(add_intc);
-    system_calls[0x11] = CALL(remove_intc);
-    system_calls[0x12] = CALL(add_dmac);
-    system_calls[0x13] = CALL(remove_dmac);
-    system_calls[0x14] = system_calls[0x1A] = CALL(enable_intc);
-    system_calls[0x15] = system_calls[0x1B] = CALL(disable_intc);
-    system_calls[0x16] = system_calls[0x1C] = CALL(enable_dmac);
-    system_calls[0x17] = system_calls[0x1D] = CALL(disable_dmac);
+    static const struct Call calls[] = {
+        {0x0A, ANSWERS, LONG, CALL(add_sbus), 0},
+        {0x0B, ANSWERS, LONG, CALL(remove_sbus), 0},
+        {0x10, ANSWERS, LONG, CALL(add_intc), 0},
+        {0x11, ANSWERS, LONG, CALL(remove_intc), 0},
+        {0x12, ANSWERS, LONG, CALL(add_dmac), 0},
+        {0x13, ANSWERS, LONG, CALL(remove_dmac), 0},
+        {0x14, ANSWERS, SHORT, CALL(enable_intc), shortest_enable_intc},
+        {0x15, ANSWERS, SHORT, CALL(disable_intc), shortest_disable_intc},
+        {0x16, ANSWERS, SHORT, CALL(enable_dmac), shortest_enable_dmac},
+        {0x17, ANSWERS, SHORT, CALL(disable_dmac), shortest_disable_dmac},
+        {0x1A, ANSWERS, SHORT, CALL(enable_intc), shortest_enable_intc},
+        {0x1B, ANSWERS, SHORT, CALL(disable_intc), shortest_disable_intc},
+        {0x1C, ANSWERS, SHORT, CALL(enable_dmac), shortest_enable_dmac},
+        {0x1D, ANSWERS, SHORT, CALL(disable_dmac), shortest_disable_dmac},
+        {0x73, ANSWERS, LONG, CALL(set_vsync_flag), 0},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }

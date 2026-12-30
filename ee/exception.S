@@ -51,7 +51,8 @@ vector_handlers:
     .align  3
     .globl  exception_entry
 exception_entry:
-    # The short way, for a system call that's on the list of those that need no more
+    # The short way, for a system call whose row says it needs no more (kernel.h's Call;
+    # the table here is filled from the rows)
     # (`fast_calls`, syscall.c): its function is called as it stands, on the kernel's stack,
     # with only the registers a C function may change kept, and they're put back as they
     # were but for the answer in $v0's low half. They're kept where the long way keeps a
@@ -77,7 +78,7 @@ exception_entry:
     addu    $27, $27, $26
     lw      $26, %lo(fast_calls)($27)
     lui     $27, %hi(nesting)
-    bgez    $26, 7f                 # Not on the list, or one for the shortest way
+    bgez    $26, 7f                 # Not on the short way, or one for the shortest
     lw      $27, %lo(nesting)($27)
     .globl  short_way
 short_way:
@@ -198,7 +199,7 @@ short_way:
     # The shortest way (shortest.S): the list has such a call's routine with its address's
     # top bit clear, which no function of the kernel's has
 7:  lui     $27, 0x8000
-    beqz    $26, 9f                 # Not on the list
+    beqz    $26, 9f                 # Not on the short way
     or      $26, $26, $27
     jr      $26
     andi    $27, $4, 15             # For the routines that turn a mask's bit

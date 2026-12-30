@@ -37,7 +37,7 @@ the kernel alone; `make whole` runs them as they're built for a console.
 Every exception comes to one place (`ee/exception.S`). A thread's registers are kept in
 the thread, 128 bits each with HI, LO, the shift amount and the FPU's: so changing which
 thread runs is changing which thread's registers are given back. That's the long way,
-which an interrupt takes and any call not on a list. It was the only way until a remote
+which an interrupt takes and any call whose row says so ([way-in.md](way-in.md)). It was the only way until a remote
 call was timed, 2026-12-12; most system calls now take one of two shorter ways that keep
 less, and [speed.md](speed.md) has those, why each is right, and the times beside
 Sony's.

@@ -160,7 +160,10 @@ static s64 set_gs_crt(u64 interlaced, u64 number, u64 frames) {
 }
 
 void set_display_calls(void) {
-    system_calls[0x02] = CALL(set_gs_crt);
-    system_calls[0x4D] = CALL(get_gs_v_param);
-    system_calls[0x4F] = CALL(set_gs_v_param);
+    static const struct Call calls[] = {
+        {0x02, ANSWERS, LONG, CALL(set_gs_crt), 0},
+        {0x4D, ANSWERS, LONG, CALL(get_gs_v_param), 0},
+        {0x4F, ANSWERS, LONG, CALL(set_gs_v_param), 0},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }

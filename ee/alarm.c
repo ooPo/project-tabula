@@ -121,7 +121,11 @@ static s64 set_or_release(u64 a, u64 function, u64 argument) {
 }
 
 void set_alarm_calls(void) {
-    system_calls[0xFC] = CALL(set_alarm);
-    system_calls[0xFD] = system_calls[0xFE] = CALL(set_or_release);
-    system_calls[0xFF] = CALL(release_alarm);
+    static const struct Call calls[] = {
+        {0xFC, ANSWERS, LONG, CALL(set_alarm), 0},
+        {0xFD, ANSWERS, LONG, CALL(set_or_release), 0},
+        {0xFE, ANSWERS, LONG, CALL(set_or_release), 0},
+        {0xFF, ANSWERS, LONG, CALL(release_alarm), 0},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }

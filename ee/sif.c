@@ -250,10 +250,13 @@ void reset_sif(void) {
 }
 
 void set_sif_calls(void) {
-    system_calls[0x6B] = CALL(stop_dma);
-    system_calls[0x76] = CALL(dma_stat);
-    system_calls[0x77] = CALL(set_dma);
-    system_calls[0x78] = CALL(set_dchain);
-    system_calls[0x79] = CALL(set_reg);
-    system_calls[0x7A] = CALL(get_reg);
+    static const struct Call calls[] = {
+        {0x6B, ANSWERS, SHORT, CALL(stop_dma), 0},
+        {0x76, ANSWERS, SHORT, CALL(dma_stat), shortest_dma_stat},
+        {0x77, ANSWERS, SHORT, CALL(set_dma), 0},
+        {0x78, ANSWERS, SHORT, CALL(set_dchain), 0},
+        {0x79, ANSWERS, SHORT, CALL(set_reg), 0},
+        {0x7A, ANSWERS, SHORT, CALL(get_reg), 0},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }

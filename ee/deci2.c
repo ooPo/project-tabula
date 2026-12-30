@@ -53,5 +53,8 @@ static s32 deci2_call(u32 what, const u32* given) {
 }
 
 void set_deci2_calls(void) {
-    system_calls[0x7C] = CALL(deci2_call);
+    static const struct Call calls[] = {
+        {0x7C, ANSWERS, LONG, CALL(deci2_call), 0},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }

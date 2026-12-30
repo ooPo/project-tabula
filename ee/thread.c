@@ -521,25 +521,31 @@ static s64 end_of_heap(void) {
 }
 
 void set_thread_calls(void) {
-    system_calls[0x06] = CALL(load_exec);
-    system_calls[0x07] = CALL(exec);
-    system_calls[0x20] = CALL(create_thread);
-    system_calls[0x21] = CALL(delete_thread);
-    system_calls[0x22] = CALL(start_thread);
-    system_calls[0x23] = CALL(exit_thread);
-    system_calls[0x24] = CALL(exit_delete_thread);
-    system_calls[0x25] = CALL(terminate_thread);
-    system_calls[0x29] = CALL(change_priority);
-    system_calls[0x2F] = CALL(get_thread_id);
-    system_calls[0x30] = system_calls[0x31] = CALL(refer_status);
-    system_calls[0x32] = CALL(sleep_thread);
-    system_calls[0x33] = system_calls[0x34] = CALL(wakeup_thread);
-    system_calls[0x35] = system_calls[0x36] = CALL(cancel_wakeup);
-    system_calls[0x37] = CALL(suspend_thread);
-    system_calls[0x39] = CALL(resume_thread);
-    system_calls[0x3C] = CALL(init_main_thread);
-    system_calls[0x3D] = CALL(init_heap);
-    system_calls[0x3E] = CALL(end_of_heap);
+    static const struct Call calls[] = {
+        {0x06, LEAVES, LONG, CALL(load_exec), 0},
+        {0x07, LEAVES, LONG, CALL(exec), 0},
+        {0x20, ANSWERS, SHORT, CALL(create_thread), 0},
+        {0x21, ANSWERS, SHORT, CALL(delete_thread), 0},
+        {0x22, CHANGES, SHORT, CALL(start_thread), 0},
+        {0x23, LEAVES, LONG, CALL(exit_thread), 0},
+        {0x24, LEAVES, LONG, CALL(exit_delete_thread), 0},
+        {0x25, ANSWERS, LONG, CALL(terminate_thread), 0},
+        {0x29, CHANGES, SHORT, CALL(change_priority), 0},
+        {0x2F, ANSWERS, SHORT, CALL(get_thread_id), shortest_thread_id},
+        {0x30, ANSWERS, SHORT, CALL(refer_status), shortest_refer_thread},
+        {0x31, ANSWERS, SHORT, CALL(refer_status), shortest_refer_thread},
+        {0x32, CHANGES, SHORT, CALL(sleep_thread), 0},
+        {0x33, CHANGES, SHORT, CALL(wakeup_thread), 0},
+        {0x34, CHANGES, SHORT, CALL(wakeup_thread), shortest_wakeup},
+        {0x35, ANSWERS, SHORT, CALL(cancel_wakeup), shortest_cancel_wakeup},
+        {0x36, ANSWERS, SHORT, CALL(cancel_wakeup), shortest_cancel_wakeup},
+        {0x37, ANSWERS, SHORT, CALL(suspend_thread), 0},
+        {0x39, CHANGES, SHORT, CALL(resume_thread), 0},
+        {0x3C, ANSWERS, LONG, CALL(init_main_thread), 0},
+        {0x3D, ANSWERS, LONG, CALL(init_heap), 0},
+        {0x3E, ANSWERS, LONG, CALL(end_of_heap), 0},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }
 
 // Thread 0 is the kernel's own, which runs when no other can. The program is thread 1, at

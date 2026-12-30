@@ -27,5 +27,8 @@ static s64 reboot_call(void) {
 }
 
 void set_reboot_calls(void) {
-    system_calls[REBOOT_CALL] = CALL(reboot_call);
+    static const struct Call calls[] = {
+        {REBOOT_CALL, LEAVES, LONG, CALL(reboot_call), 0},
+    };
+    add_calls(calls, sizeof calls / sizeof calls[0]);
 }
