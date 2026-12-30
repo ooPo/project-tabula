@@ -191,9 +191,16 @@ put in to make it wait.
   the long way's keeping of the rest and the FPU's, and its C.
 - **Two more are longer, by a few cycles.** iReferSemaStatus takes 75 cycles to Sony's
   70, and StartThread and TerminateThread 734 to Sony's 727.
-- Whether 50% less, for WakeupThread and CancelWakeupThread of a thread that isn't asleep,
-  is a great deal less: the cancelling has one routine for both its forms.
-- Whether 47% less, for a priority changed to what it was, is a great deal less.
+- **Three take about half Sony's time, and are left so:** Naomi's decision, 2026-12-29.
+  A semaphore signalled and waited for takes about 255 cycles to Sony's 586, 56% less;
+  WakeupThread and CancelWakeupThread of a thread that isn't asleep 184 to 367, 50% less;
+  a priority changed to what it was 208 to 395, 47% less. That's 180 to 330 cycles each,
+  about a millionth of a second. The ten games ran the same as beside Sony's on this
+  kernel ([../games.md](../games.md)), the one above that can tell among them, and making
+  them longer would be code that only waits. **What would open it again:** a game that
+  does something on Tabula it doesn't under Sony's, in a way that follows how long a call
+  takes. A wait put into that call is a few lines, and
+  `experiments/2026-12-12/calltime` measures it.
 - **The shortest way's routines are calls written twice.** Each has its function in C
   beside it, which a call made in a branch's delay slot still reaches and nothing else
   does, so the probes hold the routines and not the functions. The other way to the same
@@ -201,8 +208,6 @@ put in to make it wait.
   would make the short way short for all its calls and ask the same of every routine in
   assembly and every call to a program's handler.
 - **The link's calls that send haven't been timed.**
-- Whether 56% less, for a semaphore signalled and waited for, is a great deal less. It was
-  46% before SignalSema stopped looking for waiters that weren't there.
 - Nothing times a call from inside a handler, where a handler's forms are mostly made.
 - Whether a program anywhere leans on a remote call taking as long as Sony's: none is
   known to.
