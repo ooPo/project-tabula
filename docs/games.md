@@ -132,10 +132,11 @@ game with no steps, but where the table says otherwise.
 | Tekken Tag Tournament (demo) | from 5 s | 22.2 s, 22.2 s | 30% | 342 of 1,280 |
 | Katamari Damacy | from 10 s | 1.0 s, 1.0 s | 68% | 451 of 896 |
 
-- **Seven are the same screen:** five to the pixel, and Final Fantasy X and Gran Turismo
-  4 within what a still picture may change by, one square in twenty. Final Fantasy X is
-  twelve minutes and 105 steps in. Gran Turismo 4's pixels nearly all differ and its
-  squares don't: the colour of each square is the same and the grain in it isn't.
+- **Six are the same screen:** five to the pixel, and Final Fantasy X within what a
+  still picture may change by, one square in twenty. Final Fantasy X is twelve minutes
+  and 105 steps in. Gran Turismo 4 was the seventh by the table's run, its pixels nearly
+  all different and its squares not, and is counted with the next four since
+  2026-12-30.
 - **Gran Turismo 4's picture moves with how long the kernel's calls take.** *Watched,
   2026-12-30:* on that day's kernel it was still after 23.3 s where the table has 21.6 s,
   with 82 of 1,120 squares differing where the table has 38: one in fourteen, past the
@@ -153,8 +154,10 @@ game with no steps, but where the table says otherwise.
   picture is half a line off the other all over, the display's other field. Its steps,
   its files and its 271 runs of reads are the table's. Why shorter calls make that screen
   later wasn't found.
-- **Three show the same screen with a part of it moving,** which is taken as the same
-  screen: Naomi's decision, 2026-12-28, and with it the milestone's pictures are met. `--squares` shows where the
+- **Four show the same screen with a part of it moving,** which is taken as the same
+  screen: Naomi's decision, 2026-12-28, for three, and with it the milestone's pictures
+  are met; and her decision of 2026-12-30 for Gran Turismo 4, whose race is caught 0.77 s
+  apart on that day's kernel (above). `--squares` shows where the
   two part: in the Tekken Tag Tournament demo one block of the right half, in Shadow of
   the Colossus the upper right, in Katamari Damacy bands across the lower half, and the
   rest of each picture the same. Each has something on it that moves and doesn't stop,
@@ -331,7 +334,7 @@ first, and no steps were written for it.
 - **What a game does that doesn't reach the disc.** The reads say two runs went to the
   same places in the same order; they don't say what was drawn or played. Many of a
   game's steps are waits of a set time, which come whatever the game does.
-- **What moves in three games' pictures,** which was caught at two moments
+- **What moves in four games' pictures,** which was caught at two moments
   ([above](#the-pictures-where-theyre-still)).
 - **Sound, a save loaded again, and anything past the first minutes.**
 
