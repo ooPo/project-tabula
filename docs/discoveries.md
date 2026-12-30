@@ -957,3 +957,13 @@ called: the kernel takes 0x7C before the table
 So a list made from the table alone was one short, and said of a call that all ten games
 make that Sony's has nothing there. What caught it was that the list and a probe's record
 disagreed, and the record was the one watched.
+
+## Two calls on threads that Sony's kernel answers and doesn't do
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator, by `probes/thread4.c`
+([ee-kernel/threads.md](ee-kernel/threads.md)). DisableDispatchThread and
+EnableDispatchThread each answer 1, and between them a thread woken above the caller
+takes over as it would have. And ReleaseWaitThread of a thread that isn't waiting, ready
+or suspended or never started, answers that thread's number as though it had worked, and
+leaves the thread alone. A program that reads either answer as "done" is told so by
+Sony's, and Tabula's says the same.

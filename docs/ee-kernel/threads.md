@@ -6,8 +6,9 @@ themselves make and a few more to see them by.
 **State, 2026-12-07:** measured on the console, and built: Tabula's kernel gives the answers
 on record.
 
-**Held by:** `make test` (`scripts/probe thread --tabula`, and the same for `thread2` and
-`thread3`), against the console's answers in `tests/results/`.
+**Held by:** `make test` (`scripts/probe thread --tabula`, and the same for `thread2`,
+`thread3` and `thread4`), against the console's answers in `tests/results/`, and for
+`thread4` the emulator's under BIOS 2.00.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/thread.c` and
 `probes/thread2.c`, whose 59 and 35 answers are the records in `tests/results`. Project
@@ -144,6 +145,38 @@ number starts with a count of 0 and none waiting.
 PS2SDK that leaves it dormant, to be deleted or started again (`probes/tlb.c`, which asks
 this too).
 
+## What the fourth probe added: ten calls more
+
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator, never measured: `probes/thread4.c`,
+114 answers. It isn't for a console as it stands. These are the ten calls on threads that
+Tabula's kernel hadn't got ([calls.md](calls.md)). Each form for a handler was asked as
+a thread makes a call and from a handler for the vertical blank, and answered the same
+both ways.
+
+- **RotateThreadReadyQueue, 0x2B, and its form for a handler, 0x2C,** return the priority
+  given, whether a thread has it or not, and -1 for 128. The first thread in line of that
+  priority goes behind the others of it: two ready at 75 ran second then first. **Given
+  its own priority, the thread gives its turn away:** another ready at 64 ran before the
+  call came back.
+- **ReleaseWaitThread, 0x2D, and its form, 0x2E, end a sleep or a wait for a semaphore.**
+  The thread's SleepThread or WaitSema answers -1, and the semaphore has a waiter fewer.
+  One above the caller runs at once. **A thread that isn't waiting gets its number back
+  and nothing else:** ready, suspended, not started, or the caller itself, each was left
+  as it was. 0 and 1000 answer -1. A thread asleep and suspended is left suspended, and
+  runs with -1 from its sleep once it's resumed.
+- **DisableDispatchThread, 0x27, and EnableDispatchThread, 0x28, answer 1 and do
+  nothing:** a thread above, woken between the two, ran at once.
+- **The handler's forms of four calls answer as the calls do.** iSuspendThread, 0x38:
+  the thread's number, and -1 for one suspended already, not started, or 1000.
+  iResumeThread, 0x3A: its number, and -1 for one that isn't suspended.
+  iChangeThreadPriority, 0x2A: the priority there was, and -1 for a thread not started,
+  for 1000, and for a priority of 128, which leaves the thread's as it was.
+  iTerminateThread, 0x26: its number, with the thread left as one not started, and -1
+  for one that wasn't started.
+- **ChangeThreadPriority to 128 answers -1** and changes nothing, asked beside them.
+- **From a thread, a handler's form lets nothing take over:** two threads above the
+  caller, released, ran only when it gave way. From a handler they ran as it ended.
+
 ## What Tabula does
 
 All of the above, in `ee/thread.c`: `scripts/probe thread`, `thread2` and `thread3`, each with `--tabula`, asks Tabula's kernel the
@@ -153,10 +186,11 @@ without a console's answer.
 
 ## Open
 
-- RotateThreadReadyQueue, ExitThread, and four of the forms made with interrupts off:
-  iSuspendThread, iResumeThread, iTerminateThread and iChangeThreadPriority. None of the
-  census's games makes one of those, and Tabula's kernel hasn't got them.
+- The fourth probe's ten calls on a console: watched only.
+- A handler's form of a call on the thread it interrupted: suspending it, ending it,
+  turning its priority's line.
+- A priority below 0, and what ChangeThreadPriority makes of 0.
 - How many wakeups are kept at most.
 - Which calls are the ones after which another thread may take over. Tabula's kernel has
   it as those that make a thread ready, end one, make one wait or change a priority.
-- Priorities out of range, and a stack too small or misaligned.
+- A stack too small or misaligned.

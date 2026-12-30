@@ -12,8 +12,18 @@ promise: cancel-wakeup-thread-loses 0
 promise: icancel-wakeup-thread-loses 0
 promise: suspend-thread-loses 0
 promise: resume-thread-loses 0
+promise: isuspend-thread-loses 0
+promise: iresume-thread-loses 0
+promise: ichange-thread-priority-to-what-it-was-loses 0
+promise: rotate-thread-ready-queue-of-one-below-loses 0
+promise: irotate-thread-ready-queue-of-one-below-loses 0
+promise: release-wait-thread-of-one-not-waiting-loses 0
+promise: irelease-wait-thread-of-one-not-waiting-loses 0
+promise: disable-dispatch-thread-loses 0
+promise: enable-dispatch-thread-loses 0
 promise: sleep-thread-while-another-runs-loses 0
 promise: wait-sema-while-another-runs-loses 0
+promise: iterminate-thread-loses 0
 promise: terminate-thread-loses 0
 promise: delete-thread-loses 0
 promise: end-of-heap-loses 0
@@ -61,4 +71,4 @@ promise: set-vcommon-handler-to-none-loses 0
 promise: sif-dma-stat-loses 0
 promise: sif-get-reg-loses 0
 promise: sif-set-reg-to-what-it-was-loses 0
-promise: finished, 62 answers
+promise: finished, 72 answers

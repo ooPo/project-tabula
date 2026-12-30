@@ -228,10 +228,10 @@ static s64 terminate_thread(u64 id) {
 
 // Returns the priority there was. The thread goes behind the others of its new priority, even
 // when the new one is the old one: that's how a thread gives up its turn. A thread that
-// hasn't been started is refused.
+// hasn't been started is refused, and so is a priority of 128 (watched: probes/thread4.c).
 static s64 change_priority(u64 id, u64 priority) {
     struct Thread* thread = thread_of(id, 1);
-    if (!thread || thread->status == 0 || thread->status == DORMANT) {
+    if (!thread || thread->status == 0 || thread->status == DORMANT || (u32)priority >= PRIORITIES) {
         return -1;
     }
     reschedule = 1;
@@ -245,6 +245,31 @@ static s64 change_priority(u64 id, u64 priority) {
         join_line(thread);
     }
     return before;
+}
+
+// The first thread in line of a priority goes behind the others of it, and the priority is
+// what's returned, whether a thread had it or not. The thread running is in the line too: it
+// gives its turn to the next of its own priority.
+static s64 rotate_ready(u64 priority) {
+    if ((u32)priority >= PRIORITIES) {
+        return -1;
+    }
+    for (s32 at = 0; at < line_count; ++at) {
+        struct Thread* thread = &threads[line[at]];
+        if (thread->priority == (s32)priority) {
+            leave_line(thread);
+            join_line(thread);
+            reschedule = 1;
+            break;
+        }
+    }
+    return (s32)priority;
+}
+
+// Sony's 2.00 answers 1 to DisableDispatchThread and to EnableDispatchThread, and a thread
+// woken between the two takes over all the same (watched: probes/thread4.c).
+static s64 dispatch_as_ever(void) {
+    return 1;
 }
 
 static s64 get_thread_id(void) {
@@ -308,6 +333,27 @@ s64 wakeup_thread(u64 id) { // Reached from the shortest way for a thread that w
         }
     } else {
         ++thread->wakeups; // Kept for its next sleep
+    }
+    return id_of(thread);
+}
+
+// Ends a thread's sleep or its wait for a semaphore, which answers -1 to the thread. A thread
+// that isn't waiting is left as it is, and its number is returned all the same; a suspended
+// one stays suspended.
+static s64 release_wait(u64 id) {
+    struct Thread* thread = thread_of(id, 0);
+    if (!thread || (s32)id == 0 || thread->status == 0) {
+        return -1;
+    }
+    if (thread->status & WAITING) {
+        leave_sema(thread);
+        thread->context.gpr[2].lo = (u64)(s64)-1;
+        thread->wait_type = WAIT_NONE;
+        if (thread->status & SUSPENDED) {
+            thread->status = SUSPENDED;
+        } else {
+            make_ready(thread);
+        }
     }
     return id_of(thread);
 }
@@ -530,7 +576,15 @@ void set_thread_calls(void) {
         {0x23, LEAVES, LONG, CALL(exit_thread), 0},
         {0x24, LEAVES, LONG, CALL(exit_delete_thread), 0},
         {0x25, ANSWERS, LONG, CALL(terminate_thread), 0},
+        {0x26, ANSWERS, LONG, CALL(terminate_thread), 0},
+        {0x27, ANSWERS, SHORT, CALL(dispatch_as_ever), 0},
+        {0x28, ANSWERS, SHORT, CALL(dispatch_as_ever), 0},
         {0x29, CHANGES, SHORT, CALL(change_priority), 0},
+        {0x2A, CHANGES, SHORT, CALL(change_priority), 0},
+        {0x2B, CHANGES, SHORT, CALL(rotate_ready), 0},
+        {0x2C, CHANGES, SHORT, CALL(rotate_ready), 0},
+        {0x2D, CHANGES, SHORT, CALL(release_wait), 0},
+        {0x2E, CHANGES, SHORT, CALL(release_wait), 0},
         {0x2F, ANSWERS, SHORT, CALL(get_thread_id), shortest_thread_id},
         {0x30, ANSWERS, SHORT, CALL(refer_status), shortest_refer_thread},
         {0x31, ANSWERS, SHORT, CALL(refer_status), shortest_refer_thread},
@@ -540,7 +594,9 @@ void set_thread_calls(void) {
         {0x35, ANSWERS, SHORT, CALL(cancel_wakeup), shortest_cancel_wakeup},
         {0x36, ANSWERS, SHORT, CALL(cancel_wakeup), shortest_cancel_wakeup},
         {0x37, ANSWERS, SHORT, CALL(suspend_thread), 0},
+        {0x38, ANSWERS, SHORT, CALL(suspend_thread), 0},
         {0x39, CHANGES, SHORT, CALL(resume_thread), 0},
+        {0x3A, CHANGES, SHORT, CALL(resume_thread), 0},
         {0x3C, ANSWERS, LONG, CALL(init_main_thread), 0},
         {0x3D, ANSWERS, LONG, CALL(init_heap), 0},
         {0x3E, ANSWERS, LONG, CALL(end_of_heap), 0},

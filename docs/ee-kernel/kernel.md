@@ -4,10 +4,10 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-30:** the 25 probes in `make test` get from Tabula's kernel every answer
+**State, 2026-12-30:** the 26 probes in `make test` get from Tabula's kernel every answer
 on record, but the numbers that depend on what ran before the probe. Nineteen of the
 records are a console's own kernel's, most of them the SCPH-70011's since 2026-12-26;
-four are watched in the emulator (`deci2`, `exec`, `iforms` and `calls`) and two are of choices
+five are watched in the emulator (`deci2`, `exec`, `iforms`, `calls` and `thread4`) and two are of choices
 of Tabula's own (`alarmsign`, and `promise`: [way-in.md](way-in.md)). The kernel runs from the
 reset in an emulator, where it starts the image's `OSDSYS` and then a disc's program
 ([../osdsys.md](../osdsys.md)), and on a console in place of Sony's
@@ -116,11 +116,8 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 - **An interrupt's way in and out is the long one still,** and a change of thread takes
   about 6% longer than Sony's: [speed.md](speed.md#open).
-- **51 of the calls Sony's 2.00 has aren't written:** [calls.md](calls.md) has every
+- **41 of the calls Sony's 2.00 has aren't written:** [calls.md](calls.md) has every
   number, and the aim.
-- **The forms for a handler of four calls on threads:** iSuspendThread, iResumeThread,
-  iTerminateThread and iChangeThreadPriority. None of the census's games makes one, and
-  no probe has asked Sony's what they answer.
 - What a console does with a write to file 2 when no file has that number.
 
 SetGsCrt and the rest of the display's calls,

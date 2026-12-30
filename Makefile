@@ -149,7 +149,7 @@ sony: build/tabula.bin
 	@scripts/sony-check
 
 # Asks Tabula's kernel what each probe asked a console's (tests/results).
-TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign iforms promise calls
+TESTS := sema thread thread2 thread3 setsyscall start intc dmac exec tlb alarm vsync display vparam modes sif sysregs deci2 handlergp sbus execkeep alarmsign iforms promise calls thread4
 test: build/tabula.bin
 	@for probe in $(TESTS); do scripts/probe $$probe --tabula || exit 1; done; \
 	    for probe in $(TESTS); do said=$$(scripts/probe $$probe --tabula --functions 2>&1) \

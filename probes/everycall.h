@@ -188,9 +188,25 @@ int main(void) {
     ASK1("icancel-wakeup-thread", -0x36, second);
     ASK1("suspend-thread", 0x37, second);
     ASK1("resume-thread", 0x39, second);
+    shape = GIVEN;
+    ASK1("isuspend-thread", -0x38, second);
+    shape = GIVEN;
+    ASK1("iresume-thread", -0x3A, second);
+    ASK2("ichange-thread-priority-to-what-it-was", -0x2A, second, told.current_priority + 1);
+    ASK1("rotate-thread-ready-queue-of-one-below", 0x2B, told.current_priority + 1);
+    ASK1("irotate-thread-ready-queue-of-one-below", -0x2C, told.current_priority + 1);
+    shape = GIVEN;
+    ASK1("release-wait-thread-of-one-not-waiting", 0x2D, second);
+    shape = GIVEN;
+    ASK1("irelease-wait-thread-of-one-not-waiting", -0x2E, second);
+    ASK0("disable-dispatch-thread", 0x27);
+    ASK0("enable-dispatch-thread", 0x28);
     ASK0("sleep-thread-while-another-runs", 0x32);
     shape = GIVEN;
     ASK1("wait-sema-while-another-runs", 0x44, gate);
+    shape = GIVEN;
+    ASK1("iterminate-thread", -0x26, second);
+    sys(0x22, (u32)second, 0, 0, 0); // Started again, for the next to end
     ASK1("terminate-thread", 0x25, second);
     ASK1("delete-thread", 0x21, second);
     ASK0("end-of-heap", 0x3E);

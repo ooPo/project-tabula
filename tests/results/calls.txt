@@ -12,8 +12,18 @@ calls: cancel-wakeup-thread-answers 2
 calls: icancel-wakeup-thread-answers 0
 calls: suspend-thread-answers 3
 calls: resume-thread-answers 3
+calls: isuspend-thread-answers-the-number-given 1
+calls: iresume-thread-answers-the-number-given 1
+calls: ichange-thread-priority-to-what-it-was-answers 2
+calls: rotate-thread-ready-queue-of-one-below-answers 2
+calls: irotate-thread-ready-queue-of-one-below-answers 2
+calls: release-wait-thread-of-one-not-waiting-answers-the-number-given 1
+calls: irelease-wait-thread-of-one-not-waiting-answers-the-number-given 1
+calls: disable-dispatch-thread-answers 1
+calls: enable-dispatch-thread-answers 1
 calls: sleep-thread-while-another-runs-answers 1
 calls: wait-sema-while-another-runs-answers-the-number-given 1
+calls: iterminate-thread-answers-the-number-given 1
 calls: terminate-thread-answers 3
 calls: delete-thread-answers 3
 calls: end-of-heap-answers 33419264
@@ -61,4 +71,4 @@ calls: set-vcommon-handler-to-none-answers 0
 calls: sif-dma-stat-answers -1
 calls: sif-get-reg-answers 0
 calls: sif-set-reg-to-what-it-was-answers 0
-calls: finished, 62 answers
+calls: finished, 72 answers

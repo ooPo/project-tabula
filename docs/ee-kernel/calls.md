@@ -5,10 +5,11 @@ kernel does. The families' own pages say what each call does and how that was co
 this is the list, and how far along it is.
 
 **State, 2026-12-30:** of the 118 numbers Sony's 2.00 kernel answers itself, Tabula's
-answers 67 and 51 aren't written. Four more that Tabula answers, the alarms as libraries
+answers 77 and 41 aren't written. Four more that Tabula answers, the alarms as libraries
 make them, are numbers a library gives its own functions for. **The aim, Naomi's of
 that day, is every call Sony's answers that can be watched safely,** with the ones left
-out named and why. None of the 51 has been watched yet.
+out named and why. The threads' ten were the first taken, that day; none of the 41 has
+been watched yet.
 
 **Held by:** `make check`: the numbers this page says are answered are the ones the
 kernel has rows for (`struct Call`, `ee/kernel.h`), and no others.
@@ -92,15 +93,15 @@ the emulator can't show is left out, and its line says why.
 | 0x23 | ExitThread | Sony's | **Answered:** leaves, the long way ([threads](threads.md)) |
 | 0x24 | ExitDeleteThread | Sony's | **Answered:** leaves, the long way ([threads](threads.md)) |
 | 0x25 | TerminateThread | Sony's | **Answered:** answers, the long way ([threads](threads.md)) |
-| 0x26 | iTerminateThread | Sony's | Not written: to watch |
-| 0x27 | DisableDispatchThread | Sony's | Not written: to watch |
-| 0x28 | EnableDispatchThread | Sony's | Not written: to watch |
+| 0x26 | iTerminateThread | Sony's | **Answered:** answers, the long way ([threads](threads.md)) |
+| 0x27 | DisableDispatchThread | Sony's | **Answered:** answers, the short way ([threads](threads.md)) |
+| 0x28 | EnableDispatchThread | Sony's | **Answered:** answers, the short way ([threads](threads.md)) |
 | 0x29 | ChangeThreadPriority | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
-| 0x2A | iChangeThreadPriority | Sony's | Not written: to watch |
-| 0x2B | RotateThreadReadyQueue | Sony's | Not written: to watch |
-| 0x2C | iRotateThreadReadyQueue | Sony's | Not written: to watch |
-| 0x2D | ReleaseWaitThread | Sony's | Not written: to watch |
-| 0x2E | iReleaseWaitThread | Sony's | Not written: to watch |
+| 0x2A | iChangeThreadPriority | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
+| 0x2B | RotateThreadReadyQueue | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
+| 0x2C | iRotateThreadReadyQueue | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
+| 0x2D | ReleaseWaitThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
+| 0x2E | iReleaseWaitThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
 | 0x2F | GetThreadId | Sony's | **Answered:** answers, the shortest way ([threads](threads.md)) |
 | 0x30 | ReferThreadStatus | Sony's, one function with 0x31 | **Answered:** answers, the shortest way ([threads](threads.md)) |
 | 0x31 | iReferThreadStatus | Sony's, one function with 0x30 | **Answered:** answers, the shortest way ([threads](threads.md)) |
@@ -110,9 +111,9 @@ the emulator can't show is left out, and its line says why.
 | 0x35 | CancelWakeupThread | Sony's, one function with 0x36 | **Answered:** answers, the shortest way ([threads](threads.md)) |
 | 0x36 | iCancelWakeupThread | Sony's, one function with 0x35 | **Answered:** answers, the shortest way ([threads](threads.md)) |
 | 0x37 | SuspendThread | Sony's, one function with 0x38 | **Answered:** answers, the short way ([threads](threads.md)) |
-| 0x38 | iSuspendThread | Sony's, one function with 0x37 | Not written: to watch |
+| 0x38 | iSuspendThread | Sony's, one function with 0x37 | **Answered:** answers, the short way ([threads](threads.md)) |
 | 0x39 | ResumeThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
-| 0x3A | iResumeThread | Sony's | Not written: to watch |
+| 0x3A | iResumeThread | Sony's | **Answered:** changes, the short way ([threads](threads.md)) |
 | 0x3B | RFU059 | Sony's | Not written: to watch |
 | 0x3C | RFU060 | Sony's | **Answered:** answers, the long way ([threads](threads.md)) |
 | 0x3D | RFU061 | Sony's | **Answered:** answers, the long way ([threads](threads.md)) |
@@ -200,8 +201,7 @@ The reboot's own call isn't in the list: it's a number of Tabula's, for the hand
 
 ## Open
 
-- The 51 not written, in the order they'd be taken: the threads' ten (0x26 to 0x2E, 0x38
-  and 0x3A); the small ones that answer (0x49, 0x4C, 0x4E, 0x63 and 0x67, 0x68, 0x7D,
+- The 41 not written, in the order they'd be taken: the small ones that answer (0x49, 0x4C, 0x4E, 0x63 and 0x67, 0x68, 0x7D,
   0x7E, 0x80); the interrupts' and the timer's (0x0F, 0x5C to 0x5F, 0x6C, 0x6D, 0x72);
   the event flags (0x50 to 0x53); Sony's own alarms (0x18, 0x19, 0x1E, 0x1F); and the
   rest, which touch the cache, the processor's set-up or the machine's start, and may be
