@@ -72,11 +72,12 @@ Tabula reads less of it (below).
 **Run again, 2026-12-29,** all ten, after the kernel's way in for a system call and its
 choosing of the thread to run were written again ([ee-kernel/speed.md](ee-kernel/speed.md)).
 Every step came on both, the files were first read in the same order, the modules' lines
-were Sony's, and nothing stopped. The times were the table's to the hundredth of a second
-but for one game's, 1.24 s where it was 1.22. Seven games' counts of reads were the
-table's exactly. The other three, with nothing pressed, read a little differently from
-their own runs of two days before, as they do from Sony's: Tekken 5's demo 28, 28, 21;
-Disgaea 205, 199, 185; Shadow of the Colossus 97, 98, 95.
+were Sony's, and nothing stopped. The times were within 0.02 s of the table's. Five games'
+counts of reads were the table's exactly: Jak, the Sega Genesis Collection, Gran Turismo
+4, Katamari Damacy and Final Fantasy X. The other five, which show themselves off with
+nothing pressed, read a little differently from their own runs of two days before, as
+they do from Sony's: Tekken Tag Tournament 34, 36, 32; Tekken 5 28, 28, 21; Disgaea 205,
+199, 185; Okami 67, 68, 65; Shadow of the Colossus 97, 98, 95.
 
 **Where the reads differ,** all of it (`scripts/game-test <game> --files`):
 
