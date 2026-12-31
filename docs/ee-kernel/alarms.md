@@ -69,7 +69,14 @@ choice and not a console's answer, and it isn't for a console or for Sony's kern
 - **Not explained: `probes/alarm.c` on the SCPH-70011** rang only the alarm of 600 lines
   of its pair, set first, and never the one of 300, three runs of three, where the
   SCPH-30001 and the emulator under BIOS 2.00 ring both. That console started with 31
-  alarms free and not 32. It gave the same again on 2026-12-31, a fourth run. `probes/alarmorder.c` doesn't show it there, with the same pair
+  alarms free and not 32. It gave the same again on 2026-12-31, a fourth run.
+  **The missing alarm is left by a program run before, and isn't there at the console's
+  start** (*measured* the same day, `experiments/2026-12-31/alarmfree`): after `alarmlong`,
+  `alarm` and `counts` a program could set 31, number 1 being taken, and as the first
+  program after ps2mcp's `reboot` it could set all 32. Its pair of 600 and 300 lines both
+  rang each time, the 300 first, with 31 free as with 32. So an alarm outlives the
+  program that set it there, which the emulator doesn't show, and which of the three left
+  it isn't known yet. `probes/alarmorder.c` doesn't show it there, with the same pair
   alone, around the timer's wrap, after a release, with another alarm held, or after all
   that `alarm.c` does before its pair; nor does the emulator with an alarm left unrung.
   What starts ps2mcp on that console, FreeMcBoot, may leave an alarm of its own library's

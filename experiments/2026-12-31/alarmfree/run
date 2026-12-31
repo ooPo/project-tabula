@@ -1,0 +1,14 @@
+#!/bin/sh
+# Builds free.c and runs it in Project Emotion's emulator under Sony's BIOS 2.00, with no
+# loader. From the repository's top: experiments/2026-12-31/alarmfree/run
+# The program is build/experiment/alarmfree.elf, for ps2mcp to run where that's agreed.
+emotion=${EMOTION:-../project-emotion}
+mkdir -p build/experiment
+scripts/ps2dev sh -c 'mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include \
+    -I$PS2SDK/common/include -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib \
+    -Wl,-zmax-page-size=128 experiments/2026-12-31/alarmfree/free.c \
+    -o build/experiment/alarmfree.elf -lkernel' || exit 1
+timeout 120 "$emotion/build/release/src/ps2emu" --bios "$emotion/bios/SCPH-70011_BIOS_USA_200.BIN" \
+    --elf build/experiment/alarmfree.elf --software-gs --iop-console-port --stop-on "free: finished" 12000000000 2>&1 \
+    | sed "s/.*console: //" | grep -a "^free: " | sed "s/^free: //"
+true

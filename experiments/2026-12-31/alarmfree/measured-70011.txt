@@ -1,0 +1,43 @@
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0, 2026-12-31. Measured.
+# First: as the console stood, after alarmlong, alarm, counts and two small programs since its last start.
+free: timer-3-mode 0x83
+free: timer-3-compare-less-count 64540
+free: mask-line-12 1
+free: at-first-made 31
+free: at-first-first-number 0
+free: at-first-numbers-got 0xfffffffd
+free: pair-then-numbers 0 2
+free: pair-then-calls 2
+free: pair-then-first-argument 2
+free: pair-then-second-argument 1
+free: pair-then-release-returns-negative 1 1
+free: after-made 31
+free: after-first-number 0
+free: after-numbers-got 0xfffffffd
+free: pair-again-numbers 0 2
+free: pair-again-calls 2
+free: pair-again-first-argument 2
+free: pair-again-second-argument 1
+free: pair-again-release-returns-negative 1 1
+free: finished
+# Then: the first program after ps2mcp's reboot.
+free: timer-3-mode 0x83
+free: timer-3-compare-less-count 64541
+free: mask-line-12 1
+free: at-first-made 32
+free: at-first-first-number 0
+free: at-first-numbers-got 0xffffffff
+free: pair-then-numbers 0 1
+free: pair-then-calls 2
+free: pair-then-first-argument 2
+free: pair-then-second-argument 1
+free: pair-then-release-returns-negative 1 1
+free: after-made 32
+free: after-first-number 0
+free: after-numbers-got 0xffffffff
+free: pair-again-numbers 0 1
+free: pair-again-calls 2
+free: pair-again-first-argument 2
+free: pair-again-second-argument 1
+free: pair-again-release-returns-negative 1 1
+free: finished

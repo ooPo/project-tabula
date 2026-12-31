@@ -1,0 +1,21 @@
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN, no loader. Watched.
+timer-3-mode 0x83
+timer-3-compare-less-count 65520
+mask-line-12 1
+at-first-made 32
+at-first-first-number 0
+at-first-numbers-got 0xffffffff
+pair-then-numbers 0 1
+pair-then-calls 2
+pair-then-first-argument 2
+pair-then-second-argument 1
+pair-then-release-returns-negative 1 1
+after-made 32
+after-first-number 0
+after-numbers-got 0xffffffff
+pair-again-numbers 0 1
+pair-again-calls 2
+pair-again-first-argument 2
+pair-again-second-argument 1
+pair-again-release-returns-negative 1 1
+finished
