@@ -156,7 +156,8 @@ game with no steps, but where the table says otherwise.
   later wasn't found. With the last four timings brought under Sony's the same day
   ([ee-kernel/speed.md](ee-kernel/speed.md)) it came after 23.7 s, with 124 squares
   differing, and the steps, files and reads as before; those two pictures weren't looked
-  at.
+  at. With an interrupt's own way in, later that day, it came after 21.5 s with 40
+  squares differing, and the other nine games as before.
 - **Why it moves: the picture there never stops, it slows, and "still" is a line it
   crosses.** *Watched, 2026-12-30,* with a copy of the emulator made to print its measure
   of stillness for every field, and not kept. A picture counts as changed each time it has
