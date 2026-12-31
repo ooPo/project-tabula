@@ -225,7 +225,7 @@ static inline __attribute__((always_inline)) s32 call(s32 id, u32 line) {
     if (!handler->used || handler->off) {
         return 0;
     }
-    return call_handler(handler->function, line, handler->argument, 0, handler->gp);
+    return call_handler(line, handler->argument, 0, handler->function, handler->gp);
 }
 
 // Calls a chain's handlers in order, until one answers -1. The chain is taken as it is now: a

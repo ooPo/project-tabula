@@ -157,8 +157,8 @@ list is here.
 - [ee-kernel/calls.md](ee-kernel/calls.md#open): every call number and the two of
   Sony's left out. The aim is every one that can be watched safely.
 - [ee-kernel/kernel.md](ee-kernel/kernel.md#not-there-yet) and
-  [ee-kernel/speed.md](ee-kernel/speed.md#open): a line with two handlers, 4% longer than
-  Sony's, and the forms for a handler that aren't written.
+  [ee-kernel/speed.md](ee-kernel/speed.md#open): the forms for a handler that aren't
+  written, and what hasn't been timed.
 - Each family of calls has what wasn't asked of the console:
   [threads](ee-kernel/threads.md#open), [semaphores](ee-kernel/semaphores.md#open),
   [interrupts](ee-kernel/interrupts.md#open), [alarms](ee-kernel/alarms.md#open),

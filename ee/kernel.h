@@ -158,8 +158,8 @@ void set_system_calls(void);
 void interrupts(u32 cause);
 void set_interrupt_calls(void);
 // Calls a program's handler in user mode, and returns what it returned (exception.S).
-s32 call_handler(u32 function, u32 a0, u32 a1, u32 a2, u32 gp); // A $gp of 0 is none given
-void finish_handler(s32 result) __attribute__((noreturn));
+s32 call_handler(u32 a0, u32 a1, u32 a2, u32 function, u32 gp); // A $gp of 0 is none given
+void finish_handler(s32 result, const struct Context* handler) __attribute__((noreturn));
 extern u32 handler_stack; // Not 0 while a handler runs
 
 // --- thread.c

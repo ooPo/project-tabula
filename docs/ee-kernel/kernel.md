@@ -114,7 +114,6 @@ again, and the calls on threads in odd states. Five of the first choices were wr
 
 ## Not there yet
 
-- **A line with two handlers takes longer than Sony's,** by 4%: [speed.md](speed.md#open).
 - **Every call Sony's 2.00 has is written but two, which are left out on purpose:** [calls.md](calls.md) has every
   number, and the aim.
 - What a console does with a write to file 2 when no file has that number.

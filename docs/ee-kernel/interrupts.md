@@ -89,8 +89,9 @@ while it waited.
 compiler's function may, the interrupted program gets back every general register in
 both halves, HI, LO, their second halves and the shift amount, and none of the FPU's 32
 registers. A handler that also changed $s0 to $s7 and `fp` stopped Sony's kernel, so the
-probe leaves that out. Tabula gives the same 64 answers, and keeps $s0 to $s7, `fp` and
-`gp` around each handler besides. How long an interrupt takes is in
+probe leaves that out. Tabula gives the same 64 answers. Given the handler that changes
+$s0 to $s7 and `fp`, it stops too, saying so: it keeps them once an interrupt for the
+thread's sake, and its own C between handlers counts on each handler giving them back. How long an interrupt takes is in
 [speed.md](speed.md#what-was-watched).
 
 ## What Tabula does

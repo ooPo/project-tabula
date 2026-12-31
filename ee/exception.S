@@ -346,9 +346,10 @@ leave_with:                         # The short way's change of thread comes in 
 
 # An interrupt's way in and out. An interrupt runs the kernel's C and a program's handlers,
 # which are functions: what a function may change is kept, in the thread as the short way
-# keeps it, and put back, and the rest is never touched. A handler runs between
-# call_handler and its way back, which keep the registers a function has to give back, in
-# both halves, so a handler that doesn't is no worse than one that does. Sony's kernel was
+# keeps it, and put back. So are the registers a function has to give back, in both
+# halves, once for all the handlers: the thread gets them back whatever a handler did, but
+# the kernel's C between two handlers counts on each handler giving them back, as Sony's
+# kernel does, which stops when one doesn't (docs/ee-kernel/interrupts.md). Sony's kernel was
 # watched to give back every general register across an interrupt, with HI, LO, their
 # second halves and the shift amount, and not the FPU's when a handler has changed them
 # (probes/intrregs.c): so here.
@@ -378,7 +379,7 @@ interrupt_entry:
     addiu   $29, $29, %lo(_stack_top - 32)
     sq      $16, (16 * 16)($27)     # $s0 says where they're kept, across the C
     move    $16, $27
-    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,24,25,31
+    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,23,24,25,28,30,31
     sq      $\n, (\n * 16)($16)
     .endr
     mfhi    $8
@@ -413,15 +414,12 @@ interrupt_entry:
     ld      $9, CONTEXT_LO($16)
     mthi    $8
     mtlo    $9
-    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,24,25,31,29
+    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,23,24,25,28,30,31,29
     lq      $\n, (\n * 16)($16)
     .endr
     lq      $16, (16 * 16)($16)
     eret
 1:  move    $26, $16
-    .irp    n, 17,18,19,20,21,22,23,28,30
-    sq      $\n, (\n * 16)($26)
-    .endr
     lw      $9, CONTEXT_EPC($26)
     mtc0    $9, $14
     sync.p
@@ -441,38 +439,26 @@ start_first_thread:
     b       leave_exception
     move    $2, $4
 
-# Calls a program's handler: call_handler(function, a0, a1, a2, gp). It runs in user mode with
+# Calls a program's handler: call_handler(a0, a1, a2, function, gp). It runs in user mode with
 # interrupts off, on the stack kept for handlers where user mode reaches, and returns to the
 # code at SHARED_HANDLER_DONE, whose system call brings the kernel to finish_handler, which
 # returns here as call_handler's return.
     .globl  call_handler
 call_handler:
-    addiu   $29, $29, -192
+    addiu   $29, $29, -32
     sd      $31, 0($29)
-    sq      $16, 16($29)            # In both halves: they're the interrupted thread's too
-    sq      $17, 32($29)
-    sq      $18, 48($29)
-    sq      $19, 64($29)
-    sq      $20, 80($29)
-    sq      $21, 96($29)
-    sq      $22, 112($29)
-    sq      $23, 128($29)
-    sq      $30, 144($29)
-    sq      $28, 160($29)
+    sd      $28, 8($29)
     mfc0    $9, $12
-    sw      $9, 176($29)
+    sw      $9, 16($29)
     lui     $10, %hi(handler_stack)
     lw      $9, %lo(handler_stack)($10)
-    sw      $9, 180($29)
+    sw      $9, 20($29)
     sw      $29, %lo(handler_stack)($10)
-    mtc0    $4, $14
+    mtc0    $7, $14
     lui     $9, %hi(STATUS_HANDLER)
     ori     $9, $9, %lo(STATUS_HANDLER)
     mtc0    $9, $12
     sync.p
-    move    $4, $5
-    move    $5, $6
-    move    $6, $7
     lui     $31, %hi(SHARED_HANDLER_DONE)
     ori     $31, $31, %lo(SHARED_HANDLER_DONE)
     lui     $29, %hi(SHARED_STACK_TOP - 64)
@@ -481,7 +467,10 @@ call_handler:
     eret
 
     .globl  finish_handler
-finish_handler:
+finish_handler:                     # By the long way: (result, the handler's registers)
+    .irp    n, 16,17,18,19,20,21,22,23,30
+    ld      $\n, (\n * 16)($5)      # As the handler left them, which is as it found them
+    .endr
     lui     $8, %hi(nesting)
     lw      $9, %lo(nesting)($8)
     addiu   $9, $9, -1
@@ -490,25 +479,16 @@ finish_handler:
 handler_done:                       # The shortest way comes in here (shortest.S)
     lui     $8, %hi(handler_stack)
     lw      $29, %lo(handler_stack)($8)
-    lw      $9, 180($29)
+    lw      $9, 20($29)
     sw      $9, %lo(handler_stack)($8)
-    lw      $9, 176($29)
+    lw      $9, 16($29)
     mtc0    $9, $12
     sync.p
     ld      $31, 0($29)
-    lq      $16, 16($29)
-    lq      $17, 32($29)
-    lq      $18, 48($29)
-    lq      $19, 64($29)
-    lq      $20, 80($29)
-    lq      $21, 96($29)
-    lq      $22, 112($29)
-    lq      $23, 128($29)
-    lq      $30, 144($29)
-    lq      $28, 160($29)
+    ld      $28, 8($29)
     move    $2, $4
     jr      $31
-    addiu   $29, $29, 192
+    addiu   $29, $29, 32
 
 # What runs when no thread can: nothing, with interrupts on.
     .globl  idle

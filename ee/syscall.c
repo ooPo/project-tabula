@@ -83,7 +83,7 @@ struct Context* exception(struct Context* frame) {
         stop("an exception it has no answer to");
     }
     if ((s32)frame->gpr[3].lo == -5 && handler_stack != 0) { // A handler's way back
-        finish_handler((s32)frame->gpr[2].lo);
+        finish_handler((s32)frame->gpr[2].lo, frame);
     }
     const int switches = (s32)frame->gpr[3].lo >= 0;
     system_call(frame);

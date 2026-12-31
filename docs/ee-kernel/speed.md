@@ -116,15 +116,15 @@ and from the handler's last to the thread's next.
 
 | | Sony's 2.00 | Tabula's, before | Tabula's, after |
 |---|---|---|---|
-| In, to the handler | 166 | 639 | 162 |
-| Out, from the handler | 142 | 379 | 138 |
+| In, to the handler | 166 | 639 | 161 |
+| Out, from the handler | 142 | 379 | 139 |
 | The whole, one handler | 329 | 1,039 | 321 |
-| The whole, two handlers on the line | 417 | 1,266 | 435 |
+| The whole, two handlers on the line | 417 | 1,266 | 417 |
 | iSignalSema and iPollSema inside the handler | 131 | 120 | 120 |
 | iReferThreadStatus inside | 65 | 59 | 60 |
 | GetThreadId inside | 52 | 52 | 52 |
-| From a handler that wakes a thread above, to that thread | 367 | 375 | 288 |
-| The same, whole, with the thread's turn and back | 1,332 | 1,577 | 1,016 |
+| From a handler that wakes a thread above, to that thread | 367 | 375 | 272 |
+| The same, whole, with the thread's turn and back | 1,332 | 1,577 | 996 |
 
 `probes/intrregs.c` asks of an interrupt what `sysregs` asks of a call, *watched* the same
 day (`tests/results/intrregs.txt`, 64 answers, part of `make test`):
@@ -196,9 +196,11 @@ what a C function may change, as the short way does and in the same place, runs 
 handlers, and puts those back: what Sony's kernel was watched to give back, without the
 FPU's, which nothing here touches unless a handler does. If a handler has made another
 thread the one to run, the rest is kept, the FPU's too, and the way out is the other
-thread's. A handler's way back, call -5, is one of the shortest way's routines. A handler
-is called with the registers a function gives back kept in both halves around it, since
-they're the interrupted thread's. A line's handlers are found from the lowest bit that's
+thread's. A handler's way back, call -5, is one of the shortest way's routines. The
+registers a function gives back are kept once an interrupt, in both halves, and not
+around each handler: kept around each, a second handler cost 114 cycles against Sony's
+88, and the line with two took 435. So a handler that changes them and doesn't put them
+back stops Tabula's kernel as it stops Sony's. A line's handlers are found from the lowest bit that's
 pending, and a line with one handler or two calls them without copying its chain. An
 interrupt that comes inside the kernel or a handler goes the long way, and so does every
 one while the watch for a reset is set (`ee/watch.c`).
@@ -241,9 +243,7 @@ put in to make it wait.
 How the three ways in would be laid out if drawn first is a design to agree:
 [way-in.md](way-in.md).
 
-- **A line with two handlers takes 4% longer than Sony's,** 435 against 417: each handler
-  after the first costs Tabula 114 and Sony's 88. Lines with three or more copy their
-  chain first and haven't been timed.
+- Lines with three handlers or more copy their chain first and haven't been timed.
 - A DMA channel's interrupt, the alarms' and the vertical blank's go the same way and
   haven't been timed apart.
 - **One game can tell how long the semaphores' calls take.** Shadow of the Colossus counts
