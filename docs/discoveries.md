@@ -135,6 +135,12 @@ what goes wrong. With 2 the call returns on the console too. A guess, not tested
 the data cache away without writing it back, which loses whatever a program had written
 and not yet seen reach memory, and an emulator with no data cache loses nothing.
 
+*Seen again, 2026-12-31,* on the SCPH-70011 under BIOS 2.00, four times and by mistake:
+`probes/small.c` made the handler's form given 1 and hadn't been read against this note.
+ps2mcp 2.0.0's `stop` got the console back each time. It fits the guess: a count the
+program had just stored read as it was before the store
+([ee-kernel/start.md](ee-kernel/start.md)).
+
 What it means for the work: a call made by number with an argument a program wouldn't
 normally give is a probe that can hang the console, and is asked for as one.
 

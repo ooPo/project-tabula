@@ -5,3 +5,13 @@ flush: flush-cache-0 returns 2 after 2039 cycles
 flush: about to make flush-cache-1
 # Nothing more in twelve seconds. Asked to hold the program, ps2mcp found no thread of it
 # running; its stop was answered and a program run after exited as it should.
+# Given f0 f2 i2 i0: the two that programs use, in both forms.
+flush: about to make flush-cache-0
+flush: flush-cache-0 returns 2 after 2068 cycles
+flush: about to make flush-cache-2
+flush: flush-cache-2 returns 2 after 3007 cycles
+flush: about to make iflush-cache-2
+flush: iflush-cache-2 returns 2 after 2973 cycles
+flush: about to make iflush-cache-0
+flush: iflush-cache-0 returns 2 after 1819 cycles
+flush: finished

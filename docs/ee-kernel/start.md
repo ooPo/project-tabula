@@ -22,7 +22,13 @@ BIOS 1.60 gives the same 18; the other is the GS's interrupt mask as the loader 
   4 KB under the top of memory, so the heap's end is 132 KB under it.
 - The first thread's `gp` is the program's, its first priority 0 and its current one 1.
 - **FlushCache (0x64) with 0 or 2 returns 2.** With 1 it stopped the console
-  ([discoveries.md](../discoveries.md)).
+  ([discoveries.md](../discoveries.md)), and did again on the SCPH-70011 on 2026-12-31,
+  in the thread's form and in the handler's made by a thread
+  (`experiments/2026-12-31/iflush`): the call doesn't come back and no thread of the
+  program runs after, though interrupts are still taken. A word the program had stored
+  just before read as it was before the store, so what the data cache held unwritten
+  looks to have been thrown away, the program's stack with it. With 0 and with 2, in
+  both forms, it came back there in 1,800 to 3,000 cycles.
 - GetOsdConfigParam (0x4B) returns 0 and writes the settings' word, which was 0 on the
   first console and in the emulator: a program started this way comes before Sony's first
   program has set it. On the SCPH-70011, where ps2mcp is started from the card after it,

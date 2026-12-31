@@ -30,7 +30,8 @@ asked as a thread makes a call and from a handler for the vertical blank.
   held:** 7, 17 to 22, 26, 27 and 31 gave the number of letters the probe had last
   printed. **A number past 31 isn't checked:** 32 gave 38 and then 0, 33 gave -1, and 64
   stopped Sony's kernel. None of that is in the record.
-- **iFlushCache, 0x68,** returns 2 for 0, 1, 2 and 3.
+- **iFlushCache, 0x68,** returns 2 for 0, 1, 2 and 3 in the emulator. On a console it
+  comes back for 0 and 2 and not for 1 ([start.md](start.md)); 3 hasn't been asked there.
 - **MachineType, 0x7E, answers 0.**
 - **PSMode, 0x7D, answers nothing:** `$v0` comes back as the caller had it
   (`probes/calls.c`, which fills it first). Status is the same after.

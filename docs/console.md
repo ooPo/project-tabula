@@ -262,8 +262,9 @@ ps2mcp the loader has to outlast the program, and the program's memory doesn't:
 | | _InitTLB | It's `reset`'s to ask. |
 | | ResetEE | It turns off the interrupt line ps2mcp's part on the EE listens on ([ee-kernel/hardware.md](ee-kernel/hardware.md)): `stop` then goes unanswered. |
 | `misc` | Interrupt2Iop of 14 and 15, and the flags read | Flag 14 is ps2mcp's own, and a flag set stays set. |
+| `small` | iFlushCache given 1 and 3 | Given 1 the cache's call doesn't come back on a console ([ee-kernel/start.md](ee-kernel/start.md)). |
 
-`small` and `thread4` leave nothing behind and go as written. All four were rehearsed
+`thread4` leaves nothing behind and goes as written. All four were rehearsed
 under BIOS 2.00 and ps2mcp 2.0.0 in the emulator on 2026-12-31, a program run after
 each. `reset` as written can't go under ps2mcp at all.
 
@@ -283,9 +284,16 @@ semaphore's before it left, isn't known: `experiments/2026-12-31/iflush` makes t
 calls alone, each said first. **Run there, FlushCache given 0 came back, in 2,039
 cycles, and FlushCache given 1 didn't:** nothing more came, ps2mcp found no thread of the
 program running to hold, and its `stop` was answered. That's the thread's own form, so
-the handler's form isn't the whole of it; whether iFlushCache given 0 comes back when
-nothing else was asked first is the next thing to ask. `calls` makes it too, so it
-waits on this.
+the handler's form isn't the whole of it. **Given 0 and 2 both forms came back,** in a
+second run. So `small` had stood in iFlushCache given 1, not 0: the count read from its
+memory was one short, the last store to it being among what the call threw away.
+
+**None of this was new.** The first console had stopped at FlushCache given 1 on
+2026-12-07, once past ps2mcp's `stop` and needing its button
+([discoveries.md](discoveries.md)); `probes/start.c` leaves it out for that reason, and
+[ee-kernel/start.md](ee-kernel/start.md) said so. `small` was written later against the
+emulator, where all four return, and went to the console without those lines being read.
+Before a probe goes there, each call it makes is looked up in these pages first.
 
 Two of the first half's answers aren't the watched record's: MachineType answered 32768
 where the emulator has 0, and GetGsHParam returned -8 and gave -1, -8, 24 and -8, before

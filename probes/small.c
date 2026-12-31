@@ -8,8 +8,9 @@
 // register held. experiments/2026-12-30/smallcalls has GetGsDxDyOffset for every display.
 //
 // GetCop0 of a number past 31 stopped Sony's kernel in the emulator, and isn't asked.
-// Nothing here lasts past the program, so it goes to a console as written, once rehearsed
-// and agreed (docs/console.md).
+// Built with PROBE_CONSOLE (build/probes/console) it leaves out iFlushCache given 1 and 3:
+// given 1 the cache's call doesn't come back on a console, in either form, which the
+// emulator can't show (docs/ee-kernel/start.md). Nothing else here lasts past the program.
 
 #include "probe.h"
 
@@ -103,9 +104,13 @@ static void asks(struct Asked* to) {
     ASK("iget-cop0-13-cause-but-what-waits", SYS1(K_iGetCop0, 13) & ~0xFF00);
     ASK("iget-cop0-14-is-in-this-program", (u32)SYS1(K_iGetCop0, 14) - 0x00100000 < 0x01F00000);
     ASK("iflush-cache-0-returns", SYS1(K_iFlushCache, 0));
+#ifndef PROBE_CONSOLE
     ASK("iflush-cache-1-returns", SYS1(K_iFlushCache, 1));
+#endif
     ASK("iflush-cache-2-returns", SYS1(K_iFlushCache, 2));
+#ifndef PROBE_CONSOLE
     ASK("iflush-cache-3-returns", SYS1(K_iFlushCache, 3));
+#endif
 }
 
 static int handler(int cause) {
