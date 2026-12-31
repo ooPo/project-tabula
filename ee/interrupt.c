@@ -254,14 +254,10 @@ static u32 lowest(u32 bits) {
 }
 
 // What the kernel does itself at an interrupt, before the program's handlers.
-static __attribute__((noinline)) void before(u32 line) {
-    if (line == 12) {
-        ring_alarms(); // Timer 3 is the kernel's own
-    } else {
-        mark_vsync();
-        if (chains[INTC][2].count) {
-            show_stage(4);
-        }
+static __attribute__((noinline)) void blank_start(void) {
+    mark_vsync();
+    if (chains[INTC][2].count) {
+        show_stage(4);
     }
 }
 static __attribute__((noinline)) void after_blank(void) {
@@ -272,7 +268,9 @@ static __attribute__((noinline)) void after_blank(void) {
 static __attribute__((noinline)) void channels(void) {
     const u32 state = D_STAT;
     u32 pending = state & (state >> 16) & 0xFFFF;
-    trace(0xD0000000 | (state & 0x0FFFFFFF)); // The trace: a DMA interrupt, and its state
+    if (colours) {
+        trace(0xD0000000 | (state & 0x0FFFFFFF)); // The trace: a DMA interrupt, and its state
+    }
     for (; pending; pending &= pending - 1) {
         const u32 line = lowest(pending);
         D_STAT = 1u << line;
@@ -280,16 +278,18 @@ static __attribute__((noinline)) void channels(void) {
     }
 }
 
-static inline void all(u32 cause) {
+static inline __attribute__((always_inline)) void all(u32 cause) {
     if (cause & 0x400) {
         for (u32 pending = I_STAT & I_MASK; pending; pending &= pending - 1) {
             const u32 line = lowest(pending);
             I_STAT = 1u << line;
-            if (line == 12 || line == 2) {
-                before(line);
+            if (line == 12) {
+                ring_alarms(); // Timer 3 is the kernel's own
+            } else if (line == 2 && (vsync_flag || vsync_csr || colours)) {
+                blank_start();
             }
             run(&chains[INTC][line], line);
-            if (line == 2 && chains[INTC][2].count) {
+            if (line == 2 && colours && chains[INTC][2].count) {
                 after_blank();
             }
         }

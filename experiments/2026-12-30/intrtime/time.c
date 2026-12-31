@@ -6,6 +6,10 @@
 // came, and docs/ee-kernel/speed.md what was made of it. Watched in the emulator, not
 // measured: never run on a console.
 //
+// Then the same for the end of a DMA channel's transfer, a quadword to the scratchpad by
+// channel 9; for an alarm, set by the number PS2SDK's library makes SetAlarm with, 0xFC;
+// and for the start of the vertical blank, line 2.
+//
 // The interrupt is timer 1's compare, line 10. The program turns in a loop that reads Count
 // into a register, so what it last read before the interrupt is at most a few cycles old.
 
@@ -32,6 +36,7 @@ asm(".set push\n.set noreorder\n.text\n.align 3\n.globl sys\nsys:\n"
 // whatever set it.
 void spin(volatile u32* done, u32* before, u32* after);
 asm(".set push\n.set noreorder\n.text\n.align 3\n.globl spin\nspin:\n"
+    "lw $10, 0($5)\n"    // What the caller read, if it has come already
     "1: mfc0 $8, $9\n"
     "lw $9, 0($4)\n"
     "beqzl $9, 1b\n"
@@ -71,6 +76,23 @@ static int handler(int cause) {
     return 0;
 }
 
+// For the other three: nothing of timer 1's.
+static int plain(int cause) {
+    const u32 in = count();
+    (void)cause;
+    entered = in;
+    done = 1;
+    left = count();
+    return 0;
+}
+static void rang(s32 id, u16 time, void* given) {
+    const u32 in = count();
+    (void)id, (void)time, (void)given;
+    entered = in;
+    done = 1;
+    left = count();
+}
+
 static int second(int cause) {
     (void)cause;
     return 0;
@@ -86,6 +108,28 @@ static void sleeps(void* given) {
     }
 }
 
+#define D9_CHCR (*(volatile u32*)0x1000D400)
+#define D9_MADR (*(volatile u32*)0x1000D410)
+#define D9_QWC (*(volatile u32*)0x1000D420)
+#define D9_SADR (*(volatile u32*)0x1000D480)
+static void transfer(int try) {
+    static u8 source[16] __attribute__((aligned(16)));
+    (void)try;
+    done = 0;
+    D9_MADR = (u32)source;
+    D9_SADR = 0;
+    D9_QWC = 1;
+    D9_CHCR = 0x100;
+}
+static void alarm(int try) {
+    done = 0;
+    sys(0xFC, 2 + (u32)try % 3, (u32)rang, 0, 0); // SetAlarm, in lines of the picture
+}
+static void blank(int try) {
+    (void)try;
+    done = 0;
+}
+
 static void aim(int try) {
     done = 0;
     T1_MODE = 0xC00;
@@ -94,13 +138,15 @@ static void aim(int try) {
     T1_MODE = 0x180 | 0xC00;       // Counting the bus clock, the compare's interrupt on
 }
 
+static void (*begin)(int) = aim;
 static void measure(const char* name) {
     u32 in = ~0u, out = ~0u, whole = ~0u, call = ~0u, to_thread = ~0u;
     int try;
     for (try = 0; try < TRIES; ++try) {
         u32 before, after;
         sleeper_at = 0;
-        aim(try);
+        before = count();
+        begin(try);
         spin(&done, &before, &after);
         if (entered - before < in) in = entered - before;
         if (after - left < out) out = after - left;
@@ -175,6 +221,26 @@ int main(void) {
 
     sys(0x15, LINE, 0, 0, 0);
     sys(0x11, LINE, (u32)id, 0, 0);
+
+    what = 0;
+    id = sys(0x12, 9, (u32)plain, 0, 0); // AddDmacHandler, EnableDmac
+    sys(0x16, 9, 0, 0, 0);
+    begin = transfer;
+    measure("a-dma-channel's-end");
+    sys(0x17, 9, 0, 0, 0);
+    sys(0x13, 9, (u32)id, 0, 0);
+
+    begin = alarm;
+    measure("an-alarm");
+
+    id = sys(0x10, 2, (u32)plain, 0, 0);
+    other = sys(0x14, 2, 0, 0, 0); // 1 if this is what let it through
+    begin = blank;
+    measure("the-vertical-blank's-start");
+    if (other == 1) {
+        sys(0x15, 2, 0, 0, 0);
+    }
+    sys(0x11, 2, (u32)id, 0, 0);
     printf("time: finished\n");
     SleepThread();
     return 0;

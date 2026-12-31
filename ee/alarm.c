@@ -18,26 +18,29 @@ enum {
 };
 
 struct Alarm {
-    s32 set, own; // own: set by one of the numbers of Sony's kernel's own alarms
     u32 time, due, function, argument;
 };
 static struct Alarm alarms[ALARMS];
-
-static u32 lines_until(const struct Alarm* alarm) {
-    return (alarm->due - T3_COUNT) & 0xFFFF;
-}
+static u32 set_bits; // A bit for each alarm that's set, by its number
+static u32 own_bits; // And for each set by one of the numbers of Sony's kernel's own alarms
 
 // Points the timer at the alarm due soonest, and has its interrupt on only while there's one.
 static void aim(void) {
     const struct Alarm* next = 0;
-    for (s32 id = 0; id < ALARMS; ++id) {
-        if (alarms[id].set && (!next || lines_until(&alarms[id]) < lines_until(next))) {
-            next = &alarms[id];
+    u32 least = 0x10000;
+    if (set_bits) {
+        const u32 now = T3_COUNT;
+        for (u32 id = 0; id < ALARMS && set_bits >> id; ++id) {
+            const u32 lines = (alarms[id].due - now) & 0xFFFF;
+            if ((set_bits >> id & 1) && lines < least) {
+                next = &alarms[id];
+                least = lines;
+            }
         }
     }
     const u32 enabled = I_MASK & (1u << LINE);
     const int wanted = next != 0 || watch_bits != 0;
-    if (watch_bits && (!next || lines_until(next) > WATCH)) {
+    if (watch_bits && least > WATCH) {
         T3_COMP = (T3_COUNT + WATCH) & 0xFFFF; // The watch's look, with no alarm sooner
     } else if (next) {
         T3_COMP = next->due;
@@ -52,9 +55,9 @@ static s64 set_alarm(u64 time, u64 function, u64 argument) {
     const s32 number = (s32)calling->gpr[3].lo < 0 ? -(s32)calling->gpr[3].lo : (s32)calling->gpr[3].lo;
     for (s32 id = 0; id < ALARMS; ++id) {
         struct Alarm* alarm = &alarms[id];
-        if (!alarm->set) {
-            alarm->set = 1;
-            alarm->own = number == 0x18 || number == 0x1E;
+        if (!(set_bits >> id & 1)) {
+            set_bits |= 1u << id;
+            own_bits = (own_bits & ~(1u << id)) | (u32)(number == 0x18 || number == 0x1E) << id;
             alarm->time = (u32)time & 0xFFFF;
             alarm->due = (T3_COUNT + alarm->time) & 0xFFFF;
             alarm->function = (u32)function;
@@ -71,11 +74,11 @@ static s64 set_alarm(u64 time, u64 function, u64 argument) {
 // Sony's BIOS was watched to return for thirteen times from 1 to 65535, most of them more
 // than the count (experiments/2026-12-30/alarmtime). -1 for an alarm that isn't set.
 static s64 release_alarm(u64 id) {
-    if ((u32)id >= ALARMS || !alarms[(u32)id].set) {
+    if ((u32)id >= ALARMS || !(set_bits >> (u32)id & 1)) {
         return -1;
     }
     struct Alarm* alarm = &alarms[(u32)id];
-    alarm->set = 0;
+    set_bits &= ~(1u << (u32)id);
     aim();
     return (s64)((T3_COUNT - alarm->time) & 0xFFFF);
 }
@@ -84,31 +87,31 @@ static s64 release_alarm(u64 id) {
 // its number, the count it was due at and its argument, and is set no longer.
 void ring_alarms(void) {
     T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED; // Writing the flag clears it
-    for (;;) {
-        struct Alarm* due = 0;
+    while (set_bits) {
+        s32 due = -1;
+        u32 latest = 0;
         const u32 now = T3_COUNT;
-        for (s32 id = 0; id < ALARMS; ++id) {
-            struct Alarm* alarm = &alarms[id];
-            const u32 late = (now - alarm->due) & 0xFFFF;
-            if (alarm->set && late < 0x8000
-                && (!due || late > ((now - due->due) & 0xFFFF))) {
-                due = alarm;
+        for (u32 id = 0; id < ALARMS && set_bits >> id; ++id) {
+            const u32 late = (now - alarms[id].due) & 0xFFFF;
+            if ((set_bits >> id & 1) && late < 0x8000 && (due < 0 || late > latest)) {
+                due = (s32)id;
+                latest = late;
             }
         }
-        if (!due) {
+        if (due < 0) {
             break;
         }
-        due->set = 0;
-        call_handler((u32)(due - alarms), due->due, due->argument, due->function, 0);
+        set_bits &= ~(1u << due);
+        call_handler((u32)due, alarms[due].due, alarms[due].argument, alarms[due].function, 0);
     }
-    watch_look();
+    if (watch_bits) {
+        watch_look();
+    }
     aim();
 }
 
 void reset_alarms(void) {
-    for (s32 id = 0; id < ALARMS; ++id) {
-        alarms[id].set = 0;
-    }
+    set_bits = 0;
     // The compare interrupt's bit is also how a program's library sees that the kernel has
     // alarms, and leaves its own replacement for them out (docs/ee-kernel/kernel.md).
     T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED;
@@ -129,7 +132,7 @@ static s64 set_or_release(u64 a, u64 function, u64 argument) {
 static s64 count_own_alarms(void) {
     s32 count = 0;
     for (s32 id = 0; id < ALARMS; ++id) {
-        count += alarms[id].set && alarms[id].own;
+        count += set_bits & own_bits & (1u << id) ? 1 : 0;
     }
     return count;
 }

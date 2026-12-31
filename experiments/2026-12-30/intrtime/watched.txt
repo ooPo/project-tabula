@@ -1,39 +1,49 @@
-# What time.c printed, by `run`, in Project Emotion's emulator, 2026-12-31, with a line's
-# handlers linked in a list and the handler's Status set once an interrupt. Before the
-# interrupt's own way in, on Tabula: an interrupt in 639, out 379, whole 1039; with a second
-# handler 1266; a wake-up of a thread above, whole with its turn, 1577. Before the list, with
-# a copy of the line's handlers: three handlers 569, four 673, eight 1106. Each line: Sony's
-# 2.00, then Tabula's. Watched, not measured.
+# What time.c printed, by `run`, in Project Emotion's emulator, 2026-12-31, with a DMA
+# channel's end, an alarm and the vertical blank's start timed too, and after the alarms
+# were kept as bits and the kernel's own work at those interrupts was trimmed. As first
+# timed, on Tabula: a DMA channel's end 332, an alarm 910, the vertical blank's start 342.
+# Before the interrupt's own way in: an interrupt in 639, out 379, whole 1039. Each line:
+# Sony's 2.00, then Tabula's. Under Sony's the alarm is PS2SDK's library's own code.
+# Watched, not measured.
 # Sony's 2.00, then Tabula's
-an-interrupt-in 166 156
+an-interrupt-in 165 158
 an-interrupt-out 142 134
-an-interrupt-whole 329 311
-with-a-second-handler-in 166 156
+an-interrupt-whole 328 312
+with-a-second-handler-in 165 158
 with-a-second-handler-out 230 210
-with-a-second-handler-whole 417 387
-with-three-handlers-in 166 156
-with-three-handlers-out 319 285
-with-three-handlers-whole 505 461
-with-four-handlers-in 166 156
-with-four-handlers-out 407 362
-with-four-handlers-whole 593 539
-with-eight-handlers-in 166 156
-with-eight-handlers-out 758 666
-with-eight-handlers-whole 944 843
-isignal-and-ipoll-in 164 156
-isignal-and-ipoll-out 141 134
-isignal-and-ipoll-whole 453 427
+with-a-second-handler-whole 416 390
+with-three-handlers-in 165 155
+with-three-handlers-out 318 286
+with-three-handlers-whole 505 463
+with-four-handlers-in 165 158
+with-four-handlers-out 406 362
+with-four-handlers-whole 593 540
+with-eight-handlers-in 165 158
+with-eight-handlers-out 757 666
+with-eight-handlers-whole 941 845
+isignal-and-ipoll-in 165 158
+isignal-and-ipoll-out 137 133
+isignal-and-ipoll-whole 452 430
 isignal-and-ipoll-the-calls-inside 131 120
-irefer-thread-status-in 166 156
-irefer-thread-status-out 139 133
-irefer-thread-status-whole 389 370
+irefer-thread-status-in 165 158
+irefer-thread-status-out 141 133
+irefer-thread-status-whole 393 373
 irefer-thread-status-the-calls-inside 65 60
-get-thread-id-in 166 156
+get-thread-id-in 165 158
 get-thread-id-out 141 133
-get-thread-id-whole 383 365
-get-thread-id-the-calls-inside 52 52
-iwakeup-of-a-thread-above-in 166 156
+get-thread-id-whole 383 364
+get-thread-id-the-calls-inside 52 48
+iwakeup-of-a-thread-above-in 165 158
 iwakeup-of-a-thread-above-handler-to-the-woken-thread 368 261
-iwakeup-of-a-thread-above-whole-with-the-thread's-turn 1330 982
+iwakeup-of-a-thread-above-whole-with-the-thread's-turn 1334 985
 the-thread-above-ran 24 24
+a-dma-channel's-end-in 183 178
+a-dma-channel's-end-out 141 141
+a-dma-channel's-end-whole 328 323
+an-alarm-in 171 191
+an-alarm-out 145 168
+an-alarm-whole 323 366
+the-vertical-blank's-start-in 167 170
+the-vertical-blank's-start-out 141 138
+the-vertical-blank's-start-whole 315 315
 finished
