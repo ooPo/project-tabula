@@ -1,4 +1,4 @@
-# SCPH-30001, BIOS 0110AC20000727, under ps2mcp 1.2.0
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 alarm: timer-3-mode-as-started 131
 alarm: set-returns-an-id 1
 alarm: calls 1
@@ -11,18 +11,18 @@ alarm: release-after-it-rang-returns -1
 alarm: second-set-minus-first 0
 alarm: thousand-lines-over-hundred-lines 10
 alarm: processor-cycles-a-line-in-thousands 19
-alarm: timer-3's-count-before-the-set-as-started 34139
-alarm: timer-3's-count-after-the-release-as-started 34139
-alarm: release-returns-as-started 32139
+alarm: timer-3's-count-before-the-set-as-started 34106
+alarm: timer-3's-count-after-the-release-as-started 34106
+alarm: release-returns-as-started 32106
 alarm: release-returns-its-time-left-within-3 0
 alarm: release-returns-count-then-less-2000-within-3 1
 alarm: release-again-returns -1
 alarm: released-alarm-calls 0
 alarm: release-minus-one-returns -1
-alarm: two-set-first-to-ring-argument 2
+alarm: two-set-first-to-ring-argument 1
 alarm: two-set-second-to-ring-argument 1
-alarm: two-set-calls 2
-alarm: set-until-refused-made 32
+alarm: two-set-calls 1
+alarm: set-until-refused-made 31
 alarm: set-refused-returns -1
 alarm: woken-by-an-alarm-after-calls 1
 alarm: finished, 26 answers

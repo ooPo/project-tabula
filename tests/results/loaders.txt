@@ -13,3 +13,12 @@ gspage: entry-11-lo0-before 4718615
 gspage: entry-11-lo1-before 4719637
 gspage: entry-11-lo0-after 4718615
 gspage: entry-11-lo1-after 4719637
+
+# Not a loader's but a library's: under Sony's kernel the alarms are code a program's
+# library puts in the kernel's place, and on an SCPH-70011 PS2SDK's never rings the second
+# alarm of this probe's pair, which is then still set when the probe counts how many it can
+# set (docs/ee-kernel/alarms.md, measured 2026-12-31). Sony's 2.00 in the emulator and an
+# SCPH-30001 ring both.
+alarm: two-set-first-to-ring-argument 2
+alarm: two-set-calls 2
+alarm: set-until-refused-made 32

@@ -116,13 +116,14 @@ evening, as Tabula's had. They're the link's registers, which the hand-over does
 touch. The rest are addresses, a thread's number, a timer's count and what a call leaves
 in a register.
 
-Three aren't that console's yet:
+Three weren't that console's then; `alarm` is since 2026-12-31:
 
 - **`alarm`** gave two answers there that aren't the SCPH-30001's: with two alarms set,
   one call where there were two, and the other's argument first. The emulator under 2.00
   gives the SCPH-30001's. Looked into the same day and not explained
-  ([ee-kernel/alarms.md](ee-kernel/alarms.md)), and the record kept is still the first
-  console's.
+  ([ee-kernel/alarms.md](ee-kernel/alarms.md)). On 2026-12-31 it was traced to the
+  probe's own pair, whose second alarm the library never rings there, and the record was
+  made the SCPH-70011's with those three answers set aside as the library's.
 - **`exec` cost the console's button,** as this page says below that it does under Sony's
   kernel, and its answers were lost with it. In the emulator ps2mcp's module got the
   console back by writing over the EE's exception vectors; on the console the EE never

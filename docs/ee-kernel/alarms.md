@@ -87,9 +87,11 @@ choice and not a console's answer, and it isn't for a console or for Sony's kern
   Sony's, as above, and nothing of it holds Tabula. `probes/alarmorder.c` doesn't show it there, with the same pair
   alone, around the timer's wrap, after a release, with another alarm held, or after all
   that `alarm.c` does before its pair; nor does the emulator with an alarm left unrung.
-  What starts ps2mcp on that console, FreeMcBoot, may leave an alarm of its own library's
-  behind, which hasn't been measured. Tabula's kernel has its own alarms, so nothing of
-  this reaches it, and `alarm`'s record stays the SCPH-30001's.
+  What starts ps2mcp on that console, FreeMcBoot, was guessed to leave an alarm of its own
+  library's behind; it doesn't (below). Tabula's kernel has its own alarms, so nothing of
+  this reaches it, and `alarm`'s record was the SCPH-30001's until 2026-12-31. It's the SCPH-70011's since, with the three answers of the lost alarm set
+  aside as the library's (`tests/results/loaders.txt`), where Tabula gives what Sony's
+  2.00 gives in the emulator: both ring, and 32 can be set.
 - **An alarm that has rung is set no longer:** releasing it returns -1.
 - ReleaseAlarm on one that hasn't rung stops it ringing. **It returned the timer's count less
   the 2000 lines the alarm was set for,** in the one case asked. A second release, and a
