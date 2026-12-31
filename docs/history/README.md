@@ -33,3 +33,9 @@ in the tree and still pass (`console/iopover/`, `make iophandover`,
 | [console-iop.md](console-iop.md) | The IOP's side on a console, in three stages | Watched in the emulator: Sony's UDNL, loaded as a module, takes an image of modules from any device, and a restart asked by the link's command doesn't |
 | [monitor.md](monitor.md) | A monitor that doesn't need Sony's IOP | ps2mcp's six IOP modules load and run on Tabula's core in the emulator, with the 38 functions they needed written |
 | [iop-handover.md](iop-handover.md) | Putting Tabula's core in memory in place of Sony's IOP, by a module, and by a launched program | Runs in the emulator under Sony's BIOS: every module test passes on a core handed the IOP, and ps2mcp's loader starts on it. Never near a console |
+
+## Set aside, 2026-12-31: the recovery note
+
+| Page | What it was | How far it got |
+|---|---|---|
+| [recovery.md](recovery.md) | A note in the kernel's memory naming what to start after the machine starts again, so that a loader comes back with nobody at the console | Never built. ps2mcp's `reboot` and watchdog do this on a console, through its ROM and the card's launcher. It would matter again only where the ROM is Tabula's own |

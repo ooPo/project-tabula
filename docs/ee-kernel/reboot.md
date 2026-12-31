@@ -48,4 +48,5 @@ interrupt. A kernel stopped with interrupts off can't be asked.
 ## What isn't there
 
 A note of what to start after the reboot, a file's name for Tabula's own start to load in
-place of its first program, is a plan kept for later and not built: [recovery.md](recovery.md).
+place of its first program, was a plan and is set aside: on a console ps2mcp's restart
+does that work ([../history/recovery.md](../history/recovery.md)).

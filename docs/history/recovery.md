@@ -1,5 +1,11 @@
 # The recovery note: what to start after the machine starts again
 
+**Set aside, 2026-12-31,** by Naomi: ps2mcp does this on a console. Its `reboot` and its
+watchdog start a console again from its ROM, the memory card's launcher brings ps2mcp
+back with nobody at the button, and a word the loader leaves says what started it again.
+Nothing of this plan was built. It's kept as written, below, for the one case ps2mcp
+can't reach: a console whose ROM is Tabula's own ([../design.md](../design.md), "Later").
+
 A plan, not built: how a loader could be brought back after the machine starts again.
 
 **State, 2026-12-13:** a possible plan, kept and put off. Nothing of it is built, and none
@@ -9,7 +15,7 @@ for it until it's sure that's the way.
 
 **Held by:** nothing: none of it is built.
 
-A machine that has hung, or been rebooted ([reboot.md](reboot.md)), comes up in whatever its
+A machine that has hung, or been rebooted ([reboot.md](../ee-kernel/reboot.md)), comes up in whatever its
 BIOS starts first. For someone working on the machine from another computer that's the
 wrong program: what they want back is the one they were working through, a loader such as
 ps2mcp, with nobody at the console. On the console today that's done by the memory card's
@@ -61,7 +67,7 @@ Tabula's kernel, starting from its ROM, looks for the note before it looks for `
 A note with its mark, a right sum and a use left has one use taken, and the kernel starts
 the file as LoadExecPS2 would have: its own `EELOAD`, with the note's name and arguments,
 which restarts the IOP, has it load the file, and starts it
-([loadexec.md](loadexec.md)). A file that can't be loaded gives way to `rom0:OSDSYS`, as
+([loadexec.md](../ee-kernel/loadexec.md)). A file that can't be loaded gives way to `rom0:OSDSYS`, as
 LoadExecPS2's does. With no note, or none left to use, the start is as it is now.
 
 **The uses are what stops a loop.** A note that names a program which itself hangs or

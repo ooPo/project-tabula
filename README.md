@@ -96,8 +96,7 @@ each family of calls:
 [how long its calls take](docs/ee-kernel/speed.md),
 [the reboot](docs/ee-kernel/reboot.md),
 [every call number and how far along it is](docs/ee-kernel/calls.md),
-[nine small calls that answer](docs/ee-kernel/small.md), a plan put off,
-[a note of what to start after one](docs/ee-kernel/recovery.md), and a design to agree,
+[nine small calls that answer](docs/ee-kernel/small.md), and a design to agree,
 [the way in thought through again](docs/ee-kernel/way-in.md).
 
 **What Sony's IOP does, and Tabula's** ([docs/iop/](docs/iop/)):

@@ -133,6 +133,7 @@ Neither is planned, and neither has a milestone.
   removed ([history/](history/README.md)), and is where it would start. The card's
   authentication would stay with Sony's modules whatever came.
 - **Enhancements:** a crash screen, a disc served from a file, a note of what to start
-  after a reboot ([ee-kernel/recovery.md](ee-kernel/recovery.md)), a console that runs the
+  after a reboot where the ROM is Tabula's own, which is the one case ps2mcp's restart
+  can't reach ([history/recovery.md](history/recovery.md)), a console that runs the
   suites by itself, a console and an emulator run in step and compared. Each would be a
   switch that's off unless asked for, so that the image stays what was watched.
