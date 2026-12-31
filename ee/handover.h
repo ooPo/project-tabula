@@ -20,10 +20,4 @@ struct Handover {
     u32 colours;           // 1: the kernel shows how far it got, as TABULA.ELF does; with 2,
                            // system calls still go the short way, which aren't traced
     u32 status;            // Status as the hand-over found it in kernel mode, for the record
-    u32 watch;             // Bits of SMFLG that ask for the first program to be started again
-                           // (ee/watch.c); 0 for no watch
-    u32 reboot;            // And the bit that asks for a reboot in place of that (ee/reboot.c); 0 for none
-    u32 watch_pretend;     // For a test: the kernel acts as if it had seen them, this many
-                           // of its looks after the first program starts; 0 for never. With the top bit
-                           // set, it's the reboot's bit it acts as if it had seen
 };

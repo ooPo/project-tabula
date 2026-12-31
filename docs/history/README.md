@@ -45,3 +45,9 @@ core. The 38 functions written for ps2mcp's modules are the core's still.
 | Page | What it was | How far it got |
 |---|---|---|
 | [recovery.md](recovery.md) | A note in the kernel's memory naming what to start after the machine starts again, so that a loader comes back with nobody at the console | Never built. ps2mcp's `reboot` and watchdog do this on a console, through its ROM and the card's launcher. It would matter again only where the ROM is Tabula's own |
+
+## Removed, 2026-12-31: the kernel's watch and its reboot
+
+| Page | What it was | How far it got |
+|---|---|---|
+| [reboot.md](reboot.md) | A call of Tabula's own, 0x1FF, that started the machine again from its ROM, and the kernel's watch on ps2mcp's flags that used it | Built, and run on an SCPH-30001 by the watch. Removed once ps2mcp was seen to get a console back without either |

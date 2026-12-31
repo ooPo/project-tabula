@@ -304,7 +304,7 @@ void interrupts(u32 cause) { // The long way's (syscall.c), which puts Status ba
     all(cause);
 }
 
-// An interrupt that came to a thread with no watch set, by its own way in (exception.S):
+// An interrupt that came to a thread, by its own way in (exception.S):
 // the handlers are run, and the answer is whether another thread is now the one to run.
 u32 interrupt(u32 cause) {
     all(cause);

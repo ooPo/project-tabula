@@ -15,7 +15,7 @@ for it until it's sure that's the way.
 
 **Held by:** nothing: none of it is built.
 
-A machine that has hung, or been rebooted ([reboot.md](../ee-kernel/reboot.md)), comes up in whatever its
+A machine that has hung, or been rebooted ([reboot.md](reboot.md)), comes up in whatever its
 BIOS starts first. For someone working on the machine from another computer that's the
 wrong program: what they want back is the one they were working through, a loader such as
 ps2mcp, with nobody at the console. On the console today that's done by the memory card's

@@ -30,7 +30,7 @@ Left off, by the same agreement: the alarm's last 3% (on [speed.md](ee-kernel/sp
 open list), memory pools, and the 60 exports the census can't see into.
 
 **The watch goes** (decided 2026-12-31). The kernel's watch on ps2mcp's flags
-([console.md](console.md)) and its reboot call ([reboot.md](ee-kernel/reboot.md)) were
+([console.md](console.md)) and its reboot call ([reboot.md](history/reboot.md)) were
 there to bring ps2mcp's loader back from a program that couldn't be asked. ps2mcp 2.0
 does that itself, and was tried under Tabula's kernel in the emulator with the watch and
 without (`experiments/2026-12-31/nowatch`, watched under BIOS 2.00):
@@ -98,7 +98,7 @@ Sony's 2.00, not the console's.
 | `make test` | The kernel gives 35 probes the answers on record: 19 measured on a console, thirteen watched, three of choices of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
 | `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
-| `make startstate`, `make reboot` | The start state, and the reboot |
+| `make startstate` | The start state |
 | `scripts/game-test <game>` | A game on Tabula and under Sony's BIOS, side by side |
 | `make sony` | Everything that needs a BIOS of Sony's, in one go: the pieces each standing in for Sony's module, the card's and the history's records made again, a save loaded on both, two games side by side. Its result and date are kept in `tests/sony-checked.txt` |
 | `scripts/doc-check`, in `make check` | The pages against the tree: links, files and targets named, counts of records, and each page's opening ([README.md](README.md)) |
@@ -114,8 +114,7 @@ result: every check is run once before a batch is pushed. `KEPT_RUNS=0` runs eve
 afresh.
 
 As measured on 2026-12-26, on sixteen processors: `make check` 1 s, `make test` 9 s,
-`make handover` 28 s, `make startstate` 2 s, `make reboot` two
-minutes, and `make whole` about a minute with its runs kept and about five after a change
+`make handover` 28 s, `make startstate` 2 s, and `make whole` about a minute with its runs kept and about five after a change
 to Tabula's image, which makes its half of every run again. A probe's run ends at its last
 line; `make whole`'s seven longest checks run at once (`scripts/whole-check`, which takes
 names to run a few); a run asked for twice at once is made once. So while working, the

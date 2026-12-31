@@ -25,8 +25,7 @@ reset in an emulator, where it starts the image's `OSDSYS` and then a disc's pro
    and starts it as thread 1, in user mode. Thread 0 is the kernel's own, which runs when
    nothing else can.
 
-A reboot starts the whole machine again from its ROM ([reboot.md](reboot.md)), a call of
-Tabula's own. ExecPS2 starts another program that's already in memory ([exec.md](exec.md)), and
+ExecPS2 starts another program that's already in memory ([exec.md](exec.md)), and
 LoadExecPS2 one from a file, through the image's `EELOAD` and the IOP
 ([loadexec.md](loadexec.md)). `make test`'s probes are built to print by the EE's serial
 port (`build/probes/serial`), and leave out PS2SDK's file and clock set-up, so that they ask

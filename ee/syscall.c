@@ -59,12 +59,6 @@ struct Context* exception(struct Context* frame) {
         if (nesting > 1) {
             return frame;
         }
-        if (restart_wanted == 2) {
-            reboot();
-        }
-        if (restart_wanted) {
-            watch_restart();
-        }
         schedule();
         reschedule = 0;
         return &threads[current].context;
@@ -376,7 +370,6 @@ void set_system_calls(void) {
     set_alarm_calls();
     set_display_calls();
     set_sif_calls();
-    set_reboot_calls();
     set_thread_calls();
     set_sema_calls();
     set_deci2_calls();

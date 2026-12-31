@@ -308,7 +308,7 @@ the EE:
 - `BACK.ELF` from under Tabula's kernel: the console came up in the launcher on the
   memory card, as it had from Sony's, and ps2mcp was started from there by hand.
 
-**The way back is now the kernel's own**, a reboot ([ee-kernel/reboot.md](../ee-kernel/reboot.md)):
+**The way back is now the kernel's own**, a reboot ([ee-kernel/reboot.md](reboot.md)):
 the steps of `BACK.ELF` in the kernel, asked for by a call or, through the watch, by a
 third bit of the link's flags that ps2mcp sets for its `reboot`. It ran on the console that day, with ps2mcp
 1.2.2: `PLAIN.ELF` handed the EE, `exec` run so that no resident of ps2mcp's was left, and

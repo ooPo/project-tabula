@@ -201,7 +201,7 @@ was watched.
 
 ### A file to start after a reboot
 
-The kernel can start the machine again from its ROM ([ee-kernel/reboot.md](../ee-kernel/reboot.md)).
+The kernel can start the machine again from its ROM ([ee-kernel/reboot.md](reboot.md)).
 A note that names a file for Tabula's own start to load after it, so that a hang ends in a
 loader and not in the first program, is written up as a possible plan and put off
 (2026-12-13) until Tabula is nearer complete: [recovery.md](recovery.md).

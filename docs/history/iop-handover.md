@@ -119,7 +119,7 @@ cryptography), comes after and is its own piece of work.
 A core that doesn't come up is silent: ps2mcp is on the IOP. But the EE is still running
 Tabula's kernel, and the kernel can already send the console back to Sony's ROM, where the
 memory card's launcher starts ps2mcp again 23 seconds later with nobody there
-([ee-kernel/reboot.md](../ee-kernel/reboot.md)).
+([ee-kernel/reboot.md](reboot.md)).
 
 **Proposed: a time limit in the kernel's watch.** A program arms it before the hand-over
 is asked for. If nothing disarms it within a minute, the kernel reboots the console. The
@@ -192,7 +192,7 @@ UDNL brings in all of it, hasn't been looked at.
   module, and hands on to the loader when it's started again.
 
 - **The way back.** The core's own restart brings the core up again, so the kernel's
-  reboot ([reboot.md](../ee-kernel/reboot.md)) first sends a command of Tabula's own,
+  reboot ([reboot.md](reboot.md)) first sends a command of Tabula's own,
   0x8000001E, and the core then lets the restart that follows go to the reset's address:
   the console's ROM. An IOP of Sony's was watched to pass the number over
   (`tests/modules/sifcmd`). `scripts/reboot-test`'s "both" holds it, and fails without it.

@@ -207,22 +207,8 @@ s64 reset_ee(u64 what); // ResetEE, call 1
 void set_tlb(void);     // The TLB as the kernel starts with it (main.c)
 void set_masks(void);
 
-// --- watch.c: on a console, the IOP's flags watched for a request to start over
-extern u32 watch_bits;
-extern int restart_wanted;
-void set_watch(u32 bits, u32 reboot_bit, u32 after, u32 entry, u32 gp, const char* name);
-void watch_look(void);
-void watch_restart(void);
-void restart_program(u32 entry, u32 gp, const char* name); // thread.c
-
-// --- reboot.c
-enum { REBOOT_CALL = 0x1FF }; // Tabula's own call, the table's last: no console's kernel has it
-void reboot(void) __attribute__((noreturn));
-void set_reboot_calls(void);
-
 // --- sif.c
 void reset_sif(void);
-void restart_iop(void);
 void keep_numbers(const u32* kept);
 void set_sif_calls(void);
 

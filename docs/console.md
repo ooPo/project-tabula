@@ -155,19 +155,18 @@ and `gp` they hold, so the loader on the console has to be that build.
 
 ## Getting the console back
 
-- **The watch** (`ee/watch.c`). ps2mcp's module asks the EE to stop a program or to start
-  again by raising a bit of the link's flags, which a handler the loader leaves with each
-  program answers. A program that starts itself again with ExecPS2 loses that handler.
-  So the kernel looks at the bits about twice a second from its own timer's interrupt, and
-  when one has gone unanswered at two looks running it starts the loader again in place
-  of whatever ran. It can't help when interrupts are off for good.
-- **The reboot** ([ee-kernel/reboot.md](ee-kernel/reboot.md)). A third bit, ps2mcp's
-  `reboot`, has the kernel ask the IOP to start again and jump to the reset vector: the
-  console's ROM starts, and its own kernel is back. On the console ps2mcp answered again
-  about 21 seconds later, started by the memory card's launcher with nobody there.
+That's ps2mcp's work, and the kernel has no part in it. ps2mcp's module asks the EE to
+stop a program or to start again by raising a bit of the link's flags, which a handler
+the loader leaves with each program answers; a program that ends by itself lands in the
+loader. A program that starts itself again with ExecPS2 loses that handler, and one that
+takes the kernel's vectors never runs it: then ps2mcp's `reset` and `reboot` are made by
+its module on the IOP, which starts the console again from its ROM, and Tabula's kernel
+is handed it again. Nothing helps when interrupts are off for good.
 
-Under Sony's kernel there's neither. **There, a probe that starts itself again with
-ExecPS2 costs the console's button, every time.**
+Until 2026-12-31 the kernel watched those bits itself and had a reboot of its own
+([history/reboot.md](history/reboot.md)). Both went once ps2mcp was seen to do as much
+without them ([plan.md](plan.md#after-the-first-six)); what's lost is the loader back
+under the same kernel after a program that started itself again.
 
 ## What was measured there
 

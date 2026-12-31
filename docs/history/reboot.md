@@ -1,6 +1,12 @@
 # Reboot: the machine started again from its ROM
 
-The kernel's way of starting the whole machine again from its ROM, and what uses it.
+The kernel's way of starting the whole machine again from its ROM, and what used it.
+
+**Removed, 2026-12-31,** with the watch that used it (`ee/watch.c`): ps2mcp 2.0 starts a
+console again by itself, and was seen to under Tabula's kernel with neither
+([plan.md](../plan.md#after-the-first-six)). They were last in the tree at commit
+`ff02f90`, with `make reboot`, `scripts/reboot-test` and `probes/reboot.c`. The rest of
+the page is as it stood.
 
 **State, 2026-12-13:** in the kernel (`ee/reboot.c`), tried in the emulator three ways
 (`make reboot`), and run on the console by the watch, handed the EE under the SCPH-30001's
@@ -16,7 +22,7 @@ nothing a console's answers can be held to.
 ## What it does
 
 1. The IOP is asked to start again, with the command and words `EELOAD` sends for
-   LoadExecPS2 ([loadexec.md](loadexec.md)), and waited for. A reset starts both processors;
+   LoadExecPS2 ([loadexec.md](../ee-kernel/loadexec.md)), and waited for. A reset starts both processors;
    the kernel can only start its own, so it asks. In the emulator the console's ROM, started
    with the IOP left as it was, waited on it for ever.
 2. With the IOP started, or after some seconds without it, the kernel goes to the

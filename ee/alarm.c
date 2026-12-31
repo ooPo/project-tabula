@@ -14,7 +14,6 @@
 
 enum {
     ALARMS = 32, LINE = 12,
-    WATCH = 8192, // Lines between the watch's looks: about half a second
     COUNT_LINES = 0x003, COUNTING = 0x080, COMPARE_INTERRUPT = 0x100, REACHED = 0x400,
 };
 
@@ -45,9 +44,7 @@ static u32 lines_now(void) {
 // is on from the reset, as it reads under Sony's kernel with or without an alarm set
 // (watched, 2026-12-31: docs/ee-kernel/alarms.md).
 static void aim(void) {
-    if (watch_bits && (first < 0 || alarms[first].due - lines_now() > WATCH)) {
-        T3_COMP = (T3_COUNT + WATCH) & 0xFFFF; // The watch's look, with no alarm sooner
-    } else if (first >= 0) {
+    if (first >= 0) {
         T3_COMP = alarms[first].due & 0xFFFF;
     }
 }
@@ -115,12 +112,7 @@ void ring_alarms(void) {
     T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED; // Writing the flag clears it
     while (first >= 0 && ring_first()) { // On its own, so that nothing is kept across a function
     }
-    if (watch_bits) {
-        watch_look();
-    }
-    if (first >= 0 || watch_bits) {
-        aim();
-    }
+    aim();
 }
 
 void reset_alarms(void) {
@@ -133,7 +125,6 @@ void reset_alarms(void) {
     if (!(I_MASK & (1u << LINE))) {
         I_MASK = 1u << LINE; // Writing a mask's bit turns it over: on
     }
-    aim(); // The watch's first look
 }
 
 // 253 and 254 are each two calls, told apart by the number's sign, because two libraries

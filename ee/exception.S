@@ -356,17 +356,11 @@ leave_with:                         # The short way's change of thread comes in 
 #
 # If the interrupt has made another thread the one to run, the rest of the thread's
 # registers are kept, the FPU's with them, and the way out is the other thread's.
-# An interrupt that comes inside the kernel or a handler goes the long way. So does every
-# one while the watch is set, which may start the machine again from inside one: the watch
-# puts the long way in the table (watch.c).
+# An interrupt that comes inside the kernel or a handler goes the long way.
     .text
     .align  3
     .globl  interrupt_checked
-interrupt_checked:                  # From a program's handlers for the lines, where the
-    lui     $27, %hi(watch_bits)    # watch hasn't taken the table's place
-    lw      $26, %lo(watch_bits)($27)
-    bnez    $26, long_way
-    nop
+interrupt_checked:                  # From a program's handlers for the lines
     .globl  interrupt_entry
 interrupt_entry:
     lui     $27, %hi(nesting)

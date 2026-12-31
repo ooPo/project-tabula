@@ -254,8 +254,6 @@ void kernel_main(const struct Handover* given) {
         keep_video_output(handed.video_output);
         keep_settings(handed.settings, handed.more_settings);
         set_threads(handed.entry, handed.gp, handed.name);
-        set_watch(handed.watch, handed.reboot, handed.watch_pretend, handed.entry, handed.gp, handed.name);
-        reset_alarms(); // The watch's first look is aimed
         if (handed.colours) { // Black, and from here console.c's colours say how far it gets
             GS_BGCOLOR = 0;
             colours = 1;

@@ -491,21 +491,6 @@ static void start_over(u32 entry, u32 gp) {
     heap_end = 0;
 }
 
-// The first program again, in place of whatever runs, from an interrupt's end (watch.c): as
-// ExecPS2 by a thread that could be made to ask. If only the kernel's own thread was running,
-// thread 1 is the one that goes on.
-void restart_program(u32 entry, u32 gp, const char* name) {
-    if (current == 0) {
-        current = 1;
-    }
-    start_over(entry, gp);
-    struct Thread* thread = &threads[current];
-    thread->status = RUNNING;
-    thread->wait_type = 0;
-    current_context = &thread->context;
-    keep_arguments(name, 0, 0);
-}
-
 // Starts another program in place of the one that asks: ExecPS2(where it starts, its gp, the
 // count of its arguments, the arguments). The thread that asks goes on as the new program's
 // first, its registers as they were but for where it runs and its gp; every other thread,

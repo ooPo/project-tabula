@@ -94,7 +94,6 @@ each family of calls:
 [what it leaves the hardware as](docs/ee-kernel/hardware.md),
 [the GS's first page](docs/ee-kernel/gs-page.md),
 [how long its calls take](docs/ee-kernel/speed.md),
-[the reboot](docs/ee-kernel/reboot.md),
 [every call number and how far along it is](docs/ee-kernel/calls.md),
 [nine small calls that answer](docs/ee-kernel/small.md), and a design to agree,
 [the way in thought through again](docs/ee-kernel/way-in.md).
@@ -144,7 +143,7 @@ each other.
 | `make` | Docker and Python |
 | `make check`, `make test` | Project Emotion's emulator, built. The image run is Tabula's alone |
 | `make whole` | and the formatted memory card and the console's settings that Project Emotion's own checks make, which it makes under a BIOS of Sony's. The discs are made here, of nobody's files |
-| `make handover`, `make startstate`, `make reboot` | and a BIOS image of your own console's, an SCPH-70011's 2.00, in Project Emotion's `bios` folder: Tabula's kernel is put in the place of Sony's while Sony's runs |
+| `make handover`, `make startstate` | and a BIOS image of your own console's, an SCPH-70011's 2.00, in Project Emotion's `bios` folder: Tabula's kernel is put in the place of Sony's while Sony's runs |
 | `make sony`, `scripts/game-test`, `scripts/save-test`, `scripts/census` | and the games' discs, from your own copies, where Project Emotion keeps them |
 | A probe on a console | a PlayStation 2 with [ps2mcp](https://github.com/ooPo/ps2mcp)'s loader running, and [docs/console.md](docs/console.md) read first: some probes can stop a console |
 

@@ -200,9 +200,6 @@ kernel does nothing useful with, such as its alarms.
 | 0xFE | ReleaseAlarm by PS2SDK's numbers | the library's, in a program of PS2SDK's, one function with 0xFF | **Answered:** answers, the long way ([alarms](alarms.md)) |
 | 0xFF | iReleaseAlarm | the library's, in a program of PS2SDK's, one function with 0xFE | **Answered:** answers, the long way ([alarms](alarms.md)) |
 
-The reboot's own call isn't in the list: it's a number of Tabula's, for the hand-over
-([reboot.md](reboot.md)).
-
 ## Open
 
 - A console's word on any of the calls that were only watched: asked one at a time.

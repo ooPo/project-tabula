@@ -204,11 +204,9 @@ LOADER_ENTRY = $(shell tools/elfsym $(PS2MCP_LOADER))
 LOADER_GP = $(shell tools/elfsym $(PS2MCP_LOADER) _gp)
 # PLAIN.ELF is the same with no colours and no trace: the kernel as it is everywhere else.
 # SHORT.ELF has the colours and the trace with the short way for system calls left on.
-# All three have the kernel watch ps2mcp's flags: two for "stop" and "start again", which
-# bring the loader back, and one for a reboot (ee/watch.c).
-build/TABULA.ELF: SHOWN = -DCOLOURS -DWATCH=0x300 -DREBOOT=0x800
-build/SHORT.ELF: SHOWN = -DCOLOURS -DSHORT_CALLS -DWATCH=0x300 -DREBOOT=0x800
-build/PLAIN.ELF: SHOWN = -DWATCH=0x300 -DREBOOT=0x800
+build/TABULA.ELF: SHOWN = -DCOLOURS
+build/SHORT.ELF: SHOWN = -DCOLOURS -DSHORT_CALLS
+build/PLAIN.ELF: SHOWN =
 build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) tools/elfsym
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld $(SHOWN) \
 	    -DFIRST_ENTRY=$(LOADER_ENTRY) -DFIRST_GP=$(LOADER_GP) \
@@ -228,11 +226,7 @@ handover:
 clean:
 	find build -mindepth 1 -maxdepth 1 ! -name kept-runs -exec rm -rf {} +
 
-# The kernel's reboot, by the call and by the watch (docs/ee-kernel/reboot.md).
-reboot: build/tabula.bin
-	@scripts/reboot-test
-
-.PHONY: all check test whole handover startstate reboot sony clean
+.PHONY: all check test whole handover startstate sony clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.
