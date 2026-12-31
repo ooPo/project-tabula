@@ -1,0 +1,7 @@
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0, 2026-12-31. Measured.
+# With nothing given: the two forms, 0 to 3 in turn.
+flush: about to make flush-cache-0
+flush: flush-cache-0 returns 2 after 2039 cycles
+flush: about to make flush-cache-1
+# Nothing more in twelve seconds. Asked to hold the program, ps2mcp found no thread of it
+# running; its stop was answered and a program run after exited as it should.

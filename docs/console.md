@@ -280,8 +280,12 @@ iFlushCache given 0. ps2mcp held it at the instruction after that call's `syscal
 interrupts on, and the thread that waited on the deleted semaphore hadn't run. Whether
 it's the cache's call alone that doesn't come back, or what the five calls of a
 semaphore's before it left, isn't known: `experiments/2026-12-31/iflush` makes the cache's
-calls alone, each said first, and has been rehearsed but not run there. `calls` makes
-iFlushCache given 0 too, so it waits on this.
+calls alone, each said first. **Run there, FlushCache given 0 came back, in 2,039
+cycles, and FlushCache given 1 didn't:** nothing more came, ps2mcp found no thread of the
+program running to hold, and its `stop` was answered. That's the thread's own form, so
+the handler's form isn't the whole of it; whether iFlushCache given 0 comes back when
+nothing else was asked first is the next thing to ask. `calls` makes it too, so it
+waits on this.
 
 Two of the first half's answers aren't the watched record's: MachineType answered 32768
 where the emulator has 0, and GetGsHParam returned -8 and gave -1, -8, 24 and -8, before
