@@ -159,7 +159,10 @@ game with no steps, but where the table says otherwise.
   at. With an interrupt's own way in, later that day, it came after 21.5 s with 40
   squares differing, and the other nine games as before; and with the registers a
   function gives back kept once an interrupt, on 2026-12-31, after 23.4 s with 112;
-  and with a line's handlers linked in a list, the same day, after 21.5 s with 39.
+  and with a line's handlers linked in a list, the same day, after 21.5 s with 39;
+  and with the watch and the trace out of the kernel and the link's sending shortened,
+  the same day, after 24.1 s with 185, the latest yet, its steps, files and reads as
+  before.
 - **Why it moves: the picture there never stops, it slows, and "still" is a line it
   crosses.** *Watched, 2026-12-30,* with a copy of the emulator made to print its measure
   of stillness for every field, and not kept. A picture counts as changed each time it has

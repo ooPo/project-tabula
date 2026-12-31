@@ -22,14 +22,14 @@ Agreed 2026-12-31, in this order.
 
 | | What | Done when | State |
 |---|---|---|---|
-| 6 | **The kernel made simple** | the kernel knows nothing of ps2mcp's protocol, a kernel handed a console takes the same paths as the one timed in the emulator, and every check passes | Begun: the IOP's hand-over, shelved since 2026-12-15, went on 2026-12-31. Next the watch and the reboot call, then the trace; the colour a stopped kernel shows stays |
+| 6 | **The kernel made simple** | the kernel knows nothing of ps2mcp's protocol, a kernel handed a console takes the same paths as the one timed in the emulator, and every check passes | Done, 2026-12-31. Out of the tree: the IOP's hand-over, shelved since 2026-12-15; the kernel's watch on ps2mcp's flags and its reboot call; the trace and the stage colours, with the two builds that had them. `PLAIN.ELF` is the one hand-over for a console, and a kernel stopped there still blinks its colour ([console.md](console.md)). The link's sending, timed for the first time, was longer than Sony's and is shorter ([speed.md](ee-kernel/speed.md)); the way-in page has nothing open. Held by every check and the ten games, and rehearsed through ps2mcp in the emulator. **Not yet on a console** |
 | 7 | **A console's word on what's only watched** | each watched probe has a measured record or a written reason it can't be asked, `alarm` and `execkeep` are 2.00's records, and the kernel as it is now has been handed an SCPH-70011 | Not begun. Each run is rehearsed in the emulator through ps2mcp and asked for one at a time |
 | 8 | **A second emulator** | the image boots and starts one of the census's games in an emulator that isn't Project Emotion, with each difference written down as Tabula's fault, that emulator's or Project Emotion's | Not begun. It judges Tabula and nothing else; nothing of the other's code is read |
 
 Left off, by the same agreement: the alarm's last 3% (on [speed.md](ee-kernel/speed.md)'s
 open list), memory pools, and the 60 exports the census can't see into.
 
-**The watch goes** (decided 2026-12-31). The kernel's watch on ps2mcp's flags
+**The watch went** (decided and done 2026-12-31). The kernel's watch on ps2mcp's flags
 ([console.md](console.md)) and its reboot call ([reboot.md](history/reboot.md)) were
 there to bring ps2mcp's loader back from a program that couldn't be asked. ps2mcp 2.0
 does that itself, and was tried under Tabula's kernel in the emulator with the watch and
