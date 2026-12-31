@@ -1,4 +1,4 @@
-// TABULA.ELF: the program that puts Tabula's kernel in place of Sony's on a console, where
+// PLAIN.ELF: the program that puts Tabula's kernel in place of Sony's on a console, where
 // the kernel is a copy in memory (docs/console.md). It carries the image's files. Started as
 // any program, it reads what the new kernel is to be told while Sony's still answers, enters
 // kernel mode (start.S), and then, with interrupts off and nothing else running: waits for
@@ -43,20 +43,6 @@ struct Loaded { // What the kernel's file begins with (ee/start.S)
 };
 
 static struct Handover handover;
-
-// A stage passed, as a colour filling the screen: the GS's background, with both of its
-// pictures off. Only when it's built to (COLOURS): a console that stops shows how far it got.
-// In order: blue, in kernel mode; teal, the first program is there; green, the kernel is in
-// place; then the kernel's own, yellow with its vectors in (ee/main.c), black as it starts
-// the first program, and from there what ee/console.c says. Red is a stop here.
-static void stage(u32 colour) {
-#ifdef COLOURS
-    GS_PMODE = 0;
-    GS_BGCOLOR = colour;
-#else
-    (void)colour;
-#endif
-}
 
 static s32 sys(s32 number, u32 a) {
     register s32 v1 __asm__("$3") = number;
@@ -135,8 +121,10 @@ static void renew_caches(void) {
     AROUND_THE_CACHE(renew_instruction_cache)();
 }
 
+// A stop here shows on the screen: the GS's background, with both of its pictures off.
 static void stop(u32 colour) {
-    stage(colour);
+    GS_PMODE = 0;
+    GS_BGCOLOR = colour;
     for (;;) {
     }
 }
@@ -149,7 +137,6 @@ void take_over(void) {
     __asm__ volatile("mfc0 %0, $12" : "=r"(status));
     __asm__ volatile("mtc0 %0, $12\nsync.p" : : "r"(status & ~0x00010001u)); // IE and EIE
     handover.status = status;
-    stage(0x800000); // Blue: it got into kernel mode
     while (D6_CHCR & 0x100) { // What's on its way to the IOP goes first
     }
 
@@ -177,17 +164,10 @@ void take_over(void) {
     const u32 carried = (u32)first_end - (u32)first;
     handover.entry = carried ? load(first, carried) : FIRST_ENTRY;
     handover.gp = FIRST_GP;
-#ifdef COLOURS
-    handover.colours = 1;
-#endif
-#ifdef SHORT_CALLS
-    handover.colours |= 2; // And the short way for system calls is left as it is
-#endif
     copy((u8*)handover.name, (const u8*)FIRST_NAME, sizeof FIRST_NAME);
     if (!handover.entry) {
         stop(0x0000FF);
     }
-    stage(0x808000); // Teal: the first program is in memory
 
     // The image's files lie after the kernel, on a boundary of 4 KB
     const u32 files = (kernel->load + kernel->memory + 0xFFF) & ~0xFFFu;
@@ -203,6 +183,5 @@ void take_over(void) {
         *at = 0;
     }
     renew_caches();
-    stage(0x008000); // Green: the kernel is in place
     enter(kernel->entry, &handover);
 }

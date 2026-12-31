@@ -216,7 +216,7 @@ u32 load_from_rom(const char* name) {
 }
 
 
-// At the reset `given` is nothing. On a console it's what TABULA.ELF hands over
+// At the reset `given` is nothing. On a console it's what PLAIN.ELF hands over
 // (handover.h): the kernel was copied into place over another, memory and the caches are fit
 // to use already, the IOP is running and stays as it is, and the first program is in memory.
 void kernel_main(const struct Handover* given) {
@@ -234,9 +234,6 @@ void kernel_main(const struct Handover* given) {
     set_vectors();
     set_shared();
     renew_caches();
-    if (handed.colours) { // Yellow: the vectors are Tabula's (console/takeover.c has the rest)
-        GS_BGCOLOR = 0x00FFFF;
-    }
     set_system_calls();
 
     // The start state, as ExecPS2 makes it again for each program after (thread.c): no
@@ -254,17 +251,7 @@ void kernel_main(const struct Handover* given) {
         keep_video_output(handed.video_output);
         keep_settings(handed.settings, handed.more_settings);
         set_threads(handed.entry, handed.gp, handed.name);
-        if (handed.colours) { // Black, and from here console.c's colours say how far it gets
-            GS_BGCOLOR = 0;
-            colours = 1;
-            for (u32 i = 0; i < SYSTEM_CALLS && !(handed.colours & 2); ++i) { // Every call the long way, where it's traced
-                fast_calls[i] = 0;
-            }
-            // And the kernel's own thread plays the trace out when no other can run
-            static u8 stack[0x1000] __attribute__((aligned(16)));
-            threads[0].context.epc = (u32)trace_idle;
-            threads[0].context.gpr[29].lo = (u32)stack + sizeof stack - 64;
-        }
+        on_console = 1; // A stop shows on its screen (console.c)
     } else {
         const u32 entry = load_from_rom("OSDSYS");
         if (!entry) {

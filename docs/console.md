@@ -146,9 +146,17 @@ what it wrote, on a console as in the emulator; Tabula's kernel keeps clear of i
 | File | What it is |
 |---|---|
 | `build/PLAIN.ELF` | The kernel as it is everywhere else. The one to use |
-| `build/TABULA.ELF` | The same, with a colour on the screen at each stage passed and a trace of what the kernel did, played out through a word the IOP can read. For when it stops, since a stop on a console is silent |
-| `build/SHORT.ELF` | The coloured build with the kernel's short way for system calls left on |
 | `build/console/tabula-<probe>.elf` | For the emulator: the hand-over with a probe as the first program (`scripts/probe <name> --handover`, `make handover`) |
+
+**A kernel that stops says so on the screen,** since the serial port shows nothing there:
+handed a console, it puts both of the GS's pictures off and blinks the background against
+black. White is a system call the kernel hasn't got, cyan an exception of the TLB's,
+yellow an address or a bus error, red any other stop; the hand-over's own program shows a
+steady red if it can't go on. Until 2026-12-31 there were two builds more, with a colour
+for each stage a first program passed and a trace of the kernel's calls played out
+through a word the IOP could read ([history/console.md](history/console.md) has what they
+found). They went with the kernel's watch: ps2mcp says what a console last did, and the
+kernel handed a console is now the one that's timed and checked everywhere else.
 
 They're built against ps2mcp's loader as it's built beside this repository, whose entry
 and `gp` they hold, so the loader on the console has to be that build.

@@ -210,8 +210,8 @@ sends both by one tag. Tabula does now, and the same program runs. The likely re
 that the IOP's channel takes its data as soon as it has the tag, and reads what the link
 last held if the EE hasn't sent it yet; that part wasn't measured.
 
-It was found by a trace the kernel plays out through a register the IOP can read
-([console.md](console.md)), and by reading the IOP's side while the EE's stood still.
+It was found by a trace the kernel played out through a register the IOP can read
+(removed 2026-12-31: [console.md](console.md)), and by reading the IOP's side while the EE's stood still.
 
 ## An idle loop of one branch went wrong on the console
 

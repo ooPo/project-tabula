@@ -116,23 +116,6 @@ static s64 set_dma(u64 transfers, u64 count) {
     while (D6_CHCR & CHCR_START) {
     }
 
-    if (colours) { // The trace: where each piece goes and its size, and a command's first words
-        for (s32 i = 0; i < pieces; ++i) {
-            trace(0x51000000 | (u32)i);
-            trace(transfer[i].from);
-            trace(transfer[i].to);
-            trace((u32)transfer[i].size | transfer[i].attributes << 16);
-        }
-        if (!(transfer[pieces - 1].attributes & ATTRIBUTE_SCRATCHPAD)) {
-            const u32* packet = (const u32*)((transfer[pieces - 1].from & 0x1FFFFFFF) | 0xA0000000);
-            for (u32 i = 0; i < 6; ++i) {
-                trace(packet[i]); // As memory has it
-            }
-            trace(((const u32*)transfer[pieces - 1].from)[2]); // And its id as the cache has it
-        }
-        trace(D6_CHCR);
-        trace(D5_CHCR);
-    }
     struct Quadword* tag = (struct Quadword*)((u32)chain | 0x20000000); // Uncached
     for (s32 i = 0; i < pieces; ++i, ++transfer) {
         const u32 quadwords = ((u32)transfer->size + 15) / 16;

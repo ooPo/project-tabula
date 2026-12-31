@@ -142,10 +142,8 @@ That's the wrong way round for a kernel meant to be read. The function is the pa
 reader understands; the routine is a quicker copy.
 
 **So: every probe is run twice, once on the kernel as built and once with the routines
-left out,** and gives the same answers. The kernel already has the switch: handed a
-console with colours asked for, it sends every call the long way to its function, so
-that each can be traced (`ee/main.c`). A build that does the same from the start is a
-line.
+left out,** and gives the same answers. A build that sends every call the long way to its function from the start
+(`NO_ROUTINES`) is a line.
 
 With that, a routine can't drift from its function without a probe saying so, and writing
 one more is safe. The two copies stop being a cost that's put up with and become the

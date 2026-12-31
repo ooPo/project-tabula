@@ -1,4 +1,4 @@
-# TABULA.ELF's first instructions, and its way into the kernel's mode.
+# PLAIN.ELF's first instructions, and its way into the kernel's mode.
 #
 # The program is started by Sony's kernel like any other. It asks that kernel to make
 # `into_kernel` a system call, and makes it: a function given so runs in kernel mode with

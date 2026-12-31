@@ -192,23 +192,14 @@ build/console/tabula-disc.elf: $(HANDOVER) build/osdsys-plain.elf
 	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DFIRST='\"build/osdsys-plain.elf\"' \
 	    -DFIRST_NAME='\"rom0:OSDSYS\"' console/start.S console/takeover.c ee/cache.S -o $@"
 
-# For the console itself, where a stop is silent: the same with a colour on the screen at each
-# stage passed, and TABULA.ELF, whose first program is ps2mcp's loader as it lies in memory
-# there, started by its entry as it starts itself again. Its addresses are read from
-# ps2mcp's own build, which has to be the one the console is running.
-build/console/coloured-%.elf: $(HANDOVER) build/probes/%.elf
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld -DCOLOURS -DFIRST='\"build/probes/$*.elf\"' \
-	    -DFIRST_NAME='\"host:$*.elf\"' console/start.S console/takeover.c ee/cache.S -o $@"
+# For the console itself: PLAIN.ELF, whose first program is ps2mcp's loader as it lies in
+# memory there, started by its entry as it starts itself again. Its addresses are read
+# from ps2mcp's own build, which has to be the one the console is running.
 PS2MCP_LOADER ?= ../ps2mcp/build/console/ps2mcp.elf
 LOADER_ENTRY = $(shell tools/elfsym $(PS2MCP_LOADER))
 LOADER_GP = $(shell tools/elfsym $(PS2MCP_LOADER) _gp)
-# PLAIN.ELF is the same with no colours and no trace: the kernel as it is everywhere else.
-# SHORT.ELF has the colours and the trace with the short way for system calls left on.
-build/TABULA.ELF: SHOWN = -DCOLOURS
-build/SHORT.ELF: SHOWN = -DCOLOURS -DSHORT_CALLS
-build/PLAIN.ELF: SHOWN =
-build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) tools/elfsym
-	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld $(SHOWN) \
+build/PLAIN.ELF: $(HANDOVER) $(PS2MCP_LOADER) tools/elfsym
+	scripts/ps2dev sh -c "$(CC) $(CFLAGS) $(LDFLAGS) -T console/console.ld \
 	    -DFIRST_ENTRY=$(LOADER_ENTRY) -DFIRST_GP=$(LOADER_GP) \
 	    -DFIRST_NAME='\"ps2mcp\"' console/start.S console/takeover.c ee/cache.S -o $@"
 

@@ -32,8 +32,6 @@ static void system_call(struct Context* frame) {
         show_stop(0xFFFFFF);
         stop("a call it hasn't got");
     }
-    show_stage(1);
-    trace(((u32)number & 0xFF) << 24 | ((u32)frame->gpr[4].lo & 0x00FFFFFF));
     frame->epc += 4;
 
     struct Context* const outer = calling;
@@ -46,9 +44,6 @@ static void system_call(struct Context* frame) {
         system_calls[index](r[4].lo, r[5].lo, r[6].lo, r[7].lo, r[8].lo, r[9].lo, r[10].lo, r[11].lo);
     frame->gpr[2].lo = (u64)result;
     calling = outer;
-    if (colours && (index == 0x7A || index == 0x79 || index == 0x77 || index == 0x16 || index == 0x12)) {
-        trace((u32)result); // What the link's calls and the DMA handlers' answered
-    }
 }
 
 struct Context* exception(struct Context* frame) {

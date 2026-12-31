@@ -90,9 +90,6 @@ static s64 remove_handler(int kind, u64 line, u64 id) {
 }
 
 static s64 add_intc(u64 line, u64 function, u64 next, u64 argument) {
-    if ((u32)line == 2) {
-        show_stage(2);
-    }
     return add_handler(INTC, line, function, next, argument);
 }
 static s64 add_dmac(u64 line, u64 function, u64 next, u64 argument) {
@@ -169,9 +166,6 @@ s64 enable_intc(u64 line) { // Reached from the shortest way for the vertical bl
         return 0;
     }
     I_MASK = bit;
-    if (bit == 4 && (I_MASK & 4) && chains[INTC][2].count) {
-        show_stage(3);
-    }
     return 1;
 }
 static s64 disable_intc(u64 line) {
@@ -256,21 +250,11 @@ static u32 lowest(u32 bits) {
 // What the kernel does itself at an interrupt, before the program's handlers.
 static __attribute__((noinline)) void blank_start(void) {
     mark_vsync();
-    if (chains[INTC][2].count) {
-        show_stage(4);
-    }
-}
-static __attribute__((noinline)) void after_blank(void) {
-    static u32 back;
-    show_stage(++back < 60 ? 5 : 6);
 }
 
 static __attribute__((noinline)) void channels(void) {
     const u32 state = D_STAT;
     u32 pending = state & (state >> 16) & 0xFFFF;
-    if (colours) {
-        trace(0xD0000000 | (state & 0x0FFFFFFF)); // The trace: a DMA interrupt, and its state
-    }
     for (; pending; pending &= pending - 1) {
         const u32 line = lowest(pending);
         D_STAT = 1u << line;
@@ -285,13 +269,10 @@ static inline __attribute__((always_inline)) void all(u32 cause) {
             I_STAT = 1u << line;
             if (line == 12) {
                 ring_alarms(); // Timer 3 is the kernel's own
-            } else if (line == 2 && (vsync_flag || vsync_csr || colours)) {
+            } else if (line == 2 && (vsync_flag || vsync_csr)) {
                 blank_start();
             }
             run(&chains[INTC][line], line);
-            if (line == 2 && colours && chains[INTC][2].count) {
-                after_blank();
-            }
         }
     }
     if (cause & 0x800) {

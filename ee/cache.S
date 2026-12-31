@@ -4,7 +4,7 @@
 #
 # Both are leaves with no address of their own in them, and are called by their addresses in
 # KSEG1 (kernel.h's AROUND_THE_CACHE), so that the instructions doing it aren't fetched
-# through the cache being emptied. The kernel's FlushCache uses them, and TABULA.ELF, which
+# through the cache being emptied. The kernel's FlushCache uses them, and PLAIN.ELF, which
 # has no kernel to ask (console/takeover.c).
 
     .set noreorder

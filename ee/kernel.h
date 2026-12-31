@@ -54,6 +54,7 @@ typedef long long s64;
 #define SMCOM REGISTER(0xB000F210)
 #define MSFLG REGISTER(0xB000F220)
 #define SMFLG REGISTER(0xB000F230)
+#define GS_PMODE (*(volatile u64*)0xB2000000)   // Which of its two pictures the GS shows
 #define GS_BGCOLOR (*(volatile u64*)0xB20000E0) // The colour around the picture
 
 struct Register {
@@ -74,11 +75,8 @@ void say(const char* text);
 void say_hex(u32 value);
 void say_number(s32 value);
 void stop(const char* why) __attribute__((noreturn));
-extern u32 colours; // A console's screen says how far things got (console.c)
-void show_stage(u32 reached);
+extern u32 on_console; // The kernel was handed one: a stop shows on its screen (console.c)
 void show_stop(u32 colour);
-void trace(u32 word);
-void trace_idle(void);
 
 // --- exception.S
 extern u32 nesting;            // How many exceptions deep: 1 is a thread's own

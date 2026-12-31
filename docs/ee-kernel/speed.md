@@ -124,8 +124,8 @@ and from the handler's last to the thread's next.
 | Four | 593 | | 539 |
 | Eight | 944 | | 843 |
 | A DMA channel's end, one handler | 328 | 332 | 323 |
-| The vertical blank's start, one handler | 315 | 342 | 315 |
-| An alarm | 323 | 910 | 330 |
+| The vertical blank's start, one handler | 315 | 342 | 303 |
+| An alarm | 323 | 910 | 332 |
 | iSignalSema and iPollSema inside the handler | 131 | 120 | 120 |
 | iReferThreadStatus inside | 65 | 59 | 60 |
 | GetThreadId inside | 52 | 52 | 52 |
@@ -252,14 +252,14 @@ put in to make it wait.
 How the three ways in would be laid out if drawn first is a design to agree:
 [way-in.md](way-in.md).
 
-- **An alarm takes 2% longer than under Sony's,** 330 against 323. Under Sony's the
+- **An alarm takes 3% longer than under Sony's,** 332 against 323. Under Sony's the
   alarms are the program's library's code, put in the kernel's place, and it costs 8
   cycles more than a handler; Tabula's own costs about 20, most of it the write that
   clears the timer's flag and the read of its count. It took 910 with every one of the
   32 looked at, 366 with the ones set kept as bits, 350 with them kept in a list in the
   order they're due, 334 with the interrupt controller's line left on, as it is
   under Sony's ([alarms.md](alarms.md)): turning it off after the last alarm was 16; and
-  330 once the kernel's watch on ps2mcp's flags, looked at from the same interrupt, went.
+  332 once the kernel's watch on ps2mcp's flags, looked at from the same interrupt, went.
 - **One game can tell how long the semaphores' calls take.** Shadow of the Colossus counts
   turns of a loop of GetThreadId, WaitSema and SignalSema to know when to ask the time of
   day; on Tabula the loop turns 14% more often, and twice in two minutes that made the

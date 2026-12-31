@@ -1,4 +1,4 @@
-/* TABULA.ELF, at 16 MB: over the programs it may carry, which load from 1 MB, and under
+/* PLAIN.ELF, at 16 MB: over the programs it may carry, which load from 1 MB, and under
    ps2mcp's loader, which sits at 26 MB (docs/console.md). */
 ENTRY(_start)
 PHDRS { all PT_LOAD; }
