@@ -26,6 +26,9 @@ static char first_name[64];
 
 void set_watch(u32 bits, u32 reboot, u32 after, u32 entry, u32 gp, const char* name) {
     watch_bits = bits | reboot;
+    if (watch_bits) {
+        vector_handlers[0] = (u32)exception_entry; // An interrupt's long way (exception.S)
+    }
     reboot_bit = reboot;
     pretend = after;
     pretend_bits = reboot && after >> 31 ? reboot : bits; // The test's top bit: as if for a reboot

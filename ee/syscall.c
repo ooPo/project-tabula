@@ -367,6 +367,11 @@ void set_system_calls(void) {
         {0x7F, ANSWERS, SHORT, CALL(memory_size), shortest_memory_size},
     };
     add_calls(calls, sizeof calls / sizeof calls[0]);
+#ifndef NO_ROUTINES
+    // A handler's way back, -5, isn't a call with a row: the long way knows it before it
+    // looks one up (exception, above), and the shortest way has it here
+    fast_calls[5] = (SystemCall)((u32)shortest_handler_done & 0x7FFFFFFF);
+#endif
     set_interrupt_calls();
     set_alarm_calls();
     set_display_calls();

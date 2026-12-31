@@ -43,7 +43,8 @@ vector_entry:
     .align  2
     .globl  vector_handlers
 vector_handlers:
-    .rept   32
+    .word   interrupt_entry         # Cause 0: an interrupt
+    .rept   31
     .word   exception_entry
     .endr
 
@@ -73,7 +74,7 @@ interrupt_by_line:
     nop
 1:
     .endr
-    j       exception_entry
+    j       interrupt_checked
     nop
 2:
     jr      $27
@@ -105,6 +106,8 @@ interrupt_by_line:
     mtc1    $0, $f0                 # The accumulator has no move of its own:
     madd.s  $f1, $f0, $f0           # it plus nothing is it
     swc1    $f1, CONTEXT_ACC($26)
+    lwc1    $f0, (CONTEXT_FPR + 0)($26) # And the two that took are as they were: a handler's
+    lwc1    $f1, (CONTEXT_FPR + 4)($26) # way back by the long way never puts them back
     .endm
 
     .text
@@ -267,6 +270,8 @@ short_way:
     or      $26, $26, $27
     jr      $26
     andi    $27, $4, 15             # For the routines that turn a mask's bit
+    .globl  long_way
+long_way:
 9:
     lui     $26, %hi(nesting)
     lw      $27, %lo(nesting)($26)
@@ -339,6 +344,94 @@ leave_with:                         # The short way's change of thread comes in 
     .endr
     eret
 
+# An interrupt's way in and out. An interrupt runs the kernel's C and a program's handlers,
+# which are functions: what a function may change is kept, in the thread as the short way
+# keeps it, and put back, and the rest is never touched. A handler runs between
+# call_handler and its way back, which keep the registers a function has to give back, in
+# both halves, so a handler that doesn't is no worse than one that does. Sony's kernel was
+# watched to give back every general register across an interrupt, with HI, LO, their
+# second halves and the shift amount, and not the FPU's when a handler has changed them
+# (probes/intrregs.c): so here.
+#
+# If the interrupt has made another thread the one to run, the rest of the thread's
+# registers are kept, the FPU's with them, and the way out is the other thread's.
+# An interrupt that comes inside the kernel or a handler goes the long way. So does every
+# one while the watch is set, which may start the machine again from inside one: the watch
+# puts the long way in the table (watch.c).
+    .text
+    .align  3
+    .globl  interrupt_checked
+interrupt_checked:                  # From a program's handlers for the lines, where the
+    lui     $27, %hi(watch_bits)    # watch hasn't taken the table's place
+    lw      $26, %lo(watch_bits)($27)
+    bnez    $26, long_way
+    nop
+    .globl  interrupt_entry
+interrupt_entry:
+    lui     $27, %hi(nesting)
+    lw      $26, %lo(nesting)($27)
+    bnez    $26, long_way
+    lui     $27, %hi(current_context)
+    lw      $27, %lo(current_context)($27)
+    sq      $29, (29 * 16)($27)
+    lui     $29, %hi(_stack_top - 32)
+    addiu   $29, $29, %lo(_stack_top - 32)
+    sq      $16, (16 * 16)($27)     # $s0 says where they're kept, across the C
+    move    $16, $27
+    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,24,25,31
+    sq      $\n, (\n * 16)($16)
+    .endr
+    mfhi    $8
+    mflo    $9
+    sd      $8, CONTEXT_HI($16)
+    sd      $9, CONTEXT_LO($16)
+    mfhi1   $8
+    mflo1   $9
+    sd      $8, CONTEXT_HI1($16)
+    sd      $9, CONTEXT_LO1($16)
+    mfsa    $8
+    mfc0    $9, $14                 # Where it came from: a handler is started and left
+    sw      $8, CONTEXT_SA($16)     # by exceptions of its own
+    sw      $9, CONTEXT_EPC($16)
+    lui     $8, %hi(nesting)
+    addiu   $9, $0, 1
+    sw      $9, %lo(nesting)($8)
+    jal     interrupt
+    mfc0    $4, $13
+    lui     $8, %hi(nesting)
+    bnez    $2, 1f                  # Another thread is the one to run
+    sw      $0, %lo(nesting)($8)
+    lw      $9, CONTEXT_EPC($16)
+    lw      $8, CONTEXT_SA($16)
+    mtc0    $9, $14
+    mtsa    $8
+    ld      $8, CONTEXT_HI1($16)
+    ld      $9, CONTEXT_LO1($16)
+    mthi1   $8
+    mtlo1   $9
+    ld      $8, CONTEXT_HI($16)
+    ld      $9, CONTEXT_LO($16)
+    mthi    $8
+    mtlo    $9
+    .irp    n, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,24,25,31,29
+    lq      $\n, (\n * 16)($16)
+    .endr
+    lq      $16, (16 * 16)($16)
+    eret
+1:  move    $26, $16
+    .irp    n, 17,18,19,20,21,22,23,28,30
+    sq      $\n, (\n * 16)($26)
+    .endr
+    lw      $9, CONTEXT_EPC($26)
+    mtc0    $9, $14
+    sync.p
+    KEEP_THE_REST 0
+    jal     schedule
+    nop
+    lui     $8, %hi(current_context)
+    b       leave_with
+    lw      $26, %lo(current_context)($8)
+
 # Starts the first thread: the way out, with nothing having come in.
     .globl  start_first_thread
 start_first_thread:
@@ -348,34 +441,34 @@ start_first_thread:
     b       leave_exception
     move    $2, $4
 
-# Calls a program's handler: call_handler(function, a0, a1, a2). It runs in user mode with
+# Calls a program's handler: call_handler(function, a0, a1, a2, gp). It runs in user mode with
 # interrupts off, on the stack kept for handlers where user mode reaches, and returns to the
 # code at SHARED_HANDLER_DONE, whose system call brings the kernel to finish_handler, which
 # returns here as call_handler's return.
     .globl  call_handler
 call_handler:
-    addiu   $29, $29, -128
+    addiu   $29, $29, -192
     sd      $31, 0($29)
-    sd      $16, 8($29)
-    sd      $17, 16($29)
-    sd      $18, 24($29)
-    sd      $19, 32($29)
-    sd      $20, 40($29)
-    sd      $21, 48($29)
-    sd      $22, 56($29)
-    sd      $23, 64($29)
-    sd      $30, 72($29)
-    sd      $28, 80($29)
-    mfc0    $8, $12
-    sw      $8, 88($29)
-    lui     $8, %hi(handler_stack)
-    lw      $9, %lo(handler_stack)($8)
-    sw      $9, 92($29)
-    sw      $29, %lo(handler_stack)($8)
+    sq      $16, 16($29)            # In both halves: they're the interrupted thread's too
+    sq      $17, 32($29)
+    sq      $18, 48($29)
+    sq      $19, 64($29)
+    sq      $20, 80($29)
+    sq      $21, 96($29)
+    sq      $22, 112($29)
+    sq      $23, 128($29)
+    sq      $30, 144($29)
+    sq      $28, 160($29)
+    mfc0    $9, $12
+    sw      $9, 176($29)
+    lui     $10, %hi(handler_stack)
+    lw      $9, %lo(handler_stack)($10)
+    sw      $9, 180($29)
+    sw      $29, %lo(handler_stack)($10)
     mtc0    $4, $14
-    lui     $8, %hi(STATUS_HANDLER)
-    ori     $8, $8, %lo(STATUS_HANDLER)
-    mtc0    $8, $12
+    lui     $9, %hi(STATUS_HANDLER)
+    ori     $9, $9, %lo(STATUS_HANDLER)
+    mtc0    $9, $12
     sync.p
     move    $4, $5
     move    $5, $6
@@ -384,12 +477,8 @@ call_handler:
     ori     $31, $31, %lo(SHARED_HANDLER_DONE)
     lui     $29, %hi(SHARED_STACK_TOP - 64)
     ori     $29, $29, %lo(SHARED_STACK_TOP - 64)
-    lui     $8, %hi(handler_gp)
-    lw      $8, %lo(handler_gp)($8)
-    beqz    $8, 1f                  # None given: $gp is left as the kernel had it
-    nop
-    move    $28, $8
-1:  eret
+    movn    $28, $8, $8             # With none given, $gp is left as the kernel had it
+    eret
 
     .globl  finish_handler
 finish_handler:
@@ -397,27 +486,29 @@ finish_handler:
     lw      $9, %lo(nesting)($8)
     addiu   $9, $9, -1
     sw      $9, %lo(nesting)($8)
+    .globl  handler_done
+handler_done:                       # The shortest way comes in here (shortest.S)
     lui     $8, %hi(handler_stack)
     lw      $29, %lo(handler_stack)($8)
-    lw      $9, 92($29)
+    lw      $9, 180($29)
     sw      $9, %lo(handler_stack)($8)
-    lw      $9, 88($29)
+    lw      $9, 176($29)
     mtc0    $9, $12
     sync.p
     ld      $31, 0($29)
-    ld      $16, 8($29)
-    ld      $17, 16($29)
-    ld      $18, 24($29)
-    ld      $19, 32($29)
-    ld      $20, 40($29)
-    ld      $21, 48($29)
-    ld      $22, 56($29)
-    ld      $23, 64($29)
-    ld      $30, 72($29)
-    ld      $28, 80($29)
+    lq      $16, 16($29)
+    lq      $17, 32($29)
+    lq      $18, 48($29)
+    lq      $19, 64($29)
+    lq      $20, 80($29)
+    lq      $21, 96($29)
+    lq      $22, 112($29)
+    lq      $23, 128($29)
+    lq      $30, 144($29)
+    lq      $28, 160($29)
     move    $2, $4
     jr      $31
-    addiu   $29, $29, 128
+    addiu   $29, $29, 192
 
 # What runs when no thread can: nothing, with interrupts on.
     .globl  idle

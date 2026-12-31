@@ -99,7 +99,7 @@ void ring_alarms(void) {
             break;
         }
         due->set = 0;
-        call_handler(due->function, (u32)(due - alarms), due->due, due->argument);
+        call_handler(due->function, (u32)(due - alarms), due->due, due->argument, 0);
     }
     watch_look();
     aim();

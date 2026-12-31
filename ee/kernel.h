@@ -85,6 +85,7 @@ extern u32 nesting;            // How many exceptions deep: 1 is a thread's own
 extern const u32 vector_stub[]; // What goes at each of the processor's vectors
 extern u32 vector_handlers[32]; // Where each cause's exceptions go
 extern u32 line_handlers[8];    // A program's own for a line of the processor's interrupts, or 0
+void interrupt_entry(void);     // An interrupt's own way in
 void interrupt_by_line(void);   // Where interrupts go once a program has set one of those
 void exception_entry(void);     // The kernel's own handler for all of them
 void idle(void);               // What runs when no thread can
@@ -143,6 +144,8 @@ void shortest_thread_id(void), shortest_memory_size(void), shortest_gs_get_mask(
 void shortest_gs_put_mask(void), shortest_dma_stat(void), shortest_enable_intc(void);
 void shortest_disable_intc(void), shortest_enable_dmac(void), shortest_disable_dmac(void);
 void shortest_signal_sema(void), shortest_poll_sema(void);
+void shortest_handler_done(void);
+u32 interrupt(u32 cause);
 void shortest_refer_thread(void), shortest_refer_sema(void);
 void shortest_wakeup(void), shortest_cancel_wakeup(void);
 extern int reschedule; // Set by a call after which another thread may be the one to run
@@ -155,8 +158,7 @@ void set_system_calls(void);
 void interrupts(u32 cause);
 void set_interrupt_calls(void);
 // Calls a program's handler in user mode, and returns what it returned (exception.S).
-s32 call_handler(u32 function, u32 a0, u32 a1, u32 a2);
-extern u32 handler_gp; // The $gp call_handler gives the handler, when it isn't 0
+s32 call_handler(u32 function, u32 a0, u32 a1, u32 a2, u32 gp); // A $gp of 0 is none given
 void finish_handler(s32 result) __attribute__((noreturn));
 extern u32 handler_stack; // Not 0 while a handler runs
 

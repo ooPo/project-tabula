@@ -22,7 +22,6 @@ struct Handler {
 };
 static struct Handler handlers[HANDLERS];
 static s32 last_added; // Numbers are given round from the last one given
-u32 handler_gp;
 
 // The handlers of each interrupt and of each channel, in the order they're called.
 struct Chain {
@@ -220,55 +219,114 @@ static void mark_vsync(void) {
     vsync_csr = 0;
 }
 
-static void run(const struct Chain* chain, u32 line) {
-    struct Chain now = *chain; // A handler may add or remove
-    for (s32 i = 0; i < now.count; ++i) {
-        const struct Handler* handler = &handlers[now.ids[i]];
-        if (!handler->used || handler->off) {
-            continue;
+// Calls one handler, if it's there and on, with the $gp it was added with.
+static inline __attribute__((always_inline)) s32 call(s32 id, u32 line) {
+    const struct Handler* handler = &handlers[id];
+    if (!handler->used || handler->off) {
+        return 0;
+    }
+    return call_handler(handler->function, line, handler->argument, 0, handler->gp);
+}
+
+// Calls a chain's handlers in order, until one answers -1. The chain is taken as it is now: a
+// handler may add or remove.
+static __attribute__((noinline)) void run_several(const struct Chain* chain, u32 line);
+static inline __attribute__((always_inline)) void run(const struct Chain* chain, u32 line) {
+    if (chain->count == 1) { // Most have one
+        call(chain->ids[0], line);
+    } else if (chain->count == 2) { // And most of the rest two
+        const s32 second = chain->ids[1];
+        if (call(chain->ids[0], line) != -1) {
+            call(second, line);
         }
-        handler_gp = handler->gp;
-        const s32 answer = call_handler(handler->function, line, handler->argument, 0);
-        handler_gp = 0;
-        if (answer == -1) {
-            break;
-        }
+    } else {
+        run_several(chain, line);
+    }
+}
+static void run_several(const struct Chain* chain, u32 line) {
+    const s32 count = chain->count;
+    s32 ids[HANDLERS];
+    for (s32 i = 0; i < count; ++i) {
+        ids[i] = chain->ids[i];
+    }
+    for (const s32* id = ids; id < ids + count && call(*id, line) != -1; ++id) {
     }
 }
 
-void interrupts(u32 cause) {
+// The lowest of 16 bits that's set, one of them being.
+static u32 lowest(u32 bits) {
+    u32 line = 0;
+    if (!(bits & 0xFF)) {
+        line = 8;
+        bits >>= 8;
+    }
+    if (!(bits & 0xF)) {
+        line += 4;
+        bits >>= 4;
+    }
+    if (!(bits & 3)) {
+        line += 2;
+        bits >>= 2;
+    }
+    return line + !(bits & 1);
+}
+
+// What the kernel does itself at an interrupt, before the program's handlers.
+static __attribute__((noinline)) void before(u32 line) {
+    if (line == 12) {
+        ring_alarms(); // Timer 3 is the kernel's own
+    } else {
+        mark_vsync();
+        if (chains[INTC][2].count) {
+            show_stage(4);
+        }
+    }
+}
+static __attribute__((noinline)) void after_blank(void) {
+    static u32 back;
+    show_stage(++back < 60 ? 5 : 6);
+}
+
+static __attribute__((noinline)) void channels(void) {
+    const u32 state = D_STAT;
+    u32 pending = state & (state >> 16) & 0xFFFF;
+    trace(0xD0000000 | (state & 0x0FFFFFFF)); // The trace: a DMA interrupt, and its state
+    for (; pending; pending &= pending - 1) {
+        const u32 line = lowest(pending);
+        D_STAT = 1u << line;
+        run(&chains[DMAC][line], line);
+    }
+}
+
+static inline void all(u32 cause) {
     if (cause & 0x400) {
-        const u32 pending = I_STAT & I_MASK;
-        for (u32 line = 0; line < LINES; ++line) {
-            if (pending & (1u << line)) {
-                I_STAT = 1u << line;
-                if (line == 12) {
-                    ring_alarms(); // Timer 3 is the kernel's own
-                } else if (line == 2) {
-                    mark_vsync();
-                    if (chains[INTC][2].count) {
-                        show_stage(4);
-                    }
-                }
-                run(&chains[INTC][line], line);
-                if (line == 2 && chains[INTC][2].count) {
-                    static u32 back;
-                    show_stage(++back < 60 ? 5 : 6);
-                }
+        for (u32 pending = I_STAT & I_MASK; pending; pending &= pending - 1) {
+            const u32 line = lowest(pending);
+            I_STAT = 1u << line;
+            if (line == 12 || line == 2) {
+                before(line);
+            }
+            run(&chains[INTC][line], line);
+            if (line == 2 && chains[INTC][2].count) {
+                after_blank();
             }
         }
     }
     if (cause & 0x800) {
-        const u32 state = D_STAT;
-        const u32 pending = state & (state >> 16) & 0xFFFF;
-        trace(0xD0000000 | (state & 0x0FFFFFFF)); // The trace: a DMA interrupt, and its state
-        for (u32 line = 0; line < LINES; ++line) {
-            if (pending & (1u << line)) {
-                D_STAT = 1u << line;
-                run(&chains[DMAC][line], line);
-            }
-        }
+        channels();
     }
+}
+
+void interrupts(u32 cause) { // The long way's (syscall.c)
+    all(cause);
+}
+
+// An interrupt that came to a thread with no watch set, by its own way in (exception.S):
+// the handlers are run, and the answer is whether another thread is now the one to run.
+u32 interrupt(u32 cause) {
+    all(cause);
+    reschedule = 0;
+    return another_runs();
 }
 
 // No handlers, every interrupt and channel disabled and none waiting, the DMA controller on.

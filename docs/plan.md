@@ -63,7 +63,7 @@ Sony's 2.00, not the console's.
 | Command | What it holds |
 |---|---|
 | `make check` | The image boots in the emulator |
-| `make test` | The kernel gives 33 probes the answers on record: 19 measured on a console, eleven watched, three of choices of Tabula's own |
+| `make test` | The kernel gives 34 probes the answers on record: 19 measured on a console, twelve watched, three of choices of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
 | `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
 | `make startstate`, `make reboot` | The start state, and the reboot |
@@ -157,8 +157,8 @@ list is here.
 - [ee-kernel/calls.md](ee-kernel/calls.md#open): every call number and the two of
   Sony's left out. The aim is every one that can be watched safely.
 - [ee-kernel/kernel.md](ee-kernel/kernel.md#not-there-yet) and
-  [ee-kernel/speed.md](ee-kernel/speed.md#open): an interrupt's way in and out, and the
-  forms for a handler that aren't written.
+  [ee-kernel/speed.md](ee-kernel/speed.md#open): a line with two handlers, 4% longer than
+  Sony's, and the forms for a handler that aren't written.
 - Each family of calls has what wasn't asked of the console:
   [threads](ee-kernel/threads.md#open), [semaphores](ee-kernel/semaphores.md#open),
   [interrupts](ee-kernel/interrupts.md#open), [alarms](ee-kernel/alarms.md#open),

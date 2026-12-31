@@ -109,6 +109,34 @@ BIOS 1.10 and 1.60 give in the emulator. It's part of `make test`:
 So a program may count on more than its compiler does, and Sony's kernel is quick all the
 same: what it keeps, it keeps by not touching.
 
+**An interrupt.** *Watched,* 2026-12-30, in the emulator under BIOS 2.00
+(`experiments/2026-12-30/intrtime`): timer 1's interrupt with a handler of a program's,
+the least of 16 tries, from the last instruction of the thread to the handler's first,
+and from the handler's last to the thread's next.
+
+| | Sony's 2.00 | Tabula's, before | Tabula's, after |
+|---|---|---|---|
+| In, to the handler | 166 | 639 | 162 |
+| Out, from the handler | 142 | 379 | 138 |
+| The whole, one handler | 329 | 1,039 | 321 |
+| The whole, two handlers on the line | 417 | 1,266 | 435 |
+| iSignalSema and iPollSema inside the handler | 131 | 120 | 120 |
+| iReferThreadStatus inside | 65 | 59 | 60 |
+| GetThreadId inside | 52 | 52 | 52 |
+| From a handler that wakes a thread above, to that thread | 367 | 375 | 288 |
+| The same, whole, with the thread's turn and back | 1,332 | 1,577 | 1,016 |
+
+`probes/intrregs.c` asks of an interrupt what `sysregs` asks of a call, *watched* the same
+day (`tests/results/intrregs.txt`, 64 answers, part of `make test`):
+
+- **Every general register comes back in both halves,** with HI, LO, their second halves
+  and the shift amount, whatever a handler does that a compiler's function may.
+- **The FPU's registers don't,** when the handler has changed them: none of the 32. Sony's
+  kernel doesn't keep them across a handler, so a handler that uses the FPU has to.
+- A handler that changes the registers a function has to give back, $s0 to $s7 and `fp`,
+  stopped Sony's kernel in the emulator, inside the kernel at 0x8000FE30. The probe
+  doesn't ask it.
+
 ## What Tabula does now
 
 Three ways in for a system call, by how much each has to keep (`ee/exception.S`):
@@ -163,6 +191,18 @@ threads at its end, as neither did the long way: from a handler that waits for t
 interrupt's end, and after a handler's form from a thread, what was made ready waits for
 the next call that makes something ready (`probes/thread3.c` holds that).
 
+**An interrupt has a way in of its own** (`interrupt_entry` in `ee/exception.S`). It keeps
+what a C function may change, as the short way does and in the same place, runs the
+handlers, and puts those back: what Sony's kernel was watched to give back, without the
+FPU's, which nothing here touches unless a handler does. If a handler has made another
+thread the one to run, the rest is kept, the FPU's too, and the way out is the other
+thread's. A handler's way back, call -5, is one of the shortest way's routines. A handler
+is called with the registers a function gives back kept in both halves around it, since
+they're the interrupted thread's. A line's handlers are found from the lowest bit that's
+pending, and a line with one handler or two calls them without copying its chain. An
+interrupt that comes inside the kernel or a handler goes the long way, and so does every
+one while the watch for a reset is set (`ee/watch.c`).
+
 ## Where the time went
 
 Found one after the other; each figure is the EE's cycles before and after.
@@ -201,8 +241,11 @@ put in to make it wait.
 How the three ways in would be laid out if drawn first is a design to agree:
 [way-in.md](way-in.md).
 
-- **An interrupt still goes the long way,** in and out, with every register kept and put
-  back, and nothing times one. Nor a call made from inside a handler.
+- **A line with two handlers takes 4% longer than Sony's,** 435 against 417: each handler
+  after the first costs Tabula 114 and Sony's 88. Lines with three or more copy their
+  chain first and haven't been timed.
+- A DMA channel's interrupt, the alarms' and the vertical blank's go the same way and
+  haven't been timed apart.
 - **One game can tell how long the semaphores' calls take.** Shadow of the Colossus counts
   turns of a loop of GetThreadId, WaitSema and SignalSema to know when to ask the time of
   day; on Tabula the loop turns 14% more often, and twice in two minutes that made the
@@ -235,10 +278,9 @@ How the three ways in would be laid out if drawn first is a design to agree:
   would make the short way short for all its calls and ask the same of every routine in
   assembly and every call to a program's handler.
 - **The link's calls that send haven't been timed.**
-- Nothing times a call from inside a handler, where a handler's forms are mostly made.
 - Whether a program anywhere leans on a remote call taking as long as Sony's: none is
   known to.
 - An exception inside a call made the short way, a bad address given to the kernel, is
   reported with the call's own address and not the instruction's.
-- Whether Sony's kernel also gives back everything across an interrupt handler of a
-  program's, which may use the FPU: not asked.
+- Whether a console's kernel gives back what the emulator's run of it does across an
+  interrupt: `intrregs` is watched only.

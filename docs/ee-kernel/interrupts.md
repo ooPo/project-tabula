@@ -82,6 +82,17 @@ handler found whatever the interrupted thread had: the census's first game, whos
 reads its data through `$gp`, took an address error the first time its interrupt came
 while it waited.
 
+## What comes back across an interrupt
+
+*Watched,* 2026-12-30, under BIOS 2.00 in the emulator, by `probes/intrregs.c`
+(`tests/results/intrregs.txt`, 64 answers): with a handler that changes everything a
+compiler's function may, the interrupted program gets back every general register in
+both halves, HI, LO, their second halves and the shift amount, and none of the FPU's 32
+registers. A handler that also changed $s0 to $s7 and `fp` stopped Sony's kernel, so the
+probe leaves that out. Tabula gives the same 64 answers, and keeps $s0 to $s7, `fp` and
+`gp` around each handler besides. How long an interrupt takes is in
+[speed.md](speed.md#what-was-watched).
+
 ## What Tabula does
 
 All of the above, in `ee/interrupt.c`: `scripts/probe intc` and `scripts/probe dmac --tabula` asks Tabula's kernel the
@@ -149,7 +160,7 @@ lines only once a program has set one, so their way in is no longer before that.
 - SetVInterruptHandler's function given 0: Sony's stops and Tabula's goes back to its own.
 
 - An interrupt enabled with no handler, on Tabula.
-- `probes/iforms.c` on a console.
+- `probes/iforms.c` and `probes/intrregs.c` on a console.
 - A handler's other return values, and what the kernel does to the interrupt's cause bit
   around the handlers.
 - AddIntcHandler2's fourth argument.

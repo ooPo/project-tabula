@@ -1023,3 +1023,10 @@ answers them with alarms that work, its own choice: Naomi's decision.
   prints nothing.
 - **A probe that marks the link's own data channels stops Sony's kernel** before it has
   printed a line: the first draft of the ResetEE probe did.
+- **Sony's kernel doesn't keep the FPU's registers across an interrupt's handler.** Every
+  general register comes back in both halves; none of the FPU's does if the handler used
+  them. And a handler that changes $s0 to $s7 stopped the kernel
+  ([ee-kernel/interrupts.md](ee-kernel/interrupts.md)). Watched in the emulator.
+- **An interrupt took Tabula three times as long as Sony's,** 1,039 cycles against 329,
+  all of it in keeping and putting back what nothing had touched
+  ([ee-kernel/speed.md](ee-kernel/speed.md)).

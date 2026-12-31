@@ -1,0 +1,28 @@
+# What time.c printed, by `run`, in Project Emotion's emulator, 2026-12-30, with the interrupt's
+# own way in and a handler's way back by the shortest way. Before, on Tabula: an interrupt in
+# 639, out 379, whole 1039; with a second handler 1266; a wake-up of a thread above, whole
+# with its turn, 1577. Each line: Sony's 2.00, then Tabula's. Watched, not measured.
+# Sony's 2.00, then Tabula's
+an-interrupt-in 166 162
+an-interrupt-out 142 138
+an-interrupt-whole 329 321
+with-a-second-handler-in 166 167
+with-a-second-handler-out 230 248
+with-a-second-handler-whole 417 435
+isignal-and-ipoll-in 166 163
+isignal-and-ipoll-out 141 137
+isignal-and-ipoll-whole 456 438
+isignal-and-ipoll-the-calls-inside 131 120
+irefer-thread-status-in 165 163
+irefer-thread-status-out 141 137
+irefer-thread-status-whole 392 381
+irefer-thread-status-the-calls-inside 65 60
+get-thread-id-in 166 163
+get-thread-id-out 138 138
+get-thread-id-whole 379 376
+get-thread-id-the-calls-inside 52 52
+iwakeup-of-a-thread-above-in 166 163
+iwakeup-of-a-thread-above-handler-to-the-woken-thread 367 288
+iwakeup-of-a-thread-above-whole-with-the-thread's-turn 1332 1016
+the-thread-above-ran 24 24
+finished

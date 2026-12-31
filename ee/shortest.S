@@ -23,6 +23,18 @@
 # The semaphores' two are the forms made with interrupts off only: the threads' forms take
 # less time than Sony's by the short way as it is (docs/ee-kernel/speed.md).
 
+# A handler's way back, call -5: the handler is done with, so nothing of it is kept, and the
+# kernel goes on from where it called it (exception.S's call_handler) with what the handler
+# returned. Made with no handler running, it isn't this: the long way says so.
+    .globl  shortest_handler_done
+shortest_handler_done:
+    lui     $27, %hi(handler_stack)
+    lw      $27, %lo(handler_stack)($27)
+    beqz    $27, long_way
+    nop
+    j       handler_done
+    sll     $4, $2, 0
+
 # GetThreadId.
     .globl  shortest_thread_id
 shortest_thread_id:
