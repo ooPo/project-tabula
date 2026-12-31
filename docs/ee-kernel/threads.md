@@ -7,8 +7,7 @@ themselves make and a few more to see them by.
 on record.
 
 **Held by:** `make test` (`scripts/probe thread --tabula`, and the same for `thread2`,
-`thread3` and `thread4`), against the console's answers in `tests/results/`, and for
-`thread4` the emulator's under BIOS 2.00.
+`thread3` and `thread4`), against the console's answers in `tests/results/`.
 
 *Measured, 2026-12-07,* on an SCPH-30001 (BIOS 1.10) under ps2mcp, by `probes/thread.c` and
 `probes/thread2.c`, whose 59 and 35 answers are the records in `tests/results`. Project
@@ -147,8 +146,9 @@ this too).
 
 ## What the fourth probe added: ten calls more
 
-*Watched, 2026-12-30,* under BIOS 2.00 in the emulator, never measured: `probes/thread4.c`,
-114 answers. It isn't for a console as it stands. These are the ten calls on threads that
+*Measured, 2026-12-31,* on an SCPH-70011 under ps2mcp 2.0.0: `probes/thread4.c`, 114
+answers, 110 of them what BIOS 2.00 had given in the emulator the day before and the other
+four the surroundings' (below). These are the ten calls on threads that
 Tabula's kernel hadn't got ([calls.md](calls.md)). Each form for a handler was asked as
 a thread makes a call and from a handler for the vertical blank, and answered the same
 both ways.
@@ -164,8 +164,10 @@ both ways.
   and nothing else:** ready, suspended, not started, or the caller itself, each was left
   as it was. 0 and 1000 answer -1. A thread asleep and suspended is left suspended, and
   runs with -1 from its sleep once it's resumed.
-- **DisableDispatchThread, 0x27, and EnableDispatchThread, 0x28, answer 1 and do
-  nothing:** a thread above, woken between the two, ran at once.
+- **DisableDispatchThread, 0x27, and EnableDispatchThread, 0x28, do nothing,** and what
+  they answer isn't theirs: 1 with no loader, 50 and then 60 on the console under ps2mcp,
+  the same number from all four calls of a run. Tabula's answer 1.
+  With them made, a thread above, woken between the two, ran at once.
 - **The handler's forms of four calls answer as the calls do.** iSuspendThread, 0x38:
   the thread's number, and -1 for one suspended already, not started, or 1000.
   iResumeThread, 0x3A: its number, and -1 for one that isn't suspended.

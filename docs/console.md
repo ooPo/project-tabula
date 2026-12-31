@@ -264,7 +264,8 @@ ps2mcp the loader has to outlast the program, and the program's memory doesn't:
 | `misc` | Interrupt2Iop of 14 and 15, and the flags read | Flag 14 is ps2mcp's own, and a flag set stays set. |
 | `small` | iFlushCache given 1 and 3 | Given 1 the cache's call doesn't come back on a console ([ee-kernel/start.md](ee-kernel/start.md)). |
 
-`thread4` leaves nothing behind and goes as written. All four were rehearsed
+`thread4` leaves nothing behind and goes as written: it ran there the same day, as the
+tracing form and then plain, and its record is the console's. All four were rehearsed
 under BIOS 2.00 and ps2mcp 2.0.0 in the emulator on 2026-12-31, a program run after
 each. `reset` as written can't go under ps2mcp at all.
 

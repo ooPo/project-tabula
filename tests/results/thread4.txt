@@ -1,4 +1,4 @@
-# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 thread4: rotate-a-priority-with-two-ready-returns 75
 thread4: rotate-a-priority-with-none-returns 90
 thread4: rotate-priority-128-returns -1
@@ -29,11 +29,11 @@ thread4: its-status-after 8
 thread4: its-steps-before-it's-resumed 0
 thread4: its-steps-resumed 8
 thread4: its-sleep-returned -1
-thread4: disable-dispatch-returns 1
+thread4: disable-dispatch-returns 60
 thread4: woken-above-with-dispatch-disabled-steps 9
-thread4: disable-dispatch-again-returns 1
-thread4: enable-dispatch-returns 1
-thread4: enable-dispatch-again-returns 1
+thread4: disable-dispatch-again-returns 60
+thread4: enable-dispatch-returns 60
+thread4: enable-dispatch-again-returns 60
 thread4: after-enable-dispatch-steps 0
 thread4: from-a-thread-irelease-wait-of-a-sleeping-thread-returns 0
 thread4: from-a-thread-the-sleeping-thread's-status-after 2

@@ -14,6 +14,14 @@ gspage: entry-11-lo1-before 4719637
 gspage: entry-11-lo0-after 4718615
 gspage: entry-11-lo1-after 4719637
 
+# What DisableDispatchThread and EnableDispatchThread answer goes with what ran before the
+# probe: 1 with no loader, 50 and then 60 on an SCPH-70011 under ps2mcp, 4 and 21 under it in
+# the emulator (docs/ee-kernel/threads.md).
+thread4: disable-dispatch-returns 1
+thread4: disable-dispatch-again-returns 1
+thread4: enable-dispatch-returns 1
+thread4: enable-dispatch-again-returns 1
+
 # Not a loader's but a library's: under Sony's kernel the alarms are code a program's
 # library puts in the kernel's place, and on an SCPH-70011 PS2SDK's never rings the second
 # alarm of this probe's pair, which is then still set when the probe counts how many it can
