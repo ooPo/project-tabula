@@ -8,7 +8,8 @@
 // its alarms in their place, stops the machine when it comes due
 // (experiments/2026-12-30/ownalarm).
 //
-// Not for a console as it stands: calls made by number that nothing has measured there.
+// Measured: its record is an SCPH-70011's, 2026-12-31, where the calls answered as in the
+// emulator.
 
 #include "probe.h"
 

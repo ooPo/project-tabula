@@ -44,7 +44,7 @@ page says which:
 
 - **Measured:** asked of a console by a small program kept here (`probes/`), with the
   console's answers kept as the record (`tests/results/`). Tabula's kernel is held to the
-  record (`make test`). Twenty-four of the records are an SCPH-70011's, with BIOS
+  record (`make test`). Twenty-five of the records are an SCPH-70011's, with BIOS
   2.00; `alarm` and `execkeep` are still an SCPH-30001's, with BIOS 1.10, and `exec` is
   watched under 2.00
   ([plan.md](plan.md#toward-bios-200)).

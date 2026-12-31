@@ -47,7 +47,8 @@ asked as a thread makes a call and from a handler for the vertical blank.
 
 ## Four more, which count: 0x50 to 0x53
 
-*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/counts.c`, 17 answers,
+*Measured, 2026-12-31,* on an SCPH-70011 under BIOS 2.00, as watched in the emulator the
+day before: `probes/counts.c`, 17 answers,
 which `make test` holds Tabula's kernel to (`scripts/probe counts --tabula`).
 
 **PS2SDK names these four for event flags, and under BIOS 2.00 they're nothing of the
