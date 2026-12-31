@@ -65,6 +65,23 @@ own kernel, with ps2mcp answering 12 seconds later. The button wasn't needed. Th
 of it was rehearsed first in the emulator under 2.00, through ps2mcp over its network,
 and gave the same counts but `vsync`'s, 5 of 6 there.
 
+### With the watch and the trace gone, 2026-12-31
+
+The kernel after milestone 6 ([plan.md](plan.md#after-the-first-six)), on the SCPH-70011
+under ps2mcp 2.0.0: `PLAIN.ELF` took the EE from Sony's 2.00 kernel and ps2mcp answered
+again over it. Sixteen probes followed in one hand-over, each with a program that exits
+run after it, which came back to the loader with its code each time. Every one finished,
+with the counts of 2026-12-29 or better: `sema` 70 of 70, `thread` 58 of 59, `thread2`
+35 of 35, `thread3` 36 of 36, `start` 17 of 19, `intc` 23 of 23, `dmac` 27 of 27, `tlb`
+197 of 197, `vsync` 6 of 6, `display` 25 of 29, `vparam` 37 of 39, `modes` 44 of 44,
+`sif` 23 of 25, `sysregs` 91 of 91, `alarm` 22 of 26 and `setsyscall` 22 of 22; what
+differs is as-started values the records list as the loader's. ps2mcp's `reset` brought
+the loader back still under Tabula's kernel in 6 s, and its `reboot` the console's own
+kernel with ps2mcp answering 13 s later. The button wasn't needed. Rehearsed first in the
+emulator the same way, which gave the same counts but `vsync`'s 5 of 6, `start`'s 16 and
+`vparam`'s 36. `exec` wasn't asked: with the kernel's watch gone, nothing on the EE
+answers for a program that has started itself again (below).
+
 **`iforms` followed the same day,** in a hand-over of its own, rehearsed the same way:
 48 of 48 under Tabula's kernel on the SCPH-70011, a program run after it. Those are the
 handler's forms the shortest way answers. Its record is still the watched one: Sony's
