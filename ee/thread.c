@@ -266,10 +266,11 @@ static s64 rotate_ready(u64 priority) {
     return (s32)priority;
 }
 
-// Sony's 2.00 answers 1 to DisableDispatchThread and to EnableDispatchThread, and a thread
-// woken between the two takes over all the same (watched: probes/thread4.c).
+// Sony's 2.00 answers DisableDispatchThread and EnableDispatchThread with the number of the
+// thread that asks, and a thread woken between the two takes over all the same (measured:
+// probes/thread4.c).
 static s64 dispatch_as_ever(void) {
-    return 1;
+    return current;
 }
 
 // Call 0x50, which PS2SDK names CreateEventFlag: under Sony's 2.00 it takes nothing and

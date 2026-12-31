@@ -13,6 +13,9 @@
 // that give the kernel a handler in this program, the two that take one of its own away,
 // SetSyscall of a number past any that's been measured, InitTLB, and ResetEE, which turns
 // the vertical blank's interrupt lines off, where ps2mcp's part on the EE hears its loader.
+// And the six of the processor's Config register and its caches (0x61, 0x62, 0x65, 0x66
+// and their forms): a cache is what the emulator can't show, and they're probes/config.c's
+// to ask.
 
 #include "probe.h"
 
@@ -321,6 +324,7 @@ int main(void) {
     ASK1("get-cop0-of-the-processor's-number", 0x63, 15);
     ASK1("iget-cop0-of-the-processor's-number", -0x67, 15);
     ASK0("machine-type", 0x7E);
+#ifndef PROBE_CONSOLE
     // The processor's Config register: what it holds is the surroundings'
     shape = STARTED;
     ASK1("cpu-config-0", 0x66, 0);
@@ -330,7 +334,6 @@ int main(void) {
     ASK1("enable-cache-3", 0x61, 3);
     shape = UNSAID;
     ASK1("disable-cache-0", 0x62, 0);
-#ifndef PROBE_CONSOLE
     ASK1("reset-ee-of-nothing", 0x01, 0);
     ASK0("init-tlb", 0x82);
 #endif
@@ -339,8 +342,10 @@ int main(void) {
     shape = UNSAID;
     ASK1("print-of-nothing", 0x75, 0);
     ASK1("interrupt-2-iop-of-a-number-that's-none", 0x0C, 16);
+#ifndef PROBE_CONSOLE
     ASK0("call-0x65", 0x65);
     ASK0("call-0x69", -0x69);
+#endif
     ASK0("ps-mode", 0x7D);
     static s32 numbers[4];
     ask("get-gs-h-param", 0x4C, (u32)&numbers[0], (u32)&numbers[1], (u32)&numbers[2], (u32)&numbers[3]);

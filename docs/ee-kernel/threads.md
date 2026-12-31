@@ -146,9 +146,9 @@ this too).
 
 ## What the fourth probe added: ten calls more
 
-*Measured, 2026-12-31,* on an SCPH-70011 under ps2mcp 2.0.0: `probes/thread4.c`, 114
-answers, 110 of them what BIOS 2.00 had given in the emulator the day before and the other
-four the surroundings' (below). These are the ten calls on threads that
+*Measured, 2026-12-31,* on an SCPH-70011 under ps2mcp 2.0.0: `probes/thread4.c`, 116
+answers, all but four of them what BIOS 2.00 gives in the emulator and those four a
+thread's number (below). These are the ten calls on threads that
 Tabula's kernel hadn't got ([calls.md](calls.md)). Each form for a handler was asked as
 a thread makes a call and from a handler for the vertical blank, and answered the same
 both ways.
@@ -164,9 +164,10 @@ both ways.
   and nothing else:** ready, suspended, not started, or the caller itself, each was left
   as it was. 0 and 1000 answer -1. A thread asleep and suspended is left suspended, and
   runs with -1 from its sleep once it's resumed.
-- **DisableDispatchThread, 0x27, and EnableDispatchThread, 0x28, do nothing,** and what
-  they answer isn't theirs: 1 with no loader, 50 and then 60 on the console under ps2mcp,
-  the same number from all four calls of a run. Tabula's answer 1.
+- **DisableDispatchThread, 0x27, and EnableDispatchThread, 0x28, do nothing, and answer
+  the number of the thread that asks.** It read as 1 while only a program's first thread
+  had asked with no loader; the console under ps2mcp, where that thread's number was 60
+  and more, showed it, and a second thread asking gets its own (116 answers since).
   With them made, a thread above, woken between the two, ran at once.
 - **The handler's forms of four calls answer as the calls do.** iSuspendThread, 0x38:
   the thread's number, and -1 for one suspended already, not started, or 1000.

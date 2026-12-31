@@ -108,8 +108,11 @@ nothing and stops nothing.
 
 ## Four with little to them: 0x09, 0x0C, 0x3B and 0x75
 
-*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/misc.c`, 17 answers,
-which `make test` holds Tabula's kernel to (`scripts/probe misc --tabula`).
+*Measured in part, 2026-12-31,* on an SCPH-70011 under ps2mcp 2.0.0: `probes/misc.c`, 17
+answers, which `make test` holds Tabula's kernel to (`scripts/probe misc --tabula`). The
+print, the two with no names and Interrupt2Iop's two refusals were asked there, eight
+answers, all as BIOS 2.00 gave them in the emulator. The nine of the flags it sets stay
+the emulator's: under ps2mcp flag 14 is the loader's.
 
 - **The kernel's own print, 0x75, prints nothing** on this BIOS, given a line of text and
   a number for it, and says nothing: `$v0` comes back as it went.

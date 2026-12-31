@@ -26,7 +26,7 @@ enum {
     K_CreateSema = 0x40, K_DeleteSema = 0x41, K_WaitSema = 0x44, K_iReferSemaStatus = -0x48,
 };
 enum { VBLANK_START = 2 };
-enum { SLEEPER = 1, WAITER, READY, HELD, FIRST, SECOND, PEER, BOTH, HIGH, THREADS };
+enum { SLEEPER = 1, WAITER, READY, HELD, FIRST, SECOND, PEER, BOTH, HIGH, OTHER, THREADS };
 
 extern void* _gp;
 
@@ -60,6 +60,16 @@ static void sleeps(void* who) {
 
 static void waits(void* who) {
     returned[(int)who] = SYS1(K_WaitSema, gate);
+    mark((int)who);
+}
+
+// The two calls on dispatch, made by a thread that isn't the first: what each answers, less
+// this thread's number
+static s32 dispatch_said[2];
+static void dispatches(void* who) {
+    const s32 own = SYS0(K_GetThreadId);
+    dispatch_said[0] = SYS0(K_DisableDispatchThread) - own;
+    dispatch_said[1] = SYS0(K_EnableDispatchThread) - own;
     mark((int)who);
 }
 
@@ -266,6 +276,10 @@ int main(void) {
     note("enable-dispatch-returns", SYS0(K_EnableDispatchThread));
     note("enable-dispatch-again-returns", SYS0(K_EnableDispatchThread));
     note("after-enable-dispatch-steps", steps_taken());
+    make(OTHER, dispatches, 32, 1); // Above this one: it runs at once, to its end
+    note("disable-dispatch-by-another-thread-returns-less-its-number", dispatch_said[0]);
+    note("enable-dispatch-by-another-thread-returns-less-its-number", dispatch_said[1]);
+    steps_taken();
     clear();
 
     // --- The forms for a handler, from a thread

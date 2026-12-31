@@ -260,6 +260,7 @@ ps2mcp the loader has to outlast the program, and the program's memory doesn't:
 | | SetVTLBRefillHandler and SetVCommonHandler to none | They take a handler of the kernel's away. |
 | | SetSyscall of 0x1F0 | Past any number measured: where the table ends isn't known. |
 | | _InitTLB | It's `reset`'s to ask. |
+| | CpuConfig, EnableCache, DisableCache, call 0x65 and their forms | The caches are what the emulator can't show, as FlushCache given 1 was; they're `config`'s to ask. |
 | | ResetEE | It turns off the interrupt line ps2mcp's part on the EE listens on ([ee-kernel/hardware.md](ee-kernel/hardware.md)): `stop` then goes unanswered. |
 | `misc` | Interrupt2Iop of 14 and 15, and the flags read | Flag 14 is ps2mcp's own, and a flag set stays set. |
 | `small` | iFlushCache given 1 and 3 | Given 1 the cache's call doesn't come back on a console ([ee-kernel/start.md](ee-kernel/start.md)). |
@@ -295,6 +296,12 @@ memory was one short, the last store to it being among what the call threw away.
 [ee-kernel/start.md](ee-kernel/start.md) said so. `small` was written later against the
 emulator, where all four return, and went to the console without those lines being read.
 Before a probe goes there, each call it makes is looked up in these pages first.
+
+**`thread4`, `misc` and `calls` followed,** each as its tracing form first, and each
+ran to its end with a program run after it: `misc`'s eight answers and `thread4`'s were
+the emulator's but for a thread's number, and of `calls`' 90 the 25 that differ are
+thread numbers, counts as started and that console's own settings and chip. Their records
+are the console's for what was asked there.
 
 **`small`'s console build then ran there to its end,** as the tracing form first: 120
 answers, 107 the emulator's, and its record is the console's since

@@ -14,13 +14,25 @@ gspage: entry-11-lo1-before 4719637
 gspage: entry-11-lo0-after 4718615
 gspage: entry-11-lo1-after 4719637
 
-# What DisableDispatchThread and EnableDispatchThread answer goes with what ran before the
-# probe: 1 with no loader, 50 and then 60 on an SCPH-70011 under ps2mcp, 4 and 21 under it in
-# the emulator (docs/ee-kernel/threads.md).
+# A thread's number goes with how many threads were made before the program's: 1 for its
+# first with no loader, and more than a hundred on an SCPH-70011 under ps2mcp. These answer
+# with one: DisableDispatchThread and EnableDispatchThread give the asking thread's
+# (docs/ee-kernel/threads.md).
 thread4: disable-dispatch-returns 1
 thread4: disable-dispatch-again-returns 1
 thread4: enable-dispatch-returns 1
 thread4: enable-dispatch-again-returns 1
+calls: get-thread-id-answers 1
+calls: start-thread-of-one-below-answers 3
+calls: wakeup-thread-of-one-not-asleep-answers 3
+calls: iwakeup-thread-of-one-not-asleep-answers 3
+calls: suspend-thread-answers 3
+calls: resume-thread-answers 3
+calls: disable-dispatch-thread-answers 1
+calls: enable-dispatch-thread-answers 1
+calls: sleep-thread-while-another-runs-answers 1
+calls: terminate-thread-answers 3
+calls: delete-thread-answers 3
 
 # Not a loader's but a library's: under Sony's kernel the alarms are code a program's
 # library puts in the kernel's place, and on an SCPH-70011 PS2SDK's never rings the second
@@ -50,3 +62,15 @@ small: h-param-third-after-set 0
 small: h-param-fourth-after-set 0
 small: from-a-thread-iget-cop0-13-cause-but-what-waits 1879048224
 small: from-a-handler-iget-cop0-13-cause-but-what-waits 1879048224
+
+# What the same console answered to probes/calls.c of its own: the video output's number
+# and what SetGsCrt and the settings' calls hand back are that console's as it was set, the
+# processor's number is its chip's, and MachineType and GetGsHParam are as probes/small.c
+# found them above. The emulator's, which Tabula gives:
+calls: get-gs-v-param-answers 132
+calls: get-osd-config-param-answers 0
+calls: set-osd-config-param-to-what-it-was-answers 0
+calls: get-cop0-of-the-processor's-number-answers 11808
+calls: iget-cop0-of-the-processor's-number-answers 11808
+calls: machine-type-answers 0
+calls: get-gs-h-param-answers 0

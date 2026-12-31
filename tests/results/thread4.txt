@@ -29,11 +29,11 @@ thread4: its-status-after 8
 thread4: its-steps-before-it's-resumed 0
 thread4: its-steps-resumed 8
 thread4: its-sleep-returned -1
-thread4: disable-dispatch-returns 60
+thread4: disable-dispatch-returns 124
 thread4: woken-above-with-dispatch-disabled-steps 9
-thread4: disable-dispatch-again-returns 60
-thread4: enable-dispatch-returns 60
-thread4: enable-dispatch-again-returns 60
+thread4: disable-dispatch-again-returns 124
+thread4: enable-dispatch-returns 124
+thread4: enable-dispatch-again-returns 124
 thread4: after-enable-dispatch-steps 0
 thread4: from-a-thread-irelease-wait-of-a-sleeping-thread-returns 0
 thread4: from-a-thread-the-sleeping-thread's-status-after 2
@@ -113,4 +113,6 @@ thread4: from-a-handler-steps-before-this-thread-went-on 12
 thread4: from-a-handler-steps-once-it-gave-way 65
 thread4: from-a-handler-the-sleep-returned -1
 thread4: from-a-handler-the-wait-returned -1
-thread4: finished, 114 answers
+thread4: disable-dispatch-by-another-thread-returns-less-its-number 0
+thread4: enable-dispatch-by-another-thread-returns-less-its-number 0
+thread4: finished, 116 answers

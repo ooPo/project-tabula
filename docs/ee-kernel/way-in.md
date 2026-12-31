@@ -77,7 +77,8 @@ and heap, the link's three that send to the IOP, Deci2Call and AddSbusIntcHandle
 **The same calls, for what they answer.** `probes/calls.c` is the same program noting
 each call's answer where `promise` notes what it lost (`probes/everycall.h` is both):
 the kernel's breadth in one run, where each other probe asks one family in depth. Its
-record is Sony's 2.00 in the emulator, 105 answers, and Tabula's kernel gives all of them
+record is an SCPH-70011's since 2026-12-31 for the 90 a console can be asked under ps2mcp
+([console.md](../console.md)) and Sony's 2.00 in the emulator for the other fifteen, 105 answers, and Tabula's kernel gives all of them
 but four that say what ran before. A number that's the surroundings' and not the
 kernel's, a semaphore's or a handler's, is noted as whether it's the one given or a new
 one. It found one thing: what ReleaseAlarm answers for a time longer than the timer's
