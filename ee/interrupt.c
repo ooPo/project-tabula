@@ -14,19 +14,22 @@
 
 enum { HANDLERS = 128, LINES = 16, INTC = 0, DMAC = 1 };
 
+enum { FREE = 0, ON, OFF }; // OFF: turned off by number, it stays where it is and isn't called
 struct Handler {
-    s32 used;
-    s32 off; // Turned off by number: it stays where it is and isn't called
     u32 function, argument;
-    u32 gp; // What $gp was when it was added: a handler runs with that (probes/handlergp.c)
+    u32 gp;     // What $gp was when it was added: a handler runs with that (probes/handlergp.c)
+    short next; // The one called after it, or -1. Left as it is when this one is removed,
+    u8 state;   // so that a line's handlers can be gone through while one removes itself
 };
+_Static_assert(sizeof(struct Handler) == 16, "a handler is found by its number times 16");
 static struct Handler handlers[HANDLERS];
 static s32 last_added; // Numbers are given round from the last one given
 
-// The handlers of each interrupt and of each channel, in the order they're called.
+// The handlers of each interrupt and of each channel, in the order they're called: the
+// first's number, or -1, and each has the next's.
 struct Chain {
     s32 count;
-    s32 ids[HANDLERS];
+    s32 first;
 };
 static struct Chain chains[2][LINES];
 
@@ -37,31 +40,29 @@ static s64 add_handler(int kind, u64 line, u64 function, u64 next, u64 argument)
     struct Chain* chain = &chains[kind][(u32)line];
     for (s32 tried = 1; tried <= HANDLERS; ++tried) {
         const s32 id = (last_added + tried) % HANDLERS;
-        if (handlers[id].used) {
+        struct Handler* handler = &handlers[id];
+        if (handler->state != FREE) {
             continue;
         }
-        handlers[id].used = 1;
-        handlers[id].off = 0;
-        handlers[id].function = (u32)function;
-        handlers[id].argument = (u32)argument;
-        handlers[id].gp = (u32)calling->gpr[28].lo;
+        handler->state = ON;
+        handler->function = (u32)function;
+        handler->argument = (u32)argument;
+        handler->gp = (u32)calling->gpr[28].lo;
         last_added = id;
 
         // 0 puts it first and -1 last; another handler's number puts it before that one.
-        s32 at = chain->count;
-        if ((s32)next == 0) {
-            at = 0;
-        } else {
-            for (s32 i = 0; i < chain->count; ++i) {
-                if (chain->ids[i] == (s32)next) {
-                    at = i;
-                }
+        s32 before = chain->first, after = -1;
+        if ((s32)next != 0) {
+            for (; before >= 0 && before != (s32)next; before = handlers[before].next) {
+                after = before;
             }
         }
-        for (s32 i = chain->count; i > at; --i) {
-            chain->ids[i] = chain->ids[i - 1];
+        handler->next = (short)before;
+        if (after < 0) {
+            chain->first = id;
+        } else {
+            handlers[after].next = (short)id;
         }
-        chain->ids[at] = id;
         ++chain->count;
         return id;
     }
@@ -74,14 +75,15 @@ static s64 remove_handler(int kind, u64 line, u64 id) {
         return -1;
     }
     struct Chain* chain = &chains[kind][(u32)line];
-    for (s32 at = 0; at < chain->count; ++at) {
-        if (chain->ids[at] == (s32)id) {
-            for (s32 i = at; i + 1 < chain->count; ++i) {
-                chain->ids[i] = chain->ids[i + 1];
+    for (s32 at = chain->first, after = -1; at >= 0; after = at, at = handlers[at].next) {
+        if (at == (s32)id) {
+            if (after < 0) {
+                chain->first = handlers[at].next;
+            } else {
+                handlers[after].next = handlers[at].next;
             }
-            --chain->count;
-            handlers[(s32)id].used = 0;
-            return chain->count;
+            handlers[at].state = FREE;
+            return --chain->count;
         }
     }
     return -1;
@@ -109,14 +111,14 @@ static s64 remove_dmac(u64 line, u64 id) {
 // mask isn't touched, and the number given is what's returned, whatever it was (watched:
 // probes/timer.c).
 static s64 handler_on(u64 id) {
-    if ((u32)id < HANDLERS) {
-        handlers[(u32)id].off = 0;
+    if ((u32)id < HANDLERS && handlers[(u32)id].state == OFF) {
+        handlers[(u32)id].state = ON;
     }
     return (s32)id;
 }
 static s64 handler_off(u64 id) {
-    if ((u32)id < HANDLERS) {
-        handlers[(u32)id].off = 1;
+    if ((u32)id < HANDLERS && handlers[(u32)id].state == ON) {
+        handlers[(u32)id].state = OFF;
     }
     return (s32)id;
 }
@@ -132,7 +134,7 @@ static s64 handler_off(u64 id) {
 static s64 count_handlers(void) {
     s32 count = 0;
     for (s32 id = 0; id < HANDLERS; ++id) {
-        count += handlers[id].used != 0;
+        count += handlers[id].state != FREE;
     }
     return count;
 }
@@ -219,37 +221,17 @@ static void mark_vsync(void) {
     vsync_csr = 0;
 }
 
-// Calls one handler, if it's there and on, with the $gp it was added with.
-static inline __attribute__((always_inline)) s32 call(s32 id, u32 line) {
-    const struct Handler* handler = &handlers[id];
-    if (!handler->used || handler->off) {
-        return 0;
-    }
-    return call_handler(line, handler->argument, 0, handler->function, handler->gp);
-}
-
-// Calls a chain's handlers in order, until one answers -1. The chain is taken as it is now: a
-// handler may add or remove.
-static __attribute__((noinline)) void run_several(const struct Chain* chain, u32 line);
+// Calls a line's handlers in order, those that are on, each with the $gp it was added with,
+// until one answers -1. The next is read before each is called: a handler may remove
+// itself, and one added while they run may or may not be called this time.
 static inline __attribute__((always_inline)) void run(const struct Chain* chain, u32 line) {
-    if (chain->count == 1) { // Most have one
-        call(chain->ids[0], line);
-    } else if (chain->count == 2) { // And most of the rest two
-        const s32 second = chain->ids[1];
-        if (call(chain->ids[0], line) != -1) {
-            call(second, line);
+    for (s32 id = chain->first; id >= 0;) {
+        const struct Handler* handler = &handlers[id];
+        id = handler->next;
+        if (handler->state == ON &&
+            call_handler(line, handler->argument, 0, handler->function, handler->gp) == -1) {
+            break;
         }
-    } else {
-        run_several(chain, line);
-    }
-}
-static void run_several(const struct Chain* chain, u32 line) {
-    const s32 count = chain->count;
-    s32 ids[HANDLERS];
-    for (s32 i = 0; i < count; ++i) {
-        ids[i] = chain->ids[i];
-    }
-    for (const s32* id = ids; id < ids + count && call(*id, line) != -1; ++id) {
     }
 }
 
@@ -317,7 +299,8 @@ static inline void all(u32 cause) {
     }
 }
 
-void interrupts(u32 cause) { // The long way's (syscall.c)
+void interrupts(u32 cause) { // The long way's (syscall.c), which puts Status back as it leaves
+    handler_status();
     all(cause);
 }
 
@@ -332,10 +315,11 @@ u32 interrupt(u32 cause) {
 // No handlers, every interrupt and channel disabled and none waiting, the DMA controller on.
 void reset_handlers(void) {
     for (s32 id = 0; id < HANDLERS; ++id) {
-        handlers[id].used = 0;
+        handlers[id].state = FREE;
     }
     for (u32 line = 0; line < LINES; ++line) {
         chains[INTC][line].count = chains[DMAC][line].count = 0;
+        chains[INTC][line].first = chains[DMAC][line].first = -1;
     }
     vsync_flag = 0;
     vsync_csr = 0;

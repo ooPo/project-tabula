@@ -1,30 +1,39 @@
-# What time.c printed, by `run`, in Project Emotion's emulator, 2026-12-31, with the interrupt's
-# own way in, a handler's way back by the shortest way, and the registers a function gives
-# back kept once an interrupt. Before the way in, on Tabula: an interrupt in 639, out 379,
-# whole 1039; with a second handler 1266; a wake-up of a thread above, whole with its turn,
-# 1577. With them kept around each handler: with a second handler 435. Each line: Sony's
+# What time.c printed, by `run`, in Project Emotion's emulator, 2026-12-31, with a line's
+# handlers linked in a list and the handler's Status set once an interrupt. Before the
+# interrupt's own way in, on Tabula: an interrupt in 639, out 379, whole 1039; with a second
+# handler 1266; a wake-up of a thread above, whole with its turn, 1577. Before the list, with
+# a copy of the line's handlers: three handlers 569, four 673, eight 1106. Each line: Sony's
 # 2.00, then Tabula's. Watched, not measured.
 # Sony's 2.00, then Tabula's
-an-interrupt-in 166 161
-an-interrupt-out 142 139
-an-interrupt-whole 329 321
-with-a-second-handler-in 166 165
-with-a-second-handler-out 230 232
-with-a-second-handler-whole 417 417
-isignal-and-ipoll-in 166 161
-isignal-and-ipoll-out 141 138
-isignal-and-ipoll-whole 456 437
+an-interrupt-in 166 156
+an-interrupt-out 142 134
+an-interrupt-whole 329 311
+with-a-second-handler-in 166 156
+with-a-second-handler-out 230 210
+with-a-second-handler-whole 417 387
+with-three-handlers-in 166 156
+with-three-handlers-out 319 285
+with-three-handlers-whole 505 461
+with-four-handlers-in 166 156
+with-four-handlers-out 407 362
+with-four-handlers-whole 593 539
+with-eight-handlers-in 166 156
+with-eight-handlers-out 758 666
+with-eight-handlers-whole 944 843
+isignal-and-ipoll-in 164 156
+isignal-and-ipoll-out 141 134
+isignal-and-ipoll-whole 453 427
 isignal-and-ipoll-the-calls-inside 131 120
-irefer-thread-status-in 165 161
-irefer-thread-status-out 141 138
-irefer-thread-status-whole 392 380
+irefer-thread-status-in 166 156
+irefer-thread-status-out 139 133
+irefer-thread-status-whole 389 370
 irefer-thread-status-the-calls-inside 65 60
-get-thread-id-in 166 161
-get-thread-id-out 138 138
-get-thread-id-whole 379 375
+get-thread-id-in 166 156
+get-thread-id-out 141 133
+get-thread-id-whole 383 365
 get-thread-id-the-calls-inside 52 52
-iwakeup-of-a-thread-above-in 166 161
-iwakeup-of-a-thread-above-handler-to-the-woken-thread 367 272
-iwakeup-of-a-thread-above-whole-with-the-thread's-turn 1332 996
+iwakeup-of-a-thread-above-in 166 156
+iwakeup-of-a-thread-above-handler-to-the-woken-thread 368 261
+iwakeup-of-a-thread-above-whole-with-the-thread's-turn 1330 982
 the-thread-above-ran 24 24
 finished

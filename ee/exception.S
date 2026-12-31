@@ -394,6 +394,12 @@ interrupt_entry:
     mfc0    $9, $14                 # Where it came from: a handler is started and left
     sw      $8, CONTEXT_SA($16)     # by exceptions of its own
     sw      $9, CONTEXT_EPC($16)
+    mfc0    $8, $12
+    lui     $9, %hi(STATUS_HANDLER)
+    sw      $8, CONTEXT_STATUS($16)
+    ori     $9, $9, %lo(STATUS_HANDLER)
+    mtc0    $9, $12                 # As handler_status does
+    sync.p
     lui     $8, %hi(nesting)
     addiu   $9, $0, 1
     sw      $9, %lo(nesting)($8)
@@ -403,8 +409,11 @@ interrupt_entry:
     bnez    $2, 1f                  # Another thread is the one to run
     sw      $0, %lo(nesting)($8)
     lw      $9, CONTEXT_EPC($16)
-    lw      $8, CONTEXT_SA($16)
+    lw      $8, CONTEXT_STATUS($16)
     mtc0    $9, $14
+    mtc0    $8, $12
+    lw      $8, CONTEXT_SA($16)
+    sync.p
     mtsa    $8
     ld      $8, CONTEXT_HI1($16)
     ld      $9, CONTEXT_LO1($16)
@@ -421,7 +430,9 @@ interrupt_entry:
     eret
 1:  move    $26, $16
     lw      $9, CONTEXT_EPC($26)
+    lw      $8, CONTEXT_STATUS($26)
     mtc0    $9, $14
+    mtc0    $8, $12
     sync.p
     KEEP_THE_REST 0
     jal     schedule
@@ -448,16 +459,11 @@ call_handler:
     addiu   $29, $29, -32
     sd      $31, 0($29)
     sd      $28, 8($29)
-    mfc0    $9, $12
-    sw      $9, 16($29)
     lui     $10, %hi(handler_stack)
     lw      $9, %lo(handler_stack)($10)
     sw      $9, 20($29)
     sw      $29, %lo(handler_stack)($10)
     mtc0    $7, $14
-    lui     $9, %hi(STATUS_HANDLER)
-    ori     $9, $9, %lo(STATUS_HANDLER)
-    mtc0    $9, $12
     sync.p
     lui     $31, %hi(SHARED_HANDLER_DONE)
     ori     $31, $31, %lo(SHARED_HANDLER_DONE)
@@ -465,6 +471,18 @@ call_handler:
     ori     $29, $29, %lo(SHARED_STACK_TOP - 64)
     movn    $28, $8, $8             # With none given, $gp is left as the kernel had it
     eret
+
+# Status as a handler runs with it, the level still an exception's: set once before an
+# interrupt's handlers, since each comes back from its own exception with it as it was.
+# Whoever calls puts the interrupted program's back.
+    .globl  handler_status
+handler_status:
+    lui     $8, %hi(STATUS_HANDLER)
+    ori     $8, $8, %lo(STATUS_HANDLER)
+    mtc0    $8, $12
+    sync.p
+    jr      $31
+    nop
 
     .globl  finish_handler
 finish_handler:                     # By the long way: (result, the handler's registers)
@@ -481,9 +499,6 @@ handler_done:                       # The shortest way comes in here (shortest.S
     lw      $29, %lo(handler_stack)($8)
     lw      $9, 20($29)
     sw      $9, %lo(handler_stack)($8)
-    lw      $9, 16($29)
-    mtc0    $9, $12
-    sync.p
     ld      $31, 0($29)
     ld      $28, 8($29)
     move    $2, $4

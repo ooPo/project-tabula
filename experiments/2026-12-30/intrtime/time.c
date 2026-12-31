@@ -1,7 +1,7 @@
 // How long an interrupt takes, in the EE's Count, under whatever BIOS runs it: from the
 // program's last instruction before it to a handler's first, a handler's last to the
 // program's next, and both together; and how long the calls a handler makes take inside
-// one. The least of 24 tries of each, with the interrupt moved a cycle or two each try.
+// one, with one handler on the line and with up to eight. The least of 24 tries of each, with the interrupt moved a cycle or two each try.
 // `run` builds it and runs it under Sony's BIOS and on Tabula's image; watched.txt has what
 // came, and docs/ee-kernel/speed.md what was made of it. Watched in the emulator, not
 // measured: never run on a console.
@@ -145,6 +145,23 @@ int main(void) {
     measure("an-interrupt");
     other = sys(0x10, LINE, (u32)second, (u32)-1, 0);
     measure("with-a-second-handler");
+    {
+        // More of the same on the line, each added after the last
+        static const char* const names[] = {"with-three-handlers", "with-four-handlers",
+                                            "with-eight-handlers"};
+        static const int counts[] = {3, 4, 8};
+        s32 more[8];
+        int have = 2, i;
+        for (i = 0; i < 3; ++i) {
+            for (; have < counts[i]; ++have) {
+                more[have] = sys(0x10, LINE, (u32)second, (u32)-1, 0);
+            }
+            measure(names[i]);
+        }
+        for (i = 2; i < have; ++i) {
+            sys(0x11, LINE, (u32)more[i], 0, 0);
+        }
+    }
     sys(0x11, LINE, (u32)other, 0, 0);
     what = 1;
     measure("isignal-and-ipoll");
