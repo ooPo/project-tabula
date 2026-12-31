@@ -11,6 +11,10 @@ then ps2mcp's `stop` and `reset`, and the hello again. The cases: spin and sleep
 (ps2mcp's hang_test), exec (probes/exec.c, which starts itself again), vectors (ps2mcp's
 vector_test, which takes the kernel's), reboot (ps2mcp's `reboot`, nothing running) and
 exit (ps2mcp's exit_test, three times: a program that ends by itself).
+
+The watch was in the tree until commit ff02f90, where watched-2.00.txt was made. Since
+then the switch that asked for it does nothing and both halves run the same kernel: run
+again on 2026-12-31 after it went, every case gave what "without" had.
 """
 import asyncio, pathlib, shutil, subprocess, sys, time
 
