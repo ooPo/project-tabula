@@ -1,0 +1,95 @@
+build/tabula.bin: 23 files, 216,028 bytes of 4,194,304
+build/console/tabula.bin: 21 files, 146,398 bytes of 4,194,304
+=== spin, without the watch
+NOWATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+hang_test.elf: running; printed 58 bytes, last 'hang_test: thread 2 of priority 1, about to spin for ever\n'
+stop: now {'state': 'stopped'}, 3.1 s
+reset: afresh, 5.3 s
+last: None; {'state': 'idle'}
+hello after the reset: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+the kernel after: Tabula's
+=== spin, with the watch
+WATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+hang_test.elf: running; printed 58 bytes, last 'hang_test: thread 2 of priority 1, about to spin for ever\n'
+stop: now {'state': 'stopped'}, 3.0 s
+reset: afresh, 5.3 s
+last: None; {'state': 'idle'}
+hello after the reset: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+the kernel after: Tabula's
+=== sleep, without the watch
+NOWATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+hang_test.elf: running; printed 59 bytes, last 'hang_test: thread 2 of priority 1, about to sleep for ever\n'
+stop: now {'state': 'stopped'}, 3.0 s
+reset: afresh, 5.3 s
+last: None; {'state': 'idle'}
+hello after the reset: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+the kernel after: Tabula's
+=== sleep, with the watch
+WATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+hang_test.elf: running; printed 59 bytes, last 'hang_test: thread 2 of priority 1, about to sleep for ever\n'
+stop: now {'state': 'stopped'}, 3.0 s
+reset: afresh, 5.3 s
+last: None; {'state': 'idle'}
+hello after the reset: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+the kernel after: Tabula's
+=== exec, without the watch
+NOWATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+exec.elf: running; printed 953 bytes, last '-still-called 0\nexec: old-sbus-handler-still-there 1\nexec: finished, 28 answers\n'
+stop: TargetError TIMEOUT
+reset: rebooted, 21.5 s
+=== exec, with the watch
+WATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+exec.elf: running; printed 953 bytes, last '-still-called 0\nexec: old-sbus-handler-still-there 1\nexec: finished, 28 answers\n'
+stop: now {'state': 'stopped'}, 3.1 s
+reset: afresh, 5.3 s
+last: None; {'state': 'idle'}
+hello after the reset: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+the kernel after: Tabula's
+=== vectors, without the watch
+NOWATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+vector_test.elf: running; printed 98 bytes, last 'g the common and interrupt vectors, then running through 64 KB of code for ever\n'
+stop: TargetError TIMEOUT
+reset: rebooted, 22.5 s
+=== vectors, with the watch
+WATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+vector_test.elf: running; printed 98 bytes, last 'g the common and interrupt vectors, then running through 64 KB of code for ever\n'
+stop: TargetError TIMEOUT
+reset: rebooted, 22.5 s
+=== reboot, without the watch
+NOWATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+reboot: asked, back False, 29.1 s
+=== reboot, with the watch
+WATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+hello under Tabula's kernel: printed its last line True, was running, now {'state': 'stopped'}, kernel's vector 00000000000000000a04000800000000
+reboot: asked, back False, 29.1 s
+=== exit, without the watch
+NOWATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+exit_test 0: exited with 0, the kernel Tabula's
+exit_test 7: exited with 7, the kernel Tabula's
+exit_test 0: exited with 0, the kernel Tabula's
+=== exit, with the watch
+WATCH.ELF: running
+answers after the hand-over: True; {'state': 'lost'}; last: None
+exit_test 0: exited with 0, the kernel Tabula's
+exit_test 7: exited with 7, the kernel Tabula's
+exit_test 0: exited with 0, the kernel Tabula's

@@ -32,6 +32,7 @@ or of a game's: registers read, counts and times only.
 | `2026-12-30/counts` | What calls 0x50 to 0x53 return as the kernel's state changes | BIOS 2.00, watched | [the small calls](../docs/ee-kernel/small.md) |
 | `2026-12-30/ownalarm` | What Sony's kernel's own alarms do, with a library's in place and without | BIOS 2.00, watched | [the alarms](../docs/ee-kernel/alarms.md) |
 | `2026-12-31/alarmmask` | Whether the interrupt controller's line for the alarms' timer is on with no alarm set | BIOS 2.00, watched | [the alarms](../docs/ee-kernel/alarms.md) |
+| `2026-12-31/nowatch` | Whether ps2mcp gets a console back from under Tabula's kernel with no watch in the kernel | BIOS 2.00 with ps2mcp 2.0.0's loader, watched | [the plan](../docs/plan.md#after-the-first-six) |
 | `2026-12-30/intrtime` | How long an interrupt takes in and out, with one handler and two, with calls inside and with a thread woken | BIOS 2.00 and Tabula, watched | [the kernel's speed](../docs/ee-kernel/speed.md) |
 | `2026-12-30/cpuconfig` | What CpuConfig, KSeg0, EnableCache and DisableCache do to the Config register | BIOS 2.00, watched | [the small calls](../docs/ee-kernel/small.md) |
 | `2026-12-28/exports` | Who answers each export a game's module calls, on Tabula | The census's counts and the tree | [the plan](../docs/plan.md), and the IOP's pages |

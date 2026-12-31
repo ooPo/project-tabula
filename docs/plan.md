@@ -16,6 +16,39 @@ Agreed 2026-12-15. An earlier table numbered them differently; the designs in
 | 4 | Games in the emulator | the census's ten games run as they do under Sony's BIOS, held to it by their steps of input, their modules' lines and their pictures | Done, 2026-12-28, Naomi's decision: all ten run so for two to twelve minutes beside BIOS 2.00 ([games.md](games.md)): the steps come, the modules' lines are the same, and the pictures are the same screen where they're still, which Naomi took as met on 2026-12-28 with three games' pictures having a part that moves, and Gran Turismo 4's a fourth since 2026-12-30. None is played through |
 | 5 | The documentation complete for what 0 to 4 touched | every interface used has its page and its record | Done, 2026-12-28, Naomi's decision: the census, made again under BIOS 2.00, was held to the pages, the records and Tabula's tables ([below](#the-documentation-against-the-census-milestone-5)). Left open on their pages: memory pools, which no game here asks of Tabula; the two newest probes on a console; and 60 exports called from inside files of five discs, where the check can't see |
 
+## After the first six
+
+Agreed 2026-12-31, in this order.
+
+| | What | Done when | State |
+|---|---|---|---|
+| 6 | **The kernel made simple** | the kernel knows nothing of ps2mcp's protocol, a kernel handed a console takes the same paths as the one timed in the emulator, and every check passes | Begun: the IOP's hand-over, shelved since 2026-12-15, went on 2026-12-31. Next the watch and the reboot call, then the trace; the colour a stopped kernel shows stays |
+| 7 | **A console's word on what's only watched** | each watched probe has a measured record or a written reason it can't be asked, `alarm` and `execkeep` are 2.00's records, and the kernel as it is now has been handed an SCPH-70011 | Not begun. Each run is rehearsed in the emulator through ps2mcp and asked for one at a time |
+| 8 | **A second emulator** | the image boots and starts one of the census's games in an emulator that isn't Project Emotion, with each difference written down as Tabula's fault, that emulator's or Project Emotion's | Not begun. It judges Tabula and nothing else; nothing of the other's code is read |
+
+Left off, by the same agreement: the alarm's last 3% (on [speed.md](ee-kernel/speed.md)'s
+open list), memory pools, and the 60 exports the census can't see into.
+
+**The watch goes** (decided 2026-12-31). The kernel's watch on ps2mcp's flags
+([console.md](console.md)) and its reboot call ([reboot.md](ee-kernel/reboot.md)) were
+there to bring ps2mcp's loader back from a program that couldn't be asked. ps2mcp 2.0
+does that itself, and was tried under Tabula's kernel in the emulator with the watch and
+without (`experiments/2026-12-31/nowatch`, watched under BIOS 2.00):
+
+| A program that | With the watch | Without |
+|---|---|---|
+| spins, or sleeps for ever | stopped; a `reset` gives the loader in 5 s, Tabula's kernel still under it | the same |
+| exits by itself | the loader again, Tabula's kernel under it | the same |
+| starts itself again (`exec`) | as the first row | `stop` isn't taken; a `reset` starts the console from its ROM, by ps2mcp's module on the IOP |
+| takes the kernel's vectors | a `reset` starts the console from its ROM | the same |
+| nothing running, `reboot` asked | the ROM starts | the same |
+
+So the one thing lost is the loader back under the same kernel after a program that
+started itself again: the console goes through its ROM, and Tabula's kernel is handed it
+again. Not shown here: ps2mcp answering after the ROM, which the emulator, with no memory
+card, doesn't do, and which an SCPH-70011 did on 2026-12-26; and a kernel stopped with
+interrupts off, which needs the button either way.
+
 ## Toward BIOS 2.00
 
 **Decided 2026-12-26:** Tabula is held to BIOS 2.00, the SCPH-70011's, and no longer to

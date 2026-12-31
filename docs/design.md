@@ -19,8 +19,7 @@ leaves uninitialised or undefined, and then for any emulator that wants a BIOS i
   Sony's IOP stays, and with it Sony's own authentication of memory cards.
 - **It has no monitor of its own.** [ps2mcp](https://github.com/ooPo/ps2mcp) is the
   debugger everywhere, and staying through a game is ps2mcp's work, under Sony's BIOS as
-  under Tabula. Tabula's kernel gives ps2mcp's code on the EE a place that lasts, and
-  that's all.
+  under Tabula. The kernel is to know nothing of ps2mcp ([plan.md](plan.md#after-the-first-six)).
 
 Work on a console is judged by whether it serves the known start for probes, and not by
 how much of Sony's it puts aside.
@@ -129,8 +128,9 @@ C with a little assembly, built with the PS2 toolchain's compiler and linker.
 Neither is planned, and neither has a milestone.
 
 - **A general replacement on hardware:** Tabula's IOP on a console, and games there over
-  the whole of it. What was designed and built toward it before 2026-12-15 is shelved, not
-  removed ([history/](history/README.md)), and is where it would start. The card's
+  the whole of it. What was designed and built toward it before 2026-12-15 was shelved,
+  and its code removed on 2026-12-31 ([history/](history/README.md) says where it was
+  last), which is where it would start. The card's
   authentication would stay with Sony's modules whatever came.
 - **Enhancements:** a crash screen, a disc served from a file, a note of what to start
   after a reboot where the ROM is Tabula's own, which is the one case ps2mcp's restart
