@@ -22,3 +22,23 @@ gspage: entry-11-lo1-after 4719637
 alarm: two-set-first-to-ring-argument 2
 alarm: two-set-calls 2
 alarm: set-until-refused-made 32
+
+# Not a loader's either, as far as is known, and not explained: what an SCPH-70011 answered
+# to probes/small.c that Sony's 2.00 in the emulator doesn't (docs/ee-kernel/small.md,
+# measured 2026-12-31). The Cause register's bits 30, 17 and 16 are the machine's as it
+# stood. MachineType and GetGsHParam are the kernel's answers from what it holds, and why
+# it held something else there isn't known. What's below is the emulator's, which Tabula
+# gives.
+small: get-cop0-13-cause-but-what-waits 1879048224
+small: machine-type-returns 0
+small: get-gs-h-param-returns 0
+small: h-param-first -25
+small: h-param-second 0
+small: h-param-third 0
+small: h-param-fourth 0
+small: h-param-first-after-set -25
+small: h-param-second-after-set 0
+small: h-param-third-after-set 0
+small: h-param-fourth-after-set 0
+small: from-a-thread-iget-cop0-13-cause-but-what-waits 1879048224
+small: from-a-handler-iget-cop0-13-cause-but-what-waits 1879048224

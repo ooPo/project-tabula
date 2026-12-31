@@ -4,11 +4,25 @@ Calls that Sony's kernel has and no game of the census makes, taken together bec
 is a few lines: iDeleteSema, GetCop0 and its form for a handler, iFlushCache, MachineType,
 PSMode, GetGsHParam, SetGsHParam and GetGsDxDyOffset. The names are PS2SDK's.
 
-**State, 2026-12-30:** watched in the emulator, never measured, and built: Tabula's kernel
-gives the answers on record.
+**State, 2026-12-31:** measured on an SCPH-70011 under ps2mcp 2.0.0, all but four
+answers, and built: Tabula's kernel gives the answers on record. The four are iFlushCache
+given 1 and 3, which stay the emulator's: given 1 the call doesn't come back on a console
+([start.md](start.md)).
 
-**Held by:** `make test` (`scripts/probe small --tabula`), against the 124 watched answers
-in `tests/results/small.txt`.
+**Held by:** `make test` (`scripts/probe small --tabula`), against the 124 answers in
+`tests/results/small.txt`.
+
+**The console gave 107 of its 120 as the emulator had.** The thirteen others are set
+aside in `tests/results/loaders.txt` with the emulator's answer, which is Tabula's, and
+none is explained yet:
+
+- **MachineType answered 0x8000,** where the emulator has 0. Under ps2mcp in the emulator
+  it has answered 0x8000 too, in some runs and not others, so it's something the kernel
+  holds and not the machine.
+- **GetGsHParam returned -8 and gave -1, -8, 24 and -8,** where the emulator returns 0
+  and gives -25, 0, 0 and 0. SetGsHParam changed none of them on either.
+- **The Cause register read 0x30030020** where the emulator's reads 0x70000020, by
+  GetCop0 and by its handler's form: bits 30, 17 and 16, which are the machine's.
 
 **Watched, not measured,** 2026-12-30: `probes/small.c` under BIOS 2.00 in Project
 Emotion's emulator. It isn't for a console as it stands. The forms for a handler were

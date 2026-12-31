@@ -1,4 +1,4 @@
-# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 small: get-cop0-0-is-the-register 1
 small: get-cop0-2-is-the-register 1
 small: get-cop0-3-is-the-register 1
@@ -17,20 +17,20 @@ small: get-cop0-28-is-the-register 1
 small: get-cop0-29-is-the-register 1
 small: get-cop0-30-is-the-register 1
 small: get-cop0-12-status 1879247872
-small: get-cop0-13-cause-but-what-waits 1879048224
+small: get-cop0-13-cause-but-what-waits 805503008
 small: get-cop0-14-is-in-this-program 1
 small: status-as-the-program-reads-it 1879247889
-small: machine-type-returns 0
+small: machine-type-returns 32768
 small: status-after-ps-mode 1879247889
-small: get-gs-h-param-returns 0
-small: h-param-first -25
-small: h-param-second 0
-small: h-param-third 0
-small: h-param-fourth 0
-small: h-param-first-after-set -25
-small: h-param-second-after-set 0
-small: h-param-third-after-set 0
-small: h-param-fourth-after-set 0
+small: get-gs-h-param-returns -8
+small: h-param-first -1
+small: h-param-second -8
+small: h-param-third 24
+small: h-param-fourth -8
+small: h-param-first-after-set -1
+small: h-param-second-after-set -8
+small: h-param-third-after-set 24
+small: h-param-fourth-after-set -8
 small: get-gs-dx-dy-offset-ntsc-returns -4
 small: ntsc-dx -4
 small: ntsc-dy 0
@@ -85,11 +85,13 @@ small: from-a-thread-iget-cop0-28-is-the-register 1
 small: from-a-thread-iget-cop0-29-is-the-register 1
 small: from-a-thread-iget-cop0-30-is-the-register 1
 small: from-a-thread-iget-cop0-12-status 1879247891
-small: from-a-thread-iget-cop0-13-cause-but-what-waits 1879048224
+small: from-a-thread-iget-cop0-13-cause-but-what-waits 805503008
 small: from-a-thread-iget-cop0-14-is-in-this-program 1
 small: from-a-thread-iflush-cache-0-returns 2
+# Not asked of a console, where the cache's call given 1 doesn't come back: the emulator's
 small: from-a-thread-iflush-cache-1-returns 2
 small: from-a-thread-iflush-cache-2-returns 2
+# Not asked of a console, where the cache's call given 1 doesn't come back: the emulator's
 small: from-a-thread-iflush-cache-3-returns 2
 small: from-a-thread-the-waiter's-wait-returned -1
 small: from-a-handler-idelete-sema-returns-its-number 1
@@ -116,11 +118,13 @@ small: from-a-handler-iget-cop0-28-is-the-register 1
 small: from-a-handler-iget-cop0-29-is-the-register 1
 small: from-a-handler-iget-cop0-30-is-the-register 1
 small: from-a-handler-iget-cop0-12-status 1879247890
-small: from-a-handler-iget-cop0-13-cause-but-what-waits 1879048224
+small: from-a-handler-iget-cop0-13-cause-but-what-waits 805503008
 small: from-a-handler-iget-cop0-14-is-in-this-program 1
 small: from-a-handler-iflush-cache-0-returns 2
+# Not asked of a console, where the cache's call given 1 doesn't come back: the emulator's
 small: from-a-handler-iflush-cache-1-returns 2
 small: from-a-handler-iflush-cache-2-returns 2
+# Not asked of a console, where the cache's call given 1 doesn't come back: the emulator's
 small: from-a-handler-iflush-cache-3-returns 2
 small: from-a-handler-the-waiter's-wait-returned -1
 small: finished, 124 answers

@@ -295,6 +295,10 @@ memory was one short, the last store to it being among what the call threw away.
 emulator, where all four return, and went to the console without those lines being read.
 Before a probe goes there, each call it makes is looked up in these pages first.
 
+**`small`'s console build then ran there to its end,** as the tracing form first: 120
+answers, 107 the emulator's, and its record is the console's since
+([ee-kernel/small.md](ee-kernel/small.md)).
+
 Two of the first half's answers aren't the watched record's: MachineType answered 32768
 where the emulator has 0, and GetGsHParam returned -8 and gave -1, -8, 24 and -8, before
 SetGsHParam and after it alike. Neither has been looked into.
