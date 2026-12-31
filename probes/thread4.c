@@ -269,18 +269,21 @@ int main(void) {
     clear();
 
     // --- The forms for a handler, from a thread
+    REACHED("the forms for a handler, from a thread");
     prepare();
     asks(&as_thread);
     notes("from-a-thread", &as_thread);
     clear();
 
     // --- And from a handler, which interrupts this thread as it runs
+    REACHED("the forms for a handler, from a handler");
     prepare();
     id = sys(K_AddIntcHandler, VBLANK_START, (u32)handler, 0, 0);
     was_off = SYS1(K_EnableIntc, VBLANK_START);
     ask_now = 1;
     while (ask_now) {
     }
+    REACHED("the handler's return");
     if (was_off) {
         SYS1(K_DisableIntc, VBLANK_START);
     }
