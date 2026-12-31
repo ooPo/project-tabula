@@ -7,7 +7,7 @@
 // library has its own, and PS2SDK's never rings one set before a later one
 // (probes/alarmorder.c).
 //
-// Not for a console as it stands: watched in the emulator only so far.
+// Measured: its record is an SCPH-70011's, 2026-12-31. Only the library's own calls.
 
 #include "probe.h"
 

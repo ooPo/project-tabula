@@ -69,7 +69,7 @@ choice and not a console's answer, and it isn't for a console or for Sony's kern
 - **Not explained: `probes/alarm.c` on the SCPH-70011** rang only the alarm of 600 lines
   of its pair, set first, and never the one of 300, three runs of three, where the
   SCPH-30001 and the emulator under BIOS 2.00 ring both. That console started with 31
-  alarms free and not 32. `probes/alarmorder.c` doesn't show it there, with the same pair
+  alarms free and not 32. It gave the same again on 2026-12-31, a fourth run. `probes/alarmorder.c` doesn't show it there, with the same pair
   alone, around the timer's wrap, after a release, with another alarm held, or after all
   that `alarm.c` does before its pair; nor does the emulator with an alarm left unrung.
   What starts ps2mcp on that console, FreeMcBoot, may leave an alarm of its own library's
@@ -88,9 +88,9 @@ choice and not a console's answer, and it isn't for a console or for Sony's kern
   Whose code that is under Sony's, the kernel's or the library's a program brings
   (above), wasn't looked at: it's what a program gets.
 - A thread that an alarm's function wakes with iWakeupThread runs after the one call.
-- **An alarm of more than half the timer's round waits for its own time.** *Watched,
-  2026-12-31,* under BIOS 2.00 in the emulator, by `probes/alarmlong.c`
-  (`tests/results/alarmlong.txt`, nine answers): one of 40000 lines, set first, hadn't
+- **An alarm of more than half the timer's round waits for its own time.** *Measured,
+  2026-12-31,* on an SCPH-70011 under BIOS 2.00, by `probes/alarmlong.c`
+  (`tests/results/alarmlong.txt`, nine answers, and the emulator's the same before it): one of 40000 lines, set first, hadn't
   rung when one of 100 set after it had, and rang at its time, about 760 million
   cycles on. Three set the latest due first, for 300, 200 and 100 lines, rang soonest
   first. Tabula's rang the long one with the short one until that day: it took an alarm

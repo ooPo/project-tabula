@@ -1,4 +1,4 @@
-# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+# SCPH-70011, BIOS 0200AC20040614, under ps2mcp 2.0.0
 alarmlong: the-short-one-rings 1
 alarmlong: the-long-one-hasn't-rung-then 1
 alarmlong: the-long-one-rings 1
