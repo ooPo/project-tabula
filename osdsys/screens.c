@@ -1221,8 +1221,8 @@ static void show_screens(void) {
     if (load_module("rom0:XSIO2MAN") < 0 || load_module("rom0:XMCMAN") < 0 || load_module("rom0:OSDPAD") < 0) {
         return;
     }
-    card_server = bind(CARD_SERVICE, &card_buffer);
-    pad_server = bind(PAD_SERVICE, &pad_buffer);
+    card_server = bind_waiting(CARD_SERVICE, &card_buffer);
+    pad_server = bind_waiting(PAD_SERVICE, &pad_buffer);
     if (!card_server || !pad_server) {
         return;
     }

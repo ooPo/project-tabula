@@ -223,7 +223,7 @@ static void keep_history(const char* path) {
     if (load_module("rom0:XSIO2MAN") < 0 || load_module("rom0:XMCMAN") < 0) {
         return; // An image without the card module
     }
-    card_server = bind(CARD_SERVICE, &card_buffer);
+    card_server = bind_waiting(CARD_SERVICE, &card_buffer);
     if (!card_server) {
         return;
     }

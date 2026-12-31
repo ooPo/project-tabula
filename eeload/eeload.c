@@ -51,11 +51,8 @@ static u32 load(const char* name, u32* gp) {
     // the loading service, as a program's library expects, which asks in a loop too. Tabula's
     // core has it by then, and the first asking is answered (docs/iop/restart.md). An IOP
     // with no such service at all is given up on after some seconds.
-    u32 buffer, server = 0;
-    for (u32 tries = 0; tries < 2000 && !(server = bind(LOAD_SERVICE, &buffer)); ++tries) {
-        for (volatile u32 wait = 0; wait < 20000; ++wait) {
-        }
-    }
+    u32 buffer;
+    const u32 server = bind_waiting(LOAD_SERVICE, &buffer);
     if (!server) {
         return 0;
     }

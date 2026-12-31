@@ -24,7 +24,7 @@ Agreed 2026-12-31, in this order.
 |---|---|---|---|
 | 6 | **The kernel made simple** | the kernel knows nothing of ps2mcp's protocol, a kernel handed a console takes the same paths as the one timed in the emulator, and every check passes | Done, 2026-12-31. Out of the tree: the IOP's hand-over, shelved since 2026-12-15; the kernel's watch on ps2mcp's flags and its reboot call; the trace and the stage colours, with the two builds that had them. `PLAIN.ELF` is the one hand-over for a console, and a kernel stopped there still blinks its colour ([console.md](console.md)). The link's sending, timed for the first time, was longer than Sony's and is shorter ([speed.md](ee-kernel/speed.md)); the way-in page has nothing open. Held by every check and the ten games, and rehearsed through ps2mcp in the emulator. **Not yet on a console** |
 | 7 | **A console's word on what's only watched** | each watched probe has a measured record or a written reason it can't be asked, `alarm` and `execkeep` are 2.00's records, and the kernel as it is now has been handed an SCPH-70011 | Done, 2026-12-31, but for `execkeep`, which can't be asked of a console under either kernel and stays the first console's. Twelve probes went to the SCPH-70011 under Sony's kernel, and what isn't asked has its reason on [console.md](console.md#what-a-console-isnt-asked-and-why) |
-| 8 | **A second emulator** | the image boots and starts one of the census's games in an emulator that isn't Project Emotion, with each difference written down as Tabula's fault, that emulator's or Project Emotion's | Not begun. It judges Tabula and nothing else; nothing of the other's code is read |
+| 8 | **A second emulator** | the image boots and starts one of the census's games in an emulator that isn't Project Emotion, with each difference written down as Tabula's fault, that emulator's or Project Emotion's | Done, 2026-12-31: in PCSX2 the image boots to its first screen and two games start on it, with one fault of Tabula's found and mended ([second-emulator.md](second-emulator.md)). It judges Tabula and nothing else; nothing of the other's code is read |
 
 Left off, by the same agreement: the alarm's last 3% (on [speed.md](ee-kernel/speed.md)'s
 open list), memory pools, and the 60 exports the census can't see into.
@@ -188,6 +188,7 @@ list is here.
 
 - [games.md](games.md#open): where each game first parts from Sony's and why, saves, more
   PAL games.
+- [second-emulator.md](second-emulator.md#open): the other eight games in PCSX2, and a check that holds it.
 - [osdsys.md](osdsys.md#open): the logo, and what isn't known of the play history.
 - [osdsys-screens.md](osdsys-screens.md#open): what of Sony's screens isn't watched yet.
 - [iop/card.md](iop/card.md#open): a console's card, the backup block's order, cards of other sizes.

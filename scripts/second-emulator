@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Runs Tabula's image in PCSX2, an emulator that isn't Project Emotion's, and prints what
+Tabula said there: milestone 8 (docs/second-emulator.md).
+
+    scripts/second-emulator                        the image alone, with no disc
+    scripts/second-emulator --disc <image>         with a disc in the drive
+    scripts/second-emulator --until "screen first" stop when a line with this has come
+    scripts/second-emulator --picture build/second/first.png
+    scripts/second-emulator --bios <file>          another image: Sony's own, to tell its
+                                                   answer from Tabula's
+
+It judges Tabula and nothing else: nothing of PCSX2's is read but what it prints, and
+nothing is timed against Project Emotion's.
+
+PCSX2 isn't in this repository. It's looked for at $PCSX2, or ~/Applications/pcsx2, as an
+unpacked AppImage (`--appimage-extract`) with a file named portable.txt beside its program,
+so that everything it keeps stays in that folder. This script writes the few settings it
+needs there before each run: its fast start off, since that skips the BIOS; the image's
+name; no sound; and its consoles' lines kept. It has no window to show, so it's given a display of
+its own (xvfb-run), and a picture is taken of that display.
+
+Tabula's IOP prints through a port that's Project Emotion's alone (iop/registers.h), so
+only the EE's lines come here.
+"""
+import argparse
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HOME = pathlib.Path(os.environ.get("PCSX2", pathlib.Path.home() / "Applications/pcsx2"))
+DATA = HOME / "squashfs-root/usr/bin"
+SETTINGS = [
+    ("UI", "SetupWizardIncomplete", "false"),
+    ("EmuCore", "EnableFastBoot", "false"),
+    ("EmuCore/GS", "Renderer", "13"),  # Its software renderer
+    ("SPU2/Output", "Backend", "Null"),  # No sound: there's nothing here to play it
+    ("Logging", "EnableSystemConsole", "true"),
+    ("Logging", "EnableEEConsole", "true"),
+    ("Logging", "EnableIOPConsole", "true"),
+]
+
+
+def settings(image_name):
+    file = DATA / "inis/PCSX2.ini"
+    if not file.exists():  # A first run writes them
+        subprocess.run([HOME / "squashfs-root/AppRun", "-testconfig"], capture_output=True, timeout=60)
+    text = file.read_text()
+    for section, key, value in SETTINGS + [("Filenames", "BIOS", image_name)]:
+        start = text.index(f"[{section}]\n")
+        end = text.find("\n[", start + 1)
+        end = len(text) if end < 0 else end
+        body, count = re.subn(rf"(?m)^{re.escape(key)} = .*$", f"{key} = {value}", text[start:end])
+        if count != 1:
+            sys.exit(f"second-emulator: PCSX2's settings have no {key} under [{section}]")
+        text = text[:start] + body + text[end:]
+    file.write_text(text)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--bios", default=str(ROOT / "build/tabula.bin"))
+    parser.add_argument("--disc")
+    parser.add_argument("--until", help="stop once a line holding this has come")
+    parser.add_argument("--seconds", type=float, default=30.0, help="and in any case after so long")
+    parser.add_argument("--picture", help="keep a picture of the display at the end, as this file")
+    parser.add_argument("--after", type=float, default=2.0, help="seconds from --until's line to the picture")
+    parser.add_argument("--all", action="store_true", help="print every line of PCSX2's, not Tabula's alone")
+    options = parser.parse_args()
+
+    if not (DATA / "portable.txt").exists():
+        sys.exit(f"second-emulator: no PCSX2 unpacked and made portable at {HOME}: see this script's top")
+    if "DISPLAY_IS_OWN" not in os.environ:
+        if not shutil.which("xvfb-run"):
+            sys.exit("second-emulator: xvfb-run isn't installed")
+        os.environ["DISPLAY_IS_OWN"] = "1"
+        sys.exit(subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 1280x960x24", sys.executable, __file__]
+                                + sys.argv[1:]).returncode)
+
+    image = pathlib.Path(options.bios).resolve()
+    (DATA / "bios").mkdir(exist_ok=True)
+    shutil.copyfile(image, DATA / "bios/second.bin")  # Under one name: what PCSX2 keeps beside it is one console's
+    settings("second.bin")
+    log = DATA / "logs/second.log"
+    log.parent.mkdir(exist_ok=True)
+    log.unlink(missing_ok=True)
+    command = [HOME / "squashfs-root/AppRun", "-batch", "-nogui", "-slowboot", "-logfile", log]
+    command += ["--", str(pathlib.Path(options.disc).resolve())] if options.disc else ["-bios"]
+    run = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    deadline = time.monotonic() + options.seconds
+    seen = None
+    try:
+        while time.monotonic() < deadline and run.poll() is None:
+            time.sleep(0.2)
+            if options.until and seen is None and log.exists() and options.until in log.read_text(errors="replace"):
+                seen = time.monotonic()
+                deadline = min(deadline, seen + options.after)
+        if options.picture:
+            pathlib.Path(options.picture).parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["import", "-window", "root", options.picture], check=False)
+    finally:
+        run.terminate()
+        try:
+            run.wait(10)
+        except subprocess.TimeoutExpired:
+            run.kill()
+    lines = log.read_text(errors="replace").splitlines() if log.exists() else []
+    started = next((i for i, line in enumerate(lines) if "VM subsystems initialized" in line), None)
+    if started is None:  # It never started: its reason is among the last few
+        started = max(0, len(lines) - 6)
+    for line in lines if options.all else lines[started + 1:]:
+        said = re.sub(r"^\[\s*[\d.]+\]\s?", "", line)
+        if options.all or not said.startswith(("(", "DEV9", "Seeking", "Add ", "NVRAM", "Releasing", "Failed to inhibit", "Writing ",
+                                                     "MultiPause", "Skipping updating")):
+            print(line if options.all else said)
+    if options.until and seen is None:
+        sys.exit(f"second-emulator: \"{options.until}\" never came in {options.seconds:g} s")
+
+
+main()

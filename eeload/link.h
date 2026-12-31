@@ -145,6 +145,20 @@ static u32 bind(u32 service, u32* buffer) {
     return bound[9];
 }
 
+// The same, asked for until it's there, and given up on after some seconds. A module
+// registers its server from a thread of its own, which the call that loaded the module
+// doesn't wait for, and how soon that thread runs is the machine's to say: Project
+// Emotion's emulator has it there for the first asking, and PCSX2 hasn't
+// (docs/second-emulator.md). A program's library asks in a loop too.
+static u32 bind_waiting(u32 service, u32* buffer) {
+    u32 server = 0;
+    for (u32 tries = 0; tries < 2000 && !(server = bind(service, buffer)); ++tries) {
+        for (volatile u32 wait = 0; wait < 20000; ++wait) {
+        }
+    }
+    return server;
+}
+
 // A call of a bound server: `bytes` of `sent`, which starts on a 64th byte and is a count
 // of 16s, go to its buffer, and its answer's first `answer_bytes` come back in `answer`,
 // read around the cache.
