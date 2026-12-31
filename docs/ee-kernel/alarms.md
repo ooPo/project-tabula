@@ -75,8 +75,16 @@ choice and not a console's answer, and it isn't for a console or for Sony's kern
   `alarm` and `counts` a program could set 31, number 1 being taken, and as the first
   program after ps2mcp's `reboot` it could set all 32. Its pair of 600 and 300 lines both
   rang each time, the 300 first, with 31 free as with 32. So an alarm outlives the
-  program that set it there, which the emulator doesn't show, and which of the three left
-  it isn't known yet. `probes/alarmorder.c` doesn't show it there, with the same pair
+  program that set it there, which the emulator doesn't show. **It's `alarm.c`'s own:**
+  run first on the console after a `reboot`, it gave the same 20 of 26, and the program
+  after it found number 1 taken; `alarmlong` run first left all 32. So the three answers
+  are one event. The second alarm of its pair, the one of 300 lines, is never rung on
+  that console; it's still set when the probe counts how many it can set, which makes
+  31; and it stays set after the program ends. What differs from the pair that rings is
+  what the probe did before it: an alarm of 2,000 lines set and released before it
+  rang, and two releases that are refused. Why that loses the alarm on an SCPH-70011
+  and not on an SCPH-30001 or in the emulator isn't known. It's the library's code under
+  Sony's, as above, and nothing of it holds Tabula. `probes/alarmorder.c` doesn't show it there, with the same pair
   alone, around the timer's wrap, after a release, with another alarm held, or after all
   that `alarm.c` does before its pair; nor does the emulator with an alarm left unrung.
   What starts ps2mcp on that console, FreeMcBoot, may leave an alarm of its own library's

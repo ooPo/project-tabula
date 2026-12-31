@@ -41,3 +41,6 @@ free: pair-again-first-argument 2
 free: pair-again-second-argument 1
 free: pair-again-release-returns-negative 1 1
 free: finished
+# Later the same day, each after ps2mcp's reboot, with a small program between:
+#   alarm (20 of 26, as before), then this: 31 made, numbers 0xfffffffd, both of the pair
+#   alarmlong (9 of 9), then this: 32 made, numbers 0xffffffff, both of the pair
