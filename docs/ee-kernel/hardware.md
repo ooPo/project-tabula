@@ -58,7 +58,7 @@ Three of what both have, Tabula hasn't:
 
 ## ResetEE, call 1, and _InitTLB, call 0x82
 
-*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/reset.c`, 38 answers,
+*Watched, 2026-12-30,* under BIOS 2.00 in the emulator: `probes/reset.c`, 44 answers,
 which `make test` holds Tabula's kernel to (`scripts/probe reset --tabula`). Before each
 call the probe leaves a mark in registers and memory of every piece, and notes which the
 call changed.
@@ -78,6 +78,14 @@ kernel says which on its serial port, in the words it uses at its start.
 | 0x80 and above | nothing | Nothing that was marked. |
 
 It isn't the start state: a program's start finds the counts and VIF1's mask at 0 too.
+
+**Whatever it's given, ResetEE turns off the vertical blank's two interrupt lines,** 2
+and 3, and that's what it returns: which of them were on, as the mask has them, 4 for the
+start's and 8 for the end's, 12 for both, 0 with neither. A timer's line that was on
+stayed on. Given nothing or given the bit that does nothing, it's the same (*watched,
+2026-12-31*). The first 38 answers had found it returning 0 only because nothing had
+either line on. It came to light under ps2mcp, whose part on the EE hears its loader on
+the start's line: after ResetEE of nothing the loader's `stop` went unanswered.
 
 **_InitTLB puts the TLB back as the kernel started with it,** whatever it's given, and
 returns 39, the count of entries 2.00 fills. An entry the kernel leaves empty, written by

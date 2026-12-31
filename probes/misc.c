@@ -4,7 +4,9 @@
 // Interrupt2Iop sets a flag for the IOP that the EE can't clear again, so the link is left
 // with flags 14 and 15 set, which nothing is known to read.
 //
-// Not for a console as it stands: calls made by number that nothing has measured there.
+// Built with PROBE_CONSOLE (build/probes/console) it sets no flag and reads none: under
+// ps2mcp flag 14 is the loader's own word that the EE is its to stop, and a flag set stays
+// set. What's left is the print, the two with no names, and Interrupt2Iop refusing 16 and -1.
 
 #include "probe.h"
 
@@ -34,6 +36,7 @@ int main(void) {
          marked(K_Call3B, (u32)&block[0], (u32)&block[1], (u32)&block[2], (u32)&block[3]));
     note("those-wrote-nothing", (block[0] | block[1] | block[2] | block[3]) == 0);
 
+#ifndef PROBE_CONSOLE
     flags = MSFLG;
     note("flags-14-and-15-clear-to-begin-with", (flags & 0xC000) == 0);
     note("interrupt-2-iop-14-returns", marked(K_Interrupt2Iop, 14, 0, 0, 0));
@@ -43,9 +46,14 @@ int main(void) {
     note("flags-the-two-set", (s32)((MSFLG ^ flags) & 0xFFFF));
     note("interrupt-2-iop-14-again-returns", marked(K_Interrupt2Iop, 14, 0, 0, 0));
     note("flags-after-that", (s32)((MSFLG ^ flags) & 0xFFFF));
+#else
+    (void)flags;
+#endif
     note("interrupt-2-iop-16-returns", marked(K_Interrupt2Iop, 16, 0, 0, 0));
     note("interrupt-2-iop-minus-1-returns", marked(K_Interrupt2Iop, (u32)-1, 0, 0, 0));
+#ifndef PROBE_CONSOLE
     note("flags-at-the-end", (s32)((MSFLG ^ flags) & 0xFFFF));
+#endif
 
     report("misc");
     for (;;) {

@@ -37,4 +37,10 @@ reset: tlb-entries-differing-after-it 0
 reset: tlb-wired-after-it 31
 reset: init-tlb-given-minus-1-returns 39
 reset: tlb-entries-differing-after-that 0
-reset: finished, 38 answers
+reset: reset-ee-0x0-with-the-blank's-two-lines-on-returns 12
+reset: the-blank's-lines-on-after-it 0
+reset: a-timer's-line-on-after-it 1
+reset: reset-ee-0x20-with-the-start's-line-on-returns 4
+reset: the-blank's-lines-on-after-that 0
+reset: enable-intc-of-the-start's-line-after-that-returns 1
+reset: finished, 44 answers

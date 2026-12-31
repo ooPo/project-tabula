@@ -1034,6 +1034,14 @@ answers them with alarms that work, its own choice: Naomi's decision.
 - **Under Sony's kernel the alarms' timer's line reads on whether an alarm is set or
   not.** Tabula turned it on and off, and the turning off was half of what an alarm
   cost it over Sony's.
+- **ResetEE turns off the vertical blank's two interrupt lines, whatever it's given,**
+  and returns which were on. Nothing had either on when it was first watched, so it read
+  as a call that returns 0 and, given 0, does nothing. Found rehearsing `calls` under
+  ps2mcp, which went deaf to `stop` after it; Tabula's does the same since
+  ([ee-kernel/hardware.md](ee-kernel/hardware.md)).
+- **A rehearsal can pass for the wrong reason.** `misc` raises the link's flag 14, which
+  the EE can't put down and which ps2mcp reads as its own; every `stop` after it seemed
+  answered. A probe is rehearsed alone now ([console.md](console.md)).
 - **An interrupt took Tabula three times as long as Sony's,** 1,039 cycles against 329,
   all of it in keeping and putting back what nothing had touched
   ([ee-kernel/speed.md](ee-kernel/speed.md)).

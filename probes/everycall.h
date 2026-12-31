@@ -7,6 +7,12 @@
 // ExitDeleteThread, the reboot), the two that would move this program's stack and heap
 // (0x3C and 0x3D), the link's three that send to the IOP (0x6B, 0x77, 0x78), Deci2Call,
 // and AddSbusIntcHandler.
+//
+// Built with PROBE_CONSOLE, for a console under a loader that has to outlast the program
+// (build/probes/console), it leaves out the nine that change something for good: the four
+// that give the kernel a handler in this program, the two that take one of its own away,
+// SetSyscall of a number past any that's been measured, InitTLB, and ResetEE, which turns
+// the vertical blank's interrupt lines off, where ps2mcp's part on the EE hears its loader.
 
 #include "probe.h"
 
@@ -270,6 +276,7 @@ int main(void) {
     shape = GIVEN;
     ASK1("enable-dmac-handler", 0x5E, on_channel);
     ASK2("remove-dmac-handler", 0x13, 9, on_channel);
+#ifndef PROBE_CONSOLE
     // The processor's timer and lines: none of these says anything, and nothing comes of them
     shape = UNSAID;
     ASK1("set-cpu-timer-handler", 0x6C, handler);
@@ -279,6 +286,7 @@ int main(void) {
     ASK1("set-pgif-handler", 0x72, handler);
     shape = UNSAID;
     ASK2("set-v-interrupt-handler-of-line-0", 0x0F, 0, handler);
+#endif
     // Four that count what the kernel has in use: how many depends on what ran before
     shape = STARTED;
     ASK0("count-of-threads", 0x50);
@@ -322,8 +330,10 @@ int main(void) {
     ASK1("enable-cache-3", 0x61, 3);
     shape = UNSAID;
     ASK1("disable-cache-0", 0x62, 0);
+#ifndef PROBE_CONSOLE
     ASK1("reset-ee-of-nothing", 0x01, 0);
     ASK0("init-tlb", 0x82);
+#endif
     ASK0("call-0x09", 0x09);
     ASK0("call-0x3b", 0x3B);
     shape = UNSAID;
@@ -343,9 +353,11 @@ int main(void) {
     shape = STARTED;
     ASK1("gs-put-imr-as-it-was", 0x71, mask);
     ASK0("get-memory-size", 0x7F);
+#ifndef PROBE_CONSOLE
     ASK2("set-syscall-of-a-number-not-used", 0x74, 0x1F0, handler);
     ASK2("set-vtlb-refill-handler-to-none", 0x0D, 1, 0);
     ASK2("set-vcommon-handler-to-none", 0x0E, 5, 0);
+#endif
     ASK1("sif-dma-stat", 0x76, 0);
     const s32 kept = ASK1("sif-get-reg", 0x7A, 0x80000010);
     ASK2("sif-set-reg-to-what-it-was", 0x79, 0x80000010, kept);

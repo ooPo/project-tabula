@@ -8,7 +8,8 @@
 // This thread is at priority 64, and a smaller number runs first. Each thread made leaves a
 // digit when it gets to run, and the digits in order are a case's "steps".
 //
-// Not for a console as it stands: calls made by number that nothing has measured there.
+// Nothing of it lasts past the program and every number given is one the kernel has, so
+// it goes to a console as written, once rehearsed and agreed (docs/console.md).
 
 #include "probe.h"
 

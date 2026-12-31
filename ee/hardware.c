@@ -96,12 +96,17 @@ void set_hardware(void) {
 // channels keep their counts, its stall address stays, its priorities lose only the bits of
 // the seven channels that aren't the link's, and VIF1 keeps its errors' mask. Bits 0x20,
 // 0x80 and above do nothing.
+//
+// Whatever it's given, the two interrupt lines of the vertical blank are turned off, and it
+// returns which of them were on, as the mask has them: 4 for the start's, 8 for the end's.
 static void clear(u32 from, u32 bytes) {
     for (u64* at = (u64*)from; at < (u64*)(from + bytes); ++at) {
         *at = 0;
     }
 }
 s64 reset_ee(u64 what) {
+    const u32 blank = REGISTER(0xB000F010) & 0xC;
+    REGISTER(0xB000F010) = blank; // Writing a mask's bits turns them over: off
     if (what & 0x01) { // The data channels' controller
         static const u32 channels[] = {0xB0008000, 0xB0009000, 0xB000A000, 0xB000B000,
                                        0xB000B400, 0xB000D000, 0xB000D400};
@@ -141,7 +146,7 @@ s64 reset_ee(u64 what) {
     if (what & 0x40) {
         REGISTER(0xB0002010) = 0x40000000; // The IPU
     }
-    return 0;
+    return blank;
 }
 
 // The link's interrupt and SIF2's channel are let through, with no handler. A mask's bits are

@@ -140,6 +140,11 @@ static s32 differing(void) {
     return count;
 }
 
+static s32 quiet(s32 cause) {
+    (void)cause;
+    return 0;
+}
+
 int main(void) {
     static const u32 bits[] = {0, 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x7F, 0xFFFFFF80};
     static char names[2 * sizeof bits / sizeof bits[0]][40];
@@ -179,6 +184,28 @@ int main(void) {
     note("tlb-wired-after-it", (s32)wired[1]);
     note("init-tlb-given-minus-1-returns", call(K_InitTLB, (u32)-1));
     note("tlb-entries-differing-after-that", differing());
+
+    // The interrupt lines of the vertical blank's start and end, 2 and 3, with a timer's for
+    // one that isn't theirs: ResetEE of nothing at all, and of the bit that does nothing
+    {
+        static const int lines[3] = {2, 3, 10};
+        s32 ids[3];
+        for (i = 0; i < 3; ++i) {
+            ids[i] = sys(0x10, (u32)lines[i], (u32)quiet, 0, 0); // AddIntcHandler
+            sys(0x14, (u32)lines[i], 0, 0, 0);                   // EnableIntc
+        }
+        note("reset-ee-0x0-with-the-blank's-two-lines-on-returns", call(K_ResetEE, 0));
+        note("the-blank's-lines-on-after-it", (s32)(R(0x1000F010) & 0xC));
+        note("a-timer's-line-on-after-it", (s32)(R(0x1000F010) >> 10 & 1));
+        sys(0x14, 2, 0, 0, 0);
+        note("reset-ee-0x20-with-the-start's-line-on-returns", call(K_ResetEE, 0x20));
+        note("the-blank's-lines-on-after-that", (s32)(R(0x1000F010) & 0xC));
+        note("enable-intc-of-the-start's-line-after-that-returns", sys(0x14, 2, 0, 0, 0));
+        for (i = 0; i < 3; ++i) {
+            sys(0x15, (u32)lines[i], 0, 0, 0); // DisableIntc
+            sys(0x11, (u32)lines[i], (u32)ids[i], 0, 0);
+        }
+    }
 
     report("reset");
     for (;;) {

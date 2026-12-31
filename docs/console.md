@@ -250,6 +250,28 @@ Each is in [discoveries.md](discoveries.md) or the page named.
 **Every try on the console is asked for first,** with what it does and what it risks. A
 kernel that stops there shows nothing, and is ended by the button.
 
+**A probe that leaves something behind has a build for a console,**
+`make build/probes/console/<name>.elf`, which leaves that out (`PROBE_CONSOLE`). Under
+ps2mcp the loader has to outlast the program, and the program's memory doesn't:
+
+| Probe | Left out for a console | Why |
+|---|---|---|
+| `calls` | SetCPUTimerHandler, SetCPUTimer, SetPgifHandler, SetVInterruptHandler | They give the kernel a handler that's in the program. |
+| | SetVTLBRefillHandler and SetVCommonHandler to none | They take a handler of the kernel's away. |
+| | SetSyscall of 0x1F0 | Past any number measured: where the table ends isn't known. |
+| | _InitTLB | It's `reset`'s to ask. |
+| | ResetEE | It turns off the interrupt line ps2mcp's part on the EE listens on ([ee-kernel/hardware.md](ee-kernel/hardware.md)): `stop` then goes unanswered. |
+| `misc` | Interrupt2Iop of 14 and 15, and the flags read | Flag 14 is ps2mcp's own, and a flag set stays set. |
+
+`small` and `thread4` leave nothing behind and go as written. All four were rehearsed
+under BIOS 2.00 and ps2mcp 2.0.0 in the emulator on 2026-12-31, a program run after
+each; none has been to a console yet. `reset` as written can't go under ps2mcp at all.
+
+**Rehearse a probe alone, in an emulator started for it.** `calls` as written passed its
+first rehearsal only because `misc` had run before it and left flag 14 set, which is how
+ps2mcp's module knows the EE has answered a rescue: `stop` then seemed to work. Alone, it
+left `stop` unanswered every time.
+
 ## What it doesn't show
 
 Anything of the IOP's side: Tabula's core, its module files, LoadExecPS2 or a game. Those

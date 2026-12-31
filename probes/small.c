@@ -7,8 +7,9 @@
 // What SetGsHParam and GetGsDxDyOffset return isn't noted: SetGsHParam's is whatever a
 // register held. experiments/2026-12-30/smallcalls has GetGsDxDyOffset for every display.
 //
-// Not for a console as it stands: calls made by number that nothing has measured there, and
-// GetCop0 of a number past 31 stopped Sony's kernel in the emulator.
+// GetCop0 of a number past 31 stopped Sony's kernel in the emulator, and isn't asked.
+// Nothing here lasts past the program, so it goes to a console as written, once rehearsed
+// and agreed (docs/console.md).
 
 #include "probe.h"
 

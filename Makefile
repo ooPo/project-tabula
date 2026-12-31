@@ -230,6 +230,12 @@ build/probes/%.elf: probes/%.c probes/probe.h probes/registers.h probes/everycal
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -I\$$PS2SDK/ee/include \
 	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
 	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
+# For a console under a loader that outlasts the program: without what lasts (PROBE_CONSOLE)
+build/probes/console/%.elf: probes/%.c probes/probe.h probes/registers.h probes/everycall.h
+	@mkdir -p build/probes/console
+	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_CONSOLE -I\$$PS2SDK/ee/include \
+	    -I\$$PS2SDK/common/include -T\$$PS2SDK/ee/startup/linkfile -L\$$PS2SDK/ee/lib \
+	    -Wl,-zmax-page-size=128 $(EXTRA_$*) $< -o $@ -lkernel"
 build/probes/trace/%.elf: probes/%.c probes/probe.h
 	@mkdir -p build/probes/trace
 	scripts/ps2dev sh -c "$(CC) -O2 -G0 -Wall -D_EE -DPROBE_TRACE -I\$$PS2SDK/ee/include \
