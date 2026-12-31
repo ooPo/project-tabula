@@ -23,7 +23,7 @@ Agreed 2026-12-31, in this order.
 | | What | Done when | State |
 |---|---|---|---|
 | 6 | **The kernel made simple** | the kernel knows nothing of ps2mcp's protocol, a kernel handed a console takes the same paths as the one timed in the emulator, and every check passes | Done, 2026-12-31. Out of the tree: the IOP's hand-over, shelved since 2026-12-15; the kernel's watch on ps2mcp's flags and its reboot call; the trace and the stage colours, with the two builds that had them. `PLAIN.ELF` is the one hand-over for a console, and a kernel stopped there still blinks its colour ([console.md](console.md)). The link's sending, timed for the first time, was longer than Sony's and is shorter ([speed.md](ee-kernel/speed.md)); the way-in page has nothing open. Held by every check and the ten games, and rehearsed through ps2mcp in the emulator. **Not yet on a console** |
-| 7 | **A console's word on what's only watched** | each watched probe has a measured record or a written reason it can't be asked, `alarm` and `execkeep` are 2.00's records, and the kernel as it is now has been handed an SCPH-70011 | Not begun. Each run is rehearsed in the emulator through ps2mcp and asked for one at a time |
+| 7 | **A console's word on what's only watched** | each watched probe has a measured record or a written reason it can't be asked, `alarm` and `execkeep` are 2.00's records, and the kernel as it is now has been handed an SCPH-70011 | Done, 2026-12-31, but for `execkeep`, which can't be asked of a console under either kernel and stays the first console's. Twelve probes went to the SCPH-70011 under Sony's kernel, and what isn't asked has its reason on [console.md](console.md#what-a-console-isnt-asked-and-why) |
 | 8 | **A second emulator** | the image boots and starts one of the census's games in an emulator that isn't Project Emotion, with each difference written down as Tabula's fault, that emulator's or Project Emotion's | Not begun. It judges Tabula and nothing else; nothing of the other's code is read |
 
 Left off, by the same agreement: the alarm's last 3% (on [speed.md](ee-kernel/speed.md)'s
@@ -106,7 +106,7 @@ Sony's 2.00, not the console's.
 | Command | What it holds |
 |---|---|
 | `make check` | The image boots in the emulator |
-| `make test` | The kernel gives 35 probes the answers on record: 25 measured on a console, seven watched, three of choices of Tabula's own |
+| `make test` | The kernel gives 35 probes the answers on record: 27 measured on a console, five watched, three of choices of Tabula's own |
 | `make whole` | The same probes with the IOP's core under them, and the IOP's tests: the module tests, the disc, the start from the reset, a restart with an image, LoadExecPS2 |
 | `make handover` | The probes under Sony's BIOS 2.00 with Tabula's kernel handed the EE, as on a console |
 | `make startstate` | The start state |

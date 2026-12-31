@@ -84,8 +84,9 @@ while it waited.
 
 ## What comes back across an interrupt
 
-*Watched,* 2026-12-30, under BIOS 2.00 in the emulator, by `probes/intrregs.c`
-(`tests/results/intrregs.txt`, 64 answers): with a handler that changes everything a
+*Measured,* 2026-12-31, on an SCPH-70011 under ps2mcp 2.0.0, by `probes/intrregs.c`
+(`tests/results/intrregs.txt`, 64 answers, each as BIOS 2.00 had given it in the emulator
+the day before): with a handler that changes everything a
 compiler's function may, the interrupted program gets back every general register in
 both halves, HI, LO, their second halves and the shift amount, and none of the FPU's 32
 registers. A handler that also changed $s0 to $s7 and `fp` stopped Sony's kernel, so the
@@ -103,8 +104,8 @@ without a console's answer.
 
 ## The forms made with interrupts off
 
-*Watched, not measured, 2026-12-28:* `probes/iforms.c` under BIOS 2.00 in the emulator,
-48 answers in `tests/results/iforms.txt` since 2026-12-29, held by `make test`. A program's library makes
+*Measured, 2026-12-31,* on an SCPH-70011 under ps2mcp 2.0.0: `probes/iforms.c`,
+48 answers in `tests/results/iforms.txt`, each as BIOS 2.00 had given it in the emulator, held by `make test`. A program's library makes
 these from a handler, by the negative of the call's number: iEnableIntc -0x1A,
 iDisableIntc -0x1B, iEnableDmac -0x1C, iDisableDmac -0x1D.
 
@@ -161,7 +162,6 @@ lines only once a program has set one, so their way in is no longer before that.
 - SetVInterruptHandler's function given 0: Sony's stops and Tabula's goes back to its own.
 
 - An interrupt enabled with no handler, on Tabula.
-- `probes/iforms.c` and `probes/intrregs.c` on a console.
 - A handler's other return values, and what the kernel does to the interrupt's cause bit
   around the handlers.
 - AddIntcHandler2's fourth argument.

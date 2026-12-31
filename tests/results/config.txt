@@ -1,4 +1,7 @@
 # Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+# An SCPH-70011 under ps2mcp 2.0.0 gave the same, 2026-12-31, for the 16 it could be asked
+# (build/probes/console): turning a cache off there may lose what it holds, and call 0x65 has no name.
+# Also the SCPH-70011's:
 config: bits-with-everything-turned-on 11111
 config: cpu-config-3-returns-config-as-it-leaves-it 1
 config: bits-after-cpu-config-3 1111
@@ -14,6 +17,7 @@ config: cpu-config-2-returns-config-as-it-leaves-it 1
 config: bits-after-cpu-config-2 11111
 config: icpu-config-3-returns-config-as-it-leaves-it 1
 config: bits-after-icpu-config-3 1111
+# The emulator's alone:
 config: disable-cache-0-says-nothing 1
 config: bits-after-disable-cache-0 11111
 config: enable-cache-0-says-nothing 1
@@ -34,5 +38,6 @@ config: call-0x65-returns 4096
 config: call-0x65-given-1-returns 4096
 config: call-0x69-returns 4096
 config: bits-after-those 11100
+# Also the SCPH-70011's:
 config: bits-at-the-end 11111
 config: finished, 36 answers

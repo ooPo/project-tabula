@@ -6,10 +6,17 @@
 // The marks keep clear of the link's two channels, the controller's interrupts and the
 // timers, which are the kernel's and the library's to use while this runs.
 //
-// Not for a console as it stands: calls made by number that nothing has measured there, and
-// the TLB is written in kernel mode.
+// Built with PROBE_CONSOLE (build/probes/console) it asks only the last part, what ResetEE
+// does to the vertical blank's interrupt lines, and leaves them as it found them: the marks
+// are written into the DMA controller and the TLB is written in kernel mode, either of
+// which could cost a console its link to the loader.
 
 #include "probe.h"
+
+#ifdef PROBE_CONSOLE // Which leaves most of this unused
+#pragma GCC diagnostic ignored "-Wunused-function"
+#pragma GCC diagnostic ignored "-Wunused-variable"
+#endif
 
 enum { K_ResetEE = 0x01, K_InitTLB = 0x82 };
 
@@ -150,6 +157,7 @@ int main(void) {
     static char names[2 * sizeof bits / sizeof bits[0]][40];
     int i;
 
+#ifndef PROBE_CONSOLE
     for (i = 0; i < (int)(sizeof bits / sizeof bits[0]); ++i) {
         s32 answer;
         mark();
@@ -185,14 +193,15 @@ int main(void) {
     note("init-tlb-given-minus-1-returns", call(K_InitTLB, (u32)-1));
     note("tlb-entries-differing-after-that", differing());
 
+#endif
     // The interrupt lines of the vertical blank's start and end, 2 and 3, with a timer's for
     // one that isn't theirs: ResetEE of nothing at all, and of the bit that does nothing
     {
         static const int lines[3] = {2, 3, 10};
-        s32 ids[3];
+        s32 ids[3], was_off[3];
         for (i = 0; i < 3; ++i) {
             ids[i] = sys(0x10, (u32)lines[i], (u32)quiet, 0, 0); // AddIntcHandler
-            sys(0x14, (u32)lines[i], 0, 0, 0);                   // EnableIntc
+            was_off[i] = sys(0x14, (u32)lines[i], 0, 0, 0);      // EnableIntc
         }
         note("reset-ee-0x0-with-the-blank's-two-lines-on-returns", call(K_ResetEE, 0));
         note("the-blank's-lines-on-after-it", (s32)(R(0x1000F010) & 0xC));
@@ -202,7 +211,11 @@ int main(void) {
         note("the-blank's-lines-on-after-that", (s32)(R(0x1000F010) & 0xC));
         note("enable-intc-of-the-start's-line-after-that-returns", sys(0x14, 2, 0, 0, 0));
         for (i = 0; i < 3; ++i) {
-            sys(0x15, (u32)lines[i], 0, 0, 0); // DisableIntc
+            if (was_off[i]) { // A loader may have had the start's on, and hear by it
+                sys(0x15, (u32)lines[i], 0, 0, 0); // DisableIntc
+            } else {
+                sys(0x14, (u32)lines[i], 0, 0, 0);
+            }
             sys(0x11, (u32)lines[i], (u32)ids[i], 0, 0);
         }
     }

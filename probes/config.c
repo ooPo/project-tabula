@@ -7,8 +7,9 @@
 // KSeg0, after which Config read 0 whatever it was given
 // (experiments/2026-12-30/cpuconfig).
 //
-// Not for a console as it stands: calls made by number that nothing has measured there, and
-// they turn the caches off and on.
+// Built with PROBE_CONSOLE (build/probes/console) it asks CpuConfig and its form alone:
+// turning a cache off on a console may lose what it holds, as FlushCache given 1 does
+// (docs/ee-kernel/start.md), and call 0x65 sits among the cache's calls with no name.
 
 #include "probe.h"
 
@@ -43,7 +44,9 @@ int main(void) {
     for (n = 0; n < 3; ++n) {
         marked(K_CpuConfig, (u32)n);
     }
+#ifndef PROBE_CONSOLE
     marked(K_EnableCache, 3);
+#endif
     note("bits-with-everything-turned-on", bits());
     for (n = 0; n < 6; ++n) {
         static const int order[6] = {3, 0, 4, 1, 5, 2};
@@ -56,6 +59,7 @@ int main(void) {
     note("icpu-config-3-returns-config-as-it-leaves-it", (u32)marked(K_iCpuConfig, 3) == config_now());
     note("bits-after-icpu-config-3", bits());
     marked(K_iCpuConfig, 0);
+#ifndef PROBE_CONSOLE
     for (n = 0; n < 4; ++n) {
         snprintf(names[named], sizeof names[named], "disable-cache-%d-says-nothing", n);
         note(names[named++], marked(K_DisableCache, (u32)n) == MARK);
@@ -73,6 +77,7 @@ int main(void) {
     note("call-0x69-returns", marked(K_Call69, 0));
     note("bits-after-those", bits());
     marked(K_EnableCache, 3);
+#endif
     note("bits-at-the-end", bits());
 
     report("config");

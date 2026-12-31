@@ -5,9 +5,9 @@ been asked. What each family of calls does is on that family's page, from a cons
 answers; this page is the rest.
 
 **State, 2026-12-30:** the 35 probes in `make test` get from Tabula's kernel every answer
-on record, but the numbers that depend on what ran before the probe. Twenty-five of the
+on record, but the numbers that depend on what ran before the probe. Twenty-seven of the
 records are a console's own kernel's, most of them the SCPH-70011's since 2026-12-26;
-seven are watched in the emulator (`deci2`, `exec`, `iforms`, `timer`, `config`, `reset` and `intrregs`) and three are of choices
+five are watched in the emulator (`deci2`, `exec`, and `timer`, `config` and `reset`, of which a console gave what it could be asked: [console.md](../console.md)) and three are of choices
 of Tabula's own (`alarmsign`, `ownalarm`, and `promise`: [way-in.md](way-in.md)). The kernel runs from the
 reset in an emulator, where it starts the image's `OSDSYS` and then a disc's program
 ([../osdsys.md](../osdsys.md)), and on a console in place of Sony's

@@ -8,10 +8,10 @@
 // the lines for the DMA channels and for every other interrupt, and the probe prints by the
 // EE's serial port, which needs neither.
 //
-// Not for a console: calls made by number that nothing has measured there, and it ends with
-// the kernel's interrupts gone.
+// Built with PROBE_CONSOLE (build/probes/console) it asks the first four alone and prints
+// through the IOP: the rest ends with the kernel's interrupts gone.
 
-#ifndef PROBE_SERIAL
+#if !defined(PROBE_SERIAL) && !defined(PROBE_CONSOLE)
 #define PROBE_SERIAL 1
 #endif
 #include "probe.h"
@@ -143,6 +143,10 @@ int main(void) {
     note("enable-intc-handler-again-returns-the-number-given", SYS1(K_EnableIntcHandler, a) == a);
     note("called-with-all-on-again", called());
     note("disable-intc-handler-1000-returns", SYS1(K_DisableIntcHandler, 1000));
+    // The line is on with no handler between these two, and an interrupt that came then would
+    // stop Sony's kernel (docs/discoveries.md): they're made at the blank's start, a
+    // thousandth of a second before its end's interrupt can come
+    frames(1);
     SYS1(K_DisableIntcHandler, a);
     SYS2(K_RemoveIntcHandler, VBLANK_END, a);
     a = sys(K_AddIntcHandler, VBLANK_END, (u32)counts_a, 0, 0);
@@ -152,6 +156,11 @@ int main(void) {
     SYS2(K_RemoveIntcHandler, VBLANK_END, a);
     SYS2(K_RemoveDmacHandler, TO_SCRATCHPAD, c);
     SYS2(K_RemoveDmacHandler, TO_SCRATCHPAD, d);
+#ifdef PROBE_CONSOLE
+    (void)now, (void)before;
+    report("timer");
+    SleepThread();
+#endif
 
     // --- The processor's timer
     SYS1(K_SetCPUTimerHandler, rings);

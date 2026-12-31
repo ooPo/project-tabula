@@ -263,6 +263,9 @@ ps2mcp the loader has to outlast the program, and the program's memory doesn't:
 | | CpuConfig, EnableCache, DisableCache, call 0x65 and their forms | The caches are what the emulator can't show, as FlushCache given 1 was; they're `config`'s to ask. |
 | | ResetEE | It turns off the interrupt line ps2mcp's part on the EE listens on ([ee-kernel/hardware.md](ee-kernel/hardware.md)): `stop` then goes unanswered. |
 | `misc` | Interrupt2Iop of 14 and 15, and the flags read | Flag 14 is ps2mcp's own, and a flag set stays set. |
+| `reset` | All but what ResetEE does to the vertical blank's lines | Its marks go into the DMA controller and it writes the TLB in kernel mode: either could cost the link. It puts the lines back as it found them. |
+| `timer` | All but the four that turn one handler on and off | The rest ends with the kernel's own interrupt handlers replaced. |
+| `config` | All but CpuConfig and its form | Turning a cache off may lose what it holds, as FlushCache given 1 does; call 0x65 has no name and sits among the cache's calls. |
 | `small` | iFlushCache given 1 and 3 | Given 1 the cache's call doesn't come back on a console ([ee-kernel/start.md](ee-kernel/start.md)). |
 
 `thread4` leaves nothing behind and goes as written: it ran there the same day, as the
@@ -315,6 +318,34 @@ SetGsHParam and after it alike. Neither has been looked into.
 first rehearsal only because `misc` had run before it and left flag 14 set, which is how
 ps2mcp's module knows the EE has answered a rescue: `stop` then seemed to work. Alone, it
 left `stop` unanswered every time.
+
+**`iforms`, `intrregs`, `reset`, `timer` and `config` went last,** the same day, the
+first two as written and the others as their console builds: every answer was what BIOS
+2.00 had given in the emulator, 48, 64, 6, 16 and 16 of them. `iforms`' and `intrregs`'
+records are the console's; the other three stay the emulator's, with the answers the
+console confirmed marked in them.
+
+## What a console isn't asked, and why
+
+Under ps2mcp, on Sony's kernel. Each of these stays what the emulator gave under the same
+BIOS, or what the first console gave.
+
+| Probe or part | Why not |
+|---|---|
+| `exec`, `execkeep` | The program starts itself again, and nothing of ps2mcp's on the EE outlasts that: `stop` and `reset` then need the EE to reach rewritten vectors, which on 2026-12-26 it didn't, and the button was needed. Under either kernel, since Tabula's watch went. `execkeep`'s record is the SCPH-30001's, from before that was known. |
+| `deci2` | It makes the debugger's call, two of whose requests stopped Sony's kernel in the emulator, and leaves sockets open with handlers in its own memory. |
+| `tty` | The terminal it asks is ps2mcp's own device there, put in to carry a program's lines: the answers would be the loader's. |
+| `promise` | It's of Tabula's choice, what its kernel keeps across a call, and Sony's kernel has no answer of its own to it. |
+| `calls`: fifteen calls | The table above. |
+| `misc`: the link's flags | Flag 14 is ps2mcp's. |
+| `small`: iFlushCache given 1 and 3 | Given 1 the call doesn't come back on a console. |
+| `reset`: the pieces ResetEE sets again, and _InitTLB | The marks that show them go into the DMA controller, and the TLB is written in kernel mode. |
+| `timer`: the processor's timer and the three handler calls | They replace handlers of the kernel's that nothing brings back. |
+| `config`: the caches and call 0x65 | A cache turned off may lose what it holds. |
+| A handler that changes $s0 to $s7 or `fp` | It stopped Sony's kernel in the emulator; no probe makes one. |
+
+A clean console with a way to print that isn't the loader's, or a loader that can be put
+back by itself after anything, would open most of these. Neither is planned.
 
 ## What it doesn't show
 

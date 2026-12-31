@@ -1,4 +1,7 @@
 # Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+# An SCPH-70011 under ps2mcp 2.0.0 gave the same, 2026-12-31, for the 6 it could be asked
+# (build/probes/console): the marks it leaves and the TLB it writes could cost a console its link to the loader.
+# The emulator's alone:
 reset: reset-ee-0x0-returns 0
 reset: reset-ee-0x0-changed 0
 reset: reset-ee-0x1-returns 0
@@ -37,6 +40,7 @@ reset: tlb-entries-differing-after-it 0
 reset: tlb-wired-after-it 31
 reset: init-tlb-given-minus-1-returns 39
 reset: tlb-entries-differing-after-that 0
+# Also the SCPH-70011's:
 reset: reset-ee-0x0-with-the-blank's-two-lines-on-returns 12
 reset: the-blank's-lines-on-after-it 0
 reset: a-timer's-line-on-after-it 1

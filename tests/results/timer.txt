@@ -1,4 +1,7 @@
 # Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+# An SCPH-70011 under ps2mcp 2.0.0 gave the same, 2026-12-31, for the 16 it could be asked
+# (build/probes/console): the rest ends with the kernel's interrupts gone.
+# Also the SCPH-70011's:
 timer: called-to-begin-with 111
 timer: disable-dmac-handler-returns-the-number-given 1
 timer: called-with-one-of-the-channel's-off 101
@@ -15,6 +18,7 @@ timer: enable-intc-handler-again-returns-the-number-given 1
 timer: called-with-all-on-again 111
 timer: disable-intc-handler-1000-returns 1000
 timer: called-with-one-removed-while-off-and-added-again 111
+# The emulator's alone:
 timer: timer's-interrupt-allowed-with-a-handler 0
 timer: set-cpu-timer-puts-the-time-in-compare 1
 timer: timer's-interrupt-allowed-once-set 0
