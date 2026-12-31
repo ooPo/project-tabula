@@ -269,8 +269,9 @@ How the three ways in would be laid out if drawn first is a design to agree:
   been counted again; the game's run of 2026-12-29 beside 2.00 made one read twice in two
   and a half minutes, at its start, as its run of 2026-12-27 did.
 - **Gran Turismo 4's still picture moves with these times** ([../games.md](../games.md)):
-  each shortening has made it come later, 21.6 s, 22.1, 23.3, and 23.7 with the last four
-  shortened, where Sony's is 22.6 s. Its steps, files and reads don't move. It's the
+  it came after 21.6 s, 22.1, 23.3 and 23.7 as the calls were shortened, and after 21.5,
+  23.4, 21.5, 22.2 and 21.4 as the interrupts were, where Sony's is 22.6 s: earlier and
+  later by turns, not later with each. Its steps, files and reads don't move. It's the
   measure and not the game: the picture slows to a stop there, and the moment it counts
   as still is the last of a chain of crossings a second or two apart, which a field's
   difference in the race's start moves by a whole link.
