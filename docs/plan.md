@@ -43,9 +43,20 @@ without (`experiments/2026-12-31/nowatch`, watched under BIOS 2.00):
 | takes the kernel's vectors | a `reset` starts the console from its ROM | the same |
 | nothing running, `reboot` asked | the ROM starts | the same |
 
-So the one thing lost is the loader back under the same kernel after a program that
-started itself again: the console goes through its ROM, and Tabula's kernel is handed it
-again. Not shown here: ps2mcp answering after the ROM, which the emulator, with no memory
+So in the emulator the one thing lost is the loader back under the same kernel after a
+program that started itself again: the console goes through its ROM, and Tabula's kernel
+is handed it again.
+
+**On a console it's likely the button,** which that table can't show and which was seen
+too late to weigh, the day the watch went. ps2mcp's module gets the EE back by writing
+over its vectors in memory; a console's EE runs them from its instruction cache, and on
+2026-12-26 an SCPH-70011 under Sony's kernel never reached what was written after `exec`
+([console.md](console.md)). The emulator has no such cache. Naomi kept the removal all
+the same, 2026-12-31: **`exec` and `execkeep` aren't run on a console,** under either
+kernel, and their records stay as they are, `exec`'s watched under Sony's 2.00 and
+measured under Tabula's kernel there on 2026-12-29.
+
+Not shown either: ps2mcp answering after the ROM, which the emulator, with no memory
 card, doesn't do, and which an SCPH-70011 did on 2026-12-26; and a kernel stopped with
 interrupts off, which needs the button either way.
 

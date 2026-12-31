@@ -186,7 +186,10 @@ the loader leaves with each program answers; a program that ends by itself lands
 loader. A program that starts itself again with ExecPS2 loses that handler, and one that
 takes the kernel's vectors never runs it: then ps2mcp's `reset` and `reboot` are made by
 its module on the IOP, which starts the console again from its ROM, and Tabula's kernel
-is handed it again. Nothing helps when interrupts are off for good.
+is handed it again. That's what the emulator shows; on a console the EE runs its vectors
+from its instruction cache and may never reach what the module wrote, as was seen under
+Sony's kernel on 2026-12-26 (above), so **a program that starts itself again isn't run
+on a console under either kernel.** Nothing helps when interrupts are off for good.
 
 Until 2026-12-31 the kernel watched those bits itself and had a reboot of its own
 ([history/reboot.md](history/reboot.md)). Both went once ps2mcp was seen to do as much
