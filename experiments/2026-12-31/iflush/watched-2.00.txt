@@ -1,0 +1,18 @@
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN, no loader. Watched.
+about to make flush-cache-0
+flush-cache-0 returns 2 after 531 cycles
+about to make flush-cache-1
+flush-cache-1 returns 2 after 532 cycles
+about to make flush-cache-2
+flush-cache-2 returns 2 after 2139 cycles
+about to make flush-cache-3
+flush-cache-3 returns 2 after 2598 cycles
+about to make iflush-cache-0
+iflush-cache-0 returns 2 after 500 cycles
+about to make iflush-cache-1
+iflush-cache-1 returns 2 after 501 cycles
+about to make iflush-cache-2
+iflush-cache-2 returns 2 after 2108 cycles
+about to make iflush-cache-3
+iflush-cache-3 returns 2 after 2567 cycles
+finished

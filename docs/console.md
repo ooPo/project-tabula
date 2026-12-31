@@ -273,6 +273,20 @@ exited as it should. It prints at its end, so the run doesn't say where it stood
 gone as the plain build, against the rule here that a first run is the tracing one
 (`build/probes/trace`), which now also says which stretch it has reached.
 
+**The tracing build, run twice after, placed it:** all 62 answers of its first half came,
+and it stood in the stretch where a thread makes the handler's forms. Read from its memory
+while it stood, 26 of that stretch's answers were in, which leaves it inside the 27th:
+iFlushCache given 0. ps2mcp held it at the instruction after that call's `syscall`, with
+interrupts on, and the thread that waited on the deleted semaphore hadn't run. Whether
+it's the cache's call alone that doesn't come back, or what the five calls of a
+semaphore's before it left, isn't known: `experiments/2026-12-31/iflush` makes the cache's
+calls alone, each said first, and has been rehearsed but not run there. `calls` makes
+iFlushCache given 0 too, so it waits on this.
+
+Two of the first half's answers aren't the watched record's: MachineType answered 32768
+where the emulator has 0, and GetGsHParam returned -8 and gave -1, -8, 24 and -8, before
+SetGsHParam and after it alike. Neither has been looked into.
+
 **Rehearse a probe alone, in an emulator started for it.** `calls` as written passed its
 first rehearsal only because `misc` had run before it and left flag 14 set, which is how
 ps2mcp's module knows the EE has answered a rescue: `stop` then seemed to work. Alone, it
