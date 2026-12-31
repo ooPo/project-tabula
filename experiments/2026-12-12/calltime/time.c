@@ -56,6 +56,37 @@ static int nothing(int cause) {
     (void)cause;
     return 0;
 }
+// The link's sending, SifSetDma: 64 bytes, and then 2,048, to memory the IOP lent, each
+// waited out before the next so that the call finds the channel idle. Only the call is timed.
+#include <iopheap.h>
+static void sending(void) {
+    static u8 sent[2048] __attribute__((aligned(64)));
+    static const struct { const char* name; int size; } cases[] = {
+        {"call-sif-set-dma-64-bytes", 64}, {"call-sif-set-dma-2048-bytes", 2048}};
+    SifInitRpc(0);
+    SifInitIopHeap();
+    void* lent = SifAllocIopHeap(2048);
+    if (!lent) {
+        printf("time: call-sif-set-dma none-lent\n");
+        return;
+    }
+    for (unsigned which = 0; which < 2; ++which) {
+        struct { void* from; void* to; int size; int attributes; } transfer = {sent, lent, cases[which].size, 0};
+        u32 best = ~0u;
+        for (int round = 0; round < 16; ++round) {
+            const u32 before = count();
+            const s32 id = sys(0x77, (u32)&transfer, 1, 0, 0);
+            const u32 took = count() - before;
+            if (took < best) {
+                best = took;
+            }
+            for (int waited = 0; waited < 1000000 && sys(0x76, (u32)id, 0, 0, 0) >= 0; ++waited) {
+            }
+        }
+        printf("time: %s %u\n", cases[which].name, (unsigned)best);
+    }
+}
+
 static void more(int sema) {
     static u8 stack[4096] __attribute__((aligned(16)));
     static ee_thread_status_t status;
@@ -172,6 +203,7 @@ int main(void) {
     TIME("sif-get-reg", SifGetReg(4));
     more(id);
     with_others();
+    sending();
     printf("time: finished\n");
     fflush(stdout); // Under BIOS 2.00 nothing is printed until then
     SleepThread();

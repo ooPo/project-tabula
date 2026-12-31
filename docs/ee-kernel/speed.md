@@ -43,6 +43,8 @@ that go the short way, each made by its number (`experiments/2026-12-12/calltime
 | DisableDmac and EnableDmac | 190 | 255 | 124 | Shorter by 35% |
 | iDisableDmac and iEnableDmac | 132 | 255 | 124 | Shorter by 6% |
 | SifGetReg | 135 | 130 | 128 | Shorter by 5% |
+| SifSetDma, 64 bytes | 460 | 492 | 355 | Shorter by 23% |
+| SifSetDma, 2,048 bytes | 574 | 715 | 465 | Shorter by 19% |
 | FlushCache(0) | 531 | 513 | 511 | Shorter |
 | CreateSema and DeleteSema | 444 | 443 | 393 | Shorter by 11% |
 | CreateThread and DeleteThread | 504 | 315 | 311 | Shorter by 38% |
@@ -247,10 +249,17 @@ under Tabula's image, 2026-12-15 and not taken again since:
 The remote call is quicker than Sony's: Tabula's two cores do less on the way. Nothing is
 put in to make it wait.
 
+**The link's sending was the last call not timed,** and was longer than Sony's when it was,
+2026-12-31: 492 cycles against 460 for a piece of 64 bytes, and 715 against 574 for one
+of 2,048. The time is in memory read and written around the cache, where the channel
+reads it: the IOP's tag, the first quadwords of the data copied in after it, and the
+channel's own tags. They were read and written 64 bits at a time; each quadword is now
+one 128-bit load or store, and a piece whose data isn't laid on a quadword is copied as
+before.
+
 ## Open
 
-How the three ways in would be laid out if drawn first is a design to agree:
-[way-in.md](way-in.md).
+The ways in are settled: [way-in.md](way-in.md).
 
 - **An alarm takes 3% longer than under Sony's,** 332 against 323. Under Sony's the
   alarms are the program's library's code, put in the kernel's place, and it costs 8

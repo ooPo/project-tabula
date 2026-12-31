@@ -171,3 +171,8 @@ call-signal-one-above-and-back           783   1039
 # 2026-12-29: the threads that can run were then kept in a line, each semaphore's waiters
 # likewise, and iWakeupThread and CancelWakeupThread put on the shortest way. The figures
 # after each are on docs/ee-kernel/speed.md, and after all three at the top of this file.
+# 2026-12-31: SifSetDma timed for the first time, one piece to memory the IOP lent, the
+# call alone. Sony's 2.00, Tabula's as it was, and Tabula's with each quadword it writes
+# or reads around the cache made one 128-bit access:
+call-sif-set-dma-64-bytes 460 492 355
+call-sif-set-dma-2048-bytes 574 715 465

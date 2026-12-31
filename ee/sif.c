@@ -48,6 +48,17 @@ struct Quadword {
     u32 words[4];
 } __attribute__((aligned(16)));
 
+// Memory read and written around the cache is the slow part of sending, so each quadword
+// is one access: the processor's own 128-bit load and store.
+static inline __attribute__((always_inline)) void copy_quadword(struct Quadword* to, const struct Quadword* from) {
+    __asm__ volatile("lq $8, 0(%1)\nsq $8, 0(%0)" : : "r"(to), "r"(from) : "$8", "memory");
+}
+// Two words, and two of nothing after them.
+static inline __attribute__((always_inline)) void put_quadword(struct Quadword* to, u32 first, u32 second) {
+    const u64 both = (u64)second << 32 | first;
+    __asm__ volatile("pcpyld $8, $0, %1\nsq $8, 0(%0)" : : "r"(to), "r"(both) : "$8", "memory");
+}
+
 // A piece goes to the IOP as the IOP's own tag and then the data, and the two leave in one
 // run of the channel: the kernel copies the first quadwords of the data in after the tag,
 // in a buffer of its own, and one of the channel's tags sends tag and data together. What's
@@ -135,20 +146,23 @@ static s64 set_dma(u64 transfers, u64 count) {
             transfer->attributes & ATTRIBUTE_SCRATCHPAD ? 0x70000000 | (transfer->from & 0x3FFF)
                                                         : (transfer->from & 0x1FFFFFFF) | 0xA0000000);
         struct Quadword* head = (struct Quadword*)((u32)heads[i] | 0x20000000);
-        head[0] = (struct Quadword){{iop, quadwords * 4, 0, 0}};
-        for (u32 q = 0; q < with_tag; ++q) {
-            head[1 + q] = data[q];
+        put_quadword(&head[0], iop, quadwords * 4);
+        if (((u32)data & 15) == 0) { // As nearly every program's data is laid
+            for (u32 q = 0; q < with_tag; ++q) {
+                copy_quadword(&head[1 + q], &data[q]);
+            }
+        } else {
+            for (u32 q = 0; q < with_tag; ++q) {
+                head[1 + q] = data[q];
+            }
         }
         const int more = quadwords > with_tag;
-        *tag++ = (struct Quadword){{(last && !more ? TAG_REFE : TAG_REF) | (1 + with_tag),
-                                    (u32)heads[i] & 0x1FFFFFFF, 0, 0}};
+        put_quadword(tag++, (last && !more ? TAG_REFE : TAG_REF) | (1 + with_tag), (u32)heads[i] & 0x1FFFFFFF);
         if (more) {
             const u32 rest = transfer->from + with_tag * 16;
-            *tag++ = (struct Quadword){{(last ? TAG_REFE : TAG_REF) | (quadwords - with_tag),
-                                        transfer->attributes & ATTRIBUTE_SCRATCHPAD
-                                            ? (rest & 0x3FFF) | FROM_SCRATCHPAD
-                                            : rest & 0x1FFFFFFF,
-                                        0, 0}};
+            put_quadword(tag++, (last ? TAG_REFE : TAG_REF) | (quadwords - with_tag),
+                         transfer->attributes & ATTRIBUTE_SCRATCHPAD ? (rest & 0x3FFF) | FROM_SCRATCHPAD
+                                                                     : rest & 0x1FFFFFFF);
         }
     }
     // The channel reads the chain from memory, which the compiler can't know: all of it is

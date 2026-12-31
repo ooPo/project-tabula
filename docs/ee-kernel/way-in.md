@@ -7,7 +7,7 @@ a routine in assembly is held to its function in C, and what a change of thread 
 promise is Tabula's rule and a probe holds it, each call has a row that says its kind and
 its way in, and `make test` runs every probe by the routines and by their functions.
 Section 4's questions were asked and ended it: Sony's kernel keeps the FPU's registers
-for every thread, and so does Tabula's. Section 5 is a trace not yet taken. It was written after the
+for every thread, and so does Tabula's. Section 5 was closed on 2026-12-31 with nothing to do, and nothing is open. It was written after the
 kernel's calls were brought to Sony's times ([speed.md](speed.md)), which was done one
 finding at a time and left three ways in that nobody had drawn first. Naomi asked for it
 that day: step back, and say how it would be laid out knowing what's known now.
@@ -205,9 +205,11 @@ For the smallest calls the routine isn't the cost. iReferSemaStatus is a handful
 instructions and still takes 75 cycles to Sony's 70: the rest is the vector, finding that
 it's a system call, and finding the routine.
 
-Nothing is proposed here yet. *To do first:* a trace of one shortest call from the
-`syscall` to the `eret`, counted by what each instruction is for, as was done for the
-change of thread. That showed four things nobody had looked for.
+**Closed, 2026-12-31, with nothing done.** When this was written the smallest calls were
+longer than Sony's. They aren't since the shortest way: iReferSemaStatus takes 69 cycles
+to Sony's 70, and no call that's timed is longer than Sony's ([speed.md](speed.md)).
+The rule is that a call isn't longer and needn't be much shorter, so a count of the way
+in, instruction by instruction, has nothing to answer.
 
 ## 6. Calls of Tabula's own
 
@@ -216,9 +218,11 @@ ones, and ps2mcp, could be given more: calls Sony's kernel never had, on numbers
 used, that say plainly what Sony's make a program piece together. What the threads are,
 in one call. What the kernel refused and why.
 
-That's the last of Tabula's purposes in order, and isn't designed here. It's named so
-that the table of section 2 is drawn with room for it: a kind, and a range of numbers
-kept clear.
+That's the last of Tabula's purposes in order, and isn't designed here. The one call of
+Tabula's own there was, a reboot at 0x1FF, went on 2026-12-31
+([history/reboot.md](../history/reboot.md)); the table has room to 0x1FF, and Sony's use
+nothing past 0x7F and the alarms' four from 0xFC, so the numbers are clear when one is
+wanted.
 
 ## What was looked at and not taken
 
@@ -242,8 +246,8 @@ kept clear.
 1. Section 3, the probes run both ways: small, and it holds what's there already. Done.
 2. Section 2, the one table: no change to what runs. Done.
 3. Section 1's probe of every call. Done.
-4. Section 4's three questions: asked, and the answer is to leave it. Section 5's
-   trace: not taken.
+4. Section 4's three questions: asked, and the answer is to leave it. Section 5:
+   closed, the smallest calls being no longer than Sony's.
 
 None of it changes an answer a program gets, and each step is held by the probes there
 are before the next is begun.
@@ -254,9 +258,13 @@ are before the next is begun.
 
 ## Open
 
-- Section 5's trace of the way in for the smallest calls.
-- The 26 calls that only answer and take the long way: which could take the short one.
-- Whether a kind is wanted for a handler's forms, which never change threads at their
-  end, or whether that stays a matter of the number's sign.
-- Which registers Sony's kernel loses in each call: how many is watched for 62, on one
-  BIOS, and none of it is measured.
+Nothing here. Closed on 2026-12-31:
+
+- **Section 5's trace:** not needed, as that section says.
+- **The 26 calls that only answer and take the long way:** left there. None is longer
+  than Sony's, and each on the short way would be a routine more to hold to its function.
+- **A kind for a handler's forms:** not wanted. It stays a matter of the number's sign,
+  which is how Sony's kernel tells them and what the probes ask.
+- **Which registers Sony's kernel loses in each call** is watched for 62, on one BIOS, and
+  not measured: that's a console's to say, and is on the list of
+  [milestone 7](../plan.md#after-the-first-six).
