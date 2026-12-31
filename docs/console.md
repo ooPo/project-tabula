@@ -265,7 +265,13 @@ ps2mcp the loader has to outlast the program, and the program's memory doesn't:
 
 `small` and `thread4` leave nothing behind and go as written. All four were rehearsed
 under BIOS 2.00 and ps2mcp 2.0.0 in the emulator on 2026-12-31, a program run after
-each; none has been to a console yet. `reset` as written can't go under ps2mcp at all.
+each. `reset` as written can't go under ps2mcp at all.
+
+**`small` didn't finish on the SCPH-70011** under Sony's kernel, the same day: a minute
+passed with none of its lines, ps2mcp's `stop` ended it, and a program run after it
+exited as it should. It prints at its end, so the run doesn't say where it stood. It had
+gone as the plain build, against the rule here that a first run is the tracing one
+(`build/probes/trace`), which now also says which stretch it has reached.
 
 **Rehearse a probe alone, in an emulator started for it.** `calls` as written passed its
 first rehearsal only because `misc` had run before it and left flag 14 set, which is how

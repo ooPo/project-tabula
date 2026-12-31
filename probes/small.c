@@ -169,11 +169,13 @@ int main(void) {
     note("get-cop0-14-is-in-this-program", (u32)SYS1(K_GetCop0, 14) - 0x00100000 < 0x01F00000);
     note("status-as-the-program-reads-it", (s32)register_now(12));
 
+    REACHED("the machine's");
     // --- The machine
     note("machine-type-returns", SYS0(K_MachineType));
     SYS0(K_PSMode); // It leaves $v0 as it was (probes/calls.c): nothing to note of its own
     note("status-after-ps-mode", (s32)register_now(12));
 
+    REACHED("the display's numbers");
     // --- The display's numbers
     h[0] = h[1] = h[2] = h[3] = -99;
     note("get-gs-h-param-returns", sys(K_GetGsHParam, (u32)&h[0], (u32)&h[1], (u32)&h[2], (u32)&h[3]));
@@ -215,15 +217,19 @@ int main(void) {
     }
 
     // --- The forms for a handler
+    REACHED("the forms for a handler, from a thread");
     prepare();
     asks(&as_thread);
     notes("from-a-thread", &as_thread);
+    REACHED("the forms for a handler, from a handler");
     prepare();
     id = sys(K_AddIntcHandler, VBLANK_START, (u32)handler, 0, 0);
     was_off = SYS1(K_EnableIntc, VBLANK_START);
+    REACHED("the wait for the vertical blank");
     ask_now = 1;
     while (ask_now) {
     }
+    REACHED("the handler's return");
     if (was_off) {
         SYS1(K_DisableIntc, VBLANK_START);
     }

@@ -52,6 +52,14 @@ static void note(const char* what, s32 value) {
 #endif
 }
 
+// Where a probe has got to, for the stretches that note nothing as they go: said by the
+// tracing build only.
+#ifdef PROBE_TRACE
+#define REACHED(where) printf("trace: reached %s\n", (where))
+#else
+#define REACHED(where) ((void)0)
+#endif
+
 #ifdef PROBE_SERIAL
 // With no IOP there are no files, the clock's settings can't be asked for, and PS2SDK's
 // start-up code would wait for ever on both: these put nothing in their place.
