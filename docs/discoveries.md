@@ -1027,6 +1027,13 @@ answers them with alarms that work, its own choice: Naomi's decision.
   general register comes back in both halves; none of the FPU's does if the handler used
   them. And a handler that changes $s0 to $s7 stopped the kernel
   ([ee-kernel/interrupts.md](ee-kernel/interrupts.md)). Watched in the emulator.
+- **Tabula rang an alarm of more than half the timer's round early,** with the next
+  alarm to ring, whichever that was: it told a late alarm from one to come by 16 bits.
+  Found reading the code for its speed; Sony's, watched, waits
+  ([ee-kernel/alarms.md](ee-kernel/alarms.md)).
+- **Under Sony's kernel the alarms' timer's line reads on whether an alarm is set or
+  not.** Tabula turned it on and off, and the turning off was half of what an alarm
+  cost it over Sony's.
 - **An interrupt took Tabula three times as long as Sony's,** 1,039 cycles against 329,
   all of it in keeping and putting back what nothing had touched
   ([ee-kernel/speed.md](ee-kernel/speed.md)).

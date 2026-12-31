@@ -1,10 +1,9 @@
-# What time.c printed, by `run`, in Project Emotion's emulator, 2026-12-31, with a DMA
-# channel's end, an alarm and the vertical blank's start timed too, and after the alarms
-# were kept as bits and the kernel's own work at those interrupts was trimmed. As first
-# timed, on Tabula: a DMA channel's end 332, an alarm 910, the vertical blank's start 342.
-# Before the interrupt's own way in: an interrupt in 639, out 379, whole 1039. Each line:
-# Sony's 2.00, then Tabula's. Under Sony's the alarm is PS2SDK's library's own code.
-# Watched, not measured.
+# What time.c printed, by `run`, in Project Emotion's emulator, 2026-12-31, with the alarms
+# kept in a list in the order they're due and the timer's line left on. As first timed, on
+# Tabula: a DMA channel's end 332, an alarm 910, the vertical blank's start 342; with the
+# alarms kept as bits, an alarm 366. Before the interrupt's own way in: an interrupt in 639,
+# out 379, whole 1039. Each line: Sony's 2.00, then Tabula's. Under Sony's the alarm is
+# PS2SDK's library's own code. Watched, not measured.
 # Sony's 2.00, then Tabula's
 an-interrupt-in 165 158
 an-interrupt-out 142 134
@@ -40,9 +39,9 @@ the-thread-above-ran 24 24
 a-dma-channel's-end-in 183 178
 a-dma-channel's-end-out 141 141
 a-dma-channel's-end-whole 328 323
-an-alarm-in 171 191
-an-alarm-out 145 168
-an-alarm-whole 323 366
+an-alarm-in 171 180
+an-alarm-out 145 147
+an-alarm-whole 323 334
 the-vertical-blank's-start-in 167 170
 the-vertical-blank's-start-out 141 138
 the-vertical-blank's-start-whole 315 315

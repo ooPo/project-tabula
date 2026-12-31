@@ -2,8 +2,9 @@
 // now. docs/ee-kernel/alarms.md is what a console showed of them, and this does that.
 //
 // Timer 3 counts lines, round and round its 16 bits, and belongs to the kernel for this. An
-// alarm is due at a count; the timer's compare is kept at the count the nearest is due at, and
-// its interrupt, the interrupt controller's line 12, is enabled while any alarm is set.
+// alarm is due at a line, counted in 32 bits; the alarms are kept in the order they're due,
+// and the timer's compare at the count the first is due at. Its interrupt, the interrupt
+// controller's line 12, is on from the reset.
 
 #include "kernel.h"
 
@@ -18,35 +19,36 @@ enum {
 };
 
 struct Alarm {
-    u32 time, due, function, argument;
+    u32 time, function, argument;
+    u32 due;  // In lines counted in 32 bits (lines_now): its low 16 are the timer's count then
+    s32 next; // The one due after it, or -1
 };
 static struct Alarm alarms[ALARMS];
 static u32 set_bits; // A bit for each alarm that's set, by its number
 static u32 own_bits; // And for each set by one of the numbers of Sony's kernel's own alarms
+static s32 first = -1; // The alarm due soonest: they're kept in the order they're due
 
-// Points the timer at the alarm due soonest, and has its interrupt on only while there's one.
+// The timer's lines counted in 32 bits, so that an alarm more than half the timer's round
+// away isn't taken for one that's late. Right while it's read once a round of the timer at
+// least, which an alarm that's set sees to; with none set a round missed changes nothing,
+// since its low 16 bits are the timer's count either way.
+static u32 lines, last_count;
+static u32 lines_now(void) {
+    const u32 count = T3_COUNT & 0xFFFF;
+    lines += (count - last_count) & 0xFFFF;
+    last_count = count;
+    return lines;
+}
+
+// Points the timer at the alarm due soonest. With none set it stays where it was, and its
+// interrupt comes once a round of the timer to nothing: the interrupt controller's line
+// is on from the reset, as it reads under Sony's kernel with or without an alarm set
+// (watched, 2026-12-31: docs/ee-kernel/alarms.md).
 static void aim(void) {
-    const struct Alarm* next = 0;
-    u32 least = 0x10000;
-    if (set_bits) {
-        const u32 now = T3_COUNT;
-        for (u32 id = 0; id < ALARMS && set_bits >> id; ++id) {
-            const u32 lines = (alarms[id].due - now) & 0xFFFF;
-            if ((set_bits >> id & 1) && lines < least) {
-                next = &alarms[id];
-                least = lines;
-            }
-        }
-    }
-    const u32 enabled = I_MASK & (1u << LINE);
-    const int wanted = next != 0 || watch_bits != 0;
-    if (watch_bits && least > WATCH) {
+    if (watch_bits && (first < 0 || alarms[first].due - lines_now() > WATCH)) {
         T3_COMP = (T3_COUNT + WATCH) & 0xFFFF; // The watch's look, with no alarm sooner
-    } else if (next) {
-        T3_COMP = next->due;
-    }
-    if (wanted != (enabled != 0)) {
-        I_MASK = 1u << LINE; // Writing a mask's bit turns it over
+    } else if (first >= 0) {
+        T3_COMP = alarms[first].due & 0xFFFF;
     }
 }
 
@@ -59,9 +61,16 @@ static s64 set_alarm(u64 time, u64 function, u64 argument) {
             set_bits |= 1u << id;
             own_bits = (own_bits & ~(1u << id)) | (u32)(number == 0x18 || number == 0x1E) << id;
             alarm->time = (u32)time & 0xFFFF;
-            alarm->due = (T3_COUNT + alarm->time) & 0xFFFF;
+            alarm->due = lines_now() + alarm->time;
             alarm->function = (u32)function;
             alarm->argument = (u32)argument;
+            // After every one due before it or with it
+            s32* link = &first;
+            while (*link >= 0 && (s32)(alarms[*link].due - alarm->due) <= 0) {
+                link = &alarms[*link].next;
+            }
+            alarm->next = *link;
+            *link = id;
             aim();
             return id;
         }
@@ -79,43 +88,52 @@ static s64 release_alarm(u64 id) {
     }
     struct Alarm* alarm = &alarms[(u32)id];
     set_bits &= ~(1u << (u32)id);
+    s32* link = &first;
+    while (*link != (s32)id) {
+        link = &alarms[*link].next;
+    }
+    *link = alarm->next;
     aim();
     return (s64)((T3_COUNT - alarm->time) & 0xFFFF);
 }
 
 // The timer reached its compare: every alarm that's due is called, soonest due first, with
-// its number, the count it was due at and its argument, and is set no longer.
+// its number, the count it was due at and its argument, and is set no longer. Two due at
+// the same line ring in the order they were set.
+static __attribute__((noinline)) s32 ring_first(void) {
+    const s32 id = first;
+    const struct Alarm* alarm = &alarms[id];
+    if ((s32)(lines_now() - alarm->due) < 0) {
+        return 0; // Not yet, and so none after it
+    }
+    first = alarm->next;
+    set_bits &= ~(1u << id);
+    call_handler((u32)id, alarm->due & 0xFFFF, alarm->argument, alarm->function, 0);
+    return 1;
+}
 void ring_alarms(void) {
     T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED; // Writing the flag clears it
-    while (set_bits) {
-        s32 due = -1;
-        u32 latest = 0;
-        const u32 now = T3_COUNT;
-        for (u32 id = 0; id < ALARMS && set_bits >> id; ++id) {
-            const u32 late = (now - alarms[id].due) & 0xFFFF;
-            if ((set_bits >> id & 1) && late < 0x8000 && (due < 0 || late > latest)) {
-                due = (s32)id;
-                latest = late;
-            }
-        }
-        if (due < 0) {
-            break;
-        }
-        set_bits &= ~(1u << due);
-        call_handler((u32)due, alarms[due].due, alarms[due].argument, alarms[due].function, 0);
+    while (first >= 0 && ring_first()) { // On its own, so that nothing is kept across a function
     }
     if (watch_bits) {
         watch_look();
     }
-    aim();
+    if (first >= 0 || watch_bits) {
+        aim();
+    }
 }
 
 void reset_alarms(void) {
     set_bits = 0;
+    first = -1;
+    last_count = lines = T3_COUNT & 0xFFFF;
     // The compare interrupt's bit is also how a program's library sees that the kernel has
     // alarms, and leaves its own replacement for them out (docs/ee-kernel/kernel.md).
     T3_MODE = COUNT_LINES | COUNTING | COMPARE_INTERRUPT | REACHED;
-    aim(); // With a watch the timer's interrupt stays on
+    if (!(I_MASK & (1u << LINE))) {
+        I_MASK = 1u << LINE; // Writing a mask's bit turns it over: on
+    }
+    aim(); // The watch's first look
 }
 
 // 253 and 254 are each two calls, told apart by the number's sign, because two libraries

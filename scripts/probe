@@ -58,7 +58,7 @@ LOADER_DEPENDENT = ("-id", "-made", "-as-started")
 # (docs/console.md): an SCPH-30001 answered it once, under BIOS 1.10, and 2.00 starts the
 # program with another Status. iforms and tty haven't been asked of a console yet, and calls
 # isn't for one as it stands (probes/calls.c).
-WATCHED = {"deci2", "exec", "iforms", "tty", "calls", "thread4", "small", "timer", "counts", "config", "misc", "reset", "intrregs"}
+WATCHED = {"deci2", "exec", "iforms", "tty", "calls", "thread4", "small", "timer", "counts", "config", "misc", "reset", "intrregs", "alarmlong"}
 # Probes of what Tabula chose where Sony's kernel has no answer of its own: their record is
 # Tabula's, made with --tabula --record, and they're run on no other kernel.
 CHOSEN = {"alarmsign", "promise", "ownalarm"}

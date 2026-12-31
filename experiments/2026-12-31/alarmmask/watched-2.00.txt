@@ -1,0 +1,8 @@
+# What mask.c printed, by `run`, in Project Emotion's emulator under Sony's BIOS 2.00,
+# 2026-12-31. Watched, not measured.
+before 1 mode 83
+with-one-set 1
+rung 1 inside-its-function 1 after 1 mode 83
+with-another-set 1
+after-its-release 1
+finished

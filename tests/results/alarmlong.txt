@@ -1,0 +1,11 @@
+# Project Emotion's emulator, SCPH-70011_BIOS_USA_200.BIN
+alarmlong: the-short-one-rings 1
+alarmlong: the-long-one-hasn't-rung-then 1
+alarmlong: the-long-one-rings 1
+alarmlong: the-long-one-rings-at-its-time 1
+alarmlong: and-is-set-no-longer 1
+alarmlong: three-ring 3
+alarmlong: the-first-to-ring 2
+alarmlong: the-second 3
+alarmlong: the-third 4
+alarmlong: finished, 9 answers

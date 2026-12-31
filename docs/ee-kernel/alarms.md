@@ -88,6 +88,18 @@ choice and not a console's answer, and it isn't for a console or for Sony's kern
   Whose code that is under Sony's, the kernel's or the library's a program brings
   (above), wasn't looked at: it's what a program gets.
 - A thread that an alarm's function wakes with iWakeupThread runs after the one call.
+- **An alarm of more than half the timer's round waits for its own time.** *Watched,
+  2026-12-31,* under BIOS 2.00 in the emulator, by `probes/alarmlong.c`
+  (`tests/results/alarmlong.txt`, nine answers): one of 40000 lines, set first, hadn't
+  rung when one of 100 set after it had, and rang at its time, about 760 million
+  cycles on. Three set the latest due first, for 300, 200 and 100 lines, rang soonest
+  first. Tabula's rang the long one with the short one until that day: it took an alarm
+  more than half a round away for one that was late.
+- **The interrupt controller's line for the timer, 12, reads on throughout:** before any
+  alarm, with one set, inside its function, after it has rung, and after a release.
+  *Watched, 2026-12-31* (`experiments/2026-12-31/alarmmask`), and the same in a program
+  without its library (`experiments/2026-12-30/ownalarm`). The timer's mode read 0x83
+  before and after.
 
 ## Two libraries, two numberings
 
@@ -127,12 +139,19 @@ All of the above, in `ee/alarm.c`, on timer 3 and the interrupt controller's lin
 its mode, which reads 0x183: the compare interrupt's bit is how a library sees a kernel
 that has alarms.
 
+The alarms that are set are kept in a list, soonest due first, each with the line it's due
+at counted in 32 bits, so ringing looks at the first and the timer is pointed at the
+first. Two due at the same line ring in the order they were set. The timer's line is on
+from the reset, as watched; with no alarm set the timer's interrupt comes once a round,
+about every four seconds, to nothing.
+
 ## Open
 
 - What the games' library calls from a handler: -254 and -255 are a guess from its 252
   and 253.
 - What ReleaseAlarm returns on a console for a time more than the count: watched only.
-- An alarm of no lines, and one of more than half the timer's round.
+- An alarm of no lines, and one of more than half the timer's round on a console: the
+  second is watched only.
 - What an alarm's function may call, and whether one set from inside another's function
   rings.
 - A program that uses timer 3 itself.

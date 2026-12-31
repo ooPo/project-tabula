@@ -4,10 +4,10 @@ How the kernel in `ee/` is put together, and what in it was chosen without a con
 been asked. What each family of calls does is on that family's page, from a console's
 answers; this page is the rest.
 
-**State, 2026-12-30:** the 34 probes in `make test` get from Tabula's kernel every answer
+**State, 2026-12-30:** the 35 probes in `make test` get from Tabula's kernel every answer
 on record, but the numbers that depend on what ran before the probe. Nineteen of the
 records are a console's own kernel's, most of them the SCPH-70011's since 2026-12-26;
-twelve are watched in the emulator (`deci2`, `exec`, `iforms`, `calls`, `thread4`, `small`, `timer`, `counts`, `config`, `misc`, `reset` and `intrregs`) and three are of choices
+thirteen are watched in the emulator (`deci2`, `exec`, `iforms`, `calls`, `thread4`, `small`, `timer`, `counts`, `config`, `misc`, `reset`, `intrregs` and `alarmlong`) and three are of choices
 of Tabula's own (`alarmsign`, `ownalarm`, and `promise`: [way-in.md](way-in.md)). The kernel runs from the
 reset in an emulator, where it starts the image's `OSDSYS` and then a disc's program
 ([../osdsys.md](../osdsys.md)), and on a console in place of Sony's
