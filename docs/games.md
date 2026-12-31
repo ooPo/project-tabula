@@ -157,6 +157,19 @@ game with no steps, but where the table says otherwise.
   ([ee-kernel/speed.md](ee-kernel/speed.md)) it came after 23.7 s, with 124 squares
   differing, and the steps, files and reads as before; those two pictures weren't looked
   at.
+- **Why it moves: the picture there never stops, it slows, and "still" is a line it
+  crosses.** *Watched, 2026-12-30,* with a copy of the emulator made to print its measure
+  of stillness for every field, and not kept. A picture counts as changed each time it has
+  drifted 5% from where it last settled. On Tabula and under Sony's those changes come at
+  the same moments to the hundredth of a second, counted from the last step, for the
+  race's first 24 s: 16.40 s, 22.54, 23.29, 23.51, 23.76 on both. Then the car, which
+  nobody drives, slows to a stop, and the changes come further and further apart, 0.3 s,
+  then 0.5, 1, 1.5, 2: the last is at 50.65 s on Tabula and 49.57 s under Sony's, and
+  three still seconds after it is the picture. So the two runs are the same race to
+  within a field or two, and the second between them is one link of a chain that's a
+  second or two long by then: which crossing is the last depends on where the chain
+  happens to fall. Nothing was found that makes it later because calls are shorter; the
+  four kernels' times, 21.6 s to 23.7 s, are four places for the chain to fall.
 - **Four show the same screen with a part of it moving,** which is taken as the same
   screen: Naomi's decision, 2026-12-28, for three, and with it the milestone's pictures
   are met; and her decision of 2026-12-30 for Gran Turismo 4, whose race is caught 0.77 s

@@ -213,8 +213,10 @@ How the three ways in would be laid out if drawn first is a design to agree:
   and a half minutes, at its start, as its run of 2026-12-27 did.
 - **Gran Turismo 4's still picture moves with these times** ([../games.md](../games.md)):
   each shortening has made it come later, 21.6 s, 22.1, 23.3, and 23.7 with the last four
-  shortened, where Sony's is 22.6 s. Its steps, files and reads don't move. Why shorter
-  calls make that screen later isn't known.
+  shortened, where Sony's is 22.6 s. Its steps, files and reads don't move. It's the
+  measure and not the game: the picture slows to a stop there, and the moment it counts
+  as still is the last of a chain of crossings a second or two apart, which a field's
+  difference in the race's start moves by a whole link.
 - **Three take about half Sony's time, and are left so:** Naomi's decision, 2026-12-29.
   A semaphore signalled and waited for takes about 255 cycles to Sony's 586, 56% less;
   WakeupThread and CancelWakeupThread of a thread that isn't asleep 184 to 367, 50% less;
