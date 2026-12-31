@@ -30,7 +30,6 @@ Sony's 2.00 image where each check takes Sony's BIOS:
 |---|---|
 | The 21 kernel probes under Sony's own kernel | The counts 1.10 gives, but for as-started values |
 | `make handover`'s 24 probes, Tabula's kernel handed the EE | All pass |
-| The 22 module tests on Tabula's core handed the IOP | All pass |
 | The 22 module tests watched on Sony's own IOP | The lines kept from 1.10, every one |
 | `scripts/pieces-test` | Passed |
 | `scripts/card-test` | 755 of 757 pages, 126 of 126 lines |
@@ -51,7 +50,7 @@ Sony's 2.00 and gave seventeen probes the answers it gave on the SCPH-30001, and
 | 2 | **The clock's Time Zone.** Beside 2.00 the check left four bytes of the settings other than Sony's | `scripts/screens-test --bios` with the 2.00 image | Done, 2026-12-26: it was the check's, not Tabula's. Sony's list of places differs between 1.60 and 2.00, so one press there isn't the same zone; the check now walks Tabula to the minutes Sony's left ([osdsys.md](osdsys.md)) |
 | 3 | **Two alarms set.** The SCPH-70011 gave one call where the SCPH-30001 gave two | `scripts/probe alarm`, `probes/alarmorder.c` | Left, 2026-12-26: it's the library's alarm code on that console and not the kernel's, a second probe doesn't show it there or in the emulator, and Tabula's own alarms aren't touched by it. `alarm`'s record stays the first console's ([ee-kernel/alarms.md](ee-kernel/alarms.md)) |
 | 4 | **The version Tabula says it is** ([romver.md](romver.md)) | `scripts/screens-test`, `scripts/game-test` | Done, 2026-12-26: `0200AC` and the source's date, Naomi's decision |
-| 5 | **The records and the watched lines made again under 2.00,** and the checks' own BIOS moved to it | `make sony`, `make whole`, `make handover`, `make iophandover` | Done, 2026-12-26. Six more probe records are the SCPH-70011's; the watched records are 2.00's, the same lines as 1.10's but for the boot's, where 2.00 hands a program other settings' bits and keeps a disc's program from setting the clock ([osdsys.md](osdsys.md)). `make sony` ran the screens beside 1.10 too until 2026-12-27 |
+| 5 | **The records and the watched lines made again under 2.00,** and the checks' own BIOS moved to it | `make sony`, `make whole`, `make handover` | Done, 2026-12-26. Six more probe records are the SCPH-70011's; the watched records are 2.00's, the same lines as 1.10's but for the boot's, where 2.00 hands a program other settings' bits and keeps a disc's program from setting the clock ([osdsys.md](osdsys.md)). `make sony` ran the screens beside 1.10 too until 2026-12-27 |
 | 6 | **`exec`, `execkeep` and `deci2`** aren't for a console under Sony's kernel: the first two cost its button. `deci2`'s and `exec`'s records are watched under 2.00 in the emulator, `exec`'s since 2026-12-26 for the Status 2.00 starts a program with ([ee-kernel/exec.md](ee-kernel/exec.md)); `execkeep`'s stays the SCPH-30001's | [console.md](console.md) | Stays |
 
 What these don't show: the two games are held by their steps and modules, which wouldn't
@@ -82,7 +81,7 @@ result: every check is run once before a batch is pushed. `KEPT_RUNS=0` runs eve
 afresh.
 
 As measured on 2026-12-26, on sixteen processors: `make check` 1 s, `make test` 9 s,
-`make handover` 28 s, `make iophandover` 32 s, `make startstate` 2 s, `make reboot` two
+`make handover` 28 s, `make startstate` 2 s, `make reboot` two
 minutes, and `make whole` about a minute with its runs kept and about five after a change
 to Tabula's image, which makes its half of every run again. A probe's run ends at its last
 line; `make whole`'s seven longest checks run at once (`scripts/whole-check`, which takes

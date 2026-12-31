@@ -82,9 +82,6 @@ def main():
     parser.add_argument("--over", action="append", default=[], metavar="NAME=piece",
                         help="with --bios: first restart the IOP with Tabula's piece (build/modules/"
                         "<piece>.irx) in the place of the BIOS's module of that name")
-    parser.add_argument("--handover", action="store_true",
-                        help="with --bios: first hand the IOP to Tabula's core by the hand-over's "
-                        "module, and restart it (docs/history/iop-handover.md)")
     options = parser.parse_args()
 
     source = ROOT / "tests/modules" / options.name
@@ -144,23 +141,6 @@ def main():
                        cwd=ROOT, check=True)
         host = OUT / "over-host"
         disc = ["--disc", OUT / "over.iso"]
-    elif options.handover:
-        subprocess.run(["make", "-s", "build/console/iopover-emulator.irx"], cwd=ROOT, check=True,
-                       capture_output=True)
-        there = f"build/modules/{options.name}"
-        ee = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include "
-              "-I$PS2SDK/common/include")
-        subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", "set -e\n"
-                        f"mkdir -p {there}/handed\n"
-                        f"cp build/console/iopover-emulator.irx {there}/module.irx {there}/handed/\n"
-                        f"mv {there}/handed/iopover-emulator.irx {there}/handed/iopover.irx\n"
-                        f"{ee} -Dmain=test_main -c tests/modules/{options.name}/loader.c -o {there}/handed/loader.o\n"
-                        f"{ee} -c tests/modules/handed.c -o {there}/handed/handed.o\n"
-                        f"{ee} -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 "
-                        f"{there}/handed/loader.o {there}/handed/handed.o -o {there}/loader-handed.elf -lpatches -lkernel"],
-                       cwd=ROOT, check=True)
-        loader = OUT / "loader-handed.elf"
-        host = OUT / "handed"
         if (source / "disc.txt").exists():
             image = OUT / "disc.iso"
             if not image.exists() or image.stat().st_mtime < (source / "disc.txt").stat().st_mtime:
@@ -198,12 +178,6 @@ def main():
         print(f"module-test {options.name}: {len(lines)} lines kept in {RECORD.relative_to(ROOT)}")
         return
     wanted = RECORD.read_text().splitlines()
-    if options.handover:
-        # The loader is a larger program there, and an address of its own that one test
-        # sends as data is elsewhere
-        own = re.compile(r"words 0012[0-9a-f]{4} ")
-        lines = [own.sub("words <the loader's> ", line) for line in lines]
-        wanted = [own.sub("words <the loader's> ", line) for line in wanted]
     same, whole = shared.as_watched(wanted, lines, lambda a, b: comparable(a) == comparable(b))
     print(f"module-test {options.name}: {same} of {len(wanted)} lines as watched")
     sys.exit(0 if whole else 1)

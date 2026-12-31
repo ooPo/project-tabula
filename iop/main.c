@@ -2,33 +2,16 @@
 // list (docs/iop/modules.md). This file is its start: it sets the hardware and the heap, and
 // goes on to the list's pieces (boot.c), which bring up threads, interrupts, the link to the
 // EE (sif.c), files and the loading of modules. It's also where the core says something on
-// the emulator's console port, and where it starts over when it was handed another's IOP.
+// the emulator's console port.
 
 #include "core.h"
-#include "handed.h"
-
-extern const u8 again_copy[], again_copy_end[];
-
-
-// Handed an IOP that isn't an emulator's, there's no such port, and nothing is written.
-static int quiet(void) {
-    return HANDED->magic == WAS_HANDED && !HANDED->console;
-}
-
-// Asked by the kernel before a reboot (handed.h): the restart that follows is the reset's.
-static int given_back;
-void give_back(void) {
-    given_back = 1;
-}
 
 void say_byte(char byte) {
-    if (!quiet()) {
-        CONSOLE = (u8)byte;
-    }
+    CONSOLE = (u8)byte;
 }
 
 void say(const char* text) {
-    while (*text && !quiet()) {
+    while (*text) {
         CONSOLE = (u8)*text++;
     }
 }
@@ -84,17 +67,6 @@ void restart(void) {
     REGISTER(0xBF801528) = 0; // The link's two
     REGISTER(0xBF801538) = 0;
     say("tabula: the IOP starts again\n");
-    if (HANDED->magic == WAS_HANDED && !given_back) { // The reset's address isn't the core's (handed.h)
-        u32 size = 0;
-        const u8* core = carried_file("IOPCORE", &size);
-        if (!core) {
-            stop("handed an IOP with no copy of the core to start again from");
-        }
-        HANDED->commands = 0; // Whoever asked for this asks the link where commands go next
-        copy((void*)AGAIN_CODE, again_copy, (u32)(again_copy_end - again_copy));
-        ((void (*)(const u8*, u32))AGAIN_CODE)(core, size);
-    }
-    HANDED->magic = 0; // Whatever starts at the reset's address was handed nothing
     ((void (*)(void))0xBFC00000)();
     for (;;) {
     }

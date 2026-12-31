@@ -7,7 +7,6 @@
 // emulator's own (imports.S).
 
 #include "core.h"
-#include "handed.h"
 
 #include "linkcalls.h"
 // What a console's file service answered (probes/file.c), but for the last, not measured
@@ -42,15 +41,8 @@ static const u8* file_in(const u8* rom, const char* name, u32* size) {
     return 0;
 }
 
-// Handed an IOP (handed.h), Tabula's own files are in the image carried in memory, and the
-// ROM is another's: a name is looked for in the first and then in the second.
-const u8* carried_file(const char* name, u32* size) {
-    return HANDED->magic == WAS_HANDED ? file_in((const u8*)HANDED->at, name, size) : 0;
-}
-
 static const u8* rom_file(const char* name, u32* size) {
-    const u8* file = carried_file(name, size);
-    return file ? file : file_in((const u8*)0xBFC00000, name, size);
+    return file_in((const u8*)0xBFC00000, name, size);
 }
 
 static const char* after(const char* text, const char* start) {
@@ -342,7 +334,7 @@ s32 core_write(s32 number, const void* from, s32 size) {
         return NOT_OPEN;
     }
     for (s32 i = 0; i < size; ++i) {
-        say_byte(((const char*)from)[i]); // By the core's own way: a handed IOP may have no port
+        say_byte(((const char*)from)[i]);
     }
     return size;
 }

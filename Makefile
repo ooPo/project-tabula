@@ -82,7 +82,7 @@ build/modules/%.irx: iop/modules/%.c iop/modules/%.S iop/modules/piece.h iop/mod
 	    -o build/modules/$*.stripped.elf build/modules/$*.elf && \
 	    iopfixup $(FIXUP_$*) -o $@ build/modules/$*.stripped.elf"
 
-build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/handed.h iop/notes.h iop/registers.h iop/linkcalls.h iop/core.ld build/starter.bin build/flags
+build/iopcore.bin: $(IOPCORE) iop/core.h iop/irx.h iop/again.h iop/notes.h iop/registers.h iop/linkcalls.h iop/core.ld build/starter.bin build/flags
 	@mkdir -p build
 	scripts/ps2dev sh -c "$(IOP_CC) $(IOP_CFLAGS) -T iop/core.ld $(IOPCORE) -lgcc \
 	    -o build/iopcore.elf && mipsel-none-elf-objcopy -O binary build/iopcore.elf $@"
@@ -219,35 +219,6 @@ build/TABULA.ELF build/PLAIN.ELF build/SHORT.ELF: $(HANDOVER) $(PS2MCP_LOADER) t
 startstate: build/tabula.bin
 	scripts/start-state-test
 
-# The IOP's hand-over (docs/history/iop-handover.md): the image the module carries, which is the
-# core and the pieces' files and nothing of the EE's, and the module around it. The one
-# for the emulator's rehearsal has the core print to the emulator's port and raise no flag;
-# IOPOVER.IRX, for a console through ps2mcp, has it silent and raise ps2mcp's "start again".
-build/console/carried.bin: build/iopcore.bin tools/mkrom $(PIECE_FILES) build/flags
-	@mkdir -p build/console
-	tools/mkrom --modules -o $@ IOPCORE=build/iopcore.bin \
-	    $(foreach piece,$(ROM_PIECES),$(firstword $(subst =, ,$(piece)))=build/modules/$(lastword $(subst =, ,$(piece))).irx)
-
-IOPOVER := build/console/carried.bin $(wildcard console/iopover/*) iop/handed.h iop/again.h iop/notes.h scripts/build-iopover
-build/console/iopover-emulator.irx: $(IOPOVER)
-	scripts/ps2dev scripts/build-iopover $@ 0 1
-build/console/iopover-emulator-flag.irx: $(IOPOVER)
-	scripts/ps2dev scripts/build-iopover $@ 0x200 1
-build/console/IOPOVER.IRX: $(IOPOVER)
-	scripts/ps2dev scripts/build-iopover $@ 0x200 0
-
-# Every module test on a core that was handed the IOP under Sony's BIOS, by the hand-over's
-# module, and restarted once from the image it carries (docs/history/iop-handover.md). SONY names
-# the BIOS; it's the one Tabula is held to, 2.00, unless given. And ps2mcp's own loader, as
-# it's built beside this folder, started on such a core (scripts/iop-handover-test).
-SONY ?= ../project-emotion/bios/SCPH-70011_BIOS_USA_200.BIN
-iophandover: build/tabula.bin
-	@for test in $(sort $(notdir $(patsubst %/,%,$(wildcard tests/modules/*/)))); do \
-	    scripts/module-test $$test --bios $(SONY) --handover || exit 1; done; \
-	    if [ -e ../ps2mcp/build/console/ps2mcp.elf ]; then scripts/iop-handover-test --bios $(SONY) || exit 1; \
-	    else echo "iophandover: ps2mcp's loader isn't built beside this folder, so its start on the core wasn't tried"; fi; \
-	    echo "iophandover: passed"
-
 handover:
 	@for probe in $(TESTS) sifdma file tty; do scripts/probe $$probe --handover || exit 1; done; \
 	    echo "handover: passed"
@@ -261,7 +232,7 @@ clean:
 reboot: build/tabula.bin
 	@scripts/reboot-test
 
-.PHONY: all check test whole handover iophandover startstate reboot sony clean
+.PHONY: all check test whole handover startstate reboot sony clean
 
 # --- The kernel probes: ordinary programs, started and printing by PS2SDK, that make the
 # kernel's calls by number. scripts/probe runs them.

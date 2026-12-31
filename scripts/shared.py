@@ -3,7 +3,7 @@ record. A script in this folder imports it as `shared`.
 
 Project Emotion's emulator runs everything here, and its bios folder has the image of the
 BIOS Tabula is held to (docs/plan.md): both are named in this file and nowhere else in the
-scripts. The Makefile names the image once more, for `make iophandover`.
+scripts.
 """
 import pathlib
 

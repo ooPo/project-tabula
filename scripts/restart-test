@@ -50,9 +50,6 @@ def main():
     parser.add_argument("--emotion", type=pathlib.Path, default=shared.EMOTION)
     parser.add_argument("--show", action="store_true", help="print every console line")
     parser.add_argument("--case", type=int, action="append")
-    parser.add_argument("--handover", action="store_true",
-                        help="with --bios, one of Sony's: the IOP is first handed to Tabula's core by the "
-                        "hand-over's module and restarted (docs/history/iop-handover.md)")
     options = parser.parse_args()
 
     out, source = ROOT / "build/restart", ROOT / "tests/restart"
@@ -74,22 +71,7 @@ def main():
     subprocess.run([ROOT / "tools/mkiso", files, out / "disc.iso"], check=True)
 
     host, kind = [], "loader"
-    if options.handover:
-        if options.bios == ROOT / "build/tabula.bin" or options.record:
-            sys.exit("restart-test: --handover goes with --bios, one of Sony's, and never makes the record")
-        subprocess.run(["make", "-s", "build/console/iopover-emulator.irx"], cwd=ROOT, check=True,
-                       capture_output=True)
-        ee = ("mips64r5900el-ps2-elf-gcc -O2 -G0 -Wall -D_EE -I$PS2SDK/ee/include -I$PS2SDK/common/include")
-        subprocess.run([ROOT / "scripts/ps2dev", "sh", "-c", "set -e\nmkdir -p build/restart/handed\n"
-                        "cp build/console/iopover-emulator.irx build/restart/handed/iopover.irx\n"
-                        f"{ee} -c tests/modules/handed.c -o build/restart/handed.o\n"
-                        + "".join(f"{ee} -DCASE={case} -Dmain=test_main -c tests/restart/loader.c -o build/restart/handed{case}.o\n"
-                                  f"{ee} -T$PS2SDK/ee/startup/linkfile -L$PS2SDK/ee/lib -Wl,-zmax-page-size=128 "
-                                  f"build/restart/handed{case}.o build/restart/handed.o -o build/restart/handed{case}.elf -lkernel\n"
-                                  for case in CASES)], cwd=ROOT, check=True)
-        host, kind = ["--host", out / "handed"], "handed"
     # Each case is a run of its own, so they're made at once, and kept (scripts/kept-run)
-    # but for the handed ones, which are given a folder of the host's
     def run_case(case):
         return subprocess.run(
             [ROOT / "scripts/kept-run", shared.emulator(options.emotion), "--bios", options.bios.resolve(),

@@ -24,9 +24,15 @@ milestones 3 and 4 of today's plan.
 On 2026-12-15 Naomi set what Tabula is for, and it came out that a console needs
 Tabula's kernel only: keeping a debugger alive through a game is ps2mcp's work, and a game
 replaces most of the IOP's modules with its own whatever was there. These three were
-written toward a console with nothing of Sony's running. Their code and tests are still
-in the tree and still pass (`console/iopover/`, `make iophandover`,
-`scripts/iop-handover-test`, `scripts/image-test`).
+written toward a console with nothing of Sony's running.
+
+**Their code and tests were removed on 2026-12-31,** Naomi's decision: nothing that's
+run depended on them, and the IOP's core had changed under them unchecked. They were
+last in the tree at commit `1a45ecc`: `console/iopover/`, `make iophandover`,
+`scripts/iop-handover-test`, `scripts/image-test`, the `--handover` of
+`scripts/module-test` and `scripts/restart-test`, and in the core `iop/handed.h` with
+what read it. With them went the one test that started ps2mcp's own loader on Tabula's
+core. The 38 functions written for ps2mcp's modules are the core's still.
 
 | Page | What it was | How far it got |
 |---|---|---|

@@ -144,7 +144,7 @@ each other.
 | `make` | Docker and Python |
 | `make check`, `make test` | Project Emotion's emulator, built. The image run is Tabula's alone |
 | `make whole` | and the formatted memory card and the console's settings that Project Emotion's own checks make, which it makes under a BIOS of Sony's. The discs are made here, of nobody's files |
-| `make handover`, `make iophandover`, `make startstate`, `make reboot` | and a BIOS image of your own console's, an SCPH-70011's 2.00, in Project Emotion's `bios` folder: Tabula's kernel or core is put in the place of Sony's while Sony's runs |
+| `make handover`, `make startstate`, `make reboot` | and a BIOS image of your own console's, an SCPH-70011's 2.00, in Project Emotion's `bios` folder: Tabula's kernel is put in the place of Sony's while Sony's runs |
 | `make sony`, `scripts/game-test`, `scripts/save-test`, `scripts/census` | and the games' discs, from your own copies, where Project Emotion keeps them |
 | A probe on a console | a PlayStation 2 with [ps2mcp](https://github.com/ooPo/ps2mcp)'s loader running, and [docs/console.md](docs/console.md) read first: some probes can stop a console |
 
